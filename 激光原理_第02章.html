@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>激光原理与技术 · 第二章 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+    }
+
+    /* Interactive Canvas Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 18px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    canvas#lineshapeCanvas {
+      width: 100%;
+      height: 270px;
+      display: block;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .viz-legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .dot {
+      display: inline-block;
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 6px 9px;
+    }
+
+    /* Formula display overflow fix */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    h2 { flex-wrap: wrap; }
+    .callout-title, .example-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .home-link:hover { text-decoration: underline; }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <a class="home-link" href="./index.html">← 返回全部讲义目录</a>
+      <div class="brand">《激光原理与技术》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-05 14:30</div>
+      <div class="toc-title">第二章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考点权重地图</a></li>
+        <li><a href="#sec-2-1">§2.1 光学谐振腔与稳定性 🔥</a></li>
+        <li><a href="#sec-2-2">§2.2 速率方程与粒子数反转 🔥</a></li>
+        <li><a href="#sec-2-3">§2.3 均匀增宽增益饱和 🔥</a></li>
+        <li><a href="#sec-2-4">§2.4 非均匀增宽与烧孔效应 🔥</a></li>
+        <li><a href="#sec-2-5">§2.5 激光器损耗与阈值条件 🔥</a></li>
+        <li><a href="#sec-quiz">📝 第二章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>手机浏览提示</b>：右下角随时开目录与调字号，长公式已拆行防截断。
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（刘祥磊）</span>
+          <span>📄 对应课件：第二章 PPT (69页) · 激光器工作原理</span>
+        </div>
+        <h1>第二章：激光器工作的原理</h1>
+        <p>核心主线：先用 <b>g 参数</b>看谐振腔能不能“留住光”（稳定性），再用<b>速率方程</b>算能级能不能“反过来”（三/四能级），接着看光强变大后的<b>增益饱和与烧孔</b>，最后用<b>增益 = 损耗</b>锁定激光阈值！</p>
+      </header>
+
+      <!-- Section 0 -->
+      <section class="card" id="sec-weight">
+        <h2>0. 本章考点权重地图 <span class="sec-tag">先分轻重</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%;">小节</th>
+                <th style="width:18%;">考频权重</th>
+                <th style="width:58%;">必考题型与核心公式</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>§2.1 谐振腔稳定性</b></td>
+                <td>🔥🔥🔥 必考大头</td>
+                <td>填空/计算：$g_1=1-L/R_1$、$0&lt;g_1g_2&lt;1$ 判稳、求 $R$ 或腔长 $L$ 范围；对称共焦腔特例</td>
+              </tr>
+              <tr>
+                <td><b>§2.2 速率方程与反转</b></td>
+                <td>🔥🔥🔥 必考大头</td>
+                <td>简答：三能级 vs 四能级特点；小信号反转 $\Delta n_0$、上能级寿命 $\tau_2 \gg \tau_1$ 条件</td>
+              </tr>
+              <tr>
+                <td><b>§2.3 均匀增宽饱和</b></td>
+                <td>🔥🔥🔥 必考大头</td>
+                <td>计算/简答：$G(\nu_0)=\dfrac{G_0(\nu_0)}{1+I/I_s}$；强光下全谱线等比例下降、线型不变</td>
+              </tr>
+              <tr>
+                <td><b>§2.4 非均匀与烧孔</b></td>
+                <td>🔥🔥🔥 必考大头</td>
+                <td>简答/对比：$G_D(\nu_1)=\dfrac{G_{D0}(\nu_1)}{\sqrt{1+I/I_s}}$、烧孔宽度 $\delta\nu$、对称烧孔与兰姆凹陷</td>
+              </tr>
+              <tr>
+                <td><b>§2.5 损耗与阈值条件</b></td>
+                <td>🔥🔥🔥 必考计算</td>
+                <td>计算：$\alpha_{\text{总}}=\alpha_{\text{内}}-\dfrac{1}{2L}\ln(r_1r_2)$、$G_{\text{阈}}=\alpha_{\text{总}}$、三/四能级阈值抽运功率</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 2.1 -->
+      <section class="card" id="sec-2-1">
+        <h2>§ 2.1 光学谐振腔的结构与稳定性 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S3–S9</span></h2>
+
+        <h3>① 基本概念与易混辨析</h3>
+        <ul>
+          <li><b>光学谐振腔的两大作用</b>：① <b>提供光能正反馈</b>（让光在增益介质中来回反射放大）；② <b>选择激光模式</b>（决定输出频率与空间分布）。</li>
+          <li><b>稳定腔 vs 非稳腔</b>：稳定腔中傍轴光经过任意多次往返<b>不逸出腔外</b>（几何损耗小，用于中低功率）；非稳腔中傍轴光往返一定次数后<b>逸出腔外</b>（模体积大，常用于高功率激光器）。</li>
+          <li>⚠️ <b>易混辨析</b>：<b>谐振腔稳定性</b>指腔能否形成稳定模式（几何光学约束）；<b>激光器工作稳定性</b>指输出功率、频率、方向随时间的波动特性。</li>
+        </ul>
+
+        <h3>② 共轴球面腔的稳定性条件（g 参数）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 g 参数定义与判稳铁律（必考计算！）</div>
+          <p>符号约定：<b>凹面镜 $R &gt; 0$</b>，<b>凸面镜 $R &lt; 0$</b>，<b>平面镜 $R = \infty$</b>（焦距 $f = R/2$）。</p>
+          $$g_1 = 1 - \frac{L}{R_1}, \qquad g_2 = 1 - \frac{L}{R_2}$$
+          <div class="table-wrap" style="margin:8px 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>腔型分类</th>
+                  <th>判据条件</th>
+                  <th>典型例子</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>稳定腔</b></td>
+                  <td>$0 &lt; g_1 g_2 &lt; 1$</td>
+                  <td>双凹稳定腔（$0&lt;g_1,g_2&lt;1$）、平凹稳定腔（$g_1=1, 0&lt;g_2&lt;1$）、凸凹稳定腔</td>
+                </tr>
+                <tr>
+                  <td><b>临界腔</b></td>
+                  <td>$g_1 g_2 = 0$ 或 $1$</td>
+                  <td>平行平面腔（$g_1=g_2=1$）、共心腔（$R_1+R_2=L, g_1g_2=1$）</td>
+                </tr>
+                <tr>
+                  <td><b>非稳腔</b></td>
+                  <td>$g_1 g_2 &lt; 0$ 或 $g_1 g_2 &gt; 1$</td>
+                  <td>双凸腔、平凸腔（必为非稳腔！）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>⚠️ <b>必考特例</b>：稳定图原点 $(g_1=0, g_2=0)$ 对应<b>对称共焦腔</b>（$R_1 = R_2 = L$），虽然落在坐标轴交点上，但<b>属于稳定腔</b>（不是临界腔）！</p>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 稳定图三类经典应用（PPT S9 必会！）</div>
+          <p><b>1. 腔长为 $L$ 的对称稳定腔（$R_1=R_2=R$）求 $R$ 范围</b>：</p>
+          $$0 &lt; \left(1 - \frac{L}{R}\right)^2 &lt; 1 \implies 0 &lt; \frac{L}{R} &lt; 2$$
+          $$R &gt; \frac{L}{2}\quad\text{（含 }R=L\text{ 对称共焦腔）}$$
+          <p><b>2. 已知 $R_1 = 2L$（$g_1 = 0.5$），配 $R_2$ 成稳定腔</b>：</p>
+          $$0 &lt; 0.5\left(1 - \frac{L}{R_2}\right) &lt; 1 \implies 0 &lt; 1 - \frac{L}{R_2} &lt; 2$$
+          $$R_2 &gt; L \quad\text{或}\quad R_2 &lt; -L\text{（凹镜或缓凸镜）}$$
+          <p><b>3. 已知两凹镜 $R_1, R_2$（设 $R_2 &gt; R_1 &gt; 0$），求稳定腔长 $L$ 范围</b>：令 $0 &lt; (1-L/R_1)(1-L/R_2) &lt; 1$，解得两个稳定区间：</p>
+          $$0 &lt; L &lt; R_1 \quad\text{或}\quad R_2 &lt; L &lt; R_1 + R_2$$
+        </div>
+      </section>
+
+      <!-- Section 2.2 -->
+      <section class="card" id="sec-2-2">
+        <h2>§ 2.2 速率方程组与粒子数反转 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S10–S23</span></h2>
+
+        <h3>① 三能级系统 vs 四能级系统（高频简答对比）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">对比维度</th>
+                <th style="width:41%;">三能级系统（如红宝石）</th>
+                <th style="width:41%;">四能级系统（如 Nd:YAG、He-Ne）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>能级结构</b></td>
+                <td>泵浦能级 $E_3$、激光上能级 $E_2$、<b>基态即下能级 $E_1$</b></td>
+                <td>泵浦 $E_3$、上能级 $E_2$、<b>下能级 $E_1$ 与基态 $E_0$ 分离</b></td>
+              </tr>
+              <tr>
+                <td><b>寿命要求</b></td>
+                <td>$E_3$ 寿命极短（快无辐射到 $E_2$），$E_2$ 寿命长</td>
+                <td>$E_3, E_1$ 寿命均极短，$E_2$ 寿命长（$\tau_2 \gg \tau_1$）</td>
+              </tr>
+              <tr>
+                <td><b>反转难易</b></td>
+                <td>必须把基态<b>一半以上</b>粒子抽到 $E_2$（$n_2 &gt; n/2$），<b>阈值极高</b></td>
+                <td>常温下 $E_1$ 几乎为空，只要 $n_2 \ge \Delta n_{\text{阈}}$ 即可，<b>阈值极低</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 简化四能级速率方程与小信号反转</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 稳态反转粒子数密度与饱和光强 $I_s$</div>
+          <p>设 $g_1=g_2$（$B_{12}=B_{21}$），忽略 $A_{20}$，稳态下（$\frac{dn_2}{dt}=\frac{dn_1}{dt}=0$）解得反转粒子数密度：</p>
+          $$\Delta n = n_2 - n_1 = \frac{\Delta n_0}{1 + \tau_2 B_{21}\rho f(\nu)}$$
+          <p>其中<b>小信号反转粒子数密度</b>（$I \to 0$ 时的最大值）：</p>
+          $$\Delta n_0 = R_2\tau_2 - (R_1 + R_2)\tau_1 = R_2(\tau_2 - \tau_1) - R_1\tau_1$$
+          <ul>
+            <li><b>形成反转的寿命铁律</b>：必须满足激光上能级寿命远大于下能级寿命（<b>$\tau_2 &gt; \tau_1$</b>），且泵浦到上能级的速率 $R_2$ 大、直接抽到下能级的 $R_1$ 小。</li>
+          </ul>
+          <p>引入中心频率 $\nu_0$ 处的<b>饱和光强 $I_s$</b>（使 $\Delta n$ 降为小信号一半 $\Delta n_0/2$ 时的光强）：</p>
+          $$I_s = \frac{\pi c \Delta\nu}{2\mu B_{21}\tau_2}$$
+          <p>于是均匀增宽介质在中心频率 $\nu_0$ 与一般频率 $\nu$ 下的反转饱和公式为：</p>
+          $$\Delta n(\nu_0) = \frac{\Delta n_0}{1 + I/I_s}$$
+          $$\Delta n(\nu) = \frac{\Delta n_0}{1 + \dfrac{I}{I_s}\dfrac{f(\nu)}{f(\nu_0)}}$$
+        </div>
+      </section>
+
+      <!-- Section 2.3 -->
+      <section class="card" id="sec-2-3">
+        <h2>§ 2.3 均匀增宽型介质的增益系数与增益饱和 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S24–S30</span></h2>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 均匀增宽小信号增益与饱和增益</div>
+          <p>增益系数定义（可直接实验测定）：</p>
+          $$G(\nu) = \Delta n \cdot B_{21} f(\nu) h\nu \frac{\mu}{c}$$
+          <p><b>小信号增益系数</b>（$I \ll I_s$，增益恒定不随光强变）：</p>
+          $$G_0(\nu) = \Delta n_0 B_{21} f(\nu) h\nu \frac{\mu}{c}$$
+          <p><b>强光下的饱和增益系数</b>（$I$ 增大 $\to$ $\Delta n$ 下降 $\to$ 增益下降）：</p>
+          $$G(\nu_0) = \frac{G_0(\nu_0)}{1 + I/I_s}$$
+          $$G(\nu) = \frac{G_0(\nu)}{1 + \dfrac{I}{I_s}\dfrac{f(\nu)}{f(\nu_0)}}$$
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 均匀增宽增益饱和的三大必背结论（简答高频！）</div>
+          <ol>
+            <li><b>物理本质</b>：强光引起的受激辐射消耗了上能级粒子，导致反转粒子数 $\Delta n$ 下降，从而增益 $G$ 下降。</li>
+            <li><b>对整个谱线等比例压低</b>：在频率为 $\nu_1$、光强为 $I$ 的强光作用下，介质对任意频率小信号 $i(\nu)$ 的增益都按<b>同一比例</b>下降，<b>不改变谱线线型和线宽</b>（整体往下压）。</li>
+            <li><b>单模竞争倾向</b>：谁先起振、光强最大，就把整条增益曲线压到阈值，抑制其他纵模，因此均匀增宽激光器容易实现<b>单纵模</b>输出。</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Section 2.4 -->
+      <section class="card" id="sec-2-4">
+        <h2>§ 2.4 非均匀增宽型介质的增益饱和与烧孔效应 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S31–S53</span></h2>
+
+        <h3>① 烧孔效应（Hole Burning）与饱和速率对比</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 非均匀增宽增益饱和与烧孔参数</div>
+          <p>非均匀增宽（如气体多普勒增宽）中，不同速度 $v_z$ 的原子对应不同表观频率 $\nu_1 = \nu_0(1 + v_z/c)$，各自独立贡献一段均匀增宽包络。频率为 $\nu_1$、光强为 $I$ 的强光只让速度在 $v_1$ 附近的一小群原子饱和，在增益曲线上“烧出一个孔”：</p>
+          <div class="table-wrap" style="margin:8px 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>对比项</th>
+                  <th>均匀增宽介质</th>
+                  <th>非均匀增宽介质</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>饱和增益公式</b></td>
+                  <td>$G(\nu_0) = \dfrac{G_0(\nu_0)}{1 + I/I_s}$</td>
+                  <td>$G_D(\nu_1) = \dfrac{G_{D0}(\nu_1)}{\sqrt{1 + I/I_s}}$</td>
+                </tr>
+                <tr>
+                  <td><b>饱和快慢</b></td>
+                  <td>随 $I$ 增大下降<b>较快</b></td>
+                  <td>按平方根下降，饱和<b>更缓慢</b></td>
+                </tr>
+                <tr>
+                  <td><b>谱线形状变化</b></td>
+                  <td>整体等比例压低，线型不变</td>
+                  <td>仅在 $\nu_1$ 附近烧孔，其他频率几乎不受影响</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p><b>烧孔宽度</b>（取决于均匀增宽线宽 $\Delta\nu$ 与光强 $I$）：</p>
+          $$\delta\nu = \Delta\nu \sqrt{1 + \frac{I}{I_s}}$$
+          <p><b>烧孔深度</b>：$\Delta n_0(\nu_1) - \Delta n(\nu_1) = \dfrac{I/I_s}{1 + I/I_s}\Delta n_0(\nu_1)$。</p>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">🔥 必考简答：什么叫“对称烧孔”？</div>
+          <p>在谐振腔内，频率为 $\nu_1 \ne \nu_0$ 的驻波由<b>正向行波</b>和<b>反向行波</b>叠加而成：</p>
+          <ul>
+            <li>正向行波与速度为 $+v_1 = \dfrac{\nu_1 - \nu_0}{\nu_0}c$ 的原子共振，在 $\nu = \nu_1$ 处烧一个孔；</li>
+            <li>反向行波与速度为 $-v_1$ 的原子共振，在关于中心频率 $\nu_0$ 对称的 $\nu_2 = 2\nu_0 - \nu_1$ 处再烧一个孔；</li>
+            <li>当调谐频率使 $\nu_1 \to \nu_0$ 时，两个对称孔<b>重合为一个更深的孔</b>，参与受激辐射的原子群减半，输出功率在中心频率 $\nu_0$ 处反而出现一个小凹陷——这就是著名的<b>兰姆凹陷（Lamb Dip）</b>！</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 2.5 -->
+      <section class="card" id="sec-2-5">
+        <h2>§ 2.5 激光器的损耗与阈值条件 <span class="sec-tag hot">🔥🔥🔥 必考计算 · PPT S54–S68</span></h2>
+
+        <h3>① 腔内损耗分类</h3>
+        <ul>
+          <li><b>介质内部损耗（$\alpha_{\text{内}}$）</b>：工作物质内部杂质、气泡、散射、吸收引起的损耗，按 $I = I_0 e^{-\alpha_{\text{内}} z}$ 衰减。</li>
+          <li><b>衍射损耗与表面反射/透射损耗</b>：光束单程渡越的衍射溢出，以及两腔镜 $M_1, M_2$ 反射率 $r_1, r_2 &lt; 1$（含激光输出透射）造成的损耗。</li>
+        </ul>
+
+        <h3>② 阈值增益与阈值反转粒子数</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 往返放大倍数 $K$ 与激光阈值条件（必背！）</div>
+          <p>光在腔长 $L$、腔镜反射率 $r_1, r_2$ 内往返一周的放大倍数：</p>
+          $$K = \frac{I_2}{I_1} = r_1 r_2 \exp\big[(G - \alpha_{\text{内}}) \cdot 2L\big] \ge 1$$
+          <p>取对数即得<b>阈值增益系数 $G_{\text{阈}}$（等于总损耗系数 $\alpha_{\text{总}}$）</b>：</p>
+          $$G_{\text{阈}} = \alpha_{\text{总}} = \alpha_{\text{内}} - \frac{1}{2L}\ln(r_1 r_2)$$
+          <p>⚠️ <b>物理过程</b>：刚起振时 $I$ 极小，需满足 $G_0 &gt; \alpha_{\text{总}}$（$K&gt;1$）；随着腔内光强飙升，<b>增益饱和</b>把 $G$ 压低，直到 $G = \alpha_{\text{总}}$（$K=1$）达成稳定输出！</p>
+          <p><b>阈值反转粒子数密度</b>（代入 $B_{21} = \dfrac{c^3}{8\pi h\nu^3 \mu^3 \tau}$）：</p>
+          $$\Delta n_{\text{阈}} = \frac{\alpha_{\text{总}} \cdot c}{B_{21}\mu h\nu f(\nu)} = \frac{8\pi \nu^2 \mu^2 \tau \alpha_{\text{总}}}{c^2 f(\nu)}$$
+        </div>
+
+        <h3>③ 三能级 vs 四能级抽运功率阈值（PPT S66–S67）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>系统类型</th>
+                <th>达到阈值所需上能级粒子数 $n_{2\text{阈}}$</th>
+                <th>抽运功率阈值公式（体积 $V$）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>三能级系统</b></td>
+                <td>$n_2 = n_1 + \Delta n_{\text{阈}} \approx \dfrac{n}{2}$（需抽运总粒子数一半！）</td>
+                <td>$P_{\text{阈}3} = \dfrac{h\nu_{13} n V}{2\tau_{21}}$</td>
+              </tr>
+              <tr>
+                <td><b>四能级系统</b></td>
+                <td>$n_2 \approx \Delta n_{\text{阈}}$（远小于 $n/2$）</td>
+                <td>$P_{\text{阈}4} = \dfrac{h\nu_{14} \Delta n_{\text{阈}} V}{\tau_{32}}$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第二章小模拟（5 题闭卷自测）<span class="sec-tag">做完点开对答案</span></h2>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">判断与计算 · 1</span>某共轴球面谐振腔腔长 $L = 1\text{ m}$，两块反射镜的曲率半径分别为 $R_1 = 2\text{ m}$（凹面镜）、$R_2 = -2\text{ m}$（凸面镜）。请计算 $g_1, g_2$ 并判断该腔是否属于稳定腔。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              $g_1 = 1 - \dfrac{L}{R_1} = 1 - \dfrac{1}{2} = 0.5$；<br>
+              $g_2 = 1 - \dfrac{L}{R_2} = 1 - \dfrac{1}{-2} = 1.5$；<br>
+              $g_1 g_2 = 0.5 \times 1.5 = 0.75$。因 $0 &lt; 0.75 &lt; 1$，故该凸凹腔属于<b>稳定腔</b>！
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 2</span>已知两块凹面反射镜曲率半径分别为 $R_1 = 0.5\text{ m}$、$R_2 = 1.0\text{ m}$，欲组成稳定腔，腔长 $L$ 应取在什么范围？</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              由 $0 &lt; \left(1-\dfrac{L}{0.5}\right)\left(1-\dfrac{L}{1.0}\right) &lt; 1$，直接套用两凹镜稳区公式（$R_1 &lt; R_2$）：<br>
+              <b>$0 &lt; L &lt; 0.5\text{ m}$ 或 $1.0\text{ m} &lt; L &lt; 1.5\text{ m}$</b>。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答 · 3</span>为什么四能级激光器的抽运阈值功率远低于三能级激光器？</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              三能级系统的激光下能级就是基态，常温下几乎所有粒子都在基态，必须将<b>一半以上</b>的粒子抽运到上能级才能实现粒子数反转（$n_2 \approx n/2$），消耗极高抽运功率；而四能级系统的激光下能级与基态分离且寿命极短，常温下几乎为空态，只要有少量粒子抽运到上能级（$n_2 \ge \Delta n_{\text{阈}}$）就能实现反转，因此阈值极低。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答 · 4</span>均匀增宽与非均匀增宽介质在强光下发生增益饱和时，增益曲线形状有何不同？请写出两者中心频率（或谐振频率）处的饱和增益公式。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              1. <b>均匀增宽</b>：强光使整条增益曲线按同一比例整体下降，线型和线宽不变，公式为 $G(\nu_0) = \dfrac{G_0(\nu_0)}{1 + I/I_s}$。<br>
+              2. <b>非均匀增宽</b>：强光只在与该频率共振的特定速度原子群处产生饱和，在增益曲线上“烧孔”（驻波下形成对称双孔），饱和速率更慢，公式为 $G_D(\nu_1) = \dfrac{G_{D0}(\nu_1)}{\sqrt{1 + I/I_s}}$。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 5</span>某固体激光器工作物质长 $L = 10\text{ cm}$，内损耗系数 $\alpha_{\text{内}} = 0.02\text{ cm}^{-1}$，两腔镜反射率分别为 $r_1 = 0.99$、$r_2 = 0.50$。求该激光器的总损耗系数 $\alpha_{\text{总}}$（即阈值增益系数 $G_{\text{阈}}$）。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              由阈值条件：$G_{\text{阈}} = \alpha_{\text{总}} = \alpha_{\text{内}} - \dfrac{1}{2L}\ln(r_1 r_2)$。<br>
+              $\ln(0.99 \times 0.50) = \ln(0.495) \approx -0.7032$；<br>
+              $-\dfrac{1}{2 \times 10}\times (-0.7032) \approx 0.0352\text{ cm}^{-1}$；<br>
+              故 $G_{\text{阈}} = 0.02 + 0.0352 = \mathbf{0.0552\text{ cm}^{-1}}$（约 $5.52\text{ m}^{-1}$）。
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">第二章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《激光原理》第二章';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      // 1. Section H2
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = `我在看${CHAPTER_PREFIX}的【${secTitle}】，帮我用大白话串一下这节最核心的逻辑和必背考点。`;
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      // 2. Callout titles & Example headers
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。`
+          : `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，不太理解这里的公式/概念，帮我用大白话讲透。`;
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      // 3. Homework cards
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = `帮我讲解${CHAPTER_PREFIX}【${bText}】的思路和标准答题要点：${shortQ}`;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      // 4. Quiz items
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn(`帮我讲讲${CHAPTER_PREFIX}小模拟第 ${idx + 1} 题的思路和易错点：${shortQ}`, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    // Render KaTeX formulas (attach copy buttons BEFORE KaTeX so text stays clean!)
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      drawLineshapes();
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // Interactive Lorentzian vs Gaussian canvas
+    const sliderH = document.getElementById('sliderH');
+    const sliderD = document.getElementById('sliderD');
+    const valH = document.getElementById('valH');
+    const valD = document.getElementById('valD');
+
+    function lorentz(x, w) {
+      return (w / (2 * Math.PI)) / (x * x + (w / 2) * (w / 2));
+    }
+    function gauss(x, w) {
+      const c = 2 * Math.sqrt(Math.LN2 / Math.PI) / w;
+      return c * Math.exp(-4 * Math.LN2 * (x / w) * (x / w));
+    }
+    function drawLineshapes() {
+      const canvas = document.getElementById('lineshapeCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const wH = parseFloat(sliderH.value);
+      const wD = parseFloat(sliderD.value);
+      valH.textContent = wH.toFixed(1);
+      valD.textContent = wD.toFixed(1);
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 46, padR = 24, padT = 22, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Grid & axes
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      }
+      ctx.strokeStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH); ctx.lineTo(W - padR, padT + plotH);
+      ctx.moveTo(padL + plotW / 2, padT); ctx.lineTo(padL + plotW / 2, padT + plotH);
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = '#64748b';
+      ctx.font = '12px sans-serif';
+      ctx.fillText('ν₀', padL + plotW / 2 - 6, padT + plotH + 18);
+      ctx.fillText('频率失谐 ν - ν₀', W - padR - 92, padT + plotH + 18);
+      ctx.fillText('f(ν)', 12, padT + 10);
+
+      const xRange = 6.0;
+      const yMax = 0.72;
+
+      function plotCurve(fn, w, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px++) {
+          const x = ((px / plotW) * 2 - 1) * xRange;
+          const yVal = fn(x, w);
+          const py = padT + plotH - (Math.min(yVal, yMax) / yMax) * plotH;
+          if (px === 0) ctx.moveTo(padL + px, py);
+          else ctx.lineTo(padL + px, py);
+        }
+        ctx.stroke();
+      }
+
+      plotCurve(lorentz, wH, '#2563eb');
+      plotCurve(gauss, wD, '#dc2626');
+
+      // Show peak values
+      const pH = lorentz(0, wH);
+      const pD = gauss(0, wD);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '13px sans-serif';
+      ctx.fillText(`洛伦兹峰值 f_H(ν₀) = ${pH.toFixed(3)}`, padL + 10, padT + 18);
+      ctx.fillText(`高斯峰值 f_D(ν₀) = ${pD.toFixed(3)}`, padL + 10, padT + 38);
+    }
+
+    function matchPeak() {
+      // f_H(0) = 2/(pi * wH), f_D(0) = 2*sqrt(ln2/pi)/wD => wD / wH = sqrt(pi * ln2) ≈ 1.476
+      sliderH.value = 1.6;
+      sliderD.value = (1.6 * Math.sqrt(Math.PI * Math.LN2)).toFixed(1);
+      drawLineshapes();
+    }
+    function resetViz() {
+      sliderH.value = 2.0;
+      sliderD.value = 2.0;
+      drawLineshapes();
+    }
+    sliderH.addEventListener('input', drawLineshapes);
+    sliderD.addEventListener('input', drawLineshapes);
+  </script>
+</body>
+</html>
