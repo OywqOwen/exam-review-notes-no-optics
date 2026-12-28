@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>激光原理与技术 · 第一章 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+    }
+
+    /* Interactive Canvas Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 18px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    canvas#lineshapeCanvas {
+      width: 100%;
+      height: 270px;
+      display: block;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .viz-legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .dot {
+      display: inline-block;
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 6px 9px;
+    }
+
+    /* Formula display overflow fix */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    h2 { flex-wrap: wrap; }
+    .callout-title, .example-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .home-link:hover { text-decoration: underline; }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <a class="home-link" href="./index.html">← 返回全部讲义目录</a>
+      <div class="brand">《激光原理与技术》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-05 14:30</div>
+      <div class="toc-title">第一章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考点权重地图</a></li>
+        <li><a href="#sec-1-1">§1.1 光的波粒二象性</a></li>
+        <li><a href="#sec-1-2">§1.2 能级、简并度与玻尔兹曼分布 🔥</a></li>
+        <li><a href="#sec-1-3">§1.3 黑体辐射与受激辐射 🔥</a></li>
+        <li><a href="#sec-1-4">§1.4 光谱线的增宽（含交互图）🔥</a></li>
+        <li><a href="#sec-1-5">§1.5 激光形成条件与谐振腔 🔥</a></li>
+        <li><a href="#sec-quiz">📝 第一章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>分屏技巧</b>：左侧停在当前段落不动，有不懂的地方直接去右边 Gemini 聊天窗问，完全不会跳屏！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（刘祥磊 / 邵永红）</span>
+          <span>📄 对应课件：第一章 PPT (57页) + 2026第一章作业 (12题)</span>
+        </div>
+        <h1>第一章：辐射理论概要与激光产生的条件</h1>
+        <p>严格按「作业权重 + 题库高频 + PPT 原顺序」精讲，边角料已帮你砍掉，12 道作业原题已并排摆在对应知识点旁，看完直接做文末 5 道小模拟！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 本章考点权重地图 <span class="sec-tag">先分轻重</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">权重</th>
+                <th style="width:30%;">模块（对应 PPT 节次）</th>
+                <th style="width:25%;">作业 &amp; 题库命中</th>
+                <th style="width:30%;">复习策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>1.2 简并度 &amp; 玻尔兹曼分布</b></td>
+                <td>作业 Q1、Q2、Q10</td>
+                <td>必会计算！重点防 $g_1, g_2$ 代反</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>1.3 三大辐射过程 &amp; 爱因斯坦系数</b></td>
+                <td>作业 Q6、Q7 + 题库选择/填空/证明</td>
+                <td>背熟关系式，会答“如何让受激辐射占优”</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>1.4 光谱线增宽（均匀 vs 非均匀）</b></td>
+                <td>作业 Q8、Q12 + 题库高频选择/填空</td>
+                <td>必会大对比简答 + 多普勒频移计算</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>1.5 受激放大、增益系数 &amp; 三条件</b></td>
+                <td>作业 Q9、Q11 + 题库选择/填空</td>
+                <td>必会 $I(z)$ 指数计算 + 谐振腔作用</td>
+              </tr>
+              <tr>
+                <td><b>⭐ 中频基础</b></td>
+                <td>1.1 平面/球面波、光子；1.3.1 黑体；1.2 能级交错</td>
+                <td>作业 Q3、Q4、Q5</td>
+                <td>记住简答得分关键词即可</td>
+              </tr>
+              <tr>
+                <td><b>🗑️ 直接跳过</b></td>
+                <td>偏振太阳镜/穆勒矩阵 (S10)、1.2.2 原子标记(自学)、傅里叶变换纯积分</td>
+                <td>无</td>
+                <td>不考，别浪费时间</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 1.1 -->
+      <section class="card" id="sec-1-1">
+        <h2>§ 1.1 光的波粒二象性 <span class="sec-tag">PPT S7–S16</span></h2>
+
+        <h3>① 概念简答（记关键词拿满分）</h3>
+        <ul>
+          <li><b>光波是电磁横波</b>：电矢量 $\vec{E}$ 与磁矢量 $\vec{H}$ 均垂直于传播方向。任何偏振态都可分解为垂直于传播方向的两个正交线偏振波。</li>
+          <li><b>光波面（等相位面）</b>：空间相位 $\varphi(x,y,z)=\text{常数}$ 所构成的曲面。</li>
+        </ul>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 平面光波 vs 球面光波的区别与转换</div>
+            <ul>
+              <li><b>平面波</b>：等相位面是<b>平面</b>；空间各点传播方向一致，波矢 $\vec{k}$ 和方向余弦 $(\cos\alpha,\cos\beta,\cos\gamma)$ 为<b>常数</b>；无吸收均匀介质中振幅 $E_0$ 恒定。</li>
+              <li><b>球面波</b>：等相位面是<b>球面</b>；空间各点传播方向沿径向（始终垂直于球面），波矢方向随空间坐标变化；在空气中振幅与传播距离成反比（$E_0/r$）。</li>
+              <li><b>能否相互转换？能！</b> ① <b>透镜转换</b>：将点光源放在凸透镜前焦点处，发出的球面波经折射变为平行平面波；反之平面波经凸透镜聚焦为会聚球面波。② <b>远场近似</b>：球面波传播到极远处（$r\to\infty$），局部球面近似为平面波。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · Q4</span>
+            <p>试比较平面光波和球面光波的区别。它们间可以相互转换吗？请简要说明。</p>
+          </aside>
+        </div>
+
+        <h3>② 核心公式与物理含义</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 行波方程、光强与光子参数</div>
+          <p>1. <b>单色平面波与球面波</b>（波数 $k = \frac{2\pi}{\lambda} = \frac{\omega}{c}$）：</p>
+          $$E_{\text{平面}} = E_0 \cos(\omega t - kz) = E_0\cos\left[\omega\left(t-\frac{z}{c}\right)\right]$$
+          $$E_{\text{球面}} = \frac{E_0}{r}\cos(\omega t - kr)$$
+          <p>2. <b>光强 $I$</b>（光场平方的时间平均值，<b>正比于振幅模平方，不含相位信息</b>，单位 $\text{W/m}^2$）：</p>
+          $$I \propto \frac{1}{T}\int_{-T/2}^{T/2} E_0^2 \cos^2(\omega t - kz)\,dt = \frac{E_0^2}{2}$$
+          <p>3. <b>光子的能量与动量</b>（粒子性，在发射或吸收光时显著）：</p>
+          $$\varepsilon = h\nu = \frac{hc}{\lambda}\text{（标量）}$$
+          $$\vec{P} = \frac{h}{2\pi}\vec{k} = \hbar\vec{k},\quad P = \frac{h}{\lambda}\text{（矢量，与波矢同向）}$$
+          <p style="font-size:0.88rem; color:#475569;">常用常数：$h = 6.63\times 10^{-34}\text{ J}\cdot\text{s}$，$c = 3\times 10^8\text{ m/s}$，$1\text{ eV} = 1.6\times 10^{-19}\text{ J}$。</p>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">💬 刚才问过的概念补充：公式里的 $z$ 到底是什么？</div>
+          <p>这里的 <b>$z$</b> 是<b>光波沿传播方向（$z$ 轴）走过的空间位置坐标</b>（单位：米 $\text{m}$）。公式默认平面波笔直沿 $+z$ 轴传播，因此同一时刻只要 $z$ 相同、无论 $x,y$ 在哪儿，相位都一样（构成垂直于 $z$ 轴的平面）。写法 $\omega(t - z/c)$ 更直观：光传到位置 $z$ 要花时间 $z/c$，所以 $z$ 处就是比原点滞后 $z/c$ 秒的同款振动。对比旁边的球面波：$r$ 则是当前点到点光源的<b>球面半径距离</b>。</p>
+        </div>
+      </section>
+
+      <!-- Section 1.2 -->
+      <section class="card" id="sec-1-2">
+        <h2>§ 1.2 原子的能级、简并度与玻尔兹曼分布 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S17–S24</span></h2>
+
+        <h3>① 概念与简答</h3>
+        <ul>
+          <li><b>四个量子数</b>：主量子数 $n=1,2,3,\dots$（轨道大小与主能量）；辅/角量子数 $l=0,1,\dots,n-1$（轨道形状，记为 $s,p,d,f\dots$）；磁量子数 $m=0,\pm 1,\dots,\pm l$（空间取向，共 $2l+1$ 种）；自旋量子数 $m_s=\pm 1/2$（2 种自旋）。</li>
+          <li><b>简并度 $g$</b>：<b>同一能级所对应的不同电子运动状态的数目</b>。</li>
+          <li><b>辐射跃迁 vs 非辐射跃迁</b>：前者伴随光子发射或吸收；后者不发光/吸光，通过气体原子/管壁碰撞或固体晶格点阵相互作用传递能量。</li>
+        </ul>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 为什么不同主量子数的能级会出现「能级交错」？</div>
+            <p>在多电子原子中，内层电子对原子核有<b>屏蔽效应</b>，同时外层不同角量子数 $l$ 的电子对内层电子云的<b>钻穿效应</b>不同（$l$ 越小，如 $s$ 电子，钻穿越深、受屏蔽越小、能量越低）。因此当 $n$ 较大而 $l$ 较小时（如 $4s$），钻穿效应使其能量低于 $n$ 较小但 $l$ 较大的能级（如 $3d$），从而产生能级交错。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · Q5</span>
+            <p>原子的不同主量子数的能级会出现能级交错，为什么？</p>
+          </aside>
+        </div>
+
+        <h3>② 核心公式与适用条件</h3>
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 简并度公式</div>
+            <p>1. <b>单电子亚层态 $(n,l)$ 简并度</b>：</p>
+            $$g_{n,l} = 2(2l+1)$$
+            <p style="font-size:0.9rem;">速查：$s(l=0)\to 2$，$p(l=1)\to 6$，$d(l=2)\to 10$，$f(l=3)\to 14$。若问整个主能级 $n$：$g_n = 2n^2$。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · Q10</span>
+            <p>求原子系统 $4p$ 态的简并度。</p>
+            <details>
+              <summary>点开核对快解</summary>
+              <div class="hw-ans">$4p$ 态对应 $n=4,\,l=1$，磁量子数 $m=-1,0,+1$（3 种），自旋 $m_s=\pm\frac{1}{2}$（2 种），故 $g = 2(2l+1) = \mathbf{6}$。</div>
+            </details>
+          </aside>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 玻尔兹曼分布</div>
+            <p><b>适用条件：热平衡状态</b>（$T$ 用开尔文 $\text{K}$，$k=1.38\times 10^{-23}\text{ J/K}$）：</p>
+            $$\frac{n_2}{n_1} = \frac{g_2}{g_1}\exp\left(-\frac{E_2 - E_1}{kT}\right)$$
+          $$\frac{n_2}{n_1} = \frac{g_2}{g_1}\exp\left(-\frac{h\nu}{kT}\right)$$
+            <p><b>铁律结论</b>：热平衡下 $E_2 &gt; E_1$，恒有 $\frac{n_2}{g_2} &lt; \frac{n_1}{g_1}$，<b>绝不可能自动形成粒子数反转</b>！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · Q2</span>
+            <p>已知氢原子第一激发态（$E_2$）与基态（$E_1$）之间能量差为 $1.25\times 10^{-18}\text{ J}$。设温度 $T = 2750\text{ K}$ 的火焰中含有 $2.5\times 10^{20}$ 个氢原子，且按玻尔兹曼分布。如果 $2g_1 = g_2$，求能级 $E_2$ 上的原子数 $n_2$ 为多少？</p>
+            <p style="font-size:0.82rem; color:#92400e;">👉 完整求解已放在文末 <a href="#sec-quiz" style="color:#b45309;font-weight:600;">小模拟第 4 题</a>。</p>
+          </aside>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（作业 Q1）</div>
+            <p><b>解</b>：⚠️ <b>超级易错坑</b>：由 $g_1 = 2g_2$ 得 $\dfrac{g_2}{g_1} = 0.5$，千万别代成 $2$！</p>
+            <p>(1) 微波波段：</p>
+            $$\frac{h\nu}{kT} = \frac{6.63\times 10^{-34}\times 3.75\times 10^9}{1.38\times 10^{-23}\times 310} \approx 5.81\times 10^{-4}$$
+            $$\frac{n_2}{n_1} = 0.5 e^{-5.81\times 10^{-4}} \approx 0.4997$$
+            <p>(2) 可见光波段：$h\nu = \dfrac{hc}{\lambda} = \dfrac{6.63\times 10^{-34}\times 3\times 10^8}{0.65\times 10^{-6}} = 3.06\times 10^{-19}\text{ J}$。</p>
+            $$0.3 = 0.5 e^{-h\nu/(kT)} \implies e^{-h\nu/(kT)} = 0.6$$
+            $$\frac{h\nu}{kT} = -\ln(0.6) \approx 0.5108$$
+            $$T = \frac{3.06\times 10^{-19}}{1.38\times 10^{-23}\times 0.5108} \approx 4.34\times 10^4\text{ K}$$
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · Q1</span>
+            <p>热平衡时，原子上能级 $E_2$ 的数密度为 $n_2$，下能级 $E_1$ 的数密度为 $n_1$。设 $g_1 = 2g_2$，求：</p>
+            <p>1) 当原子跃迁相应频率为 $\nu = 3.75\text{ GHz}$，$T = 310\text{ K}$ 时 $n_2/n_1$ 值。</p>
+            <p>2) 若原子跃迁的发光波长 $\lambda = 0.65\ \mu\text{m}$，$n_2/n_1 = 0.3$ 时，则温度 $T$ 为多高？</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 1.3 -->
+      <section class="card" id="sec-1-3">
+        <h2>§ 1.3 黑体辐射与光的受激辐射 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S25–S33</span></h2>
+
+        <h3>① 黑体辐射特性</h3>
+        <div class="hw-grid">
+          <ul>
+            <li>对任何波长吸收率均为 $100\%$，但辐射能力与波长有关；</li>
+            <li>辐射强度和波长分布<b>完全由温度 $T$ 决定</b>（与材料、形状无关）；</li>
+            <li>辐射谱是<b>连续谱</b>，存在辐射最强峰值波长 $\lambda_{\max}$（温度越高，$\lambda_{\max}$ 向短波移动）；</li>
+            <li>总辐射功率随温度升高急剧增加；由<b>普朗克公式</b>完善解释（指数项抑制高频，避免紫外灾难）。</li>
+          </ul>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · Q3</span>
+            <p>在热平衡状态下，黑体辐射有什么特性？请简要说明。</p>
+          </aside>
+        </div>
+
+        <h3>② 光与物质相互作用的三种过程（直接背表）</h3>
+        <div class="hw-grid">
+          <div class="table-wrap" style="margin:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>过程</th>
+                  <th>速率方程</th>
+                  <th>跃迁几率</th>
+                  <th>影响因素</th>
+                  <th>物理特点</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>自发辐射</b></td>
+                  <td>$-\dfrac{dn_2}{dt}=A_{21}n_2$</td>
+                  <td>$W_{\text{自}}=A_{21}=\dfrac{1}{\tau}$</td>
+                  <td><b>只与原子自身能级性质有关</b>，与外场无关</td>
+                  <td>方向、相位、偏振随机，<b>非相干光</b></td>
+                </tr>
+                <tr>
+                  <td><b>受激辐射</b></td>
+                  <td>$-\dfrac{dn_2}{dt}=B_{21}\rho_\nu n_2$</td>
+                  <td>$W_{21}=B_{21}\rho_\nu$</td>
+                  <td>与 $B_{21}$ 及<b>外来光单色能量密度 $\rho_\nu$</b> 成正比</td>
+                  <td>发出与外来光子<b>同频、同相、同偏振、同向的全同光子（高度相干）</b></td>
+                </tr>
+                <tr>
+                  <td><b>受激吸收</b></td>
+                  <td>$\dfrac{dn_2}{dt}=B_{12}\rho_\nu n_1$</td>
+                  <td>$W_{12}=B_{12}\rho_\nu$</td>
+                  <td>与 $B_{12}$ 及外来光 $\rho_\nu$ 成正比</td>
+                  <td>吸收光子，导致光场衰减</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · Q6</span>
+            <p>原子自发辐射几率与受激辐射几率与哪些因素有关？它们间有何区别？</p>
+          </aside>
+        </div>
+
+        <h3>③ 爱因斯坦系数关系与受激占优条件</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 爱因斯坦系数基本关系（由热平衡推出，但普遍适用！）</div>
+          <p>热平衡动态平衡：$A_{21}n_2 + B_{21}\rho_\nu n_2 = B_{12}\rho_\nu n_1$，结合玻尔兹曼分布对比普朗克公式，得：</p>
+          $$g_1 B_{12} = g_2 B_{21} \quad(\text{若 } g_1=g_2,\ B_{12}=B_{21})$$
+          <div class="table-wrap" style="margin:6px 0 10px;">
+            <table>
+              <tbody>
+                <tr>
+                  <td><b>真空</b></td>
+                  <td>$\dfrac{A_{21}}{B_{21}} = \dfrac{8\pi h\nu^3}{c^3}$</td>
+                </tr>
+                <tr>
+                  <td><b>介质（折射率 $\mu$）</b></td>
+                  <td>$\dfrac{A_{21}}{B_{21}} = \dfrac{8\pi h\nu^3\mu^3}{c^3}$</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>自发辐射平均寿命（$n_2$ 降至 $1/e$ 的时间）：$\tau = \dfrac{1}{A_{21}}$。且 $\dfrac{A_{21}}{B_{21}} \propto \nu^3$，频率越高越难产生激光！</p>
+          <p>热平衡下受激辐射与自发辐射功率之比（等于光子简并度 $\bar{n}$）：</p>
+          $$\frac{P_{\text{受}}}{P_{\text{自}}} = \frac{B_{21}\rho_\nu}{A_{21}} = \bar{n}$$
+          $$\bar{n} = \frac{1}{e^{h\nu/(kT)}-1}$$
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 热平衡下以自发辐射为主，如何采取措施使受激辐射占主导？</div>
+            <p>在光波段 $h\nu \gg kT$，热平衡时 $\frac{P_{\text{受}}}{P_{\text{自}}} \ll 1$（如 $3000\text{ K}$、$500\text{ nm}$ 仅约 $1/20000$）。要让受激辐射占主导必须采取两项核心措施：</p>
+            <ol>
+              <li><b>打破热平衡，实现粒子数反转</b>：用外部激励源（泵浦）使 $\frac{n_2}{g_2} &gt; \frac{n_1}{g_1}$，让受激辐射压过受激吸收，获得光放大；</li>
+              <li><b>极大提高单色光能密度 $\rho_\nu$</b>：使 $B_{21}\rho_\nu \gg A_{21}$（即光子简并度 $\bar{n} \gg 1$），工程上通过设置<b>光学谐振腔</b>让光在增益介质中反复往返放大来实现。</li>
+            </ol>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · Q7</span>
+            <p>在热平衡状态下，原子跃迁以自发辐射为主。如果想让受激辐射为主导，请问可采取什么措施？</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 1.4 -->
+      <section class="card" id="sec-1-4">
+        <h2>§ 1.4 光谱线的增宽 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S34–S49</span></h2>
+
+        <h3>① 基本概念与两种入射光极限（PPT S35–S38）</h3>
+        <ul>
+          <li><b>线型函数 $f(\nu)$</b>：单位频率间隔内的相对光强分布，满足归一化条件 $\int_0^\infty f(\nu)\,d\nu = 1$。</li>
+          <li><b>谱线宽度 $\Delta\nu$（半高全宽 FWHM）</b>：相对光强为峰值一半处的频率间隔，$f(\nu_1)=f(\nu_2)=\frac{1}{2}f(\nu_0)$，$\Delta\nu = |\nu_1-\nu_2|$。</li>
+          <li><b>易混点</b>：入射光极窄（准单色，$\Delta\nu' \ll \Delta\nu$）时 $W_{21}=B_{21}\rho f(\nu_0)$；入射光极宽（白光，$\Delta\nu' \gg \Delta\nu$）时 $W_{21}=B_{21}\rho_{\nu_0}$。</li>
+        </ul>
+
+        <h3>② 均匀增宽 vs 非均匀增宽（必考大对比）</h3>
+        <div class="hw-grid">
+          <div class="table-wrap" style="margin:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:16%;">对比维度</th>
+                  <th style="width:42%;">均匀增宽（Homogeneous）</th>
+                  <th style="width:42%;">非均匀增宽（Inhomogeneous）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>物理本质</b></td>
+                  <td>每个原子所发的光对谱线内<b>所有频率</b>都有同等贡献</td>
+                  <td>不同原子表观中心频率不同，<b>每个原子只对自身局部频率</b>有贡献</td>
+                </tr>
+                <tr>
+                  <td><b>典型机制</b></td>
+                  <td><b>自然增宽</b>（能级寿命有限）、<b>碰撞增宽</b>（气体碰撞 / 晶格热振动）</td>
+                  <td><b>多普勒增宽</b>（气体原子热运动）、<b>固体晶格缺陷 / 玻璃无序配位场</b>（非均匀 $\neq$ 只有多普勒！）</td>
+                </tr>
+                <tr>
+                  <td><b>线型函数</b></td>
+                  <td><b>洛伦兹线型</b>：<br>$f_H(\nu)=\dfrac{\Delta\nu_H}{2\pi\left[(\nu-\nu_0)^2+(\Delta\nu_H/2)^2\right]}$</td>
+                  <td><b>高斯线型</b>：<br>$f_D(\nu)=\dfrac{2}{\Delta\nu_D}\sqrt{\dfrac{\ln 2}{\pi}}\exp\left[-4\ln 2\left(\dfrac{\nu-\nu_0}{\Delta\nu_D}\right)^2\right]$</td>
+                </tr>
+                <tr>
+                  <td><b>形状特征</b></td>
+                  <td>中心尖瘦、两翼衰减慢（尾巴长）</td>
+                  <td>中心胖圆、两翼衰减极快；<b>同峰值时 $\Delta\nu_D &gt; \Delta\nu_H$</b></td>
+                </tr>
+                <tr>
+                  <td><b>线宽公式</b></td>
+                  <td>自然：$\Delta\nu_N=\dfrac{1}{2\pi\tau}$；碰撞：$\Delta\nu_c=\dfrac{1}{2\pi\tau_c}\propto P$（气压）<br>混合仍为洛伦兹，线宽直接相加：$\Delta\nu_H=\Delta\nu_N+\Delta\nu_c$</td>
+                  <td>多普勒：$\Delta\nu_D=2\nu_0\sqrt{\dfrac{2kT}{mc^2}\ln 2}$<br>（<b>温度 $T$ 越高、原子质量 $m$ 越小，线宽越宽</b>）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · Q12</span>
+            <p>气体原子发光的均匀加宽和非均匀加宽有哪些特性？请加以比较说明。</p>
+          </aside>
+        </div>
+
+        <!-- Interactive Visualization -->
+        <div class="viz-box">
+          <div class="callout-title" style="color:#0f766e;">🎛️ 交互图解：洛伦兹线型（均匀）vs 高斯线型（非均匀）</div>
+          <p style="font-size:0.86rem; color:#475569; margin-bottom:10px;">拖动下面滑块，直观感受：① 同半高全宽（FWHM）下谁峰高、谁尾巴长；② 气压升高（碰撞加剧）与温度升高（热运动加剧）如何改变两条曲线。</p>
+          <div class="viz-controls">
+            <label>
+              <span>均匀线宽 $\Delta\nu_H$ (气压↑): <b id="valH">2.0</b></span>
+              <input type="range" id="sliderH" min="0.8" max="4.5" step="0.1" value="2.0" />
+            </label>
+            <label>
+              <span>多普勒线宽 $\Delta\nu_D$ (温度↑): <b id="valD">2.0</b></span>
+              <input type="range" id="sliderD" min="0.8" max="4.5" step="0.1" value="2.0" />
+            </label>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="matchPeak()">一键看“同峰值时谁更宽”</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="resetViz()">重置相同线宽</button>
+          </div>
+          <canvas id="lineshapeCanvas" width="840" height="270"></canvas>
+          <div class="viz-legend">
+            <span><span class="dot" style="background:#2563eb;"></span><b>蓝线：洛伦兹线型（均匀增宽）</b> — 中心峰矮、两翼长尾</span>
+            <span><span class="dot" style="background:#dc2626;"></span><b>红线：高斯线型（非均匀增宽）</b> — 中心峰高胖、两翼急剧归零</span>
+          </div>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（作业 Q8 · 多普勒频移）</div>
+            <p><b>解</b>：因 $v \ll c$，由 $\nu \approx \nu_0\left(1\pm \dfrac{v}{c}\right)$ 直接得秒杀公式 $|\Delta\nu| = \nu_0\dfrac{v}{c} = \dfrac{v}{\lambda_0}$：</p>
+            $$|\Delta\nu| = \frac{750}{0.633\times 10^{-6}} \approx 1.185\times 10^9\text{ Hz}$$
+          $$|\Delta\nu| = 1.185\text{ GHz}$$
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · Q8</span>
+            <p>设氖原子静止时发出为 $0.633\ \mu\text{m}$ 红光，假设室温下氖原子的平均速率设为 $750\text{ m/s}$，试求接收器接收到的光频率与原子静止时的光频率的差值。</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 1.5 -->
+      <section class="card" id="sec-1-5">
+        <h2>§ 1.5 激光形成的条件与光学谐振腔 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S50–S57</span></h2>
+
+        <h3>① 受激放大公式与增益系数</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 光强指数变化规律（必考计算！）</div>
+          <p>频率为 $\nu$ 的准单色光穿过折射率为 $\mu$、长度为 $z$ 的介质，结合 $dt=\frac{\mu}{c}dz$ 与 $g_1B_{12}=g_2B_{21}$ 得：</p>
+          $$I(z) = I(0)\exp\left[\left(n_2 - \frac{g_2}{g_1}n_1\right)B_{21}f(\nu)h\nu\frac{\mu}{c}z\right]$$
+          <ul>
+            <li><b>反转粒子数密度</b>：$\Delta n = n_2 - \dfrac{g_2}{g_1}n_1$。</li>
+            <li><b>光放大（增益）的必要条件（粒子数反转）</b>：$\Delta n &gt; 0 \iff \dfrac{n_2}{g_2} &gt; \dfrac{n_1}{g_1}$。</li>
+            <li><b>吸收介质（$\Delta n &lt; 0$）</b>：$I(z) = I(0)e^{-Az}$（$A&gt;0$ 为吸收/衰减系数）。</li>
+            <li><b>增益介质（$\Delta n &gt; 0$）</b>：$I(z) = I(0)e^{Gz}$（$G&gt;0$ 为增益系数，单位 $\text{m}^{-1}$ 或 $\text{cm}^{-1}$）。</li>
+          </ul>
+        </div>
+
+        <h3>② 光学谐振腔的作用与激光产生三条件</h3>
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 必背简答得分点</div>
+            <ul>
+              <li><b>为何粒子数反转只是必要条件而非充分条件？</b> 因为介质内还存在自发辐射、衍射、散射、镜面透射等各种损耗，只有<b>增益大于损耗</b>（满足阈值条件）才能形成激光振荡。</li>
+              <li><b>光学谐振腔的两大核心作用</b>：
+                <br>1. <b>正反馈与延长有效增益长度</b>：使沿轴线传播的光在镜间反复往返，大幅增大光能密度 $\rho$，让受激辐射压倒自发辐射；
+                <br>2. <b>选模作用</b>：控制横模与纵模，极大提高激光的<b>方向性</b>和<b>单色性</b>。
+              </li>
+              <li><b>产生激光的三个基本条件（激光器三大组件）</b>：① 激光增益介质（合适的能级结构）；② 激励源/泵浦源（实现粒子数反转）；③ 光学谐振腔（延长放大长度并选模）。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · Q11</span>
+            <p>试简要说明激光器中光学谐振腔有哪些作用？</p>
+          </aside>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（作业 Q9）</div>
+            <p><b>解</b>：</p>
+            <p>(1) ⚠️ <b>单位换算坑</b>：$z = 20\text{ cm} = 200\text{ mm}$！</p>
+            $$\frac{I(z)}{I(0)} = e^{-Az} = e^{-0.02\times 200} = e^{-4} \approx 0.0183 = 1.83\%$$
+            <p>(2) 由 $2 = e^{1.25 G}$ 两边取自然对数：</p>
+            $$G = \frac{\ln 2}{1.25} = \frac{0.693}{1.25} \approx 0.554\text{ m}^{-1}$$
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · Q9</span>
+            <p>1) 一质地均匀的材料对光的吸收为 $0.02\text{ mm}^{-1}$。光通过 $20\text{ cm}$ 长的该材料后，出射光强为入射光强的百分之几？</p>
+            <p>2) 一光束通过长度为 $1.25\text{ m}$ 的均匀激活的工作物质，如果出射光强是入射光强的 $2$ 倍，试求该材料的增益系数。</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第一章小模拟（5 题 · 贴合作业与真题型）<span class="sec-tag">输入 = 输出</span></h2>
+        <p style="color:#475569;">先自己草稿纸算一遍，把答案直接发到右边 Gemini 窗让我批改（或者做完后点开下面绿色折叠条自查）！</p>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>下列关于光与物质相互作用及谱线增宽的说法中，<b>正确</b>的是（　）</div>
+          <ul class="options">
+            <li>A. 热平衡状态下，提高温度可以使高能级粒子数大于低能级，从而实现粒子数反转</li>
+            <li>B. 粒子数反转是形成激光振荡的充分必要条件</li>
+            <li>C. 自然增宽和碰撞增宽都属于均匀增宽，线型为洛伦兹型；多普勒增宽属于非均匀增宽，线型为高斯型</li>
+            <li>D. 自发辐射系数 $A_{21}$ 与受激辐射系数 $B_{21}$ 之比和光频 $\nu$ 成正比，且受激辐射几率只与原子自身性质有关</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • A 错：热平衡下无论 $T$ 多高，总有 $e^{-h\nu/(kT)}&lt;1$，最多趋近相等，绝不会反转。<br>
+              • B 错：粒子数反转只是<b>必要条件</b>，阈值条件才是充要条件。<br>
+              • D 错：$A_{21}/B_{21} \propto \nu^3$（立方不是一次方），且受激辐射几率 $W_{21}=B_{21}\rho_\nu$ 还依赖外来光场能量密度。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 · 2</span>基础高频速填：</div>
+          <ol>
+            <li>原子处于 $3d$ 态时，其简并度 $g = \underline{\hspace{2.5cm}}$；</li>
+            <li>在折射率为 $\mu$ 的介质中，爱因斯坦系数满足 $g_1 B_{12} = \underline{\hspace{2.5cm}}$ 及 $\dfrac{A_{21}}{B_{21}} = \underline{\hspace{3cm}}$；</li>
+            <li>某激光工作物质上能级自发辐射寿命 $\tau = 1\times 10^{-8}\text{ s}$（忽略下能级宽度），其自然增宽线宽 $\Delta\nu_N \approx \underline{\hspace{2.5cm}}\text{ MHz}$。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) <b>$10$</b>（$d$ 态对应 $l=2$，$g=2(2l+1)=10$）；<br>
+              (2) <b>$g_2 B_{21}$</b>；<b>$\dfrac{8\pi h\nu^3 \mu^3}{c^3}$</b>（别漏掉 $\mu^3$！）；<br>
+              (3) <b>$15.9\text{ MHz}$</b>（$\Delta\nu_N = \dfrac{1}{2\pi\tau} = \dfrac{1}{2\pi\times 10^{-8}} \approx 1.59\times 10^7\text{ Hz} = 15.9\text{ MHz}$）。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答 · 3</span>请简述：<b>均匀增宽</b>与<b>非均匀增宽</b>在物理本质、代表机制及线型函数上的核心区别；并说明气体压力升高或温度升高时，碰撞增宽和多普勒增宽分别如何变化？</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案要点</summary>
+            <div class="answer-body">
+              1. <b>物理本质</b>：均匀增宽中每个原子对谱线内所有频率均有贡献；非均匀增宽中不同原子表观中心频率不同，每个原子只对自身对应频率附近有贡献。<br>
+              2. <b>代表机制与线型</b>：均匀增宽包括自然增宽和碰撞增宽，呈<b>洛伦兹线型</b>；非均匀增宽包括气体多普勒增宽及固体晶格缺陷/玻璃无序场增宽，气体多普勒增宽呈<b>高斯线型</b>。<br>
+              3. <b>变化规律</b>：气体压力升高 $\to$ 碰撞加剧（$\tau_c$ 减小）$\to$ <b>碰撞增宽 $\Delta\nu_c \propto P$ 增大</b>；温度升高 $\to$ 原子热运动加快 $\to$ <b>多普勒增宽 $\Delta\nu_D \propto \sqrt{T}$ 增大</b>。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 4（作业 Q2 原题）</span>已知氢原子第一激发态（$E_2$）与基态（$E_1$）能量差 $\Delta E = 1.25\times 10^{-18}\text{ J}$，温度 $T = 2750\text{ K}$ 的火焰中共有 $N = 2.5\times 10^{20}$ 个氢原子并服从玻尔兹曼分布。若 $g_2 = 2g_1$，求处于能级 $E_2$ 上的原子数 $N_2$。（提示：$N_2 \ll N_1$，可近似 $N_1 \approx N$；$k = 1.38\times 10^{-23}\text{ J/K}$）</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              由玻尔兹曼分布：$\dfrac{N_2}{N_1} = \dfrac{g_2}{g_1}\exp\left(-\dfrac{\Delta E}{kT}\right)$。<br>
+              1. 计算指数部分：$\dfrac{\Delta E}{kT} = \dfrac{1.25\times 10^{-18}}{1.38\times 10^{-23}\times 2750} = \dfrac{1.25\times 10^{-18}}{3.795\times 10^{-20}} \approx 32.94$。<br>
+              2. 因为 $e^{-32.94} \approx 4.95\times 10^{-15} \ll 1$，故 $N_1 \approx N = 2.5\times 10^{20}$。<br>
+              3. 代入 $g_2/g_1 = 2$：
+              $$N_2 \approx 2 \times 2.5\times 10^{20} \times e^{-32.94}$$
+              $$N_2 \approx 5.0\times 10^{20} \times 4.95\times 10^{-15} \approx 2.48\times 10^6\text{ 个}$$
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 5</span>一束单色光垂直射入长为 $L = 0.5\text{ m}$ 的均匀激光激活介质，测得射出介质后的光强增大为入射光强的 $4$ 倍。<br>(1) 求该激活介质的增益系数 $G$；<br>(2) 若该介质上下能级简并度相等（$g_1 = g_2$），要成为增益介质须满足什么条件？为什么仅有这一条件还不足以输出激光？</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              (1) 由 $I(L)=I(0)e^{GL}$ 得 $4 = e^{0.5 G} \implies 0.5G = \ln 4 = 2\ln 2 \approx 1.386 \implies \mathbf{G \approx 2.77\text{ m}^{-1}}$。<br>
+              (2) 当 $g_1=g_2$ 时，需满足粒子数反转条件 <b>$n_2 &gt; n_1$</b>。但仅满足反转只保证受激辐射大于受激吸收，腔内还存在自发辐射、介质吸收散射、衍射与镜面透射等各种损耗，只有<b>单程/往返增益大于等于总损耗（达到阈值条件）</b>，并配以光学谐振腔提供正反馈，才能输出激光。
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">第一章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《激光原理》第一章';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      // 1. Section H2
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = `我在看${CHAPTER_PREFIX}的【${secTitle}】，帮我用大白话串一下这节最核心的逻辑和必背考点。`;
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      // 2. Callout titles & Example headers
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。`
+          : `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，不太理解这里的公式/概念，帮我用大白话讲透。`;
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      // 3. Homework cards
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = `帮我讲解${CHAPTER_PREFIX}【${bText}】的思路和标准答题要点：${shortQ}`;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      // 4. Quiz items
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn(`帮我讲讲${CHAPTER_PREFIX}小模拟第 ${idx + 1} 题的思路和易错点：${shortQ}`, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    // Render KaTeX formulas (attach copy buttons BEFORE KaTeX so text stays clean!)
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      drawLineshapes();
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // Interactive Lorentzian vs Gaussian canvas
+    const sliderH = document.getElementById('sliderH');
+    const sliderD = document.getElementById('sliderD');
+    const valH = document.getElementById('valH');
+    const valD = document.getElementById('valD');
+
+    function lorentz(x, w) {
+      return (w / (2 * Math.PI)) / (x * x + (w / 2) * (w / 2));
+    }
+    function gauss(x, w) {
+      const c = 2 * Math.sqrt(Math.LN2 / Math.PI) / w;
+      return c * Math.exp(-4 * Math.LN2 * (x / w) * (x / w));
+    }
+    function drawLineshapes() {
+      const canvas = document.getElementById('lineshapeCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const wH = parseFloat(sliderH.value);
+      const wD = parseFloat(sliderD.value);
+      valH.textContent = wH.toFixed(1);
+      valD.textContent = wD.toFixed(1);
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 46, padR = 24, padT = 22, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Grid & axes
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      }
+      ctx.strokeStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH); ctx.lineTo(W - padR, padT + plotH);
+      ctx.moveTo(padL + plotW / 2, padT); ctx.lineTo(padL + plotW / 2, padT + plotH);
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = '#64748b';
+      ctx.font = '12px sans-serif';
+      ctx.fillText('ν₀', padL + plotW / 2 - 6, padT + plotH + 18);
+      ctx.fillText('频率失谐 ν - ν₀', W - padR - 92, padT + plotH + 18);
+      ctx.fillText('f(ν)', 12, padT + 10);
+
+      const xRange = 6.0;
+      const yMax = 0.72;
+
+      function plotCurve(fn, w, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px++) {
+          const x = ((px / plotW) * 2 - 1) * xRange;
+          const yVal = fn(x, w);
+          const py = padT + plotH - (Math.min(yVal, yMax) / yMax) * plotH;
+          if (px === 0) ctx.moveTo(padL + px, py);
+          else ctx.lineTo(padL + px, py);
+        }
+        ctx.stroke();
+      }
+
+      plotCurve(lorentz, wH, '#2563eb');
+      plotCurve(gauss, wD, '#dc2626');
+
+      // Show peak values
+      const pH = lorentz(0, wH);
+      const pD = gauss(0, wD);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '13px sans-serif';
+      ctx.fillText(`洛伦兹峰值 f_H(ν₀) = ${pH.toFixed(3)}`, padL + 10, padT + 18);
+      ctx.fillText(`高斯峰值 f_D(ν₀) = ${pD.toFixed(3)}`, padL + 10, padT + 38);
+    }
+
+    function matchPeak() {
+      // f_H(0) = 2/(pi * wH), f_D(0) = 2*sqrt(ln2/pi)/wD => wD / wH = sqrt(pi * ln2) ≈ 1.476
+      sliderH.value = 1.6;
+      sliderD.value = (1.6 * Math.sqrt(Math.PI * Math.LN2)).toFixed(1);
+      drawLineshapes();
+    }
+    function resetViz() {
+      sliderH.value = 2.0;
+      sliderD.value = 2.0;
+      drawLineshapes();
+    }
+    sliderH.addEventListener('input', drawLineshapes);
+    sliderD.addEventListener('input', drawLineshapes);
+  </script>
+</body>
+</html>
