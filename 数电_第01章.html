@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字电子技术基础 · 第一章 数制和码制 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-pill.muted {
+      color: var(--muted);
+      background: #f8fafc;
+      border-color: var(--border);
+      pointer-events: none;
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.calc-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      margin: 8px 0;
+      color: #0f172a;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive Converter Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 14px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .viz-controls input[type="number"], .viz-controls select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.92rem;
+      background: #ffffff;
+      color: #0f172a;
+      width: 96px;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .lab-cell-val {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-all;
+    }
+    .lab-cell-val.err { color: var(--danger); }
+    .lab-cell-val.ok { color: #0f766e; }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow fix */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站目录</a>
+        <a class="home-link" href="./数电_第02章.html" style="color:#0d9488;">下一章：第 2 章 逻辑代数 →</a>
+      </div>
+      <div class="brand">《数字电子技术基础》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-06 09:00</div>
+      <div class="toc-title">第一章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考情与本章权重地图</a></li>
+        <li><a href="#sec-1-1">§1.1 概述与常用数制</a></li>
+        <li><a href="#sec-1-2">§1.2 不同数制间的转换 🔥</a></li>
+        <li><a href="#sec-1-3">§1.3 二进制运算与原反补码 🔥</a></li>
+        <li><a href="#sec-1-4">§1.4 补码加减与溢出判断 🔥</a></li>
+        <li><a href="#sec-1-5">§1.5 BCD 码与可靠性编码 🔥</a></li>
+        <li><a href="#sec-lab">🎛️ 交互验算器：进制/补码/编码</a></li>
+        <li><a href="#sec-quiz">📝 第一章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>复习建议</b>：第一章在期末卷中占 2–5 分（必考基础小题），争取 3 分钟稳拿满分，把时间留给 4、5、6 章大题！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <span class="nav-pill muted">上一章（无）</span>
+          <a class="nav-pill" href="./数电_第02章.html">下一章：第 2 章 逻辑代数 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（数字电子技术基础）</span>
+          <span>📄 对应课件：第 1 章 PPT (50 页) + 阎石第 5 版作业 (14 题) + 考情说明</span>
+        </div>
+        <h1>第一章：数制和码制</h1>
+        <p>面向零基础与考前冲刺：从进位计数制、含小数的二/八/十/十六进制互转、原码/反码/补码运算与溢出三大判据，到 8421/2421/余3/格雷码与奇偶校验全讲透；14 道阎石第 5 版标注作业原题与 2009 考研真题全部并排嵌入！</p>
+      </header>
+
+      <!-- Section 0: Exam Info & Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 考情定位与本章考点权重地图 <span class="sec-tag">先看分值</span></h2>
+
+        <div class="callout warn">
+          <div class="callout-title">📢 课堂《关于考试》官方提示（实拍核对）</div>
+          <ul>
+            <li><b>全课程铁律</b>：<b>每章都必考！</b>其中第 4、5、6 章（组合逻辑、触发器、时序逻辑）为核心大头，约占 <b>50 分</b>（样卷合计 51 分，另有第 6 章附加题 30 分）；第 2 章表面分不多（6 分），实则融入 4、6 章一起考；第 7、10、11 章各约 10 分左右。</li>
+            <li><b>第一章定位</b>：第一章属于基础章节且在计算机基础中学过，期末卷占 <b>2–5 分</b>（参考样卷分布：第一大题占 <b>3.5 分</b>，以填空/选择/简算小题形式出题）。</li>
+            <li><b>拿分策略</b>：这部分<b>毫无偏难怪题，属于纯送分题</b>，但细节坑多（如 BCD 误当二进制、小数补零方向搞反、负数补码结果忘还原原码、溢出漏判）。把本章讲义 + 14 道作业题吃透，就能稳拿 100% 满分！</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">考点权重</th>
+                <th style="width:30%;">知识模块（对应 PPT 节次）</th>
+                <th style="width:26%;">作业原题 &amp; 真题命中</th>
+                <th style="width:28%;">冲刺复习策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>1.2–1.3 数制转换（含小数）</b></td>
+                <td>题 1.1、1.4(1)(3)、1.5(1)(3)、1.6(1)(3)、1.9(3)</td>
+                <td>练熟「除基逆排、乘基顺排」及「3/4 位分组两端补零」</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>1.4 原码/反码/补码与补码加减</b></td>
+                <td>题 1.10(3)、1.11(3)、1.12(3)、1.13(3)、1.14(3)、1.15(3)</td>
+                <td>牢记符号位不动、结果负数要再求补还原绝对值</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥 高频易错</b></td>
+                <td><b>1.4 溢出判断（三大判据）</b></td>
+                <td>题 1.13–1.15 选位原则 + 期末/考研常见坑</td>
+                <td>记牢「同号相加才可能溢出」与双符号位 <code>01/10</code> 判法</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>1.5 BCD 码（8421/2421/余3）与格雷码</b></td>
+                <td>2009 考研真题（PPT S48）+ 课后思考题</td>
+                <td>严防 8421 BCD 与二进制混淆；会写格雷码并互转</td>
+              </tr>
+              <tr>
+                <td><b>⭐ 基础速记</b></td>
+                <td><b>1.5 可靠性编码（奇偶校验）与 ASCII</b></td>
+                <td>PPT S43–S47 概念填空</td>
+                <td>记清奇偶校验检错能力、ASCII 7 位与「大写+32=小写」</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 1.1 -->
+      <section class="card" id="sec-1-1">
+        <h2>§ 1.1 概述与几种常用的数制 <span class="sec-tag">PPT S1–S13</span></h2>
+
+        <h3>① 四个基础概念：数码、数制、代码、码制</h3>
+        <ul>
+          <li><b>数码</b>：数字信号常以数码形式给出，用来<b>表示数量大小</b>（如 $0,1,\dots,9$ 或 $001, 010$），可以直接做加减乘除算术运算。</li>
+          <li><b>数制（进位计数制）</b>：多位数码中每一位的<b>构成方法</b>以及从低位到高位的<b>进位规则</b>。</li>
+          <li><b>代码</b>：用来<b>表示不同事物或不同状态</b>的符号组合（如灯的开/关用 $1/0$，运动员编号 $005, 623$），本身<b>没有数值大小含义</b>，不可直接做算术加减。</li>
+          <li><b>码制</b>：为了便于记忆、查找和硬件处理，编制代码时所遵循的统一规则（如 BCD 码、格雷码、ASCII 码）。</li>
+        </ul>
+
+        <h3>② 进位计数制的通式与四大常用数制</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 任意 $N$ 进制的按权展开通式</div>
+          <p>对于基数为 $N$（$N \ge 2$）的进位计数制，包含 $N$ 个数码 $0, 1, \dots, N-1$，遵循「<b>逢 $N$ 进一，借一当 $N$</b>」规则，第 $i$ 位（整数位 $i \ge 0$，小数位 $i < 0$）的权为 $N^i$，其等值十进制大小为：</p>
+          $$
+          \begin{aligned}
+          D &= \sum_{i=-n}^{p-1} k_i \cdot N^i \\
+            &= k_{p-1}N^{p-1} + \cdots + k_0 N^0 \\
+            &\quad + k_{-1}N^{-1} + \cdots + k_{-n}N^{-n}
+          \end{aligned}
+          $$
+          <p style="font-size:0.9rem; color:#475569;">常用下标或后缀记法：二进制 $(X)_2 / X_B$，八进制 $(X)_8 / X_O$，十进制 $(X)_{10} / X_D$，十六进制 $(X)_{16} / X_H$。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>数制</th>
+                <th>基数 $N$</th>
+                <th>数码组成</th>
+                <th>进位规则</th>
+                <th>按权展开示例（PPT S9–S12）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>十进制 (D)</b></td>
+                <td>$10$</td>
+                <td>$0 \sim 9$</td>
+                <td>逢十进一</td>
+                <td>$542.6 = 5\times 10^2 + 4\times 10^1 + 2\times 10^0 + 6\times 10^{-1}$</td>
+              </tr>
+              <tr>
+                <td><b>二进制 (B)</b></td>
+                <td>$2$</td>
+                <td>$0, 1$</td>
+                <td>逢二进一</td>
+                <td>$(101.01)_2 = 1\times 2^2 + 0\times 2^1 + 1\times 2^0 + 0\times 2^{-1} + 1\times 2^{-2}$</td>
+              </tr>
+              <tr>
+                <td><b>八进制 (O)</b></td>
+                <td>$8$</td>
+                <td>$0 \sim 7$</td>
+                <td>逢八进一</td>
+                <td>$(17.05)_8 = 1\times 8^1 + 7\times 8^0 + 0\times 8^{-1} + 5\times 8^{-2}$</td>
+              </tr>
+              <tr>
+                <td><b>十六进制 (H)</b></td>
+                <td>$16$</td>
+                <td>$0\sim 9,\ \text{A}\sim\text{F}$</td>
+                <td>逢十六进一</td>
+                <td>$(1\text{B}.2)_{16} = 1\times 16^1 + 11\times 16^0 + 2\times 16^{-1}$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>③ 必背速查表：$0 \sim 15$ 四种数制对照（PPT S13）</h3>
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>十进制</th><th>二进制</th><th>八进制</th><th>十六进制</th>
+                <th>十进制</th><th>二进制</th><th>八进制</th><th>十六进制</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td><code>0000</code></td><td>0</td><td>0</td><td>8</td><td><code>1000</code></td><td>10</td><td>8</td></tr>
+              <tr><td>1</td><td><code>0001</code></td><td>1</td><td>1</td><td>9</td><td><code>1001</code></td><td>11</td><td>9</td></tr>
+              <tr><td>2</td><td><code>0010</code></td><td>2</td><td>2</td><td>10</td><td><code>1010</code></td><td>12</td><td><b>A</b></td></tr>
+              <tr><td>3</td><td><code>0011</code></td><td>3</td><td>3</td><td>11</td><td><code>1011</code></td><td>13</td><td><b>B</b></td></tr>
+              <tr><td>4</td><td><code>0100</code></td><td>4</td><td>4</td><td>12</td><td><code>1100</code></td><td>14</td><td><b>C</b></td></tr>
+              <tr><td>5</td><td><code>0101</code></td><td>5</td><td>5</td><td>13</td><td><code>1101</code></td><td>15</td><td><b>D</b></td></tr>
+              <tr><td>6</td><td><code>0110</code></td><td>6</td><td>6</td><td>14</td><td><code>1110</code></td><td>16</td><td><b>E</b></td></tr>
+              <tr><td>7</td><td><code>0111</code></td><td>7</td><td>7</td><td>15</td><td><code>1111</code></td><td>17</td><td><b>F</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>④ 编码最少位数计算（高频小题）</h3>
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 编码位数公式：$N^n \ge M$</div>
+            <p>若要对 $M$ 个不同对象顺序编码，采用基数为 $N$ 的 $n$ 位代码，最多可产生 $N^n$ 种不同状态，因此必须满足：</p>
+            $$N^n \ge M \implies n = \lceil \log_N M \rceil$$
+            <p><b>记忆锚点（2 的整数幂）</b>：$2^8=256$，$2^9=512$，$2^{10}=1024$；$8^3=512$，$8^4=4096$；$16^2=256$，$16^3=4096$。</p>
+            <p><b>题 1.1 分步解</b>（$M=600$）：</p>
+            <ul>
+              <li>二进制：$2^9 = 512 < 600 \le 1024 = 2^{10} \implies$ 最少需要 <b>10 位</b>；</li>
+              <li>八进制：$8^3 = 512 < 600 \le 4096 = 8^4 \implies$ 最少需要 <b>4 位</b>；</li>
+              <li>十六进制：$16^2 = 256 < 600 \le 4096 = 16^3 \implies$ 最少需要 <b>3 位</b>。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 1.1</span>
+            <p>为了将 $600$ 份文件顺序编码，如果采用二进制代码，最少需要用几位？如果改用八进制或十六进制代码，则最少各需要用几位？</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">二进制最少 <b>10 位</b>；八进制最少 <b>4 位</b>；十六进制最少 <b>3 位</b>。</div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 1.2 -->
+      <section class="card" id="sec-1-2">
+        <h2>§ 1.2 不同数制间的转换（含小数部分）<span class="sec-tag hot">🔥🔥🔥 必考 · PPT S14–S24</span></h2>
+
+        <h3>① 二 / 八 / 十六进制 $\to$ 十进制：按权展开求和</h3>
+        <p>只需把每一位数字乘以对应位权 $N^i$ 再全部相加即可。注意<b>小数点左边第一位权是 $N^0=1$，右边第一位权是 $N^{-1}=1/N$</b>。</p>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（PPT S15 + 题 1.4）</div>
+            <p><b>PPT 例题速览</b>：</p>
+            $$
+            \begin{aligned}
+            (10011)_2 &= 1\cdot 2^4 + 1\cdot 2^1 + 1\cdot 2^0 = (19)_{10} \\
+            (101.001)_2 &= 4 + 1 + 0.125 = (5.125)_{10} \\
+            (1\text{CE}8)_{16} &= 1\cdot 16^3 + 12\cdot 16^2 + 14\cdot 16^1 + 8 \\
+                              &= 4096 + 3072 + 224 + 8 = (7400)_{10} \\
+            (436.5)_8 &= 4\cdot 8^2 + 3\cdot 8^1 + 6 + 5\cdot 8^{-1} \\
+                      &= 256 + 24 + 6 + 0.625 = (286.625)_{10}
+            \end{aligned}
+            $$
+            <p><b>作业题 1.4 分步解</b>：</p>
+            <p>(1) $(101.011)_2$：</p>
+            $$
+            \begin{aligned}
+            (101.011)_2 &= 1\cdot 2^2 + 0\cdot 2^1 + 1\cdot 2^0 \\
+                        &\quad + 0\cdot 2^{-1} + 1\cdot 2^{-2} + 1\cdot 2^{-3} \\
+                        &= 4 + 1 + 0.25 + 0.125 = (5.375)_{10}
+            \end{aligned}
+            $$
+            <p>(3) $(1111.1111)_2$（巧用等比求和 $1111_2 = 2^4-1$）：</p>
+            $$
+            \begin{aligned}
+            (1111.1111)_2 &= (8+4+2+1) \\
+                          &\quad + (0.5+0.25+0.125+0.0625) \\
+                          &= 15 + 0.9375 = (15.9375)_{10}
+            \end{aligned}
+            $$
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 1.4(1)(3)</span>
+            <p>将下列二进制数转换为等值的十进制数：</p>
+            <p>(1) $(101.011)_2$；</p>
+            <p>(3) $(1111.1111)_2$。</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">(1) <b>$(5.375)_{10}$</b>；<br>(3) <b>$(15.9375)_{10}$</b>。</div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 十进制 $\to$ 二 / 八 / 十六进制：整数「除基逆排」，小数「乘基顺排」</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 为什么整数要除、小数要乘？（10 秒懂原理再也不忘）</div>
+          <p><b>1. 整数部分</b>：$D_{\text{整}} = k_{p-1}N^{p-1} + \cdots + k_1 N + k_0$。两边除以 $N$ 得商 $Q$ 与余数 $k_0$（最低位 LSB），对商反复除 $N$ 直到商为 $0$，依次得到 $k_0, k_1, \dots, k_{p-1}$，所以<b>先得的余数是低位，要从下往上「逆排」</b>！</p>
+          <p><b>2. 小数部分</b>：$D_{\text{小}} = k_{-1}N^{-1} + k_{-2}N^{-2} + \cdots$。两边乘以 $N$ 得 $k_{-1} + P$，整数部分正好就是小数点后第一位 $k_{-1}$！再用纯小数部分 $P$ 继续乘 $N$ 直到小数部分为 $0$ 或达到要求精度，所以<b>先得的整数是高位，要从上往下「顺排」</b>！</p>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">⚠️ 小数转换三大高频坑点</div>
+          <ul>
+            <li><b>坑 1：把整数部分一起乘进去！</b> 每次乘基数时，<b>只能用上一步结果的「纯小数部分」</b>（比如 $0.726\times 2 = 1.452$，取出整数 $1$ 后，下一步是 $0.452\times 2$，绝不是 $1.452\times 2$！）。</li>
+            <li><b>坑 2：整数与小数拼反方向！</b> 牢记口诀：<b>「整数除基余逆排，小数乘基整顺排」</b>。</li>
+            <li><b>坑 3：有限十进制小数转二进制往往除不尽！</b> 只有分母可化为 $2^m$ 的小数（如 $.5, .25, .75, .125, .875$）才有限；其余如 $0.39, 0.726$ 会无限循环，按题目要求的有效位数截断或算多一位做 $0$ 舍 $1$ 入即可。</li>
+          </ul>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（PPT S17/S20/S21 + 题 1.9(3)）</div>
+            <p><b>例 A（PPT S21）：将 $(188.875)_{10}$ 转为二、八、十六进制</b></p>
+            <ul>
+              <li>整数 $188$ 除 2 取余：$188 \to 94(0) \to 47(0) \to 23(1) \to 11(1) \to 5(1) \to 2(1) \to 1(0) \to 0(1)$，逆排得 $(10111100)_2$。（巧算：$188 = 128+32+16+8+4$）</li>
+              <li>小数 $0.875$ 乘 2 取整：$0.875\times 2=1.75(1)$，$0.75\times 2=1.5(1)$，$0.5\times 2=1.0(1)$，顺排得 $(0.111)_2$。</li>
+              <li>合并后再分组：$(188.875)_{10} = (10111100.111)_2 = (274.7)_8 = (\text{BC.E})_{16}$。</li>
+            </ul>
+            <p><b>例 B（作业题 1.9(3)）：将 $(107.39)_{10}$ 转为二、十六进制（二进制保留小数后 4 位）</b></p>
+            <p>① <b>整数部分 $107$（连续除 2）</b>：</p>
+            <pre class="calc-box">107 ÷ 2 = 53 ... 1 (LSB)
+ 53 ÷ 2 = 26 ... 1
+ 26 ÷ 2 = 13 ... 0
+ 13 ÷ 2 =  6 ... 1
+  6 ÷ 2 =  3 ... 0
+  3 ÷ 2 =  1 ... 1
+  1 ÷ 2 =  0 ... 1 (MSB)  ⇒ 逆排: (1101011)₂</pre>
+            <p>② <b>小数部分 $0.39$（连续乘 2）</b>：</p>
+            <pre class="calc-box">0.39 × 2 = 0.78  → 取整 0 (k₋₁)
+0.78 × 2 = 1.56  → 取整 1 (k₋₂)
+0.56 × 2 = 1.12  → 取整 1 (k₋₃)
+0.12 × 2 = 0.24  → 取整 0 (k₋₄)
+0.24 × 2 = 0.48  → 取整 0 (k₋₅=0，无需进位)
+⇒ 顺排保留4位: (0.0110)₂</pre>
+            <p>③ <b>合体并转十六进制</b>：每 4 位划组 <code>0110 1011 . 0110</code>，得：</p>
+            $$
+            \begin{aligned}
+            (107.39)_{10} &\approx (1101011.0110)_2 \\
+                          &\approx (6\text{B}.6)_{16}
+            \end{aligned}
+            $$
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 1.9(3)</span>
+            <p>将十进制数 $(107.39)_{10}$ 转换为等值的二进制数和十六进制数。要求二进制数保留小数点以后 $4$ 位有效数字。</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">
+                二进制：<b>$(1101011.0110)_2$</b>；<br>
+                十六进制：<b>$(6\text{B}.6)_{16}$</b>（若直接乘 16 算两位小数则为 $(6\text{B}.64)_{16}$）。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>③ 二进制 $\leftrightarrow$ 八 / 十六进制：直接分组秒杀</h3>
+        <div class="callout tip">
+          <div class="callout-title">📌 黄金口诀：「以小数点为中心，X 位划一组，不足两头补 0」</div>
+          <ul>
+            <li><b>二 $\leftrightarrow$ 八</b>：因 $8 = 2^3$，每 <b>3 位</b>二进制对应 <b>1 位</b>八进制。</li>
+            <li><b>二 $\leftrightarrow$ 十六</b>：因 $16 = 2^4$，每 <b>4 位</b>二进制对应 <b>1 位</b>十六进制。</li>
+            <li><b>补零方向铁律</b>：整数部分<b>最左边</b>补 0，小数部分<b>最右边</b>补 0！例如 PPT S22 中的 $(10.1011001)_2$：
+              <ul>
+                <li>转八进制（3 位一组）：<code>010 . 101 100 100</code> $= (2.544)_8$（末尾最后那个 <code>1</code> 后面必须补两个 <code>0</code> 变成 <code>100</code>=4，绝不是 1！）；</li>
+                <li>转十六进制（4 位一组）：<code>0010 . 1011 0010</code> $= (2.\text{B}2)_{16}$（末尾 <code>001</code> 右补一个 <code>0</code> 变成 <code>0010</code>=2！）。</li>
+              </ul>
+            </li>
+            <li><b>八 $\leftrightarrow$ 十六进制</b>：不要直接硬算，以<b>二进制为桥梁</b>最稳（先拆成 3/4 位二进制，再重新按 4/3 位合并）！</li>
+          </ul>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 作业原题精讲：题 1.5 &amp; 题 1.6</div>
+            <p><b>题 1.5(1)</b>：$(1110.0111)_2$</p>
+            <ul>
+              <li>转八进制（3 位一组）：<code>001 110 . 011 100</code> $= (16.34)_8$</li>
+              <li>转十六进制（4 位一组）：<code>1110 . 0111</code> $= (\text{E}.7)_{16}$</li>
+            </ul>
+            <p><b>题 1.5(3)</b>：$(0110.1001)_2$</p>
+            <ul>
+              <li>转八进制（3 位一组）：<code>000 110 . 100 100</code> $= (6.44)_8$</li>
+              <li>转十六进制（4 位一组）：<code>0110 . 1001</code> $= (6.9)_{16}$</li>
+            </ul>
+            <p><b>题 1.6（十六进制 $\to$ 二进制，1 位拆 4 位）</b>：</p>
+            <ul>
+              <li>(1) $(8\text{C})_{16}$：$8 \to 1000$，$\text{C}(12) \to 1100$，得 $(10001100)_2$；</li>
+              <li>(3) $(8\text{F.FF})_{16}$：$8 \to 1000$，$\text{F} \to 1111$，得 $(10001111.11111111)_2$。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 1.5 &amp; 1.6</span>
+            <p><b>【题 1.5】</b>将下列二进制数转换为等值的八进制数和十六进制数：<br>(1) $(1110.0111)_2$；(3) $(0110.1001)_2$。</p>
+            <p><b>【题 1.6】</b>将下列十六进制数转换为等值的二进制数：<br>(1) $(8\text{C})_{16}$；(3) $(8\text{F.FF})_{16}$。</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">
+                1.5(1) $(16.34)_8 = (\text{E}.7)_{16}$；<br>
+                1.5(3) $(6.44)_8 = (6.9)_{16}$；<br>
+                1.6(1) $(10001100)_2$；<br>
+                1.6(3) $(10001111.11111111)_2$。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 1.3 -->
+      <section class="card" id="sec-1-3">
+        <h2>§ 1.3 二进制算术运算与原码、反码、补码 <span class="sec-tag hot">🔥🔥🔥 难点核心 · PPT S25–S36</span></h2>
+
+        <h3>① 无符号二进制四则运算规律（PPT S26–S31）</h3>
+        <ul>
+          <li><b>加法</b>：逢二进一（$1+1=10_2$）；<b>减法</b>：借一当二（$0-1=1$ 借 $1$）。</li>
+          <li><b>乘法</b>：可归结为「<b>移位 + 相加</b>」；<b>除法</b>：可归结为「<b>移位 + 相减</b>」。</li>
+          <li><b>核心硬件思想（必背简答/选择）</b>：为了节省硬件电路、简化运算器结构，计算机内一般<b>只有加法器而无减法器</b>。<b>引进补码的根本目的就是将减法运算转化为加法运算</b>，从而使加、减、乘、除全部只需「加法 + 移位」两种基本操作完成！</li>
+        </ul>
+
+        <h3>② 为什么加上补码就能当减法？（时钟表盘直觉 · PPT S35–S36）</h3>
+        <div class="callout tip">
+          <div class="callout-title">🕰️ 10 秒看懂「模数」与「补码」</div>
+          <p>想象一块 $12$ 小时制钟表（模 $M=12$）：指针现在指着 $10$ 点，你想拨回 $5$ 点（即算 $10 - 5 = 5$）。有两种办法：</p>
+          <ul>
+            <li><b>逆时针倒拨 $5$ 格</b>（减法）：$10 - 5 = 5$；</li>
+            <li><b>顺时针正拨 $7$ 格</b>（加法）：$10 + 7 = 17 \equiv 5 \pmod{12}$（转过整圈 $12$ 自动舍弃！）。</li>
+          </ul>
+          <p>因为 $5 + 7 = 12$，我们就说 <b>$7$ 是 $-5$ 对模 $12$ 的补码</b>！同理，在 $4$ 位二进制计数器（模 $2^4 = 16$）里，算 $1011_2 - 0111_2$（$11 - 7 = 4$），只需加上 $0111$ 的补码 $1001$（$7 + 9 = 16$）：$1011 + 1001 = (1)0100$，舍弃最高位进位 $(1)$ 就是正确答案 $0100_2 = 4$！</p>
+        </div>
+
+        <h3>③ 带符号二进制数：原码、反码、补码完整定义与对比</h3>
+        <p>约定带符号二进制数<b>最高位为符号位：<code>0</code> 表示正，<code>1</code> 表示负</b>；其余 $n$ 位为数值位（总字长 $N = n + 1$ 位）。</p>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 原码、反码、补码转换规则（设总字长 $N$ 位，含 1 位符号位 + $n$ 位数值位）</div>
+          <div class="table-wrap" style="margin:6px 0 4px;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:14%;">码制</th>
+                  <th style="width:24%;">正数（符号位 <code>0</code>）</th>
+                  <th style="width:36%;">负数（符号位 <code>1</code>）</th>
+                  <th style="width:26%;">$N$ 位总字长表示范围</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>原码</b></td>
+                  <td><code>0</code> + 真值绝对值</td>
+                  <td><code>1</code> + 真值绝对值</td>
+                  <td>$-(2^{N-1}-1) \sim +(2^{N-1}-1)$<br><span style="font-size:0.82rem;color:#64748b;">有 $+0$ 和 $-0$ 两种零</span></td>
+                </tr>
+                <tr>
+                  <td><b>反码</b></td>
+                  <td>与原码<b>完全相同</b></td>
+                  <td><b>符号位保持 <code>1</code> 不变</b>，<br>数值位<b>按位取反</b>（0变1、1变0）</td>
+                  <td>$-(2^{N-1}-1) \sim +(2^{N-1}-1)$<br><span style="font-size:0.82rem;color:#64748b;">有 $+0$（全0）和 $-0$（全1）</span></td>
+                </tr>
+                <tr>
+                  <td><b>补码</b></td>
+                  <td>与原码<b>完全相同</b></td>
+                  <td><b>符号位保持 <code>1</code> 不变</b>，<br>数值位取反后<b>末位 $+1$</b>（等价于 $2^n - |X|$）</td>
+                  <td><b>$-2^{N-1} \sim +(2^{N-1}-1)$</b><br><span style="font-size:0.82rem;color:#dc2626;">零唯一（全0）！负数多表示 1 个</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.9rem; margin-top:8px;"><b>必记特例（8 位补码）</b>：范围是 <b>$-128 \sim +127$</b>！其中 $(+127)_{\text{补}} = 0111\,1111$，$(0)_{\text{补}} = 0000\,0000$，$(-1)_{\text{补}} = 1111\,1111$，<b>$(-128)_{\text{补}} = 1000\,0000$</b>（它没有对应的 8 位原码和反码！）。</p>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">⚡ 考场神速口算秘诀（2 秒出补码 &amp; 补码互逆还原）</div>
+          <ul>
+            <li><b>秘诀 1（右起找第一个 1 法）</b>：求负数的补码，<b>从最右边往左扫</b>，把「第一个 <code>1</code> 及其右边所有的 <code>0</code>」原样照抄，把「第一个 <code>1</code> 左边的全部数值位」按位取反，<b>最高符号位 <code>1</code> 保持不变</b>！<br>例：$-13$ 的 8 位原码 <code>1 000110<b>1</b></code> $\to$ 右起第一位就是 <code>1</code>，左边数值位 <code>000110</code> 取反成 <code>111001</code>，秒得补码 <code>1 111001<b>1</b></code>！</li>
+            <li><b>秘诀 2（补码再求补 = 原码）</b>：已知一个负数的补码，想知道它真值是多少？<b>对补码再做一次完全相同的「符号位不变、数值位取反加 1」（或右起找第一个 1 法）</b>，立刻变回原码！即 $\bigl[[X]_{\text{补}}\bigr]_{\text{补}} = [X]_{\text{原}}$。</li>
+            <li><b>秘诀 3（位权验算法）</b>：$N$ 位补码的符号位权值为 <b>$-2^{N-1}$</b>，其余数值位权值仍为正 $2^i$！例如 8 位补码 <code>11110011</code> $= -128 + 64 + 32 + 16 + 2 + 1 = -13$，一秒验算绝不错！</li>
+          </ul>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 作业原题精讲：题 1.10(3)、1.11(3)、1.12(3)</div>
+            <p><b>1. 题 1.10(3)：写出 $(-1101)_2$ 的原码、反码、补码</b></p>
+            <ul>
+              <li>数值共 4 位，前面添 1 位负符号位 <code>1</code>（共 5 位）：</li>
+              <li>原码：$(1\,1101)_{\text{原}}$</li>
+              <li>反码（符号位不变，数值位取反）：$(1\,0010)_{\text{反}}$</li>
+              <li>补码（反码末位 $+1$）：$(1\,0011)_{\text{补}}$</li>
+            </ul>
+            <p><b>2. 题 1.11(3)：带符号位二进制数 $(111011)_2$ 的反码和补码</b></p>
+            <ul>
+              <li>⚠️ 注意审题：题目已说明「最高位为符号位」，故最高位 <code>1</code> 表示负数（原码即 <code>1 11011</code>，真值 $-27$），切勿再多添符号位！</li>
+              <li>反码（符号位 <code>1</code> 不变，后 5 位取反）：$(1\,00100)_{\text{反}}$</li>
+              <li>补码（反码 $+1$）：$(1\,00101)_{\text{补}}$</li>
+            </ul>
+            <p><b>3. 题 1.12(3)：用 8 位二进制补码表示 $-13$</b></p>
+            <ul>
+              <li>$|{-13}| = (13)_{10} = (0001101)_2$（补足 7 位数值位）</li>
+              <li>8 位原码：$1\,0001101$ $\to$ 8 位反码：$1\,1110010$</li>
+              <li>8 位补码：<b>$1\,1110011$</b>（验算：$-128+64+32+16+2+1 = -13$ ✅）</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 1.10–1.12</span>
+            <p><b>【题 1.10(3)】</b>写出 $(-1101)_2$ 的原码、反码和补码。</p>
+            <p><b>【题 1.11(3)】</b>写出带符号位二进制数（最高位为符号位）$(111011)_2$ 的反码和补码。</p>
+            <p><b>【题 1.12(3)】</b>用 8 位的二进制补码表示十进制数 $-13$。</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">
+                1.10(3) 原 <code>11101</code>，反 <code>10010</code>，补 <code>10011</code>；<br>
+                1.11(3) 反 <code>100100</code>，补 <code>100101</code>；<br>
+                1.12(3) <b><code>11110011</code></b>。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 1.4 -->
+      <section class="card" id="sec-1-4">
+        <h2>§ 1.4 补码加减运算与溢出判断 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S37–S38</span></h2>
+
+        <h3>① 补码加减运算标准四步法</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 补码加减基本定理</div>
+          $$
+          \begin{aligned}
+          [X + Y]_{\text{补}} &= [X]_{\text{补}} + [Y]_{\text{补}} \pmod{2^N} \\
+          [X - Y]_{\text{补}} &= [X]_{\text{补}} + [-Y]_{\text{补}} \pmod{2^N}
+          \end{aligned}
+          $$
+          <ol style="margin-top:8px;">
+            <li><b>定字长</b>：数值位 $n$ 必须足够容纳两数及最终和的绝对值（确保结果落在 $[-2^n, 2^n-1]$ 内，PPT S37 老师建议宁可多留 1 位数值位以防溢出）；</li>
+            <li><b>化补码</b>：把加数与被加数（减法则取 $[-Y]_{\text{补}}$）统一写成等长补码；</li>
+            <li><b>连同符号位直接相加</b>：最高符号位产生的自然进位<b>直接丢弃</b>；</li>
+            <li><b>判溢出并还原真值</b>：先确认未溢出；若和的符号位为 <code>0</code>（正），数值位就是结果；若符号位为 <code>1</code>（负），<b>必须对结果的补码再求一次补码</b>才能得到负数的原码和绝对值！（PPT S38 反复打问号提醒的头号丢分点！）</li>
+          </ol>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ PPT 经典示范（S37 四连算 &amp; S38 还原陷阱）</div>
+          <p><b>1. PPT S37（统一取 1 位符号位 + 5 位数值位，范围 $[-32, +31]$）</b>：计算 $+13+10$、$+13-10$、$-13+10$、$-13-10$。</p>
+          <p>先备好补码：$[+13]_{\text{补}}=0\,01101$，$[-13]_{\text{补}}=1\,10011$，$[+10]_{\text{补}}=0\,01010$，$[-10]_{\text{补}}=1\,10110$：</p>
+          <pre class="calc-box">(1)  +13: 0 01101        (2)  +13: 0 01101
+   + +10: 0 01010           + -10: 1 10110
+   --------------           --------------
+     +23: 0 10111             + 3: (1)0 0011  (丢弃进位1)
+
+(3)  -13: 1 10011        (4)  -13: 1 10011
+   + +10: 0 01010           + -10: 1 10110
+   --------------           --------------
+     - 3: 1 11101             -23: (1)1 01001 (丢弃进位1)
+   再求补→ 1 00011 (-3)     再求补→ 1 10111 (-23)</pre>
+          <p><b>2. PPT S38 易错示范</b>：算 $(+36) + (-38)$（7 位补码）：<code>010 0100 + 101 1010 = 111 1110</code>。<b>⚠️ 此时还没算完！</b><code>111 1110</code> 是和的补码，因符号位为 <code>1</code>，再求一次补码得原码 <code>100 0010</code>，真值才是 <b>$-2$</b>！</p>
+        </div>
+
+        <h3>② 溢出（Overflow）判断：为什么会溢出？三大必背判据！</h3>
+        <div class="callout danger">
+          <div class="callout-title">🚨 什么是溢出？先记两条铁律！</div>
+          <ul>
+            <li><b>定义</b>：当两个带符号补码相加的真实数学结果，超出了当前 $N$ 位补码能表示的范围 $[-2^{N-1},\ 2^{N-1}-1]$ 时，符号位被数值进位冲坏，产生错误符号的现象称为<b>溢出</b>。</li>
+            <li><b>铁律 1（异号绝不溢出）</b>：一正一负相加，结果的绝对值必小于两者中较大者，<b>永远不会溢出</b>！</li>
+            <li><b>铁律 2（仅同号相加可能溢出）</b>：两正数相加结果超过 $+2^{N-1}-1$ 称<b>正溢</b>；两负数相加结果低于 $-2^{N-1}$ 称<b>负溢</b>。</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:20%;">判别方法</th>
+                <th style="width:45%;">判断规则与逻辑式</th>
+                <th style="width:35%;">适用场景与记忆技巧</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>方法 1：同号异果法</b><br>（操作数符号法）</td>
+                <td>设两加数符号位为 $A_s, B_s$，和的符号位为 $S_s$：<br>• 正 + 正 $\to$ 负（$0+0\to 1$）：<b>正溢</b><br>• 负 + 负 $\to$ 正（$1+1\to 0$）：<b>负溢</b><br>逻辑式：$V = A_s B_s \overline{S_s} + \overline{A_s}\overline{B_s} S_s$</td>
+                <td><b>手算最直观！</b>一眼看两加数和结果的符号位即可秒判。</td>
+              </tr>
+              <tr>
+                <td><b>方法 2：进位异或法</b><br>（单符号位法）</td>
+                <td>记符号位向更高位的进位为 $C_s$，最高数值位向符号位的进位为 $C_p$：<br>$$V = C_s \oplus C_p$$<br>$V=1$（两进位不同）$\implies$ <b>溢出</b>；<br>$V=0$（两进位相同）$\implies$ <b>无溢出</b>。</td>
+                <td><b>CPU/ALU 硬件电路最常用！</b>只需一个异或门即可输出溢出标志 OF。</td>
+              </tr>
+              <tr>
+                <td><b>方法 3：双符号位法</b><br>（变形补码 / 模 4 补码）</td>
+                <td>用<b>两位符号位</b>：正数 <code>00</code>，负数 <code>11</code>，一起参与加法，看和的双符号位 $S_{s1} S_{s2}$：<br>• <code>00</code>：正数，无溢出<br>• <code>11</code>：负数，无溢出<br>• <code>01</code>：<b>正溢出</b>（真实符号看高位 <code>0</code>）<br>• <code>10</code>：<b>负溢出</b>（真实符号看高位 <code>1</code>）<br>判别式：$V = S_{s1} \oplus S_{s2}$</td>
+                <td><b>考试/写题最防错！</b>不仅能判溢，而且高位符号位 $S_{s1}$ 永远保留正确符号。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 溢出判别实战演示（8 位补码，范围 $[-128, +127]$）</div>
+          <p><b>例 1（正溢）</b>：计算 $(+90) + (+50)$（真实结果 $+140 > 127$，必正溢！）。</p>
+          <pre class="calc-box">单符号位：  0 1011010 (+90)     双符号位： 00 1011010
+         + 0 0110010 (+50)              + 00 0110010
+         -----------------              ------------
+           1 0001100  (错变负!)           01 0001100</pre>
+          <ul>
+            <li>方法 1：正 + 正得符号位 <code>1</code>（负）$\implies$ <b>正溢</b>；</li>
+            <li>方法 2：最高数值位向符号位有进位 $C_p=1$，符号位向外无进位 $C_s=0$ $\implies V=0\oplus 1=1$（<b>溢出</b>）；</li>
+            <li>方法 3：双符号位为 <code>01</code> $\implies$ <b>正溢</b>！</li>
+          </ul>
+          <p><b>例 2（负溢）</b>：计算 $(-80) + (-60)$（真实结果 $-140 < -128$，必负溢！）。</p>
+          <pre class="calc-box">双符号位： 11 0110000 (-80补)
+        + 11 1000100 (-60补)
+        --------------------
+       (1)10 1110100  ⇒ 丢弃最高进位得双符号位 10 (负溢!)</pre>
+          <p style="font-size:0.88rem; color:#475569;">检验方法 2：单符号位中 $C_p = 0$（最高数值位相加 $0+1=1$ 无进位），符号位 $1+1=10$ 有进位 $C_s = 1$，$V = 1 \oplus 0 = 1$（溢出）！</p>
+        </div>
+
+        <h3>③ 补码运算全部作业原题精讲（题 1.13–1.15）</h3>
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 作业原题精讲：题 1.13(3)、1.14(3)、1.15(3)</div>
+            <p><b>1. 题 1.13(3)</b>：补码加法 $00110010 + 10000011$</p>
+            <pre class="calc-box">  0011 0010  (正数 +50)
++ 1000 0011  (负数 -125)
+-----------
+  1011 0101  (异号相加无溢出，符号位为1→负数)</pre>
+            <p>求负数绝对值：对补码 <code>10110101</code> 保持符号位不变、数值位取反加 1（或右起找第一个 1）：<br>数值位 <code>0110101</code> $\xrightarrow{\text{取反}}$ <code>1001010</code> $\xrightarrow{+1}$ <code>1001011</code>。<br>故和的原码为 $(11001011)_{\text{原}}$，负数的绝对值为 <b>$(1001011)_2 = (75)_{10}$</b>（验算：$50-125=-75$ ✅）。</p>
+
+            <p><b>2. 题 1.14(3)</b>：用补码计算 $1010 - 0011$（题干为 4 位绝对值）</p>
+            <p>最大绝对值 $(1010)_2 = 10 < 16$，选 <b>1 位符号位 + 4 位数值位</b>（共 5 位补码，范围 $[-16,+15]$）：</p>
+            <ul>
+              <li>$[+1010]_{\text{补}} = 0\,1010$；$[-0011]_{\text{原}} = 1\,0011 \implies [-0011]_{\text{补}} = 1\,1101$</li>
+            </ul>
+            <pre class="calc-box">  0 1010
++ 1 1101
+--------
+(1)0 0111  ⇒ 丢弃最高位进位1，得补码 0 0111</pre>
+            <p>符号位为 <code>0</code>（正），无溢出，结果真值为 <b>$+(0111)_2 = (+7)_{10}$</b>（验算：$10-3=7$ ✅）。</p>
+
+            <p><b>3. 题 1.15(3)</b>：用二进制补码运算计算 $12 - 7$</p>
+            <p>$12 = (1100)_2$，$7 = (0111)_2$，选 5 位补码（1 位符号 + 4 位数值）：</p>
+            <ul>
+              <li>$[+12]_{\text{补}} = 0\,1100$；$[-7]_{\text{原}} = 1\,0111 \implies [-7]_{\text{补}} = 1\,1001$</li>
+            </ul>
+            <pre class="calc-box">  0 1100
++ 1 1001
+--------
+(1)0 0101  ⇒ 丢弃最高位进位1，得补码 0 0101</pre>
+            <p>符号位为 <code>0</code>（正），结果真值为 <b>$+(0101)_2 = (+5)_{10}$</b>（验算：$12-7=5$ ✅）。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 1.13–1.15</span>
+            <p><b>【题 1.13(3)】</b>计算用补码表示的二进制数代数和：$00110010 + 10000011$。如果和为负数，请求出负数的绝对值。</p>
+            <p><b>【题 1.14(3)】</b>用二进制补码运算计算 $1010 - 0011$（式中 4 位二进制数是不带符号位的绝对值）。</p>
+            <p><b>【题 1.15(3)】</b>用二进制补码运算计算 $12 - 7$。</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">
+                1.13(3) 补码和 <code>10110101</code>（负），绝对值 <b>$(1001011)_2 = 75$</b>；<br>
+                1.14(3) <b>$+(0111)_2$</b>（即 $+7$）；<br>
+                1.15(3) <b>$+(0101)_2$</b>（即 $+5$）。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 1.5 -->
+      <section class="card" id="sec-1-5">
+        <h2>§ 1.5 常用 BCD 码、格雷码与可靠性编码 <span class="sec-tag hot">🔥🔥🔥 必考 · PPT S39–S48</span></h2>
+
+        <h3>① 常用二-十进制代码（BCD 码）总对比</h3>
+        <p><b>BCD 码（Binary-Coded Decimal）</b>是用 <b>4 位二进制代码</b>来表示 <b>1 位十进制数字（$0 \sim 9$）</b>。4 位二进制共有 $16$ 种状态，只选用其中 $10$ 种，剩下的 $6$ 种称为<b>伪码（非法码）</b>。</p>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>十进制</th>
+                <th>8421 码<br><span style="font-weight:400;font-size:0.78rem;">恒权·最常用</span></th>
+                <th>2421 码<br><span style="font-weight:400;font-size:0.78rem;">恒权·自补</span></th>
+                <th>5211 码<br><span style="font-weight:400;font-size:0.78rem;">恒权·自补</span></th>
+                <th>余 3 码<br><span style="font-weight:400;font-size:0.78rem;">无权·自补</span></th>
+                <th>余 3 循环码<br><span style="font-weight:400;font-size:0.78rem;">无权·相邻变1位</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td><code>0000</code></td><td><code>0000</code></td><td><code>0000</code></td><td><code>0011</code></td><td><code>0010</code></td></tr>
+              <tr><td>1</td><td><code>0001</code></td><td><code>0001</code></td><td><code>0001</code></td><td><code>0100</code></td><td><code>0110</code></td></tr>
+              <tr><td>2</td><td><code>0010</code></td><td><code>0010</code></td><td><code>0011</code></td><td><code>0101</code></td><td><code>0111</code></td></tr>
+              <tr><td>3</td><td><code>0011</code></td><td><code>0011</code></td><td><code>0101</code></td><td><code>0110</code></td><td><code>0101</code></td></tr>
+              <tr><td>4</td><td><code>0100</code></td><td><code>0100</code></td><td><code>0111</code></td><td><code>0111</code></td><td><code>0100</code></td></tr>
+              <tr><td>5</td><td><code>0101</code></td><td><code>1011</code></td><td><code>1000</code></td><td><code>1000</code></td><td><code>1100</code></td></tr>
+              <tr><td>6</td><td><code>0110</code></td><td><code>1100</code></td><td><code>1010</code></td><td><code>1001</code></td><td><code>1101</code></td></tr>
+              <tr><td>7</td><td><code>0111</code></td><td><code>1101</code></td><td><code>1100</code></td><td><code>1010</code></td><td><code>1111</code></td></tr>
+              <tr><td>8</td><td><code>1000</code></td><td><code>1110</code></td><td><code>1110</code></td><td><code>1011</code></td><td><code>1110</code></td></tr>
+              <tr><td>9</td><td><code>1001</code></td><td><code>1111</code></td><td><code>1111</code></td><td><code>1100</code></td><td><code>1010</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 编码规则高频概念辨析（对应课本复习思考题 R1.5.1）</div>
+          <ul>
+            <li><b>恒权码（有权码）</b>：每一位的 <code>1</code> 代表的十进制数值（权）固定不变，如 <b>8421 码</b>（权 $8,4,2,1$）、<b>2421 码</b>（权 $2,4,2,1$，PPT S40 特别批注「在构建脉冲分频电路时有用」）、<b>5211 码</b>（权 $5,2,1,1$）。</li>
+            <li><b>无权码</b>：各位没有固定的位权，如 <b>余 3 码</b>（= 8421 码 + <code>0011</code>）、<b>余 3 循环码</b>、<b>格雷码</b>。</li>
+            <li><b>自补码（对 9 的自补性）</b>：和为 $9$ 的两个十进制数（0与9、1与8、2与7、3与6、4与5）的代码<b>按位互为反码</b>！
+              <br>• <b>是自补码</b>：<b>2421 码</b>（0~4 最高位全 0，5~9 最高位全 1）、<b>5211 码</b>、<b>余 3 码</b>（且两个余 3 码相加满十自动产生二进制进位！）。
+              <br>• <b>不是自补码</b>：<b>8421 码</b>（例如 0 是 <code>0000</code>，取反是 <code>1111</code> 不是 9 的 <code>1001</code>！）。
+            </li>
+          </ul>
+        </div>
+
+        <div class="callout danger">
+          <div class="callout-title">🚨 超级丢分重灾区：8421 BCD 码 vs 纯二进制数（PPT S41–S42）</div>
+          <ul>
+            <li><b>伪码陷阱</b>：8421 BCD 码每一组 4 位只能是 <code>0000 ~ 1001</code>（0~9）。像 <code>(1101)8421BCD</code> 是<b>非法代码</b>（因为 <code>1101</code>=13 &gt; 9），直接打叉！</li>
+            <li><b>4 位分组对象不同</b>：都是以小数点为中心「<b>四位一划，不足两端补零</b>」，但：
+              <ul>
+                <li><b>8421 BCD 码</b> $\to$ 每 4 位直接译成 <b>1 位十进制数</b>！例：$(11001)_{8421\text{BCD}} = (0001\ 1001)_{8421\text{BCD}} = \mathbf{(19)_{10}} = (13)_{16}$。</li>
+                <li><b>纯二进制数</b> $\to$ 每 4 位直接译成 <b>1 位十六进制数</b>！例：$(11001)_2 = (0001\ 1001)_2 = \mathbf{(19)_{16}} = (25)_{10}$。</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 真题必刷：光电工程学院 2009 年电子技术研究生试题（PPT S48）</div>
+          <p><b>题目</b>：$(10000111)_{8421\text{BCD}} = (\quad)_2 = (\quad)_8 = (\quad)_{10} = (\quad)_{16}$</p>
+          <p><b>分步破题</b>（⚠️ 千万别把 <code>10000111</code> 当成二进制去算 135！必须先转十进制！）：</p>
+          <ol>
+            <li><b>先破 BCD $\to$ 十进制</b>：四位一划 <code>1000</code> $= 8$，<code>0111</code> $= 7$ $\implies \mathbf{(87)_{10}}$；</li>
+            <li><b>再将 $(87)_{10}$ 转二进制</b>：$87 = 64 + 16 + 4 + 2 + 1 \implies \mathbf{(1010111)_2}$；</li>
+            <li><b>二进制 3 位分组 $\to$ 八进制</b>：<code>001 010 111</code> $\implies \mathbf{(127)_8}$（验算：$64+16+7=87$）；</li>
+            <li><b>二进制 4 位分组 $\to$ 十六进制</b>：<code>0101 0111</code> $\implies \mathbf{(57)_{16}}$（验算：$5\times 16+7=87$）。</li>
+          </ol>
+          <p><b>标准答案</b>：$(10000111)_{8421\text{BCD}} = \mathbf{(1010111)_2} = \mathbf{(127)_8} = \mathbf{(87)_{10}} = \mathbf{(57)_{16}}$。</p>
+        </div>
+
+        <h3>② 可靠性编码：格雷码（Gray Code）与奇偶校验码</h3>
+        <div class="callout tip">
+          <div class="callout-title">🛡️ 1. 格雷码（循环码 / 反射码）—— 消除状态切换的过渡错码（PPT S43–S45）</div>
+          <p><b>两大核心特征</b>：</p>
+          <ol>
+            <li><b>相邻性（单位距离码）</b>：任意两个相邻整数对应的格雷码（包括最大数与 0 首尾相连）<b>只有 1 位不同</b>，其余各位完全相同；</li>
+            <li><b>镜像反射性</b>：$n$ 位格雷码的前 $2^{n-1}$ 个码字首位为 <code>0</code>，后 $2^{n-1}$ 个码字首位为 <code>1</code>，低 $n-1$ 位上下<b>完全互为镜像</b>！（据此可从 1 位 <code>0,1</code> 递推写出任意 $n$ 位格雷码）。</li>
+          </ol>
+          <p><b>为什么说格雷码提高了可靠性？</b> 普通二进制数从 <code>011</code>(3) 变到 <code>100</code>(4) 时，3 位需要同时翻转；由于硬件门电路延迟或机械码盘触点存在微小偏差，切换瞬间极易出现 <code>000</code>、<code>111</code> 等虚假中间代码（过渡噪声/竞争冒险）。格雷码每次跳变<b>只翻转 1 位</b>，彻底消除了多位同时翻转引起的瞬态错码，广泛用于旋转编码器、异步 FIFO 指针与卡诺图变量排列！</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>十进制</th><th>3 位自然二进制 $B_2 B_1 B_0$</th><th>3 位格雷码 $G_2 G_1 G_0$</th><th>相邻变化说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td><code>000</code></td><td><code>000</code></td><td>镜像上半部（首位 <code>0</code>）</td></tr>
+              <tr><td>1</td><td><code>001</code></td><td><code>001</code></td><td>仅末位变</td></tr>
+              <tr><td>2</td><td><code>010</code></td><td><code>011</code></td><td>仅中间位变</td></tr>
+              <tr><td>3</td><td><code>011</code></td><td><code>010</code></td><td>仅末位变</td></tr>
+              <tr><td>4</td><td><code>100</code></td><td><code>110</code></td><td>仅首位变（与 3 镜像对称）</td></tr>
+              <tr><td>5</td><td><code>101</code></td><td><code>111</code></td><td>低 2 位 <code>11</code> 镜像自 2</td></tr>
+              <tr><td>6</td><td><code>110</code></td><td><code>101</code></td><td>低 2 位 <code>01</code> 镜像自 1</td></tr>
+              <tr><td>7</td><td><code>111</code></td><td><code>100</code></td><td>低 2 位 <code>00</code> 镜像自 0；回 <code>000</code> 仅首位变</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 自然二进制 $\leftrightarrow$ 格雷码互转公式（异或 $\oplus$ 秒杀！）</div>
+          <p>设 $n$ 位自然二进制为 $B_{n-1}\dots B_1 B_0$，对应格雷码为 $G_{n-1}\dots G_1 G_0$：</p>
+          $$
+          \begin{aligned}
+          \text{二转格雷：}\quad & G_{n-1} = B_{n-1}, \\
+                                & G_i = B_{i+1} \oplus B_i \quad (i = n-2,\dots,0) \\[6pt]
+          \text{格雷转二：}\quad & B_{n-1} = G_{n-1}, \\
+                                & B_i = B_{i+1} \oplus G_i \quad (i = n-2,\dots,0)
+          \end{aligned}
+          $$
+          <p style="font-size:0.9rem; color:#475569;"><b>口算技巧</b>：二转格雷 = 最高位照抄，其余每位等于「<b>它与左边相邻位的异或</b>」（相同为 0，不同为 1）；格雷转二 = 最高位照抄，从左往右用「<b>已算出的左边二进制位 $\oplus$ 当前格雷位</b>」！（例：$B=1011_2 \implies G_3=1,\ G_2=1\oplus 0=1,\ G_1=0\oplus 1=1,\ G_0=1\oplus 1=0 \implies G=1110$）。</p>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">🛡️ 2. 奇偶校验码（Parity Code）—— 检错可靠性编码</div>
+          <ul>
+            <li><b>编码原理</b>：在 $k$ 位有效信息位后（或前）附加 <b>1 位校验位 $P$</b>，使整个 $(k+1)$ 位码字中 <code>1</code> 的总个数恒为：
+              <ul>
+                <li><b>奇校验（Odd Parity）</b>：总 <code>1</code> 个数为<b>奇数</b>；</li>
+                <li><b>偶校验（Even Parity）</b>：总 <code>1</code> 个数为<b>偶数</b>。</li>
+              </ul>
+            </li>
+            <li><b>检错能力（必考概念）</b>：合法码字间最小汉明码距 $d_{\min} = 2$。因此奇偶校验码<b>只能检测出任意奇数个（1 位、3 位…）比特错误</b>，<b>无法检出偶数个（2 位、4 位…）错误</b>，也<b>不具备纠错能力</b>（若需纠 1 位错，需用 $d_{\min} \ge 3$ 的汉明码）。</li>
+            <li><b>示例</b>：对 7 位信息 <code>1011001</code>（含 4 个 <code>1</code>）：加<b>奇校验位</b> $P=1$ 得 <code>1011001<b>1</b></code>（共 5 个 <code>1</code>）；加<b>偶校验位</b> $P=0$ 得 <code>1011001<b>0</b></code>（共 4 个 <code>1</code>）。</li>
+          </ul>
+        </div>
+
+        <h3>③ ASCII 码速记要点（PPT S46–S47）</h3>
+        <ul>
+          <li><b>编码规模</b>：标准 ASCII 码是 <b>7 位二进制代码</b>（存储时常在高位补 0 或校验位凑成 1 字节 8 位），共 $2^7 = \mathbf{128}$ 个代码：<b>10 个数字 + 52 个英文字母大小写 + 32 个标点符号 + 34 个控制符</b>。</li>
+          <li><b>三个必背基准锚点</b>：
+            <ul>
+              <li>数字 <code>'0'</code> $= (48)_{10} = (30)_{16} = (011\,0000)_2$（后四位正好是数字的 8421 BCD 码！如 <code>'9'</code> $= (39)_{16}$）；</li>
+              <li>大写 <code>'A'</code> $= (65)_{10} = (41)_{16} = (100\,0001)_2$；</li>
+              <li>小写 <code>'a'</code> $= (97)_{10} = (61)_{16} = (110\,0001)_2$。</li>
+            </ul>
+          </li>
+          <li><b>大小写换算铁律（PPT S46 红字强调）</b>：<b>大写字母 ASCII $+ 32$（即 $+20_{16}$）$=$ 对应小写字母 ASCII</b>！例如 <code>'C'</code> $= 67$，则 <code>'c'</code> $= 67+32 = 99$。</li>
+        </ul>
+      </section>
+
+      <!-- Section Interactive Lab -->
+      <section class="card" id="sec-lab">
+        <h2>🎛️ 交互工具：进制 / 补码 / BCD / 格雷码实时验算器 <span class="sec-tag">随输随算</span></h2>
+        <div class="viz-box">
+          <div class="callout-title" style="color:#0f766e;">输入任意十进制整数，秒验原反补码、溢出状态、BCD 与格雷码</div>
+          <div class="viz-controls">
+            <label>
+              <span>十进制整数：</span>
+              <input type="number" id="labInput" value="-13" min="-255" max="255" step="1" />
+            </label>
+            <label>
+              <span>补码字长：</span>
+              <select id="labBits">
+                <option value="5">5 位（-16 ~ +15）</option>
+                <option value="6">6 位（-32 ~ +31）</option>
+                <option value="8" selected>8 位（-128 ~ +127）</option>
+              </select>
+            </label>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setLab(-13,8)">作业 -13</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setLab(87,8)">考研 87</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setLab(-128,8)">特例 -128</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setLab(140,8)">测试溢出 140</button>
+          </div>
+          <div class="lab-grid" id="labOutput"></div>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第一章小模拟（5 题 · 贴合深大期末题型与重难点）<span class="sec-tag">自测巩固</span></h2>
+        <p style="color:#475569;">先拿草稿纸独立算完，再点开每题下方绿色折叠解析核对步骤；若哪一步卡壳，可点右上角「📋 问此题」直接复制到对话窗追问！</p>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>下列关于数制与编码的说法中，<b>正确</b>的是（　）</div>
+          <ul class="options">
+            <li>A. 8 位二进制补码所能表示的有符号整数范围是 $-127 \sim +127$，且零有两种不同编码</li>
+            <li>B. 8421 码、2421 码和余 3 码均属于恒权码，且三者都具有对 9 的自补性</li>
+            <li>C. 格雷码属于无权码，其任意两个相邻码字之间只有 1 位不同，可消除多位同时翻转引起的过渡错码</li>
+            <li>D. 奇偶校验码既可以检测出任意奇数位错误，也可以自动纠正 1 位比特错误</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • <b>A 错</b>：8 位补码的表示范围是 <b>$-128 \sim +127$</b>（<code>10000000</code> 表示 $-128$），且补码中 0 的编码唯一（全 0）。<br>
+              • <b>B 错</b>：8421 码<b>没有</b>自补性；余 3 码是<b>无权码</b>（不是恒权码）。<br>
+              • <b>C 对</b>：格雷码是典型的单位距离无权可靠性编码。<br>
+              • <b>D 错</b>：奇偶校验码最小码距为 2，只能检出奇数个错误，<b>不能纠错</b>。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 · 2（仿 2009 考研真题）</span>完成下列数制与编码转换：</div>
+          <ol>
+            <li>$(0110\,1001)_{8421\text{BCD}} = (\underline{\hspace{2.2cm}})_{10} = (\underline{\hspace{2.8cm}})_2 = (\underline{\hspace{2.2cm}})_{16}$；</li>
+            <li>$(1101.011)_2 = (\underline{\hspace{2.2cm}})_{10} = (\underline{\hspace{2.2cm}})_8 = (\underline{\hspace{2.2cm}})_{16}$。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) 先把 8421 BCD 按 4 位拆成十进制：<code>0110</code> $= 6$，<code>1001</code> $= 9$，故为 <b>$(69)_{10}$</b>；<br>
+              再把 $69 = 64 + 4 + 1$ 转二进制得 <b>$(1000101)_2$</b>；<br>
+              二进制 4 位分组 <code>0100 0101</code> 得十六进制 <b>$(45)_{16}$</b>（⚠️ 绝不能把原 BCD 直接写成 $(69)_{16}$！）。<br><br>
+              (2) 按权展开：$8+4+1 + 0.25+0.125 =$ <b>$(13.375)_{10}$</b>；<br>
+              3 位分组 <code>001 101 . 011</code> 得 <b>$(15.3)_8$</b>；<br>
+              4 位分组 <code>1101 . 0110</code>（小数末尾补 0！）得 <b>$(\text{D}.6)_{16}$</b>。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 3（补码加减与溢出判断）</span>采用 <b>8 位带符号二进制补码</b>（并配合双符号位验证）分别计算：<br>(1) $(+53) - (+78)$；<br>(2) $(-45) + (-95)$。<br>要求写出补码运算过程，判断是否发生溢出；若未溢出，请写出和的原码及十进制真值。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>(1) $(+53) - (+78) = (+53) + (-78)$</b>：<br>
+              • $53 = 32+16+4+1 \implies [+53]_{\text{补}} = 0\,0110101$（双符号位 <code>00 0110101</code>）；<br>
+              • $78 = 64+8+4+2 \implies [-78]_{\text{原}} = 1\,1001110 \implies [-78]_{\text{补}} = 1\,0110010$（双符号位 <code>11 0110010</code>）。
+              <pre class="calc-box">  00 0110101  (+53)
++ 11 0110010  (-78)
+------------
+  11 1100111</pre>
+              • <b>溢出判断</b>：双符号位为 <code>11</code>（且异号相加必不溢出）$\implies$ <b>无溢出</b>，和为负数。<br>
+              • <b>还原原码</b>：对 <code>1 1100111</code> 数值位取反加 1，得原码 <b>$(1\,0011001)_{\text{原}}$</b>，真值为 <b>$-(0011001)_2 = -25$</b>（验算：$53-78=-25$ ✅）。<br><br>
+              <b>(2) $(-45) + (-95)$</b>：<br>
+              • $45 = 32+8+4+1 \implies [-45]_{\text{原}} = 1\,0101101 \implies [-45]_{\text{补}} = 1\,1010011$（双符号位 <code>11 1010011</code>）；<br>
+              • $95 = 64+16+8+4+2+1 \implies [-95]_{\text{原}} = 1\,1011111 \implies [-95]_{\text{补}} = 1\,0100001$（双符号位 <code>11 0100001</code>）。
+              <pre class="calc-box">  11 1010011  (-45)
++ 11 0100001  (-95)
+------------
+(1)10 1110100  ⇒ 丢弃最高进位得 10 1110100</pre>
+              • <b>溢出判断</b>：双符号位为 <b><code>10</code></b>（单符号位法 $C_s=1,\ C_p=0,\ V=C_s\oplus C_p=1$；且负+负结果符号位变 0），故发生<b>负溢出</b>（真实值 $-140 < -128$，超出 8 位补码表示范围！）。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">应用 · 4（格雷码与奇偶校验）</span><br>(1) 将自然二进制数 $(10110)_2$ 转换为等位宽的格雷码；<br>(2) 将 5 位格雷码 $(11010)_G$ 还原为自然二进制数；<br>(3) 为 7 位有效信息 <code>1011010</code> 分别添加 1 位偶校验位和 1 位奇校验位（附在最低位右侧）。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>(1) 二进制 $B = 10110 \to$ 格雷码</b>（最高位不变，其余 $G_i = B_{i+1}\oplus B_i$）：
+              $$
+              \begin{aligned}
+              G_4 &= B_4 = 1, \quad G_3 = 1\oplus 0 = 1, \\
+              G_2 &= 0\oplus 1 = 1, \quad G_1 = 1\oplus 1 = 0, \\
+              G_0 &= 1\oplus 0 = 1
+              \end{aligned}
+              $$
+              故格雷码为 <b>$(11101)_G$</b>。<br><br>
+              <b>(2) 格雷码 $G = 11010 \to$ 二进制</b>（最高位不变，从左往右 $B_i = B_{i+1}\oplus G_i$）：
+              $$
+              \begin{aligned}
+              B_4 &= G_4 = 1, \quad B_3 = 1\oplus 1 = 0, \\
+              B_2 &= 0\oplus 0 = 0, \quad B_1 = 0\oplus 1 = 1, \\
+              B_0 &= 1\oplus 0 = 1
+              \end{aligned}
+              $$
+              故自然二进制数为 <b>$(10011)_2$</b>（验算：$10011_2$ 转格雷码正好是 $11010_G$ ✅）。<br><br>
+              <b>(3) 奇偶校验位</b>：信息 <code>1011010</code> 中原有 <b>4 个 <code>1</code></b>（偶数）：<br>
+              • <b>偶校验</b>：保持总 <code>1</code> 为偶数，校验位 $P_{\text{偶}} = 0$，完整码字 <b><code>10110100</code></b>；<br>
+              • <b>奇校验</b>：凑成总 <code>1</code> 为奇数，校验位 $P_{\text{奇}} = 1$，完整码字 <b><code>10110101</code></b>。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">综合 · 5（编码位数与小数进制转换）</span><br>(1) 某实验室需要对 $1000$ 台仪器进行唯一顺序编码，采用二进制、八进制、十六进制代码时，最少各需用几位？<br>(2) 将十进制数 $(53.625)_{10}$ 精确转换为二、八、十六进制；<br>(3) 将十进制纯小数 $(0.35)_{10}$ 转换为二进制数（保留小数点后 5 位有效数字）。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>(1) 最少编码位数</b>（$N^n \ge 1000$）：<br>
+              • 二进制：$2^9=512 < 1000 \le 1024=2^{10} \implies$ <b>10 位</b>；<br>
+              • 八进制：$8^3=512 < 1000 \le 4096=8^4 \implies$ <b>4 位</b>；<br>
+              • 十六进制：$16^2=256 < 1000 \le 4096=16^3 \implies$ <b>3 位</b>。<br><br>
+              <b>(2) $(53.625)_{10}$ 精确转换</b>：<br>
+              • 整数 $53 = 32 + 16 + 4 + 1 = (110101)_2$；<br>
+              • 小数 $0.625 = 0.5 + 0.125 = (0.101)_2$（验证：$0.625\times 2=1.25\to 1$，$0.25\times 2=0.5\to 0$，$0.5\times 2=1.0\to 1$）；<br>
+              • 故 $(53.625)_{10} = \mathbf{(110101.101)_2}$；<br>
+              • 3 位分组 <code>110 101 . 101</code> $= \mathbf{(65.5)_8}$；<br>
+              • 4 位分组 <code>0011 0101 . 1010</code>（末尾补 0！）$= \mathbf{(35.\text{A})_{16}}$。<br><br>
+              <b>(3) $(0.35)_{10}$ 转二进制（保留 5 位）</b>：
+              <pre class="calc-box">0.35 × 2 = 0.70 → 0
+0.70 × 2 = 1.40 → 1
+0.40 × 2 = 0.80 → 0
+0.80 × 2 = 1.60 → 1
+0.60 × 2 = 1.20 → 1
+0.20 × 2 = 0.40 → 0 (第6位为0，不进位)</pre>
+              顺排取前 5 位得：$(0.35)_{10} \approx \mathbf{(0.01011)_2}$。
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./index.html">← 返回讲义总站</a>
+        <div class="nav-group">
+          <span class="nav-pill muted">当前为第一章</span>
+          <a class="nav-pill" href="./数电_第02章.html">下一章：第 2 章 逻辑代数基础 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">数电第一章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="margin-top:10px;">
+      <a class="nav-pill" href="./数电_第02章.html" style="width:100%; justify-content:center;">下一章：第 2 章 逻辑代数基础 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《数字电子技术基础》第一章';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️📢⚠️🚨🕰️⚡🛡️]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      // 1. Section H2
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = `我在看${CHAPTER_PREFIX}的【${secTitle}】，帮我用大白话串一下这节最核心的逻辑和必背考点。`;
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      // 2. Callout titles & Example headers
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        if (el.closest('#sec-lab')) return;
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。`
+          : `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，不太理解这里的公式/概念，帮我用大白话讲透。`;
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      // 3. Homework cards
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = `帮我讲解${CHAPTER_PREFIX}【${bText}】的思路和标准答题要点：${shortQ}`;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      // 4. Quiz items
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn(`帮我讲讲${CHAPTER_PREFIX}小模拟第 ${idx + 1} 题的思路和易错点：${shortQ}`, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    // Interactive Radix / Complement / BCD / Gray Converter
+    const C2421 = ['0000','0001','0010','0011','0100','1011','1100','1101','1110','1111'];
+    function toBin(n, bits) {
+      return (n >>> 0).toString(2).padStart(bits, '0').slice(-bits);
+    }
+    function splitSign(binStr) {
+      return binStr[0] + ' ' + binStr.slice(1);
+    }
+    function updateLab() {
+      const raw = parseInt(document.getElementById('labInput').value, 10);
+      const bits = parseInt(document.getElementById('labBits').value, 10);
+      const out = document.getElementById('labOutput');
+      if (isNaN(raw)) {
+        out.innerHTML = '<div class="lab-cell"><div class="lab-cell-label">提示</div><div class="lab-cell-val err">请输入有效整数</div></div>';
+        return;
+      }
+      const absVal = Math.abs(raw);
+      const signStr = raw < 0 ? '-' : '';
+      const minComp = -(1 << (bits - 1));
+      const maxComp = (1 << (bits - 1)) - 1;
+      const minSignMag = -maxComp;
+
+      const binMag = absVal.toString(2);
+      const octMag = absVal.toString(8);
+      const hexMag = absVal.toString(16).toUpperCase();
+
+      let origTxt, onesTxt, twosTxt, statusCls = 'ok', statusTxt = `未溢出（${bits}位范围 ${minComp} ~ +${maxComp}）`;
+      if (raw < minComp || raw > maxComp) {
+        statusCls = 'err';
+        statusTxt = `⚠️ 溢出！超出 ${bits} 位补码范围 [${minComp}, +${maxComp}]`;
+        origTxt = '超出表示范围';
+        onesTxt = '超出表示范围';
+        twosTxt = '超出表示范围';
+      } else {
+        const mask = (1 << bits) - 1;
+        const twosRaw = raw >= 0 ? toBin(raw, bits) : toBin(((1 << bits) + raw) & mask, bits);
+        twosTxt = splitSign(twosRaw);
+        if (raw < minSignMag) {
+          origTxt = `无 ${bits} 位原码（特例最小值）`;
+          onesTxt = `无 ${bits} 位反码（特例最小值）`;
+        } else if (raw >= 0) {
+          origTxt = twosTxt;
+          onesTxt = twosTxt;
+        } else {
+          const magPad = absVal.toString(2).padStart(bits - 1, '0');
+          origTxt = '1 ' + magPad;
+          onesTxt = '1 ' + magPad.split('').map(c => c === '0' ? '1' : '0').join('');
+        }
+      }
+
+      const digits = String(absVal).split('').map(Number);
+      const bcd8421 = digits.map(d => d.toString(2).padStart(4, '0')).join(' ');
+      const bcd2421 = digits.map(d => C2421[d]).join(' ');
+      const bcdEx3  = digits.map(d => (d + 3).toString(2).padStart(4, '0')).join(' ');
+      const grayVal = absVal ^ (absVal >> 1);
+      const grayStr = grayVal.toString(2).padStart(binMag.length, '0');
+
+      const cards = [
+        { label: `范围与溢出检查（${bits} 位）`, val: statusTxt, cls: statusCls },
+        { label: '绝对值：二 / 八 / 十六进制', val: `${signStr}(${binMag})₂ / ${signStr}(${octMag})₈ / ${signStr}(${hexMag})₁₆` },
+        { label: `${bits} 位原码（符号位 数值位）`, val: origTxt },
+        { label: `${bits} 位反码（符号位 数值位）`, val: onesTxt },
+        { label: `${bits} 位补码（符号位 数值位）`, val: twosTxt, cls: statusCls === 'ok' ? 'ok' : 'err' },
+        { label: `|${raw}| 的 8421 BCD 码`, val: bcd8421 },
+        { label: `|${raw}| 的 2421 码 / 余 3 码`, val: `2421: ${bcd2421} | 余3: ${bcdEx3}` },
+        { label: `|${raw}| 的自然格雷码 (B ⊕ B>>1)`, val: `(${grayStr})G` }
+      ];
+      out.innerHTML = cards.map(c =>
+        `<div class="lab-cell"><div class="lab-cell-label">${c.label}</div><div class="lab-cell-val ${c.cls || ''}">${c.val}</div></div>`
+      ).join('');
+    }
+    function setLab(val, bits) {
+      document.getElementById('labInput').value = val;
+      document.getElementById('labBits').value = bits;
+      updateLab();
+    }
+
+    // Render KaTeX formulas (attach copy buttons BEFORE KaTeX so text stays clean!)
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      updateLab();
+      document.getElementById('labInput').addEventListener('input', updateLab);
+      document.getElementById('labBits').addEventListener('change', updateLab);
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
