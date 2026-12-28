@@ -1,0 +1,3319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>光电子技术基础 · 考场开卷 10 秒定位圣经（1.1–4.4 全册精讲）</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      max-width: 1460px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .brand {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .toc-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 6px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.85rem;
+      padding: 5px 9px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+      line-height: 1.45;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    details.toc-group {
+      margin: 4px 0;
+      border: 1px solid #f1f5f9;
+      border-radius: 9px;
+      background: #fafcff;
+    }
+    details.toc-group summary {
+      cursor: pointer;
+      padding: 6px 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.toc-group summary::-webkit-details-marker { display: none; }
+    details.toc-group summary::after {
+      content: "▸";
+      font-size: 0.78rem;
+      color: var(--muted);
+      transition: transform 0.15s;
+    }
+    details.toc-group[open] summary::after { transform: rotate(90deg); }
+    details.toc-group .toc-list {
+      padding: 0 4px 6px 8px;
+    }
+    .sidebar-tools {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .top-nav-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+    }
+    .top-nav-strip a {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      transition: all 0.15s;
+    }
+    .top-nav-strip a:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .nav-neighbors {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.85rem;
+      opacity: 0.92;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.72rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.94;
+      font-size: 0.94rem;
+    }
+
+    /* Sticky 10-Second Open-Book Search & Filter Panel */
+    .search-panel {
+      position: sticky;
+      top: 8px;
+      z-index: 600;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border: 2px solid #93c5fd;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1 1 220px;
+      padding: 9px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      color: var(--text);
+      outline: none;
+      background: #ffffff;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .search-btn {
+      border: 1px solid #bfdbfe;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .search-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .search-btn.clear-btn {
+      background: #f8fafc;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+    .search-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      min-width: 96px;
+      text-align: right;
+    }
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 9px;
+      align-items: center;
+    }
+    .chip-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-right: 2px;
+    }
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .filter-chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .hot-chip {
+      border: 1px dashed #99f6e4;
+      background: var(--accent-soft);
+      color: #0f766e;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hot-chip:hover {
+      background: #0d9488;
+      color: #ffffff;
+      border-style: solid;
+    }
+    mark.search-hit {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+    mark.search-hit.current-hit {
+      background: #f97316;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35);
+    }
+    .search-hidden {
+      display: none !important;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 138px;
+    }
+
+    .chapter-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      border: 1.5px solid #93c5fd;
+      border-left: 6px solid #1d4ed8;
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      scroll-margin-top: 138px;
+    }
+    .chapter-banner h2 {
+      margin: 0 0 6px;
+      border-bottom: none;
+      padding-bottom: 0;
+      color: #1e3a8a;
+      font-size: 1.42rem;
+    }
+    .chapter-banner p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.32rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .sec-tag.open {
+      background: #ecfdf5;
+      color: #047857;
+    }
+    h3 {
+      margin: 18px 0 10px;
+      font-size: 1.05rem;
+      color: #1e40af;
+    }
+    h4 {
+      margin: 12px 0 6px;
+      font-size: 0.96rem;
+      color: #0f766e;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 5px 0; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title, .example-header {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .example-header {
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+    }
+
+    /* Collapsible blocks for open-book index & Q&A */
+    details.fold-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      background: #fcfdff;
+    }
+    details.fold-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #1e3a8a;
+      font-size: 0.94rem;
+      user-select: none;
+    }
+    details.fold-box .fold-body {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.92rem;
+    }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework/fill-in card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .hw-card p, .hw-card li { margin: 4px 0; }
+    .hw-card ul { padding-left: 18px; margin: 4px 0; }
+
+    /* KaTeX mobile-friendly display */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      margin: 0.7em 0;
+      max-width: 100%;
+    }
+    .katex { font-size: 1.02em; }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top, .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+
+    /* Chapter index grid */
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .index-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fafcff;
+    }
+    .index-card summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #1d4ed8;
+      font-size: 0.94rem;
+    }
+    .index-card ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+    }
+    .index-card a {
+      color: #1e293b;
+      text-decoration: none;
+    }
+    .index-card a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    /* Bottom chapter/course nav */
+    .bottom-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+    }
+    .bottom-nav a {
+      text-decoration: none;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .bottom-nav a:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 14px;
+      bottom: 18px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 15px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 9px 12px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 78vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 18px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .errata-note {
+      font-size: 0.82rem;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px dashed #fcd34d;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+      .index-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 10px 10px 92px; gap: 12px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 18px 16px; }
+      .hero h1 { font-size: 1.32rem; }
+      .search-panel { padding: 10px 12px; top: 4px; }
+      section.card { padding: 16px 13px; scroll-margin-top: 155px; }
+      .chapter-banner { padding: 14px 14px; scroll-margin-top: 155px; }
+      h2 { font-size: 1.14rem; }
+      .ask-btn { font-size: 0.72rem; padding: 3px 8px; }
+      th, td { padding: 7px 8px; font-size: 0.84rem; }
+    }
+    @media (max-width: 600px) {
+      .katex-display .katex { font-size: 0.88em; }
+      .katex { font-size: 0.94em; }
+      .search-status { text-align: left; width: 100%; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .search-panel, .top-nav-strip { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+      details.fold-box, details.answer-reveal { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Collapsible Sidebar TOC -->
+    <aside class="sidebar">
+      <a class="home-link" href="./index.html">← 返回总站 ./index.html</a>
+      <div class="brand">《光电子技术基础》开卷圣经</div>
+      <div class="exam-badge">开卷考试 · 10 秒精准定位</div>
+
+      <div class="toc-title">速查入口</div>
+      <ul class="toc-list" id="toc-top">
+        <li><a href="#sec-index">🗺️ 章节折叠总索引</a></li>
+        <li><a href="#sec-fillin-master">⚡ 高频填空必背总表</a></li>
+        <li><a href="#sec-formula-master">📐 全册核心公式速查表</a></li>
+        <li><a href="#sec-qa-master">🎯 典型问答 10 秒踩分库</a></li>
+      </ul>
+
+      <div class="toc-title">全册分节精讲（可折叠）</div>
+      <div id="toc-chapters">
+        <details class="toc-group" open>
+          <summary>第一章：光辐射与发光源</summary>
+          <ul class="toc-list">
+            <li><a href="#sec-1-1">§1.1 电磁波谱与光辐射</a></li>
+            <li><a href="#sec-1-2">§1.2 辐射度学与光度学 🔥</a></li>
+            <li><a href="#sec-1-3">§1.3 热辐射基本定律 🔥</a></li>
+            <li><a href="#sec-1-4">§1.4 激光原理</a></li>
+            <li><a href="#sec-1-5">§1.5 典型激光器</a></li>
+          </ul>
+        </details>
+        <details class="toc-group">
+          <summary>第二章：光辐射的传播</summary>
+          <ul class="toc-list">
+            <li><a href="#sec-2-1">§2.1 大气中的传播</a></li>
+            <li><a href="#sec-2-2">§2.2 电光晶体中的传播 🔥</a></li>
+            <li><a href="#sec-2-3">§2.3 声光晶体中的传播 🔥</a></li>
+            <li><a href="#sec-2-4">§2.4 磁光介质中的传播 🔥</a></li>
+            <li><a href="#sec-2-5">§2.5 光纤波导中的传播 🔥</a></li>
+            <li><a href="#sec-2-6">§2.6 非线性介质中的传播</a></li>
+            <li><a href="#sec-2-7">§2.7 水中的传播与选通</a></li>
+          </ul>
+        </details>
+        <details class="toc-group">
+          <summary>第三章：调制与扫描</summary>
+          <ul class="toc-list">
+            <li><a href="#sec-3-1">§3.1 光束调制原理</a></li>
+            <li><a href="#sec-3-2">§3.2 电光调制 🔥</a></li>
+            <li><a href="#sec-3-3">§3.3 声光调制 🔥</a></li>
+            <li><a href="#sec-3-4">§3.4 磁光调制</a></li>
+            <li><a href="#sec-3-5">§3.5 直接调制（LD/LED）🔥</a></li>
+            <li><a href="#sec-3-6">§3.6 光束扫描技术</a></li>
+            <li><a href="#sec-3-7">§3.7 空间光调制（SLM）</a></li>
+          </ul>
+        </details>
+        <details class="toc-group">
+          <summary>第四章：光辐射的探测</summary>
+          <ul class="toc-list">
+            <li><a href="#sec-4-1">§4.1 探测器物理效应 🔥</a></li>
+            <li><a href="#sec-4-2">§4.2 探测器性能参数 🔥</a></li>
+            <li><a href="#sec-4-3">§4.3 常用探测器特性 🔥</a></li>
+            <li><a href="#sec-4-4">§4.4 直接探测与外差探测 🔥</a></li>
+          </ul>
+        </details>
+      </div>
+
+      <div class="toc-title">考前检验</div>
+      <ul class="toc-list">
+        <li><a href="#sec-quiz">📝 全册开卷综合模拟（10 题）</a></li>
+      </ul>
+
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="toggleAllFolds(true)">全展</button>
+        <button class="tool-btn" onclick="toggleAllFolds(false)">全收</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.76rem; color:#64748b; margin-top:10px; line-height:1.5;">
+        ⚡ <b>考场提示</b>：直接用顶部搜索框或按 <code>Ctrl+F</code>，输入关键词可 10 秒定位公式、填空词与问答踩分点。
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-strip" aria-label="页面导航">
+        <a href="./index.html">🏠 返回总站 ./index.html</a>
+        <div class="nav-neighbors">
+          <a href="./数电_核心与全章速记.html">← 上一科：数字电子技术</a>
+          <a href="./单片机_全章与作业精讲.html">下一科：单片机与接口技术 →</a>
+        </div>
+      </nav>
+
+      <!-- Hero Banner -->
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 《光电子技术基础》2026–2027 全册 19 份 PDF 课件（共 316 页）完整逐页核验</span>
+          <span>📝 考试形式：开卷（含填空题、问答题、计算与分析题）</span>
+        </div>
+        <h1>光电子技术基础 · 考场开卷 10 秒定位圣经</h1>
+        <p>面向考场开卷检索与考前冲刺双场景：顶部实时搜索高亮 + 高频填空词库 + 公式总表 + 1.1–4.4 逐节详实精讲、器件对比表、原课件例题/思考题分步详解与问答踩分点，零基础也能秒懂，开卷翻页一步到位！</p>
+      </header>
+
+      <!-- Sticky 10-Second Search & Filter Bar -->
+      <div class="search-panel" id="searchPanel">
+        <div class="search-row">
+          <input type="text" id="searchInput" class="search-input" placeholder="🔍 输入关键词 10 秒定位（如：半波电压、布喇格、NEP、外差探测、液晶光阀、朗伯体、1.24...）" autocomplete="off" />
+          <button type="button" class="search-btn" onclick="jumpHit(-1)">↑ 上一处</button>
+          <button type="button" class="search-btn" onclick="jumpHit(1)">↓ 下一处</button>
+          <button type="button" class="search-btn clear-btn" onclick="clearSearch()">清空</button>
+          <span class="search-status" id="searchStatus">全部 25 个模块</span>
+        </div>
+        <div class="chip-row" id="chapterChips">
+          <span class="chip-label">章节筛选：</span>
+          <button type="button" class="filter-chip active" data-ch="all">全部显示</button>
+          <button type="button" class="filter-chip" data-ch="cheat">速查总表</button>
+          <button type="button" class="filter-chip" data-ch="ch1">第1章 光辐射</button>
+          <button type="button" class="filter-chip" data-ch="ch2">第2章 传播</button>
+          <button type="button" class="filter-chip" data-ch="ch3">第3章 调制扫描</button>
+          <button type="button" class="filter-chip" data-ch="ch4">第4章 探测</button>
+          <button type="button" class="filter-chip" data-ch="quiz">综合模拟</button>
+        </div>
+        <div class="chip-row">
+          <span class="chip-label">热词秒查：</span>
+          <button type="button" class="hot-chip" onclick="quickSearch('普朗克')">普朗克</button>
+          <button type="button" class="hot-chip" onclick="quickSearch('朗伯')">朗伯体</button>
+          <button type="button" class="hot-chip" onclick="quickSearch('半波电压')">半波电压</button>
+          <button type="button" class="hot-chip" onclick="quickSearch('布喇格')">布喇格</button>
+          <button type="button" class="hot-chip" onclick="quickSearch('法拉第')">法拉第</button>
+          <button type="button" class="hot-chip" onclick="quickSearch('数值孔径')">数值孔径</button>
+          <button type="button" class="hot-chip" onclick="quickSearch('距离选通')">距离选通</button>
+          <button type="button" class="hot-chip" onclick="quickSearch('效率带宽积')">效率带宽积</button>
+          <button type="button" class="hot-chip" onclick="quickSearch('液晶光阀')">液晶光阀</button>
+          <button type="button" class="hot-chip" onclick="quickSearch('NEP')">NEP/D*</button>
+          <button type="button" class="hot-chip" onclick="quickSearch('APD')">PIN/APD</button>
+          <button type="button" class="hot-chip" onclick="quickSearch('外差探测')">外差探测</button>
+        </div>
+      </div>
+
+      <!-- Section 0A: Collapsible Chapter Index -->
+      <section class="card" id="sec-index" data-chapter="cheat">
+        <h2>🗺️ 章节折叠总索引 <span class="sec-tag open">19 份课件 · 316 页</span></h2>
+        <p style="font-size:0.9rem; color:#475569;">点击任意章展开/折叠小节，点击小节直达正文。开卷做题先判断考的是「光源（1）→ 传播（2）→ 调制扫描（3）→ 探测（4）」哪一环节！</p>
+        <div class="index-grid">
+          <details class="index-card" open>
+            <summary>第一章：光辐射与发光源（1.1–1.5 · 53 页）</summary>
+            <ul>
+              <li><a href="#sec-1-1">§1.1 电磁波谱和光辐射（可见光/THz/$E\lambda=1.24$）</a></li>
+              <li><a href="#sec-1-2">§1.2 辐射度学和光度学（6大量、朗伯体、cd、$V_\lambda$）</a></li>
+              <li><a href="#sec-1-3">§1.3 热辐射基本定律（三大定律、三大公式、3K 练习题）</a></li>
+              <li><a href="#sec-1-4">§1.4 激光原理（三特性、三部件、QED、自激振荡）</a></li>
+              <li><a href="#sec-1-5">§1.5 典型激光器（6大类、11种代表、NIF/神光/FEL）</a></li>
+            </ul>
+          </details>
+          <details class="index-card" open>
+            <summary>第二章：光辐射的传播（2.1–2.7 · 94 页）</summary>
+            <ul>
+              <li><a href="#sec-2-1">§2.1 大气传播（衰减、大气窗口、瑞利/米氏、湍流）</a></li>
+              <li><a href="#sec-2-2">§2.2 电光晶体（Pockels/Kerr、四步法、纵/横向半波电压）</a></li>
+              <li><a href="#sec-2-3">§2.3 声光晶体（弹光、相位光栅、拉曼-纳斯 vs 布喇格）</a></li>
+              <li><a href="#sec-2-4">§2.4 磁光介质（自然 vs 法拉第旋光、$45^\circ$ 光隔离器）</a></li>
+              <li><a href="#sec-2-5">§2.5 光纤波导（阶跃/自聚焦、$NA$、损耗、色散）</a></li>
+              <li><a href="#sec-2-6">§2.6 非线性介质（Franken 实验、倍频与混频推导）</a></li>
+              <li><a href="#sec-2-7">§2.7 水中传播（蓝绿窗口、前/后向散射、距离选通案例）</a></li>
+            </ul>
+          </details>
+          <details class="index-card" open>
+            <summary>第三章：光束的调制和扫描（3.1–3.7 · 99 页）</summary>
+            <ul>
+              <li><a href="#sec-3-1">§3.1 调制原理（内外调制、AM/FM/PM/IM 频谱、PCM）</a></li>
+              <li><a href="#sec-3-2">§3.2 电光调制（偏置、畸变、双块补偿、带宽功率、4块KD*P题）</a></li>
+              <li><a href="#sec-3-3">§3.3 声光调制（布喇格、带宽4措施、效率带宽积、$\text{PbMoO}_4$题）</a></li>
+              <li><a href="#sec-3-4">§3.4 磁光调制（YIG + $H_{dc}$ + 轴向调制磁场）</a></li>
+              <li><a href="#sec-3-5">§3.5 直接调制（LD vs LED、调制深度、SFP/EML）</a></li>
+              <li><a href="#sec-3-6">§3.6 光束扫描（机械/电光双棱镜/数字 $2^n$/声光扫频）</a></li>
+              <li><a href="#sec-3-7">§3.7 空间光调制（SLM、液晶光阀 6 层结构）</a></li>
+            </ul>
+          </details>
+          <details class="index-card" open>
+            <summary>第四章：光辐射的探测（4.1–4.4 · 70 页）</summary>
+            <ul>
+              <li><a href="#sec-4-1">§4.1 物理效应（光子 vs 光热、外/内光电、温差/热释电）</a></li>
+              <li><a href="#sec-4-2">§4.2 性能参数（四大特性、7大参数、噪声分类与统计）</a></li>
+              <li><a href="#sec-4-3">§4.3 常用探测器（光敏电阻/光电池/PD/三极管/PIN/APD/PMT）</a></li>
+              <li><a href="#sec-4-4">§4.4 直接探测与外差探测（平方律、转换增益、SNR、NEP）</a></li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <!-- Section 0B: High-Frequency Fill-in-the-Blank Master Table -->
+      <section class="card" id="sec-fillin-master" data-chapter="cheat">
+        <h2>⚡ 全册高频填空必背词条总表 <span class="sec-tag hot">考场 10 秒秒填</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:12%;">章节</th>
+                <th style="width:28%;">考点关键词</th>
+                <th style="width:60%;">填空精准答案（直接照抄得分）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>§1.1</b></td>
+                <td>可见光 &amp; 太赫兹波</td>
+                <td>光辐射以<b>电磁波</b>或<b>光子</b>形式传播；可见光波长 <b>$390\sim 770\text{ nm}$</b>，光子能量 <b>$3.2\sim 1.6\text{ eV}$</b>；实用换算 <b>$E(\text{eV})\lambda(\mu\text{m})=1.24$</b>；太赫兹波 <b>$30\sim 3000\ \mu\text{m}$</b>（<b>$40\sim 0.4\text{ meV}$</b>）。</td>
+              </tr>
+              <tr>
+                <td><b>§1.2</b></td>
+                <td>辐射度学 vs 光度学</td>
+                <td>辐射度学研究波段 <b>$0.01\sim 1000\ \mu\text{m}$</b>（基本量：<b>辐射能/辐射通量</b>）；光度学仅限<b>可见光 $390\sim 770\text{ nm}$</b>（基本量：<b>发光强度 $\text{cd}$</b>）；$555\text{ nm}$（$540\times 10^{12}\text{ Hz}$）处 <b>$1\text{ W/sr}=683\text{ cd}$</b>、<b>$1\text{ W}=683\text{ lm}$</b>；朗伯体（<b>理想漫反射体、绝对黑体</b>）满足 <b>$M_e=\pi L_e$</b>；明视觉 <b>$&gt;$ 几个 $\text{cd/m}^2$</b>，暗视觉 <b>$&lt;0.01\text{ cd/m}^2$</b>。</td>
+              </tr>
+              <tr>
+                <td><b>§1.3</b></td>
+                <td>黑体与热辐射</td>
+                <td>黑体模型为<b>带小孔的空腔</b>；三大定律：<b>基尔霍夫定律</b>、<b>斯特藩-玻尔兹曼定律</b>（$\sigma=5.670\times 10^{-8}\ \text{W/(m}^2\cdot\text{K}^4)$）、<b>维恩位移定律</b>（$\lambda_m T=2897.7\ \mu\text{m}\cdot\text{K}$）；三大公式：<b>维恩</b>（短波准）、<b>瑞利-琼斯</b>（长波准，短波<b>紫外灾难</b>）、<b>普朗克</b>（全波段准，基于<b>能量子假设 $\varepsilon=h\nu$</b>）。</td>
+              </tr>
+              <tr>
+                <td><b>§1.4–1.5</b></td>
+                <td>激光原理与激光器</td>
+                <td>激光三特性：<b>单色性好</b>（$10^{-9}\text{ nm}$ vs 氪灯 $4.7\times 10^{-3}\text{ nm}$）、<b>方向性好</b>（$10^{-5}\sim 10^{-8}\text{ sr}$）、<b>亮度高</b>；三大部件：<b>泵浦源、工作介质（核心）、谐振腔</b>；选模 $\to$ <b>电动力学</b>，放大 $\to$ <b>量子物理学</b>，统一于<b>量子电动力学</b>；两条线索：<b>工作物质增益特性</b>与<b>光腔损耗特性</b>；工作物质 6 大类：<b>气体、固体、液体、半导体、光纤、自由电子</b>。</td>
+              </tr>
+              <tr>
+                <td><b>§2.1</b></td>
+                <td>大气传输</td>
+                <td>总衰减系数 <b>$\beta=k_m+\sigma_m+k_a+\sigma_a$</b>（$1/\text{km}$）；$\text{N}_2/\text{O}_2$ 吸收在<b>远红外和微波</b>，$\text{H}_2\text{O}/\text{CO}_2$ 吸收在<b>可见光和近红外</b>；分子散射为<b>瑞利散射</b>，气溶胶散射为<b>米氏散射</b>；湍流三效应：<b>大气闪烁、光束弯曲和漂移、空间相位起伏（像点抖动）</b>。</td>
+              </tr>
+              <tr>
+                <td><b>§2.2</b></td>
+                <td>电光晶体</td>
+                <td>一次电光称<b>泡克耳斯（Pockels）效应</b>，二次称<b>克尔（Kerr）效应</b>；直观分析用<b>折射率椭球（光率体）</b>法；KDP 沿 $z$ 轴加电场主轴转 <b>$45^\circ$</b>；纵向半波电压与晶体尺寸<b>无关</b>；横向增大长宽比 <b>$L/d$</b> 可降低半波电压，但存在<b>自然双折射固有延迟 $\Delta\phi_0$</b>。</td>
+              </tr>
+              <tr>
+                <td><b>§2.3</b></td>
+                <td>声光晶体</td>
+                <td>常用晶体：<b>$\text{PbMoO}_4$、$\text{TeO}_2$、$\text{Tl}_3\text{AsS}_4$</b>；机制为<b>弹光效应</b>；超声场等效为静止<b>相位光栅</b>（周期 $\lambda_s$）；声驻波调制倍频 <b>$f\to 2f$</b>；判据 $L_0\approx n_o\lambda_s^2/(4\lambda_0)$：$L\ll L_0$ 为<b>拉曼-纳斯衍射</b>（平面光栅、对称多级），$L\gg L_0$ 为<b>布喇格衍射</b>（体光栅、仅 0 级与 $\pm 1$ 级，效率可达 $100\%$）。</td>
+              </tr>
+              <tr>
+                <td><b>§2.4</b></td>
+                <td>磁光介质</td>
+                <td>自然旋光 $\varphi=\alpha L$ 是<b>可逆</b>过程；法拉第磁致旋光 $\varphi=VHL$（$V$ 为<b>韦尔德常数</b>）是<b>非可逆</b>过程（往返总转角 $2\varphi$）；法拉第光隔离器单程转角 <b>$45^\circ$</b>（往返 <b>$90^\circ$</b>）；微观机制为左右旋<b>圆双折射</b>。</td>
+              </tr>
+              <tr>
+                <td><b>§2.5</b></td>
+                <td>光纤波导</td>
+                <td>三层结构：<b>纤芯、包层、护套</b>；传光机理：<b>全反射</b>（$n_1&gt;n_2$）；$NA$ 代表<b>集光本领</b>；平方梯度光纤具<b>自聚焦性质</b>；损耗换算 <b>$\alpha(\text{dB/km})=4.343\beta(1/\text{km})$</b>，高锟预测门槛 <b>$20\text{ dB/km}$</b>；多模主色散为<b>模色散</b>，单模中<b>波导色散</b>可调控补偿。</td>
+              </tr>
+              <tr>
+                <td><b>§2.6–2.7</b></td>
+                <td>非线性 &amp; 水中传播</td>
+                <td>1961 年 <b>Franken</b> 红宝石激光+石英晶体首次发现<b>倍频</b>；二阶非线性产生<b>直流、倍频、和频、差频</b>；水下衰减长度 $L_0=1/\varepsilon$，<b>蓝绿光</b>为<b>水下窗口</b>；前向散射利<b>照明</b>、不利<b>扫描摄影</b>；后向散射远强于前向；克服后向散射三措施：<b>滤光片+检偏器、分开发射与接收、距离选通技术</b>。</td>
+              </tr>
+              <tr>
+                <td><b>§3.1–3.3</b></td>
+                <td>调制原理、电光与声光调制</td>
+                <td>按位置分<b>内调制（直接）</b>与<b>外调制（间接）</b>；调频+调相称<b>角度调制</b>（贝塞尔函数 $J_n$ 无穷多对边频）；PCM 三步：<b>抽样、量化、编码</b>；电光线性工作点 <b>$T=50\%$</b>（加 $V_{\pi/2}$ 或 <b>$\lambda/4$ 波片</b>），线性判据 <b>$\Delta\varphi_m\le 1\text{ rad}$</b>，无偏置出<b>倍频波 $2\omega_m$</b>；集总条件 $\tau_d\ll T_m$，工程带宽取 <b>$|\gamma|=0.9$</b>；声光调制器需加<b>超声偏置 $P_{S1/2}$</b>，综合指标为<b>效率带宽积 $\eta_s\Delta f_m$</b>。</td>
+              </tr>
+              <tr>
+                <td><b>§3.4–3.7</b></td>
+                <td>磁光、直接调制、扫描与 SLM</td>
+                <td>磁光调制用 <b>YIG 棒</b>+垂直饱和磁场 $H_{dc}$+轴向调制磁场+$45^\circ$ 检偏器；LD 为<b>阈值器件</b>需直流偏置 $I_b$，LED 非阈值线性好但响应慢；EML = <b>DFB 激光器 + EAM 电吸收调制器</b>；电光数字扫描（KDP+方解石）$n$ 级得 <b>$2^n$</b> 点，二维得 <b>$2^n\times 2^n$</b> 点；声光扫描靠改变 <b>超声频率 $f_s$</b>；液晶光阀 6 层：<b>导电膜、液晶层、介质反射镜、光阻挡层、光电导层、导电膜</b>。</td>
+              </tr>
+              <tr>
+                <td><b>§4.1–4.2</b></td>
+                <td>物理效应与性能参数</td>
+                <td>两大效应：<b>光子效应</b>（有频率选择性、响应快）与<b>光热效应</b>（无选择性、响应慢、用于红外）；热释电自发极化消失温度为<b>居里温度 $T_c$</b>，属<b>交流/瞬时响应</b>器件；光子探测器等效为<b>电流源</b>，本质为<b>平方律非线性器件</b>；四大特性：<b>伏安、光电、光谱、频率</b>；三大内部噪声：<b>散粒（含产生-复合、光子）、热噪声、$1/f$ 低频噪声</b>；$NEP$ 对应 <b>$(SNR)_i=1$</b>。</td>
+              </tr>
+              <tr>
+                <td><b>§4.3–4.4</b></td>
+                <td>常用器件与探测体制</td>
+                <td>光敏电阻用<b>梳状电极</b>，弱光 $\gamma=1$ 强光 $\gamma=0.5$，匹配 $R_L=R_g$；光伏器件<b>第三象限反偏</b>为光电二极管（光导模式），<b>第四象限零偏</b>为光电池（光伏模式，Si $\le 125^\circ\text{C}$）；Si 禁带 <b>$1.12\text{ eV}$</b>；PIN 加厚 I 层减<b>结电容</b>带宽达 <b>$10\text{ GHz}$</b>；APD 反偏 <b>$100\sim 200\text{ V}$</b> 增益几百、带宽 <b>$100\text{ GHz}$</b>、噪声大；PMT 真空度 <b>$\sim 10^{-4}\text{ Pa}$</b>；直接探测又称<b>包络/强度/非相干探测</b>，外差探测是<b>全息探测</b>（可解调调幅/调频/调相），本振光提供<b>转换增益</b>并<b>清除内部噪声</b>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 0C: Master Formula Cheat Sheet -->
+      <section class="card" id="sec-formula-master" data-chapter="cheat">
+        <h2>📐 全册必考核心公式 10 秒速查圣经表 <span class="sec-tag hot">手机竖屏无裁切</span></h2>
+        <p style="font-size:0.88rem; color:#475569;">按章节顺序汇总全册所有计算与推导公式，直接对照物理量单位代值，不丢一分！</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">节次 / 名称</th>
+                <th style="width:46%;">核心公式</th>
+                <th style="width:36%;">符号意义 / 单位 / 适用条件</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>§1.1 光子能量</b></td>
+                <td>$\nu\lambda=c,\quad E=h\nu=\dfrac{hc}{\lambda}$<br>$E(\text{eV})\lambda(\mu\text{m}) = 1.24$</td>
+                <td>$c=3\times 10^8\text{ m/s}$，$h=6.626\times 10^{-34}\text{ J}\cdot\text{s}$</td>
+              </tr>
+              <tr>
+                <td><b>§1.2 亮度与朗伯体</b></td>
+                <td>$L_e = \dfrac{d^2\Phi}{dA\cos\theta\,d\Omega}$<br>$M_e = \pi L_e,\quad V_\lambda = \dfrac{K_\lambda}{K_m}$</td>
+                <td>$K_m = 683\text{ lm/W}$（$555\text{ nm}$）；朗伯体满足 $I_e(\theta)=I_{e0}\cos\theta$</td>
+              </tr>
+              <tr>
+                <td><b>§1.3 热辐射定律与普朗克公式</b></td>
+                <td>$M(T)=\sigma T^4,\quad \lambda_m T = 2897.7$<br>$M_e(\lambda,T)=\dfrac{C_1}{\lambda^5(e^{C_2/(\lambda T)}-1)}$</td>
+                <td>$\sigma=5.670\times 10^{-8}\ \text{W/(m}^2\cdot\text{K}^4)$；$\lambda_m(\mu\text{m})$；$L_e=M_e/\pi$</td>
+              </tr>
+              <tr>
+                <td><b>§2.1 大气衰减</b></td>
+                <td>$T=\dfrac{I}{I_0}=e^{-\beta L}$<br>$\beta=k_m+\sigma_m+k_a+\sigma_a$</td>
+                <td>$\beta$ 单位 $1/\text{km}$，$L$ 单位 $\text{km}$</td>
+              </tr>
+              <tr>
+                <td><b>§2.2 纵/横向电光半波电压</b></td>
+                <td>纵向：$V_{\lambda/2}=\dfrac{\lambda}{2n_o^3\gamma_{63}}$<br>单块横向：$V_\pi=\dfrac{\lambda}{n_o^3 r_{63}}\dfrac{d}{L}$<br>双块补偿横向：$V_\pi=\dfrac{\lambda}{2n_o^3\gamma_{63}}\dfrac{d}{L}$</td>
+                <td>纵向与尺寸无关；横向增大 $L/d$ 可降半波电压；双块补偿消除 $\Delta\phi_0$</td>
+              </tr>
+              <tr>
+                <td><b>§2.3 声光衍射与布喇格效率</b></td>
+                <td>$L_0\approx\dfrac{n_o\lambda_s^2}{4\lambda_0},\quad \sin\theta_B=\dfrac{\lambda}{2n\lambda_s}=\dfrac{\lambda f_s}{2nv_s}$<br>$\eta_s=\sin^2\!\left(\dfrac{\pi}{\sqrt{2}\lambda}\sqrt{\dfrac{L}{H}M_2 P_s}\right)$<br>$M_2=\dfrac{n^6 P^2}{\rho v_s^3}$</td>
+                <td>$L\ll L_0$ 拉曼-纳斯；$L\gg L_0$ 布喇格；$M_2$ 单位 $\text{s}^3/\text{kg}$</td>
+              </tr>
+              <tr>
+                <td><b>§2.4 旋光角</b></td>
+                <td>自然：$\varphi=\alpha L$<br>法拉第：$\varphi=VHL$</td>
+                <td>$V$ 为韦尔德常数；圆双折射 $\Delta\phi=\frac{2\pi}{\lambda}(n_R-n_L)L$</td>
+              </tr>
+              <tr>
+                <td><b>§2.5 光纤参数与损耗</b></td>
+                <td>$\Delta\approx\dfrac{n_1-n_2}{n_1},\quad NA=\sqrt{n_1^2-n_2^2}\approx n_1\sqrt{2\Delta}$<br>$\alpha=\dfrac{10}{L}\lg\dfrac{P_i}{P_o}=4.343\beta$</td>
+                <td>$\Delta\lt 0.01$ 弱导近似；$\alpha$ 单位 $\text{dB/km}$，$\beta$ 单位 $1/\text{km}$</td>
+              </tr>
+              <tr>
+                <td><b>§2.7 水下衰减与选通</b></td>
+                <td>$P=P_0 e^{-\varepsilon l},\quad L_0=\dfrac{1}{\varepsilon}$<br>$\Delta t = \dfrac{2L}{c}$</td>
+                <td>$L_0$ 为衰减长度（m）；$\Delta t$ 为脉冲往返时间（s）</td>
+              </tr>
+              <tr>
+                <td><b>§3.2 电光调制透过率/带宽/功率</b></td>
+                <td>$T=\sin^2\!\left(\dfrac{\Delta\varphi}{2}\right)=\sin^2\!\left(\dfrac{\pi V}{2V_\pi}\right)$<br>$\Delta f_m=\dfrac{1}{2\pi R_L C_0},\quad P=\dfrac{\Delta\varphi_m^2 V_\pi^2 C_0}{\pi}\Delta f_m$<br>$\tau_d=\dfrac{nL}{c},\quad \gamma=\dfrac{1-e^{-i\omega_m\tau_d}}{i\omega_m\tau_d}$</td>
+                <td>$T=50\%$ 处线性判据 $\Delta\varphi_m=\pi V_m/V_\pi\le 1\text{ rad}$；工程高频带宽取 $|\gamma|=0.9$</td>
+              </tr>
+              <tr>
+                <td><b>§3.3 声光带宽与效率带宽积</b></td>
+                <td>$\Delta f_m=\dfrac{2v_s}{\pi\omega_0}\cos\theta_B=\dfrac{2M_1}{\lambda L f_s M_2}\cos\theta_B\lt \dfrac{1}{2}f_s$<br>$M_1=nv_s^2 M_2,\quad \eta_s\Delta f_m=\dfrac{2\pi^2 M_1}{\lambda^3 f_s H}P_s$</td>
+                <td>高效率与宽带宽不可兼得，用 $\eta_s\Delta f_m$ 综合评价</td>
+              </tr>
+              <tr>
+                <td><b>§3.4–3.6 磁光/直接调制/扫描</b></td>
+                <td>磁光：$\theta=\theta_s\dfrac{H_0\sin\omega_H t}{H_{dc}}$<br>直接：$m_{\text{LD}}=\dfrac{I_m}{I_b-I_t},\ m_{\text{LED}}=\dfrac{I_m}{I_b}$<br>电光扫描：$\theta=\dfrac{L}{d}n_o^3 r_{63}E_z$；声光扫描：$\theta=2\theta_B=\dfrac{\lambda f_s}{nv_s}$</td>
+                <td>PCM 消光比 $=P_1/P_0$；电光数字 $n$ 级 $2^n$ 点</td>
+              </tr>
+              <tr>
+                <td><b>§4.1 光电效应与转换定律</b></td>
+                <td>$E_k=h\nu-E_\varphi,\quad \lambda_c(\mu\text{m})=\dfrac{1.24}{E(\text{eV})}$<br>$M=\dfrac{\tau_n}{t_n},\quad i=A\beta\dfrac{dT}{dt}$<br>$i(t)=DP(t)=\eta\dfrac{e}{h\nu}P(t)$</td>
+                <td>$E$ 分别取功函数 $E_\phi$、禁带 $E_g$ 或杂质电离能 $E_i$；PN 结 $i=i_D-i_\varphi$</td>
+              </tr>
+              <tr>
+                <td><b>§4.2 探测器性能参数</b></td>
+                <td>$R_i=\dfrac{i}{p},\quad \eta=\dfrac{h\nu}{e}R_i,\quad P_{th}=\dfrac{i_n}{R_i}$<br>$NEP=P_s\big|_{(SNR)_i=1},\quad D^*=\dfrac{\sqrt{A\Delta f}}{NEP}$</td>
+                <td>$D^*$ 单位 $\text{cm}\cdot\text{Hz}^{1/2}\cdot\text{W}^{-1}$；噪声用方均根 $u_n$ 与功率谱 $g(f)$ 描述</td>
+              </tr>
+              <tr>
+                <td><b>§4.3 光敏电阻与光电池</b></td>
+                <td>$i=Ku^\alpha P^\gamma,\quad V\lt(4R_g P_{\max})^{1/2}$<br>$u'_{oc}=u_{oc}+2.6\times 10^{-2}\ln\!\left(\dfrac{P'}{P}\right)$<br>$R_m=0.7\dfrac{u_{oc}}{i_\varphi}$</td>
+                <td>光敏电阻匹配 $R_L=R_g$；弱光 $\gamma=1$，强光 $\gamma=0.5$；Si $E_g=1.12\text{ eV}$</td>
+              </tr>
+              <tr>
+                <td><b>§4.4 直接探测 vs 外差探测</b></td>
+                <td>直接：$(SNR)_o=\dfrac{(SNR)_i^2}{2(SNR)_i+1},\quad NEP=2\dfrac{h\nu}{\eta}\Delta f$<br>外差：$G=\dfrac{2P_c}{P_s},\quad (SNR)_o=(SNR)_i$<br>外差：$NEP=\dfrac{h\nu}{\eta}\Delta f_{IF}$</td>
+                <td>强信号外差 SNR 比直接高 1 倍；弱信号高得多；强本振压制内部噪声</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 0D: 10-Second Essay Scoring-Point Quick Index -->
+      <section class="card" id="sec-qa-master" data-chapter="cheat">
+        <h2>🎯 全册高频问答题 10 秒踩分目录 <span class="sec-tag open">点开直接照要点写</span></h2>
+        <details class="fold-box">
+          <summary>Q1（§1.2）辐射度学与光度学有何区别与联系？$I_e, M_e, L_e$ 如何区分？</summary>
+          <div class="fold-body">
+            <b>区别</b>：① 辐射度学只与辐射体本身有关（全波谱，主研 $0.01\sim 1000\ \mu\text{m}$，基本量辐射能/通量）；光度学还与人眼视觉响应有关（仅限可见光 $390\sim 770\text{ nm}$，基本量发光强度 $\text{cd}$）。② <b>联系</b>：通过光视效能 $K_\lambda = K_m V_\lambda$（$K_m=683\text{ lm/W}$）转换。<br>
+            <b>三量区分</b>：$I_e$ 描述<b>点源</b>空间方向分布；$M_e$ 描述<b>扩展源</b>表面不同位置向半球发射功率；$L_e$ 描述<b>扩展源</b>表面不同位置向特定方向单位立体角单位投影面积发射功率（朗伯体 $M_e=\pi L_e$）。
+          </div>
+        </details>
+        <details class="fold-box">
+          <summary>Q2（§1.3）写出普朗克公式，并说明它如何推导出维恩公式、瑞利-琼斯公式、维恩位移定律与斯特藩-玻尔兹曼定律？</summary>
+          <div class="fold-body">
+            ① 普朗克公式 $M_e(\lambda,T)=\dfrac{C_1}{\lambda^5(e^{C_2/(\lambda T)}-1)}$；② 短波极限 $\lambda\to 0$，$e^{C_2/(\lambda T)}\gg 1$ 略去 $-1$ 得<b>维恩公式</b>；③ 长波极限 $\lambda\to\infty$，幂级数展开 $e^{C_2/(\lambda T)}-1\approx C_2/(\lambda T)$ 得<b>瑞利-琼斯公式</b>；④ 对 $\lambda$ 求导令 $dM_e/d\lambda=0$ 得<b>维恩位移定律</b> $\lambda_m T=2897.7\ \mu\text{m}\cdot\text{K}$；⑤ 对 $\lambda\in(0,\infty)$ 积分得<b>斯特藩-玻尔兹曼定律</b> $M(T)=\sigma T^4$。
+          </div>
+        </details>
+        <details class="fold-box">
+          <summary>Q3（§2.2 / §3.2）比较纵向与横向电光调制器优缺点？横向为何必须温度补偿，有哪两种组合补偿法？</summary>
+          <div class="fold-body">
+            ① <b>纵向</b>（$E\parallel k$）：无自然双折射固有延迟、热稳定性好，但 $V_\pi$ 与尺寸无关、高达数千伏；② <b>横向</b>（$E\perp k$）：$V_\pi\propto d/L$，增大 $L/d$ 可显著降压，但存在自然双折射延迟 $\Delta\phi_0=\frac{2\pi L}{\lambda}(n_e-n_o)$，温变 $1^\circ\text{C}$ 即可漂移约 $1.04\pi$（课件记 $1.1\pi$）导致失控；③ <b>两种补偿</b>：(a) 两块相同晶体光轴成 $90^\circ$ 正交串联；(b) 两块晶体间插 $\lambda/2$ 波片（电场反接），使 o/e 光互换、自然双折射抵消而电光效应叠加。
+          </div>
+        </details>
+        <details class="fold-box">
+          <summary>Q4（§2.3 / §3.3）为何超声场等效为“静止相位光栅”？拉曼-纳斯与布喇格衍射有何区别？如何提高声光调制带宽？</summary>
+          <div class="fold-body">
+            ① 声波引起周期性疏密形变 $\to$ 弹光效应使折射率以 $\lambda_s$ 为周期空间变化；因声速 $v_s\sim 10^3\text{ m/s}\ll c$，对光而言可视为静止相位光栅。② 判据 $L_0\approx n_o\lambda_s^2/(4\lambda_0)$：拉曼-纳斯（$L\ll L_0$，垂直入射，平面光栅，多级对称，$I_m\propto J_m^2$，效率低带宽窄）；布喇格（$L\gg L_0$，以 $\theta_B$ 斜入射，体光栅，仅 0 与 $\pm 1$ 级，效率可达 $100\%$，带宽宽）。③ <b>提带宽 4 措施</b>：聚焦减小腰斑 $\omega_0$ 缩渡越时间 $\tau=\omega_0/v_s$；选 $M_1$ 大材料；折中减小 $L$（效率带宽积）；采用高频布喇格衍射（$\Delta f_m\lt f_s/2$）。
+          </div>
+        </details>
+        <details class="fold-box">
+          <summary>Q5（§2.4）为什么自然旋光不能做光隔离器而法拉第磁致旋光可以？简述光隔离器原理。</summary>
+          <div class="fold-body">
+            ① 自然旋光<b>可逆</b>，往返偏振转角抵消归零；法拉第旋光<b>非可逆</b>，旋向只由磁场方向决定，往返叠加为 $2\varphi$。② 原理：起偏器($0^\circ$) $\to$ YIG 磁光介质（加直流磁场使单程 $\varphi=45^\circ$）$\to$ 检偏器($45^\circ$)。正向光转 $45^\circ$ 顺利通过；反向反射光经检偏器后再同向转 $45^\circ$，总转角 $90^\circ$ 与起偏器正交而被阻挡。
+          </div>
+        </details>
+        <details class="fold-box">
+          <summary>Q6（§3.2 / §3.5 / §3.7）电光强度调制为何要加 $\lambda/4$ 波片？LD 与 LED 直接调制区别？液晶光阀 6 层结构及原理？</summary>
+          <div class="fold-body">
+            ① 电光透过率 $T=\sin^2(\Delta\varphi/2)$ 非线性，加 $\lambda/4$ 波片（或直流偏压 $V_{\pi/2}$）可将静态工作点移至 $T=50\%$ 线性段，避免失真和倍频。② LD 有阈值需偏置 $I_b$、光谱窄、响应快（高速数字通信）；LED 无阈值线性好（模拟通信）、响应较慢。③ 液晶光阀 6 层：导电膜 A $\to$ 液晶层 B $\to$ 介质反射镜 C $\to$ 光阻挡层 D $\to$ 光电导层 E $\to$ 导电膜 F；非相干写入光照 E 改变二维电阻与 B 两端局部电压 $\to$ 调制左侧入射并经 C 反射的相干读出光偏振态 $\to$ 经 PBS 检偏输出相干图像。
+          </div>
+        </details>
+        <details class="fold-box">
+          <summary>Q7（§4.1–4.3）光子效应 vs 光热效应？为何已有 $NEP$ 还要引入 $D^*$？比较 PD、光电三极管、PIN、APD。</summary>
+          <div class="fold-body">
+            ① 光子效应直接改变电子状态（有频率选择性/截止波长、响应快）；光热效应转晶格热能致温升再变电学性质（原则无选择性、响应慢、用于红外）。② $NEP$ 依赖光敏面积 $A$ 与带宽 $\Delta f$，引入 $D^*=\sqrt{A\Delta f}/NEP$ 归一化至 $1\text{ cm}^2, 1\text{ Hz}$ 便于横向比较本征性能。③ 三极管增灵敏度（毫安级）但强光非线性；PIN 加厚 I 层减结电容提带宽至 $10\text{ GHz}$ 但电流小（微安级）；APD 高反偏（$100\sim 200\text{ V}$）雪崩内增益几百、带宽达 $100\text{ GHz}$，但雪崩随机噪声大。
+          </div>
+        </details>
+        <details class="fold-box">
+          <summary>Q8（§4.4）全方位比较直接探测与外差探测（解调能力、转换增益、信噪比、抗噪与前提）。</summary>
+          <div class="fold-body">
+            ① <b>解调能力</b>：直接探测只响应光功率时变包络；外差探测为全息探测，对调幅/调频/调相均可解调。② <b>转换增益</b>：直接是检波无增益；外差借助本振光将光频转中频，天然增益 $G=2P_c/P_s$（强光相差无几，弱光增益极高）。③ <b>信噪比</b>：直接 $(SNR)_o=\frac{(SNR)_i^2}{2(SNR)_i+1}$，外差 $(SNR)_o=(SNR)_i$；强光下外差仅高 1 倍，弱光下高得多（避免 $(SNR)_i^2$ 恶化）。④ <b>抗噪与前提</b>：强本振光可清除探测器内部噪声（逼近量子极限 $h\nu\Delta f_{IF}/\eta$），但前提是获得高质量本振光。
+          </div>
+        </details>
+      </section>
+
+      <!-- ==================== CHAPTER 1 ==================== -->
+      <div class="chapter-banner" id="ch1-start" data-chapter="ch1">
+        <h2>第一章：光辐射与发光源（§1.1 – §1.5）</h2>
+        <p>对应课件：1.1–1.2（18 页）、1.3（18 页）、1.4–1.5（17 页），共 53 页。核心主线：电磁波谱与光子能量 $\to$ 辐射度学与光度学（6 大量+朗伯体+人眼视觉）$\to$ 黑体热辐射（3 定律+3 公式）$\to$ 激光原理与典型激光器。</p>
+      </div>
+
+      <!-- §1.1 -->
+      <section class="card" id="sec-1-1" data-chapter="ch1">
+        <h2>§1.1 电磁波谱和光辐射 <span class="sec-tag">课件 1.1–1.2 P2–P5</span></h2>
+
+        <div class="hw-grid">
+          <div>
+            <h3>① 核心定义与电磁波谱分区</h3>
+            <ul>
+              <li><b>光辐射定义</b>（P4）：光以<b>电磁波</b>或<b>光子</b>形式传播能量，这种能量及其传播过程称为光辐射。</li>
+              <li><b>电磁波谱排序（波长由长到短 / 频率由低到高）</b>（P2–P3）：长波 $\to$ 无线电波 $\to$ 微波 $\to$ 红外 $\to$ <b>可见光</b> $\to$ 紫外 $\to$ X 射线 $\to$ 宇宙射线（$\gamma$ 射线）。波长横跨 $10^6\text{ m}\sim 10^{-14}\text{ m}$，频率横跨 $10^2\text{ Hz}\sim 10^{23}\text{ Hz}$。注意 X 射线与 $\gamma$ 射线在 $10^{-10}\sim 10^{-12}\text{ m}$ 有频段重叠（按产生机制区分）。</li>
+              <li><b>可见光波段与六色边界</b>（P2）：总范围 <b>$390\text{ nm}\sim 770\text{ nm}$</b>（光子能量 <b>$3.2\sim 1.6\text{ eV}$</b>）。
+                <br>红：$770\sim 622\text{ nm}$；橙：$622\sim 597\text{ nm}$；黄：$597\sim 577\text{ nm}$；绿：$577\sim 492\text{ nm}$；蓝：$492\sim 455\text{ nm}$；紫：$455\sim 390\text{ nm}$。
+              </li>
+              <li><b>太赫兹波（THz）</b>（P3, P5）：位于微波（电子学）与红外（光学）之间的过渡带，波长 <b>$30\sim 3000\ \mu\text{m}$</b>（$0.1\sim 10\text{ THz}$），光子能量 <b>$40\sim 0.4\text{ meV}$</b>。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">⚡ 本节填空必背</span>
+            <ul>
+              <li>光辐射两种形式：<b>电磁波</b>或<b>光子</b></li>
+              <li>可见光：<b>$390\sim 770\text{ nm}$</b>，$3.2\sim 1.6\text{ eV}$</li>
+              <li>万能换算：<b>$E(\text{eV})\lambda(\mu\text{m})=1.24$</b></li>
+              <li>太赫兹波：<b>$30\sim 3000\ \mu\text{m}$</b>，$40\sim 0.4\text{ meV}$</li>
+            </ul>
+          </aside>
+        </div>
+
+        <h3>② 关键公式（含符号物理意义与单位）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 频率-波长关系与光子能量公式（P4–P5）</div>
+          $$\begin{aligned}
+          \nu \lambda &= c \\
+          E &= h\nu = \frac{hc}{\lambda} \\
+          E(\text{eV})\,\lambda(\mu\text{m}) &= hc \approx 1.24
+          \end{aligned}$$
+          <ul>
+            <li>$\nu$：电磁波频率（$\text{Hz}$）；$\lambda$：真空波长（$\text{m}$ 或 $\mu\text{m}$）；$c \approx 3\times 10^8\text{ m/s}$：真空光速；</li>
+            <li>$E$：单光子能量（$\text{J}$ 或 $\text{eV}$，$1\text{ eV}\approx 1.602\times 10^{-19}\text{ J}$）；$h\approx 6.626\times 10^{-34}\text{ J}\cdot\text{s}$：普朗克常数；</li>
+            <li><b>推导与实用说明</b>：$E(\text{eV})=\dfrac{6.626\times 10^{-34}\times 3\times 10^8}{1.602\times 10^{-19}\times \lambda(\text{m})}\approx \dfrac{1.24}{\lambda(\mu\text{m})}$。在折射率为 $n$ 的介质中，波速变 $c/n$、波长变 $\lambda/n$，但频率 $\nu$ 不变。</li>
+          </ul>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件原题精讲：可见光与太赫兹波光子能量范围（P5）</div>
+          <p><b>题 1</b>：可见光光子的能量范围为 ？eV ～ ？eV。</p>
+          <p><b>解</b>：由课件 P2 知可见光波长 $\lambda \in [0.39\ \mu\text{m},\ 0.77\ \mu\text{m}]$，代入 $E(\text{eV}) = 1.24/\lambda(\mu\text{m})$：</p>
+          $$\begin{aligned}
+          E_{\max} &= \frac{1.24}{0.39} \approx 3.18\text{ eV} \approx 3.2\text{ eV} \\
+          E_{\min} &= \frac{1.24}{0.77} \approx 1.61\text{ eV} \approx 1.6\text{ eV}
+          \end{aligned}$$
+          <p>故可见光光子能量范围为 <b>$3.2\text{ eV}\sim 1.6\text{ eV}$</b>（紫光高、红光低）。</p>
+          <p><b>题 2</b>：求太赫兹波 $30\ \mu\text{m}\sim 3000\ \mu\text{m}$ 的光子能量范围。</p>
+          <p><b>解</b>：</p>
+          $$\begin{aligned}
+          E_1 &= \frac{1.24}{30} \approx 0.041\text{ eV} \approx 40\text{ meV} \\
+          E_2 &= \frac{1.24}{3000} \approx 0.00041\text{ eV} \approx 0.4\text{ meV}
+          \end{aligned}$$
+          <p>故太赫兹波光子能量范围为 <b>$40\text{ meV}\sim 0.4\text{ meV}$</b>。</p>
+        </div>
+      </section>
+
+      <!-- §1.2 -->
+      <section class="card" id="sec-1-2" data-chapter="ch1">
+        <h2>§1.2 辐射度学和光度学 <span class="sec-tag hot">🔥🔥 必考核心 · P6–P18</span></h2>
+
+        <h3>① 辐射度学 vs 光度学核心对比（P6, P15–P17）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">对比维度</th>
+                <th style="width:41%;">辐射度学（下标 $e$）</th>
+                <th style="width:41%;">光度学（下标 $v$）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>研究性质</b></td>
+                <td>定量描述辐射体客观辐射特性，<b>只与辐射体本身有关</b></td>
+                <td>定量描述人眼对光辐射的<b>视觉亮暗特性</b>，还与<b>人眼视觉响应特性</b>有关</td>
+              </tr>
+              <tr>
+                <td><b>适用波段</b></td>
+                <td>整个电磁波谱，主要研究 <b>$0.01\sim 1000\ \mu\text{m}$</b>（红外、可见、紫外）</td>
+                <td><b>仅适用于可见光波段（$390\sim 770\text{ nm}$）</b></td>
+              </tr>
+              <tr>
+                <td><b>基本物理量</b></td>
+                <td><b>辐射能 $Q_e$（$\text{J}$）/ 辐射通量 $\Phi_e$（$\text{W}$）</b></td>
+                <td><b>发光强度 $I_v$（坎德拉 $\text{cd}$）</b>（注意：不是光通量！）</td>
+              </tr>
+              <tr>
+                <td><b>转换桥梁</b></td>
+                <td colspan="2"><b>光视效能 $K_\lambda$</b> 与 <b>单色光视效率 $V_\lambda = K_\lambda/K_m$</b>：$\Phi_{v,\lambda}=K_\lambda\Phi_{e,\lambda}=K_m V_\lambda\Phi_{e,\lambda}$，在明视觉峰值 $555\text{ nm}$（$540\times 10^{12}\text{ Hz}$）处 $K_m=683\text{ lm/W}$，$1\text{ W/sr}=683\text{ cd}$，$1\text{ W}=683\text{ lm}$。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 六大物理量全对照与单色辐射度量（P7, P13–P15）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>辐射度学量</th>
+                <th>符号 / 单位</th>
+                <th>光度学量</th>
+                <th>符号 / 单位</th>
+                <th>单色量 $X_{e,\lambda}=dX_e/d\lambda$ 单位</th>
+                <th>物理含义要点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>辐射能</b></td>
+                <td>$Q_e$（$\text{J}$）</td>
+                <td><b>光量</b></td>
+                <td>$Q_v$（$\text{lm}\cdot\text{s}$）</td>
+                <td>$\text{J/}\mu\text{m}$</td>
+                <td>辐射发射/传输/接收的总能量</td>
+              </tr>
+              <tr>
+                <td><b>辐射通量</b></td>
+                <td>$\Phi_e$（$\text{W}$）</td>
+                <td><b>光通量</b></td>
+                <td>$\Phi_v$（$\text{lm}$）</td>
+                <td>$\text{W/}\mu\text{m}$</td>
+                <td>单位时间辐射能量（功率）$\Phi=dQ/dt$</td>
+              </tr>
+              <tr>
+                <td><b>辐射出射度</b></td>
+                <td>$M_e$（$\text{W/m}^2$）</td>
+                <td><b>光出射度</b></td>
+                <td>$M_v$（$\text{lm/m}^2$）</td>
+                <td>$\text{W/(m}^2\cdot\mu\text{m)}$</td>
+                <td>扩展源单位面积向半球发射的通量 $d\Phi/dA$</td>
+              </tr>
+              <tr>
+                <td><b>辐射强度</b></td>
+                <td>$I_e$（$\text{W/sr}$）</td>
+                <td><b>发光强度</b></td>
+                <td>$I_v$（$\text{cd}$）</td>
+                <td>$\text{W/(sr}\cdot\mu\text{m)}$</td>
+                <td>点源在单位立体角内发出的通量 $d\Phi/d\Omega$</td>
+              </tr>
+              <tr>
+                <td><b>辐射亮度</b></td>
+                <td>$L_e$（$\text{W/(sr}\cdot\text{m}^2)$）</td>
+                <td><b>光亮度</b></td>
+                <td>$L_v$（$\text{cd/m}^2$）</td>
+                <td>$\text{W/(m}^2\cdot\text{sr}\cdot\mu\text{m)}$</td>
+                <td>扩展源单位投影面积、单位立体角通量</td>
+              </tr>
+              <tr>
+                <td><b>辐射照度</b></td>
+                <td>$E_e$（$\text{W/m}^2$）</td>
+                <td><b>光照度</b></td>
+                <td>$E_v$（$\text{lx}$）</td>
+                <td>$\text{W/(m}^2\cdot\mu\text{m)}$</td>
+                <td>受照面单位面积接收的通量（$1\text{ lx}=1\text{ lm/m}^2$）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="errata-note">💡 <b>原课件勘误提示（P13 表）</b>：课件将单色辐射通量误印为 $\Phi_{e,\lambda}=dQ_e/d\lambda$，标准式应为 $\Phi_{e,\lambda}=d\Phi_e/d\lambda$；总辐射量由单色量积分还原：$X_e = \int_0^\infty X_{e,\lambda}\,d\lambda$。</div>
+
+        <h3>③ 辐射亮度、三大规律与朗伯余弦定律（P8–P12）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 辐射亮度、点源定律与朗伯体公式</div>
+          $$\begin{aligned}
+          L_e &= \frac{dI_e}{dA\cos\theta} = \frac{d^2\Phi_e}{dA\cos\theta\,d\Omega} \\
+          E_e &= \frac{I_e\cos\theta'}{r^2} \quad (\text{点源距离平方反比律}) \\
+          dI_e(\theta) &= L_e\,dA\cos\theta = dI_{e0}\cos\theta \quad (\text{朗伯余弦定律}) \\
+          M_e &= \pi L_e \iff L_e = \frac{M_e}{\pi} \quad (\text{朗伯体出射度与亮度关系})
+          \end{aligned}$$
+          <ul>
+            <li><b>辐射亮度 $L_e$ 精解</b>：$dA\cos\theta$ 是沿 $\theta$ 方向看到的<b>投影面积（表观面积）</b>；$d\Omega$ 为立体角微元（全空间 $4\pi\text{ sr}$，半球 $2\pi\text{ sr}$）。</li>
+            <li><b>$M_e=\pi L_e$ 推导主线</b>：面元 $dA$ 向半球空间积分 $M_e=\frac{d\Phi_e}{dA}=L_e\int_0^{2\pi}d\varphi\int_0^{\pi/2}\cos\theta\sin\theta\,d\theta = 2\pi L_e\cdot\frac{1}{2} = \pi L_e$。</li>
+            <li><b>三大规律速记</b>：① 点源辐射强度在各向同性均匀介质中各方向相等（$I_e=\Phi_e/4\pi$）；② 点源照度与 $I_e$ 成正比、与距离平方 $r^2$ 成反比；③ <b>朗伯体（理想漫反射体、绝对黑体）</b>的辐射亮度 $L_e$ 与方向无关，而辐射强度 $I_e(\theta)$ 呈余弦分布。</li>
+          </ul>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 必考问答题：比较 $I_e, M_e, L_e$ 的异同 &amp; 明/暗视觉（P9, P16–P17）</div>
+            <ul>
+              <li><b>$I_e$（辐射强度）</b>：描述<b>点源</b>在空间<b>不同方向</b>的辐射功率分布；</li>
+              <li><b>$M_e$（辐射出射度）</b>：描述<b>扩展源</b>表面<b>不同位置</b>向半球空间发射的辐射功率分布；</li>
+              <li><b>$L_e$（辐射亮度）</b>：描述<b>扩展源</b>表面<b>不同位置</b>沿<b>不同空间方向</b>的辐射功率分布。</li>
+              <li><b>$M_e$ 与 $L_e$ 异同</b>：同为扩展源表面功率分布；异在 $M_e$ 是单位真实面积向半球空间发射，$L_e$ 是单位投影面积向特定方向单位立体角发射。</li>
+              <li><b>坎德拉（cd）1979 年定义</b>：频率 $540\times 10^{12}\text{ Hz}$（$555\text{ nm}$ 黄绿光）单色源在给定方向辐射强度为 $1/683\text{ W/sr}$ 时的发光强度为 $1\text{ cd}$。</li>
+              <li><b>明视觉 vs 暗视觉</b>：明视觉要求光亮度 <b>$&gt;$ 几个 $\text{cd/m}^2$</b>（$V_\lambda$ 峰值 $555\text{ nm}$）；暗视觉为 <b>$&lt;0.01\text{ cd/m}^2$</b>（$V'_\lambda$ 峰值左移至约 $507\text{ nm}$）。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📊 课件 P18 光度量典型量级</span>
+            <ul>
+              <li>教室投影仪：<b>$2000\sim 2500\text{ lm}$</b>；高档 <b>$3500\text{ lm}$</b></li>
+              <li>无月夜天光：<b>$3\times 10^{-4}\text{ lx}$</b>；办公室教室：<b>$20\sim 500\text{ lx}$</b></li>
+              <li>摄像机敏感度：黑白 <b>$\ge 0.02\text{ lx}$</b>，彩色 <b>$\ge 0.2\text{ lx}$</b></li>
+              <li>海平面太阳平均亮度：<b>$1.6\times 10^9\text{ cd}\cdot\text{m}^{-2}$</b></li>
+              <li>$10\text{ mW}$ He-Ne 激光亮度：<b>$6.66\times 10^{11}\text{ cd}\cdot\text{m}^{-2}$</b>（比太阳高两个量级！）</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- §1.3 -->
+      <section class="card" id="sec-1-3" data-chapter="ch1">
+        <h2>§1.3 热辐射基本定律 <span class="sec-tag hot">🔥🔥🔥 必考大头 · 课件 1.3 P2–P18</span></h2>
+
+        <h3>① 热辐射、黑体模型与研究意义（P2–P3）</h3>
+        <ul>
+          <li><b>热辐射</b>：物体因温度而辐射能量的现象，任何 <b>$0\text{ K}$ 以上</b>物体都会发射热辐射。</li>
+          <li><b>黑体（绝对黑体）</b>：能<b>完全吸收入射电磁辐射</b>的理想物体（$\alpha_{e,\lambda}=1$）；物理模型为<b>带小孔的空腔</b>（光线射入后经内壁多次反射吸收几乎无法逸出）。</li>
+          <li><b>研究黑体的三大意义</b>（P2）：① 光谱辐射量与温度存在精确数学关系，在辐射度学中起<b>基准</b>作用；② 现实中很多光源（如<b>太阳、钨丝灯</b>）可近似看作黑体；③ 黑体是理想<b>朗伯体</b>，满足朗伯余弦定律（$L_e = M_e/\pi$）。</li>
+        </ul>
+
+        <h3>② 三个核心定律 + 三个辐射公式（P4–P16）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 黑体辐射三大定律</div>
+          <p>1. <b>基尔霍夫辐射定律（1869）</b>：同温同波长下，任意物体单色辐射出射度与吸收率之比相等，等于同温黑体单色辐射出射度：</p>
+          $$\frac{M_{e,\lambda,1}}{\alpha_{e,\lambda,1}} = \frac{M_{e,\lambda,2}}{\alpha_{e,\lambda,2}} = \cdots = M_{e,\lambda,b}(T)$$
+          <p style="font-size:0.88rem;"><b>揭示 3 点</b>：① 善吸收者善辐射（不吸收则不发射）；② 比值是与材料无关、仅取决于 $(T,\lambda)$ 的普适函数；③ 因黑体 $\alpha=1$ 最大，故同温下黑体在任何波长上热辐射本领最大。</p>
+          <p>2. <b>斯特藩-玻尔兹曼定律（1879/1884）</b>：黑体总辐射出射度与绝对温度四次方成正比：</p>
+          $$\begin{aligned}
+          M(T) &= \sigma T^4 \\
+          \sigma &= 5.670\times 10^{-8}\ \text{W/(m}^2\cdot\text{K}^4)
+          \end{aligned}$$
+          <p>3. <b>维恩位移定律（1893）</b>：温度升高时，峰值波长 $\lambda_m$ 向<b>短波方向移动</b>：</p>
+          $$\lambda_m T = 2897.7\ \mu\text{m}\cdot\text{K}$$
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">公式（年份）</th>
+                <th style="width:24%;">理论基础</th>
+                <th style="width:30%;">表达式</th>
+                <th style="width:28%;">与实验吻合情况</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>维恩公式</b><br>（1896，德）</td>
+                <td>经典热力学</td>
+                <td>$M_e=\dfrac{C_1}{\lambda^5}e^{-C_2/(\lambda T)}$</td>
+                <td><b>短波（高频）吻合</b>，长波偏低（因略去了分母的 $-1$）</td>
+              </tr>
+              <tr>
+                <td><b>瑞利-琼斯公式</b><br>（1900，英）</td>
+                <td>经典能量均分定理 + 驻波法</td>
+                <td>$M_e=\dfrac{C_1}{C_2}\dfrac{T}{\lambda^4}$</td>
+                <td><b>长波（低频）吻合</b>，短波 $\lambda\to 0$ 发散（<b>紫外灾难</b>）</td>
+              </tr>
+              <tr>
+                <td><b>普朗克公式</b><br>（1900，德）</td>
+                <td><b>能量子假设</b> $\varepsilon=h\nu=\hbar\omega$ + 统计物理</td>
+                <td>$M_e=\dfrac{C_1}{\lambda^5\!\left(e^{C_2/(\lambda T)}-1\right)}$<br>$L_e=\dfrac{M_e}{\pi}$</td>
+                <td><b>全波段与实验完美吻合</b>，奠定量子物理基础（1918 诺奖）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="errata-note">💡 <b>原课件勘误提示</b>：① 课件 P5 理论式 $\sigma=\frac{2\pi^2 k_B^4}{15 h^3 c^2}$ 分子标准应为 $\pi^5$；② P7/P9–P15 第一辐射常数写作 $c_1=2\pi hc$，标准量纲应为 $c_1=2\pi hc^2\approx 3.7418\times 10^{-16}\text{ W}\cdot\text{m}^2$（第二辐射常数 $c_2=hc/k_B\approx 1.4388\times 10^{-2}\text{ m}\cdot\text{K}$）；③ P15 普朗克常数印作 $6.385\times 10^{-34}$，标准值应为 $h=6.626\times 10^{-34}\text{ J}\cdot\text{s}$。</div>
+
+        <h3>③ 普朗克公式的统一推演主线 &amp; 曲线三大规律（P11, P13–P14）</h3>
+        <div class="callout tip">
+          <div class="callout-title">📌 普朗克公式“一式导四式”与曲线 3 条温度规律</div>
+          <ul>
+            <li><b>短波极限（$\lambda\to 0$）$\to$ 维恩公式</b>：$C_2/(\lambda T)\gg 1 \Rightarrow e^{C_2/(\lambda T)}-1 \approx e^{C_2/(\lambda T)}$；</li>
+            <li><b>长波极限（$\lambda\to\infty$）$\to$ 瑞利-琼斯公式</b>：$C_2/(\lambda T)\ll 1 \Rightarrow e^{C_2/(\lambda T)}-1 \approx C_2/(\lambda T)$；</li>
+            <li><b>微分（$dM_e/d\lambda=0$）$\to$ 维恩位移定律</b>：令 $x=C_2/(\lambda T)$ 得 $(5-x)e^x=5 \Rightarrow x\approx 4.9651 \Rightarrow \lambda_m T=C_2/4.9651\approx 2897.7\ \mu\text{m}\cdot\text{K}$；</li>
+            <li><b>积分（$\int_0^\infty M_e d\lambda$）$\to$ 斯特藩-玻尔兹曼定律</b>：换元得 $M(T)=\sigma T^4$（仅与 $T$ 有关）。</li>
+            <li><b>黑体光谱曲线 3 项与温度相关的规律（P11）</b>：① <b>高度规律</b>：温度越高，所有波长处单色出射度均增大（曲线不相交）；② <b>面积规律</b>：曲线下面积（总出射度）按 $T^4$ 剧增；③ <b>位移规律</b>：温度越高，峰值波长 $\lambda_m$ 向短波移动（如 $5500\text{ K}\to 527\text{ nm}$ 绿光，$3500\text{ K}\to 829\text{ nm}$ 近红外）。</li>
+          </ul>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件原题精讲：课堂练习 1.8（3 K 宇宙背景辐射，P17）</div>
+          <p><b>原题</b>：宇宙大爆炸遗留在宇宙空间的均匀背景热辐射相当于 $3\text{ K}$ 黑体辐射，求：(1) 此辐射的单色辐射出射度在什么波长下有极大值？(2) 地球表面接收到此辐射的功率（辐射照度）是多大？</p>
+          <p><b>解</b>：</p>
+          <p>(1) 由维恩位移定律 $\lambda_m T = 2897.7\ \mu\text{m}\cdot\text{K}$，代入 $T = 3\text{ K}$：</p>
+          $$\lambda_m = \frac{2897.7}{3} = 965.9\ \mu\text{m} \approx 0.966\text{ mm}$$
+          <p>(2) 宇宙背景辐射充满全空间且各向同性，各方向辐射亮度 $L_e = M(T)/\pi = \sigma T^4/\pi$。地表单位面积接收来自半球空间（$2\pi\text{ sr}$）的辐射照度为：</p>
+          $$\begin{aligned}
+          E_e &= \int_{2\pi} L_e\cos\theta\,d\Omega = \pi L_e = \sigma T^4 \\
+          &= 5.670\times 10^{-8} \times 3^4 \\
+          &= 5.670\times 10^{-8} \times 81 \\
+          &\approx 4.59\times 10^{-6}\ \text{W/m}^2
+          \end{aligned}$$
+          <p>答：峰值波长为 <b>$965.9\ \mu\text{m}$</b>（亚毫米/微波段）；地表接收辐射照度约为 <b>$4.59\times 10^{-6}\text{ W/m}^2$</b>。</p>
+        </div>
+      </section>
+
+      <!-- §1.4 -->
+      <section class="card" id="sec-1-4" data-chapter="ch1">
+        <h2>§1.4 激光原理 <span class="sec-tag">课件 1.4–1.5 P2–P12</span></h2>
+
+        <div class="hw-grid">
+          <div>
+            <h3>① 激光三大特性与定量指标（P2–P4）</h3>
+            <ul>
+              <li><b>1. 单色性好</b>：普通光源中单色性最好的是长度基准器<b>氪灯</b>（谱宽 $4.7\times 10^{-3}\text{ nm}$），而激光谱宽可达 <b>$10^{-9}\text{ nm}$</b>（窄 6 个量级）；采用<b>稳频</b>技术可进一步提高。</li>
+              <li><b>2. 方向性好</b>：立体发散角仅 <b>$10^{-5}\sim 10^{-8}\text{ sr}$</b>，广泛用于激光定位、导向、测距。</li>
+              <li><b>3. 亮度高</b>：将分散在 $2\pi\text{ sr}$ 的光集中到 $2\pi\times 10^{-6}\text{ sr}$，亮度即可提高 <b>100 万倍</b>；通过<b>调 Q</b> 压缩脉宽可进一步提升峰值亮度。</li>
+            </ul>
+            <h3>② 三大部件、学科统一与自激振荡（P5–P12）</h3>
+            <ul>
+              <li><b>三大基本组成</b>：① <b>泵浦源</b>（供给工作物质能量，如光抽运）；② <b>工作介质/激活介质（核心）</b>（使入射光受激辐射放大）；③ <b>谐振腔</b>（只让轴向光束来回反射、连锁放大并选模，输出稳定激光）。</li>
+              <li><b>物理基础统一</b>：单色性（<b>选频</b>）+ 方向性（<b>选方向</b>）= <b>选模（光波模式）</b> $\to$ <b>电动力学</b>；亮度高（<b>受激辐射放大</b>）$\to$ <b>量子物理学</b>；二者在电磁场量子化基础上统一于<b>量子电动力学（QED）</b>。</li>
+              <li><b>自激振荡与两条线索</b>：自激振荡是<b>输入、增益与损耗博弈的结果</b>（无论初始光多弱，只要增益克服损耗且放大器足够长，总能形成确定光强）。掌握激光基本原理的两条核心线索是：<b>工作物质的增益特性</b>与<b>光腔的损耗特性</b>（对应光与物质共振相互作用理论 + 谐振腔理论）。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">🏛️ 激光诞生关键人物（P9–P10）</span>
+            <ul>
+              <li><b>爱因斯坦</b>：提出自发辐射、受激辐射、受激吸收概念</li>
+              <li><b>汤斯、巴索夫、普洛霍洛夫</b>：研制<b>氨分子微波激射器</b>（Maser）</li>
+              <li><b>汤斯、肖洛</b>：提出用<b>法布里-柏罗标准具</b>作光学谐振腔</li>
+              <li><b>梅曼</b>：研制世界第一台激光器——<b>红宝石激光器</b>（红宝石棒 + 螺旋氙闪光灯 + 触发电极 + 聚光器 + 端面反射膜）</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- §1.5 -->
+      <section class="card" id="sec-1-5" data-chapter="ch1">
+        <h2>§1.5 典型激光器 <span class="sec-tag">课件 1.4–1.5 P13–P17</span></h2>
+
+        <h3>① 分类方式与 11 种典型激光器（P13–P14）</h3>
+        <ul>
+          <li><b>按工作物质分（6 大类）</b>：<b>气体、固体、液体、半导体、光纤、自由电子</b>激光器。</li>
+          <li><b>按输出方式分（2 大类）</b>：<b>连续输出</b>、<b>脉冲输出</b>（细分为<b>单脉冲</b>与<b>重复频率</b>）。</li>
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:20%;">工作物质大类</th>
+                <th style="width:35%;">课件列举的 11 种典型代表</th>
+                <th style="width:45%;">核心特点与典型应用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>固体激光器</b></td>
+                <td>红宝石、钕玻璃、钛宝石</td>
+                <td>储能大、脉冲能量与峰值功率极高（如聚变装置用钕玻璃）；钛宝石宽调谐/超快飞秒</td>
+              </tr>
+              <tr>
+                <td><b>气体激光器</b></td>
+                <td>$\text{CO}_2$、$\text{He-Ne}$、$\text{Ar}$ 离子、准分子</td>
+                <td>均匀性好、单色性与方向性极佳，覆盖紫外（准分子）至远红外（$\text{CO}_2$）</td>
+              </tr>
+              <tr>
+                <td><b>液体激光器</b></td>
+                <td>染料激光器</td>
+                <td>有机染料溶液，荧光光谱宽、波长可连续调谐</td>
+              </tr>
+              <tr>
+                <td><b>半导体激光器</b></td>
+                <td>半导体激光二极管（LD）</td>
+                <td>体积小、电光效率高、可直接电调制（光通信、泵浦源）</td>
+              </tr>
+              <tr>
+                <td><b>光纤激光器</b></td>
+                <td>掺杂光纤激光器</td>
+                <td>散热优、光束质量高、结构紧凑</td>
+              </tr>
+              <tr>
+                <td><b>自由电子激光器</b></td>
+                <td>自由电子激光器（FEL）</td>
+                <td>不依赖束缚态能级，靠高速电子束在波荡器中辐射，波长极宽连续可调（THz 至 X 射线）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 自由电子激光器（FEL）组成与原理（P17）</div>
+            <p><b>系统流程</b>：<b>电子枪</b> $\to$ <b>加速器</b> $\to$ <b>平面波荡器</b>（上下交替排列的 S-N-S-N 周期磁极阵列）$\to$ 磁偏转引出电子束，向前输出 <b>FEL 激光束</b> $\to$ <b>光束线站</b>。</p>
+            <p><b>机理</b>：高能电子束进入周期交替横向磁场，受洛伦兹力做横向正弦扭摆运动，带电粒子加速沿前进方向发射高亮度相干激光。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">🚀 大科学工程参数（P15–P16）</span>
+            <ul>
+              <li><b>美国 NIF</b>（1997–2009）：<b>192 束</b>，$1.8\text{ MJ}$，$500\text{ TW}$，波长 $0.35\ \mu\text{m}$，功率平衡 $8\%\text{ rms}$，打靶精度 $50\ \mu\text{m}$</li>
+              <li><b>中国神 III 原型</b>：<b>8 束</b>，单束 $1.8\text{ kJ}/3\text{ ns}/0.35\ \mu\text{m}$</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 2 ==================== -->
+      <div class="chapter-banner" id="ch2-start" data-chapter="ch2">
+        <h2>第二章：光辐射的传播（§2.1 – §2.7）</h2>
+        <p>对应课件 2.1–2.7（共 7 份 PDF，94 页）。核心主线：大气传输（衰减+湍流）$\to$ 三大物理场晶体（电光 / 声光 / 磁光）$\to$ 光纤波导 $\to$ 非线性光学 $\to$ 水下传输与距离选通。</p>
+      </div>
+
+      <!-- §2.1 -->
+      <section class="card" id="sec-2-1" data-chapter="ch2">
+        <h2>§2.1 光波在大气中的传播 <span class="sec-tag">课件 2.1 · 12 页</span></h2>
+
+        <h3>① 三大影响、衰减公式与四大机理（P2–P10）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 大气衰减规律与总衰减系数（布格-朗伯定律，P3–P9）</div>
+          $$\begin{aligned}
+          \frac{dI}{I} &= -\beta\,dl \\
+          T &= \frac{I}{I_0} = \exp(-\beta L) \\
+          \beta &= k_m + \sigma_m + k_a + \sigma_a
+          \end{aligned}$$
+          <ul>
+            <li><b>符号与单位</b>：$T$ 为大气透过率（无量纲）；$L$ 为传播距离（$\text{km}$）；$\beta$ 为总衰减系数（$1/\text{km}$）；$k_m$ 分子吸收、$\sigma_m$ 分子散射、$k_a$ 气溶胶吸收、$\sigma_a$ 气溶胶散射（均 $1/\text{km}$）。</li>
+            <li><b>吸收 vs 散射</b>：吸收把光能转为热能等其他形式能量；散射使辐射能量偏离原方向空间重新分配。</li>
+            <li><b>分子吸收与“大气窗口”</b>：分子受光场极化受迫振动产生共振吸收。<b>$\text{N}_2/\text{O}_2$</b> 主要吸收<b>远红外和微波</b>；<b>$\text{H}_2\text{O}/\text{CO}_2$</b> 主要吸收<b>可见光和近红外</b>。吸收很弱、透过率高的波段称<b>大气窗口</b>（$0.72\sim 15.0\ \mu\text{m}$ 共 I–VIII 窗口，分界波长 $0.72, 0.94, 1.13, 1.38, 1.90, 2.7, 4.3, 6.0, 15.0\ \mu\text{m}$）。</li>
+            <li><b>分子散射 vs 气溶胶散射</b>：分子尺寸远小于波长为<b>瑞利散射</b>（前后向较对称，短波强，解释蓝天与晚霞）；气溶胶（云、雾、烟、尘、雨、雪）为<b>米氏散射</b>（强前向散射）。</li>
+          </ul>
+        </div>
+
+        <details class="fold-box">
+          <summary>📊 展开速查：课件 P7 常见 10 种天气气溶胶参数原表</summary>
+          <div class="fold-body table-wrap">
+            <table>
+              <thead>
+                <tr><th>天气类型</th><th>粒子数密度 $N$</th><th>最大分布半径 $a_{\max}\ (\mu\text{m})$</th><th>气溶胶类型</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>霾 M</td><td>$100\text{ cm}^{-3}$</td><td>$3$</td><td>海上或岸边的气溶胶</td></tr>
+                <tr><td>霾 L</td><td>$100\text{ cm}^{-3}$</td><td>$2$</td><td>大陆性气溶胶</td></tr>
+                <tr><td>霾 H</td><td>$100\text{ cm}^{-3}$</td><td>$0.6$</td><td>高空或平流层的气溶胶</td></tr>
+                <tr><td>雨 M</td><td>$100\text{ m}^{-3}$</td><td>$3000$</td><td>小雨或中雨</td></tr>
+                <tr><td>雨 L</td><td>$1000\text{ m}^{-3}$</td><td>$2000$</td><td>大雨</td></tr>
+                <tr><td>冰雹 H</td><td>$10\text{ m}^{-3}$</td><td>$6000$</td><td>含有大量小颗粒的冰雹</td></tr>
+                <tr><td>积云 C.1</td><td>$100\text{ cm}^{-3}$</td><td>$15$</td><td>积云或层云、雾</td></tr>
+                <tr><td>云 C.2</td><td>$100\text{ cm}^{-3}$</td><td>$7$</td><td>有色环的云</td></tr>
+                <tr><td>云 C.3</td><td>$100\text{ cm}^{-3}$</td><td>$3.5$</td><td>贝母云</td></tr>
+                <tr><td>云 C.4</td><td>$100\text{ cm}^{-3}$</td><td>$5.5$</td><td>太阳周围双层或三层环的云</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <h3>② 大气湍流效应（P11–P12）</h3>
+        <div class="callout tip">
+          <div class="callout-title">📌 层流 vs 湍流及三大效应（问答必背）</div>
+          <p><b>层流</b>是有规则稳定流动、层间不混合；<b>大气湍流</b>是无规则漩涡流动，质点既有横向又有纵向运动，流速围绕均值随机起伏，引起空气折射率随机不均匀。三大效应：① <b>大气闪烁</b>（光强起伏）；② <b>光束的弯曲和漂移</b>；③ <b>空间相位起伏（像点抖动）</b>。</p>
+        </div>
+      </section>
+
+      <!-- §2.2 -->
+      <section class="card" id="sec-2-2" data-chapter="ch2">
+        <h2>§2.2 光波在电光晶体中的传播 <span class="sec-tag hot">🔥🔥🔥 必考大头 · 课件 2.2 · 22 页</span></h2>
+
+        <h3>① 电光效应机制、双折射与折射率椭球“四步法”（P2–P11）</h3>
+        <ul>
+          <li><b>物理机制</b>：外加电场引起晶体<b>束缚电荷重新分布</b>及<b>离子晶格微小形变</b> $\to$ 介电系数改变 $\to$ 折射率成为外电场函数：$\Delta n = n - n_0 = \gamma E + h E^2 + \cdots$。一次项 $\gamma E$ 称<b>线性电光（泡克耳斯 / Pockels）效应</b>，二次项 $h E^2$ 称<b>二次电光（克尔 / Kerr）效应</b>。</li>
+          <li><b>晶体双折射</b>：各向异性晶体中光分解为遵守折射定律的 <b>o 光（寻常光，$n_o$）</b>与一般不遵守折射定律的 <b>e 光（非常光，$n_e$）</b>；不发生双折射的特殊传播方向称<b>光轴</b>（分单轴、双轴晶体）。</li>
+        </ul>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 折射率椭球（光率体）“四步法”推导 KDP（$\bar{4}2m$）新主轴折射率（P5–P10）</div>
+          <p><b>Step 1</b>（无外场单轴晶体椭球）：$\dfrac{x^2}{n_o^2}+\dfrac{y^2}{n_o^2}+\dfrac{z^2}{n_e^2}=1$。</p>
+          <p><b>Step 2</b>（加电场变形，代入 $\bar{4}2m$ 非零系数 $\gamma_{41}, \gamma_{63}$）：</p>
+          $$\begin{aligned}
+          &\frac{x^2}{n_o^2}+\frac{y^2}{n_o^2}+\frac{z^2}{n_e^2} \\
+          &+2\gamma_{41}yzE_x + 2\gamma_{41}xzE_y + 2\gamma_{63}xyE_z = 1
+          \end{aligned}$$
+          <p><b>Step 3</b>（设 $E=E_z, E_x=E_y=0$，绕 $z$ 轴旋转 $\alpha=45^\circ$ 消去 $xy$ 交叉项）：</p>
+          $$\begin{aligned}
+          \frac{1}{n_{x'}^2} &= \frac{1}{n_o^2} + \gamma_{63} E_z \\
+          \frac{1}{n_{y'}^2} &= \frac{1}{n_o^2} - \gamma_{63} E_z,\qquad \frac{1}{n_{z'}^2} = \frac{1}{n_e^2}
+          \end{aligned}$$
+          <p><b>Step 4</b>（利用 $\gamma_{63}E_z\ll 1/n_o^2$ 及 $d(1/n^2)=-2dn/n^3$ 小量近似）：</p>
+          $$\begin{aligned}
+          n_{x'} &= n_o - \frac{1}{2}n_o^3\gamma_{63}E_z \\
+          n_{y'} &= n_o + \frac{1}{2}n_o^3\gamma_{63}E_z,\qquad n_{z'} = n_e
+          \end{aligned}$$
+          <p style="font-size:0.88rem;"><b>结论</b>：KDP 由单轴变为双轴晶体，感应主轴相对原 $x,y$ 轴旋转 <b>$45^\circ$</b>。</p>
+        </div>
+
+        <h3>② 纵向 vs 横向电光效应与半波电压（P12–P22）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 纵向与横向电光相位延迟及半波电压公式</div>
+          <p><b>1. 纵向电光效应</b>（光与电场均沿 $z$ 轴，$E_z=V/L$）：</p>
+          $$\begin{aligned}
+          \Delta\varphi &= \frac{2\pi}{\lambda}L(n_{y'}-n_{x'}) = \frac{2\pi}{\lambda}n_o^3\gamma_{63}V \\
+          V_{\lambda/2} &= \frac{\lambda}{2n_o^3\gamma_{63}} \quad (\text{令 }\Delta\varphi=\pi\text{，与尺寸无关})
+          \end{aligned}$$
+          <p><b>2. 横向电光效应</b>（光沿 $y'$ 长 $L$，电场沿 $z$ 间距 $d$，$E_z=V/d$，分量沿 $z$ 与 $-x'$）：</p>
+          $$\begin{aligned}
+          \Delta\phi &= \underbrace{\frac{2\pi L}{\lambda}(n_e - n_o)}_{\Delta\phi_0\text{ 固有自然双折射}} \\
+          &\quad + \frac{\pi}{\lambda}n_o^3 r_{63}\left(\frac{L}{d}\right)V \\
+          V_\pi &= \frac{\lambda}{n_o^3 r_{63}}\left(\frac{d}{L}\right) \quad (\text{增大 }L/d\text{ 可降压})
+          \end{aligned}$$
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>外加电压</th>
+                <th>相位差 $\Delta\phi$</th>
+                <th>偏振方程简化结果（入射角 $\theta$）</th>
+                <th>出射偏振态与等效波片</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>$0$ 或 $V_\lambda$</td>
+                <td>$2n\pi$</td>
+                <td>$E_{y'}=E_{x'}\tan\theta$</td>
+                <td>线偏振（方向不变）$\to$ <b>全波片</b></td>
+              </tr>
+              <tr>
+                <td>$V_{\lambda/4}$</td>
+                <td>$(2n+1)\frac{\pi}{2}$</td>
+                <td>$\dfrac{E_{x'}^2}{A_1^2}+\dfrac{E_{y'}^2}{A_2^2}=1$</td>
+                <td>正椭圆偏振；$\theta=45^\circ$ 时为<b>圆偏振光</b> $\to$ <b>1/4 波片</b></td>
+              </tr>
+              <tr>
+                <td>$V_{\lambda/2}$</td>
+                <td>$(2n+1)\pi$</td>
+                <td>$E_{y'}=E_{x'}\tan(-\theta)$</td>
+                <td>线偏振，转角 $2\theta$（$\theta=45^\circ$ 时转 <b>$90^\circ$</b>）$\to$ <b>半波片</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="fold-box">
+          <summary>📊 展开速查：课件 P14 表 1.2-1 12 种 KDP 型晶体半波电压与 $\gamma_{63}$ 参数（$\lambda=0.550\ \mu\text{m}$）</summary>
+          <div class="fold-body table-wrap">
+            <table>
+              <thead>
+                <tr><th>晶体</th><th>化学式</th><th>$n_o$</th><th>$V_{\lambda/2}$ (kV)</th><th>$\gamma_{63}^T\times 10^{-10}$ (cm/V)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>ADP</td><td>$\text{NH}_4\text{H}_2\text{PO}_4$</td><td>$1.526$</td><td>$9.20$</td><td>$8.4$</td></tr>
+                <tr><td>D-ADP</td><td>$\text{NH}_4\text{D}_2\text{PO}_4$</td><td>$1.521$</td><td>$6.55$</td><td>$11.9$</td></tr>
+                <tr><td><b>KDP</b></td><td>$\text{KH}_2\text{PO}_4$</td><td>$1.512$</td><td><b>$7.45$</b></td><td>$10.6$</td></tr>
+                <tr><td><b>D-KDP</b></td><td>$\text{KD}_2\text{PO}_4$</td><td>$1.508$</td><td><b>$3.85$</b></td><td>$20.8$</td></tr>
+                <tr><td>RbDP</td><td>$\text{RbH}_2\text{PO}_4$</td><td>$1.510$</td><td>$5.15$</td><td>$15.5$</td></tr>
+                <tr><td>ADA</td><td>$\text{NH}_4\text{H}_2\text{AsO}_4$</td><td>$1.580$</td><td>$7.20$</td><td>$9.2$</td></tr>
+                <tr><td>KDA</td><td>$\text{KH}_2\text{AsO}_4$</td><td>$1.569$</td><td>$6.50$</td><td>$10.9$</td></tr>
+                <tr><td>D-KDA</td><td>$\text{KD}_2\text{AsO}_4$</td><td>$1.564$</td><td>$3.95$</td><td>$18.2$</td></tr>
+                <tr><td>RbDA</td><td>$\text{RbH}_2\text{AsO}_4$</td><td>$1.562$</td><td>$4.85$</td><td>$14.8$</td></tr>
+                <tr><td>D-RbDA</td><td>$\text{RbD}_2\text{AsO}_4$</td><td>$1.557$</td><td>$3.40$</td><td>$21.4$</td></tr>
+                <tr><td>CsDA</td><td>$\text{CsH}_2\text{AsO}_4$</td><td>$1.572$</td><td>$3.80$</td><td>$18.6$</td></tr>
+                <tr><td><b>D-CsDA</b></td><td>$\text{CsD}_2\text{AsO}_4$</td><td>$1.567$</td><td><b>$1.95$</b></td><td>$36.6$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <!-- §2.3 -->
+      <section class="card" id="sec-2-3" data-chapter="ch2">
+        <h2>§2.3 光波在声光晶体中的传播 <span class="sec-tag hot">🔥🔥🔥 必考大头 · 课件 2.3 · 25 页</span></h2>
+
+        <h3>① 弹光效应与静止“相位光栅”模型（P2–P8）</h3>
+        <ul>
+          <li><b>常用声光晶体</b>：<b>钼酸铅（$\text{PbMoO}_4$）</b>、<b>二氧化碲（$\text{TeO}_2$）</b>、<b>硫代砷酸铊（$\text{Tl}_3\text{AsS}_4$）</b>。</li>
+          <li><b>弹光效应</b>：弹性应力使介质形变、介电常数改变从而改变折射率：$\Delta B = PS$，$\Delta n = -\frac{1}{2}n_o^3 p_{ij} s_k$（$p_{ij}$ 弹光系数，$s_k$ 应变）。</li>
+          <li><b>静止相位光栅机制</b>：超声纵波引起介质周期性疏密交替 $\to$ 折射率以声波波长 $\lambda_s$ 为空间周期变化；因声速 $v_s$（$10^3\text{ m/s}$ 量级）远小于光速（$10^8\text{ m/s}$），对光波而言声场等效为一个<b>静止的光学相位光栅</b>（光栅常数 $=\lambda_s$）。</li>
+          <li><b>声行波 vs 声驻波</b>：行波 $n(x,t)=n_o+\Delta n\cos(\omega_s t-k_s x)$；驻波 $n(x,t)=n_o+2\Delta n\sin(\omega_s t)\sin(k_s x)$，每周期光栅出现并消失两次，故<b>声驻波调制倍频 $f\to 2f$</b>。</li>
+        </ul>
+
+        <h3>② 拉曼-纳斯衍射 vs 布喇格衍射大对比（P9–P20）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 判据长度、布喇格方程与 1 级衍射效率</div>
+          $$\begin{aligned}
+          L_0 &\approx \frac{n_o\lambda_s^2}{4\lambda_0} \\
+          2\lambda_s\sin\theta_B &= m\lambda \quad (\text{一级：}\sin\theta_B=\frac{\lambda}{2n\lambda_s}) \\
+          \eta_s = \frac{I_1}{I_i} &= \sin^2\!\left(\frac{\pi}{\sqrt{2}\lambda}\sqrt{\frac{L}{H}M_2 P_s}\right) \\
+          M_2 &= \frac{n^6 P^2}{\rho v_s^3} \quad (\text{声光品质因数，}\text{s}^3/\text{kg})
+          \end{aligned}$$
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">对比维度</th>
+                <th style="width:41%;">拉曼-纳斯（Raman-Nath）衍射</th>
+                <th style="width:41%;">布喇格（Bragg）衍射</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>条件判据</b></td>
+                <td>低超声频、作用区短（<b>$L\ll L_0$</b>）</td>
+                <td>高超声频、作用区长（<b>$L\gg L_0$</b>）</td>
+              </tr>
+              <tr>
+                <td><b>等效光栅与入射</b></td>
+                <td><b>平面相位光栅</b>；平行声波面入射（垂直声传播方向）</td>
+                <td><b>体光栅</b>；以<b>布喇格角 $\theta_B$</b> 斜入射</td>
+              </tr>
+              <tr>
+                <td><b>衍射级次与角度</b></td>
+                <td>对称多级（$0,\pm 1,\pm 2\dots$），$k\sin\theta+mk_s=0$</td>
+                <td>仅 <b>0 级与 1 级（或 $-1$ 级）</b>，偏转角 $2\theta_B$，频移 $\omega_d=\omega_i\pm\omega_s$</td>
+              </tr>
+              <tr>
+                <td><b>光强分布与效率</b></td>
+                <td>$I_m\propto J_m^2(\Delta\varphi)$，最高 1 级效率低（约 $33.9\%$）</td>
+                <td>$I_0=I_i\cos^2(\Delta\varphi/2)$，$I_1=I_i\sin^2(\Delta\varphi/2)$，理论可达 <b>$100\%$</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 课件 P18“3 点讨论”精解（高频问答） &amp; 附录 XRD（P21–P25）</div>
+          <ol>
+            <li><b>材料优值 $M_2$</b>：$M_2=n^6 P^2/(\rho v_s^3)$ 仅取决于介质本征性质，选 $n$ 大、$P$ 大、$v_s$ 小的晶体可显著提升衍射效率；</li>
+            <li><b>尺寸与声功率</b>：增大换能器长高比 $L/H$ 或超声功率 $P_s$ 可提高 $\eta_s$；当相位因子 $=\pi/2$ 时 $\eta_s=100\%$；低声功率时 $\sin^2 x\approx x^2$，$\eta_s\propto P_s$ 呈线性（利于强度调制）；</li>
+            <li><b>波长影响</b>：达到相同效率所需声功率 $P_s\propto \lambda^2$，波长越长（如红外）所需驱动声功率越大。</li>
+          </ol>
+          <p style="font-size:0.88rem;"><b>附录 XRD（P21–P25）</b>：晶体晶格对短波长 X 射线是理想体光栅，利用布喇格方程 $\sin\theta_B = \lambda/(2d)$ 可测定晶体晶面间距与结构。</p>
+        </div>
+      </section>
+
+      <!-- §2.4 -->
+      <section class="card" id="sec-2-4" data-chapter="ch2">
+        <h2>§2.4 光波在磁光介质中的传播 <span class="sec-tag hot">🔥🔥 必考 · 课件 2.4 · 8 页</span></h2>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">对比维度</th>
+                <th style="width:41%;">自然旋光效应（如石英）</th>
+                <th style="width:41%;">法拉第磁致旋光效应（如 YIG 棒）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>旋光角公式</b></td>
+                <td>$\varphi = \alpha L$（$\alpha=\alpha(\lambda)$ 称旋光色散）</td>
+                <td>$\varphi = V H L$（$V$ 为<b>韦尔德常数</b>，$\alpha=VH$）</td>
+              </tr>
+              <tr>
+                <td><b>旋向决定因素</b></td>
+                <td>由晶体手性决定（相对光传播方向固定）</td>
+                <td><b>仅由外加磁场方向决定</b>（与光传播方向无关）</td>
+              </tr>
+              <tr>
+                <td><b>往返总转角 / 可逆性</b></td>
+                <td>$0$（抵消），<b>可逆过程</b></td>
+                <td><b>$2\varphi$</b>（叠加），<b>非可逆过程</b></td>
+              </tr>
+              <tr>
+                <td><b>典型应用</b></td>
+                <td>旋光色散分析</td>
+                <td><b>法拉第光隔离器</b>（激光多级放大防反射、环形行波腔选模）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 旋光微观机制（圆双折射）与 $45^\circ$ 光隔离器原理（P5–P8）</div>
+          $$\begin{aligned}
+          v_+ &= \frac{c}{n_R},\qquad v_- = \frac{c}{n_L} \\
+          \Delta\phi &= \frac{2\pi}{\lambda}(n_R - n_L)L,\qquad \varphi = \frac{\Delta\phi}{2}
+          \end{aligned}$$
+          <ul>
+            <li><b>微观机理</b>：线偏振光分解为同频同相的右旋与左旋圆偏振光，以不同相速度 $c/n_R$ 与 $c/n_L$ 传播产生相位差 $\Delta\phi$，出射重新合成为偏振面旋转的线偏振光。</li>
+            <li><b>$45^\circ$ 光隔离器（单通光闸）</b>：起偏器（$0^\circ$）$\to$ 直流磁场中 YIG 棒（单程 $\varphi=45^\circ$）$\to$ 检偏器（$45^\circ$）。正向光转 $45^\circ$ 顺利通过检偏器；反向反射光经检偏器后再同向转 $45^\circ$，总转角 $2\varphi=90^\circ$，与起偏器正交被完全阻挡。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- §2.5 -->
+      <section class="card" id="sec-2-5" data-chapter="ch2">
+        <h2>§2.5 光波在光纤波导中的传播 <span class="sec-tag hot">🔥🔥 必考 · 课件 2.5 · 11 页</span></h2>
+
+        <h3>① 结构、折射率分布、数值孔径与损耗（P2–P10）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 光纤核心公式组</div>
+          $$\begin{aligned}
+          \Delta &= \frac{1}{2}\left[1-\left(\frac{n_2}{n_1}\right)^2\right] \approx \frac{n_1-n_2}{n_1} \quad (\Delta\lt 0.01) \\
+          n(r) &= n_1\left[1-2\Delta\left(\frac{r}{a}\right)^\alpha\right]^{1/2} \quad (0\lt r\le a) \\
+          NA &= \sqrt{n_1^2-n_2^2} \approx n_1\sqrt{2\Delta} \quad (\text{空气 }n_0=1) \\
+          \alpha &= \frac{10}{L}\log_{10}\frac{P_i}{P_o} = 4.343\beta \quad (\text{dB/km}) \\
+          P_o &= P_i\exp(-\beta L) = P_i\exp\!\left(-\frac{\alpha L}{4.343}\right)
+          \end{aligned}$$
+          <ul>
+            <li><b>结构与机理</b>：由<b>纤芯（$n_1$，半径 $a$）、包层（$n_2\lt n_1$）、护套</b>组成，靠<b>光的全反射</b>（临界角 $\theta_1=\arcsin(n_2/n_1)$）传光；$NA$ 代表光纤的<b>集光本领</b>。</li>
+            <li><b>两种剖面</b>：$\alpha\to\infty$ 为<b>阶跃光纤</b>（子午光线锯齿折线，斜射光线螺旋折线，分导引/非导引/泄漏光线）；$\alpha=2$ 为<b>平方梯度光纤</b>（子午光线正弦轨迹，周期 $\Lambda=2\pi/\Omega$，具<b>自聚焦性质</b>）。</li>
+            <li><b>损耗里程碑与算例（P10）</b>：高锟预测实用通信门槛为 <b>$20\text{ dB/km}$</b>（$1\text{ km}$ 保留 $1\%$ 功率）；课件算例 $P_o=0.8P_i$ 对应总损耗 $\alpha L = 10\lg(1/0.8)\approx 0.969\text{ dB}\approx 1\text{ dB}$（每 $1\text{ dB}$ 约损失 $20\%$ 功率）。</li>
+          </ul>
+        </div>
+
+        <h3>② 光纤的色散（P11，高频问答）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:20%;">光纤类型</th>
+                <th style="width:40%;">色散组成</th>
+                <th style="width:40%;">主导机制与工程意义</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>多模光纤</b></td>
+                <td><b>模色散</b>、材料色散、波导色散</td>
+                <td><b>模色散</b>为主（TE/TM 等不同模式传播路径不同）；导致脉冲展宽、限制带宽和传输容量</td>
+              </tr>
+              <tr>
+                <td><b>单模光纤</b></td>
+                <td>材料色散、<b>波导色散</b>、折射率分布色散</td>
+                <td>无模色散；材料色散为固有色散；<b>波导色散可调控或补偿色散</b>；折射率分布色散可忽略</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- §2.6 -->
+      <section class="card" id="sec-2-6" data-chapter="ch2">
+        <h2>§2.6 光波在非线性介质中的传播 <span class="sec-tag">课件 2.6 · 8 页</span></h2>
+
+        <ul>
+          <li><b>历史发现（1961 Franken 实验，P2）</b>：红宝石激光器（实际 $0.694\ \mu\text{m}$，课件图误印 `0.694nm`）$\to$ 石英晶体 $\to$ 滤光片 $\to$ 光电倍增管，首次发现<b>光倍频（二次谐波）</b>。</li>
+          <li><b>物理机理（P3–P5）</b>：强激光电场使原子正负电荷中心偏离成电偶极子并周期振荡 $\to$ 叠加为电极化强度 $P=\chi^{(1)}E+\chi^{(2)}E^2+\chi^{(3)}E^3+\cdots$ $\to$ 极化场发出新频率次级辐射（波动方程 $\nabla\times\nabla\times\vec{E}=-\mu\partial^2\vec{P}/\partial t^2$）。</li>
+          <li><b>线性 vs 非线性光学</b>：线性光学满足叠加原理和独立传播（反射、折射、散射、衍射）；非线性光学发生<b>不同频率光场间能量互换</b>（<b>倍频、混频[和频/差频]、光参量振荡、受激散射</b>）。</li>
+        </ul>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件例 1（倍频）&amp; 例 2（混频）完整推导（P6–P7）</div>
+          <p>设二阶非线性介质极化强度 $P = \alpha E + \beta E^2$：</p>
+          <p><b>【例 1：倍频】</b>输入单频强光 $E = E_0\cos\omega t$，利用 $\cos^2\omega t=\frac{1}{2}(1+\cos 2\omega t)$：</p>
+          $$\begin{aligned}
+          P &= \alpha E_0\cos\omega t + \beta E_0^2\cos^2\omega t \\
+            &= \underbrace{\frac{1}{2}\beta E_0^2}_{\text{直流(零频)}} + \underbrace{\alpha E_0\cos\omega t}_{\text{基频 }\omega} \\
+            &\quad + \underbrace{\frac{1}{2}\beta E_0^2\cos 2\omega t}_{\text{倍频(二次谐波) }2\omega}
+          \end{aligned}$$
+          <p><b>【例 2：混频】</b>输入双频光 $E = E_{01}\cos\omega_1 t + E_{02}\cos\omega_2 t$，展开二次项 $\beta E^2$：</p>
+          $$\begin{aligned}
+          \beta E^2 &= \beta\Big[\frac{E_{01}^2}{2}(1+\cos 2\omega_1 t) + \frac{E_{02}^2}{2}(1+\cos 2\omega_2 t) \\
+                    &\quad + E_{01}E_{02}\cos(\omega_1+\omega_2)t \\
+                    &\quad + E_{01}E_{02}\cos(\omega_1-\omega_2)t\Big]
+          \end{aligned}$$
+          <p><b>结论</b>：除直流项与倍频项（$2\omega_1, 2\omega_2$）外，还产生<b>和频（$\omega_1+\omega_2$）</b>与<b>差频（$\omega_1-\omega_2$）</b>（高阶非线性变换还可产生相干极紫外与软 X 射线；工业案例——<b>卓镭激光</b>采用“光纤/固体种子源 + 多级放大器 + 非线性频率变换”路线）。</p>
+        </div>
+      </section>
+
+      <!-- §2.7 -->
+      <section class="card" id="sec-2-7" data-chapter="ch2">
+        <h2>§2.7 光波在水中的传播 <span class="sec-tag">课件 2.7 · 8 页</span></h2>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 水下衰减规律、“水下窗口”与散射特性（P2–P7）</div>
+          $$P = P_0 e^{-\varepsilon l},\qquad L_0 = \frac{1}{\varepsilon}$$
+          <ul>
+            <li><b>“水下窗口”</b>：无线电波/微波、紫外、红外在水中衰减极严重，唯有<b>蓝绿光（约 $0.48\sim 0.55\ \mu\text{m}$）</b>衰减最小，称“水下窗口”。衰减系数 $\varepsilon$ 与水质和波长均有关，$L_0=1/\varepsilon$ 为衰减长度（功率降至 $1/e$ 的距离）。</li>
+            <li><b>前向散射 vs 后向散射</b>：前向散射增大传输距离，<b>对水下照明有利，但对扫描和摄影不利</b>（降低扫描分辨率和目标背景对比度）；<b>后向散射远强于前向散射</b>，严重干扰测距、电视、摄影。</li>
+            <li><b>克服后向散射三大措施（P7，必背）</b>：① 选择<b>滤光片和检偏器</b>分辨无规则偏振后向散射与有规则偏振目标反射；② 尽量<b>分开发射光源和接收器</b>；③ 采用<b>距离选通技术</b>。</li>
+          </ul>
+        </div>
+
+        <details class="fold-box">
+          <summary>📊 展开速查：课件 P3 不同波长下水的衰减、吸收与散射系数原表</summary>
+          <div class="fold-body table-wrap">
+            <table>
+              <thead>
+                <tr><th>波长 ($\mu\text{m}$)</th><th>自来水衰减系数 ($\text{m}^{-1}$)</th><th>蒸馏水吸收系数 ($\text{m}^{-1}$)</th><th>微粒散射系数 ($\text{m}^{-1}$)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><b>$0.4900$</b></td><td><b>$0.086$</b>（$L_0\approx 11.6\text{ m}$）</td><td>$0.037$</td><td>$0.049$</td></tr>
+                <tr><td>$0.5200$</td><td>$0.099$</td><td>$0.041$</td><td>$0.068$</td></tr>
+                <tr><td>$0.5650$</td><td>$0.115$</td><td>$0.060$</td><td>$0.055$</td></tr>
+                <tr><td>$0.6000$</td><td>$0.243$</td><td>$0.197$</td><td>$0.046$</td></tr>
+                <tr><td>$0.6943$</td><td>$0.545$</td><td>$0.514$</td><td>$0.032$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件 P8 案例原题精讲：1220 m 目标距离选通红外成像探测</div>
+          <p><b>原题</b>：根据选通时序图，说明如何运用选通技术减小大气后向散射对红外成像系统的影响，实现距离为 $1220\text{ m}$ 目标的红外图像探测。</p>
+          <p><b>分步解答</b>：</p>
+          <ol>
+            <li><b>计算目标往返飞行时间</b>：
+              $$\Delta t = \frac{2L}{c} = \frac{2\times 1220}{3\times 10^8} \approx 8.13\ \mu\text{s}$$
+            </li>
+            <li><b>脉冲发射与关闭屏蔽（波形 1）</b>：脉冲发生器触发激光器周期发射窄红外脉冲（周期 $8\ \mu\text{s}$）。在 $0\to 8.13\ \mu\text{s}$ 光脉冲飞行途中，沿途大气产生的强后向散射光率先返回，但此时<b>选通像管处于关闭状态</b>，所有后向散射噪声被完全屏蔽。</li>
+            <li><b>精确延时开门（波形 4）</b>：经延时计数器、延时调节器与延时器精确延时 $\Delta t\approx 8.13\ \mu\text{s}$ 后，输出临控门脉冲（脉宽由脉冲长度调节器控制），在 $1220\text{ m}$ 目标反射回波到达的瞬间<b>短暂开启选通像管</b>，仅接收目标回波并输出清晰图像，随后立即关闭。</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 3 ==================== -->
+      <div class="chapter-banner" id="ch3-start" data-chapter="ch3">
+        <h2>第三章：光束的调制和扫描（§3.1 – §3.7）</h2>
+        <p>对应课件 3.1（20 页）、3.2（35 页）、3.3（10 页）、3.4–3.5（16 页）、3.6–3.7（18 页），共 99 页。核心主线：调制原理与频谱 $\to$ 电光/声光/磁光外调制 $\to$ 半导体直接调制 $\to$ 光束扫描与空间光调制（SLM）。</p>
+      </div>
+
+      <!-- §3.1 -->
+      <section class="card" id="sec-3-1" data-chapter="ch3">
+        <h2>§3.1 光束调制原理 <span class="sec-tag">课件 3.1 · 20 页</span></h2>
+
+        <h3>① 基本概念与内调制 vs 外调制（P2–P6）</h3>
+        <ul>
+          <li><b>核心术语</b>：<b>调制</b>（用低频调制信号改变激光载波的强度、振幅、频率、相位等加载信息）；<b>解调</b>（调制反过程，还原信息）；<b>扫描</b>（改变光束方向/光偏转，用于加工、存储、显示）。</li>
+          <li><b>内调制（直接调制）</b>：在激光振荡过程中改变激光器振荡参数（如驱动电流、腔损耗）；应用：<b>中低速率光纤通信、激光调 Q、锁模</b>。</li>
+          <li><b>外调制（间接调制）</b>：在激光器外光路放置调制器，通过<b>电光、声光、磁光</b>等物理特性改变光参量；应用：<b>高速率光纤通信、激光稳频</b>。</li>
+        </ul>
+
+        <h3>② 四种连续调制与脉冲/数字调制对比（P6–P20）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 载波与四种连续调制时域/频谱公式（$a(t)=A_m\cos\omega_m t$）</div>
+          $$\begin{aligned}
+          \text{AM：}\ E(t) &= A_c[1+m_a\cos\omega_m t]\cos(\omega_c t+\varphi_c) \\
+          &= A_c\cos(\omega_c t+\varphi_c) \\
+          &\quad + \frac{m_a A_c}{2}\cos[(\omega_c+\omega_m)t+\varphi_c] \\
+          &\quad + \frac{m_a A_c}{2}\cos[(\omega_c-\omega_m)t+\varphi_c] \\
+          \text{FM：}\ E(t) &= A_c\cos(\omega_c t + m_f\sin\omega_m t + \varphi_c),\quad m_f=\frac{\Delta\omega}{\omega_m} \\
+          \text{PM：}\ E(t) &= A_c\cos(\omega_c t + m_\phi\cos\omega_m t + \phi_c),\quad m_\phi=k_\phi A_m \\
+          \text{IM：}\ I(t) &= \frac{A_c^2}{2}\Big[1+m_p\cos\omega_m t + \cos(2\omega_c t+2\varphi_c) \\
+          &\quad + m_p\cos\omega_m t\cos(2\omega_c t+2\varphi_c)\Big]
+          \end{aligned}$$
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>调制方式</th>
+                <th>调制系数</th>
+                <th>频谱组成与带宽特点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>调幅（AM）</b></td>
+                <td>$m_a = A_m/A_c$</td>
+                <td>共 <b>3 个</b>频率成分（$\omega_c$ 及对称边频 $\omega_c\pm\omega_m$），边频总宽 <b>$2\omega_m$</b></td>
+              </tr>
+              <tr>
+                <td><b>调频/调相（角度调制）</b></td>
+                <td>$m_f=\Delta\omega/\omega_m$<br>$m_\phi=k_\phi A_m$</td>
+                <td>载频 + <b>无穷多对对称边频</b> $\omega_c\pm n\omega_m$（间隔 $\omega_m$），幅度由贝塞尔函数 <b>$J_n(m)$</b> 决定；$m_f=1$ 时 $J_0=0.77, J_1=0.44, J_2=0.11, J_3=0.02$，主宽 <b>$6\omega_m$</b></td>
+              </tr>
+              <tr>
+                <td><b>强度调制（IM）</b></td>
+                <td>$m_p = k_p A_m$</td>
+                <td>除 $2\omega_c$ 与 $2\omega_c\pm\omega_m$ 外，含<b>直流分量</b>和<b>低频 $\omega_m$</b>（探测器可直接检波）</td>
+              </tr>
+              <tr>
+                <td><b>脉冲调制 &amp; PCM</b></td>
+                <td>PAM/PWM/PFM/PPM<br>PCM（数字）</td>
+                <td>脉冲调制先电脉冲调制再对光强度调制；<b>PCM 三步骤：抽样 $\to$ 量化 $\to$ 编码</b>（1/0 对应脉冲有/无）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件 P20 实例：脉冲编码调制（PCM）演示</div>
+          <p>模拟信号经<b>抽样</b>得两点电压 $1.1\text{ V}$ 和 $5.8\text{ V}$ $\to$ <b>量化</b>（取整）为 $1\text{ V}$ 和 $6\text{ V}$ $\to$ <b>编码</b>（8 位二进制）为 <code>00000001</code> 和 <code>00000110</code> $\to$ 编码 <code>1</code> 发有光脉冲、<code>0</code> 无光脉冲。</p>
+        </div>
+      </section>
+
+      <!-- §3.2 -->
+      <section class="card" id="sec-3-2" data-chapter="ch3">
+        <h2>§3.2 电光调制 <span class="sec-tag hot">🔥🔥🔥 必考大头 · 课件 3.2 · 35 页</span></h2>
+
+        <h3>① 纵向电光强度调制、静态偏置与畸变/倍频（P2–P12）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 透过率、线性工作点与谐波展开公式</div>
+          $$\begin{aligned}
+          T = \frac{I_o}{I_i} &= \sin^2\!\left(\frac{\Delta\varphi}{2}\right) = \sin^2\!\left(\frac{\pi V}{2V_\pi}\right) \\
+          V_\pi &= \frac{\lambda}{2n_0^3\gamma_{63}} \quad (\text{纵向半波电压})
+          \end{aligned}$$
+          <p><b>加 $\pi/2$ 静态偏置（$T=50\%$ 工作点）</b>，设 $V=V_m\sin\omega_m t$，$\Delta\varphi_m=\pi V_m/V_\pi$：</p>
+          $$\begin{aligned}
+          T &= \frac{1}{2}\left[1+\sin(\Delta\varphi_m\sin\omega_m t)\right] \\
+            &\approx \frac{1}{2}\left(1+\Delta\varphi_m\sin\omega_m t\right) \quad (\text{线性判据：}\Delta\varphi_m\le 1\text{ rad}) \\
+          T_{\text{大信号}} &= \frac{1}{2} + \sum_{n=0}^{\infty} J_{2n+1}(\Delta\varphi_m) \\
+          &\quad \times \sin[(2n+1)\omega_m t] \quad (\text{奇次谐波})
+          \end{aligned}$$
+          <ul>
+            <li><b>两种偏置法</b>：① <b>电学法</b>：加直流偏压 $V_{\pi/2}=V_\pi/2$；② <b>光学法</b>：晶体与检偏器间插 <b>$\lambda/4$ 波片</b>（快慢轴与感应主轴 $x',y'$ 对齐）。</li>
+            <li><b>无 $\pi/2$ 偏置（工作在 $V=0$ 或 $V_\pi$）</b>：展开为偶次谐波 $\cos(2n\omega_m t)$，输出产生<b>倍频波 $2\omega_m$</b> 及偶次谐波畸变！</li>
+          </ul>
+          <div class="errata-note">💡 <b>原课件勘误提示（P5–P8, P13–P16）</b>：原课件框内将透过率误写作 $T=I_i/I_o$，物理定义与计算实为出射与入射光强比 $T=I_o/I_i$。</div>
+        </div>
+
+        <h3>② 横向电光调制、温度漂移与双块组合补偿（P13–P20）</h3>
+        <div class="hw-grid">
+          <div class="table-wrap" style="margin:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>结构类型</th>
+                  <th>半波电压</th>
+                  <th>自然双折射与特点</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>纵向调制</b>（$E\parallel k$）</td>
+                  <td>$V_\pi=\dfrac{\lambda}{2n_0^3\gamma_{63}}$</td>
+                  <td>无自然双折射，稳定但 $V_\pi$ 高达数千伏</td>
+                </tr>
+                <tr>
+                  <td><b>单块横向</b>（$E\perp k$）</td>
+                  <td>$V_{\lambda/2}=\dfrac{d}{L}\dfrac{\lambda}{n_0^3\gamma_{63}}$</td>
+                  <td>有 $\Delta\varphi_0=\frac{2\pi}{\lambda}(n_e-n_o)L$，温漂极严重</td>
+                </tr>
+                <tr>
+                  <td><b>双块组合横向</b></td>
+                  <td>$V_\pi=\dfrac{d}{L}\dfrac{\lambda}{2n_0^3\gamma_{63}}$</td>
+                  <td><b>完全消除自然双折射</b>，且 $V_\pi$ 为纵向的 $d/L$ 倍</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">🌡️ 温漂算例（P16）</span>
+            <p>KDP：$\Delta(n_0-n_e)/\Delta T\approx 1.1\times 10^{-5}/^\circ\text{C}$，$L=30\text{ mm}$，$\lambda=632.8\text{ nm}$，仅温变 $\Delta T=1^\circ\text{C}$：</p>
+            <p>$\varphi_0=\dfrac{2\pi\Delta n L}{\lambda}\approx \mathbf{1.043\pi}$（课件记 $1.1\pi$），工作点完全失控！</p>
+          </aside>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 组合调制器消除自然双折射的两种结构（P19，必背问答）</div>
+          <ol>
+            <li><b>方式 (a) 正交光轴串联</b>：两块相同尺寸晶体串联，光轴成 <b>$90^\circ$</b>（一块的 $y',z$ 轴分别平行另一块的 $z,y'$ 轴），使第一块的 e 光进第二块变 o 光、o 光变 e 光，自然双折射抵消，电光延迟叠加。</li>
+            <li><b>方式 (b) 中间插 $\lambda/2$ 波片</b>：两块相同晶体间插 <b>$\lambda/2$ 波片</b>使两偏振分量互换 $90^\circ$，且两晶体电场方向反接，自然双折射抵消、电光延迟加倍。</li>
+          </ol>
+        </div>
+
+        <h3>③ 电光相位调制与调制器电学性能（P21–P35）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 相位调制、渡越时间、带宽、调制功率与高频缩减因子</div>
+          $$\begin{aligned}
+          \text{相位调制：}\ E(t) &= A_c\cos(\omega_c t+\varphi_c+m_\varphi\sin\omega_m t) \\
+          m_\varphi &= \frac{\omega_c n_0^3\gamma_{63}}{2c}E_m L = \frac{\pi n_0^3\gamma_{63}E_m L}{\lambda} \\
+          \text{渡越时间：}\ \tau_d &= \frac{nL}{c} \\
+          \text{并联谐振带宽：}\ \Delta\omega &= \frac{1}{R_L C_0},\qquad \Delta f_m = \frac{1}{2\pi R_L C_0} \\
+          \text{调制功率：}\ P &= \frac{\Delta\varphi_m^2 V_\pi^2 C_0}{\pi}\Delta f_m \propto \Delta f_m \\
+          \text{高频缩减因子：}\ \gamma &= \frac{1-e^{-i\omega_m\tau_d}}{i\omega_m\tau_d} \\
+          |\gamma| &= \left|\frac{\sin(\omega_m\tau_d/2)}{\omega_m\tau_d/2}\right|
+          \end{aligned}$$
+          <ul>
+            <li><b>相位调制光路区别（P21–P22）</b>：入射光偏振方向<b>严格平行单一感应主轴 $x'$（或 $y'$）</b>，偏振态不变，<b>不需要检偏器</b>！</li>
+            <li><b>集总调制条件与工程带宽（P23, P28–P30）</b>：需满足 $\tau_d\ll T_m$（$\omega_m\tau_d\ll 1$）；工程上取 <b>$|\gamma|=0.9$</b> 定高频渡越带宽（$\omega_m\tau_d=2\pi$ 时 $|\gamma|=0$ 延迟全抵消）；更高频改用<b>行波调制器</b>。</li>
+            <li><b>波导调制器与集成光学（P31）</b>：光被限制在<b>微米量级</b>波导区，外场引起本征模变化与模耦合；集成光学将激光器/调制器/探测器等<b>有源器件</b>与波导/耦合器等<b>无源器件</b>集成于同一衬底。</li>
+            <li><b>附录：X 射线相位衬度成像（P32–P35）</b>：一维时域相位调制推广为二维空域 $\varphi(x,y)=k\delta(x,y)d(x,y)$，清晰分辨软组织衬度。</li>
+          </ul>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课堂计算原题 3 精讲（课件 3.6–3.7 P17 · 4 块 $\text{KD}^*\text{P}$ 纵向串联）</div>
+          <p><b>原题</b>：为降低电光调制器半波电压，采用 4 块 $z$ 切割的 $\text{KD}^*\text{P}$ 晶体连接（光路串联，电路并联）成纵向串联式结构。(1) 为使 4 块晶体电光效应逐块叠加，各晶体 $x, y$ 轴取向应如何？(2) 若 $\lambda = 0.628\ \mu\text{m}$，$n_0 = 1.51$，$\gamma_{63} = 23.6\times 10^{-12}\text{ m/V}$，计算其半波电压并与单块比较。</p>
+          <p><b>分步解答</b>：</p>
+          <p><b>(1) 取向分析</b>：共用电极按 $+,-,+,-,+$ 交错并联时，相邻晶体内部电场方向相反（$+E_z,-E_z,+E_z,-E_z$），导致感应快慢轴互换。为使相位延迟同号叠加，<b>相邻两块晶体的 $x,y$ 轴应互相垂直（即相邻绕 $z$ 轴转 $90^\circ$，呈 $0^\circ, 90^\circ, 0^\circ, 90^\circ$ 交替排列）</b>。（注：若加绝缘隔层使各晶体电场同向，则 $x,y$ 轴保持完全平行。）</p>
+          <p><b>(2) 半波电压计算</b>：</p>
+          $$\begin{aligned}
+          V_{\pi,1} &= \frac{\lambda}{2n_0^3\gamma_{63}} \\
+                    &= \frac{0.628\times 10^{-6}}{2\times 1.51^3\times 23.6\times 10^{-12}} \\
+                    &= \frac{0.628\times 10^{-6}}{1.6251\times 10^{-10}} \approx 3864.4\text{ V} \\
+          V_{\pi,4} &= \frac{V_{\pi,1}}{4} \approx 966.1\text{ V}
+          \end{aligned}$$
+          <p><b>结论</b>：光路串联、电路并联后，4 块晶体总延迟为单块 4 倍，半波电压降为单块的 <b>$1/4$（约 $966.1\text{ V}$）</b>。</p>
+        </div>
+      </section>
+
+      <!-- §3.3 -->
+      <section class="card" id="sec-3-3" data-chapter="ch3">
+        <h2>§3.3 声光调制 <span class="sec-tag hot">🔥🔥 必考大头 · 课件 3.3 · 10 页</span></h2>
+
+        <h3>① 四大组成、两类调制器与超声偏置（P2–P6）</h3>
+        <ul>
+          <li><b>四大组成</b>：① <b>声光介质</b>（经耦合介质连换能器）；② <b>电-声换能器（超声发生器）</b>；③ <b>吸声（或反射）装置</b>（行波型吸声防驻波）；④ <b>驱动电源</b>。</li>
+          <li><b>拉曼-纳斯型 vs 布喇格型</b>：拉曼-纳斯型垂直入射、多级对称衍射，需光栏滤出一级，效率低且仅限低频窄带；<b>布喇格型</b>以 $\theta_B$ 斜入射，仅 0 级与 1 级，理论衍射效率达 <b>$100\%$</b>、高频宽带，工程多被采用。</li>
+          <li><b>线性调制条件</b>：$\eta$-$P_s$ 曲线非线性，需加<b>超声偏置 $P_{S1/2}$</b> 使工作点落在线性区，防止波形失真。</li>
+        </ul>
+
+        <h3>② 调制带宽、提高带宽 4 措施、效率带宽积与声光调 Q（P7–P10）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 声光调制带宽与效率带宽积公式</div>
+          $$\begin{aligned}
+          \sin\theta_B &= \frac{\lambda}{2n\lambda_s} = \frac{\lambda}{2nv_s}f_s \\
+          \Delta f_m &= \frac{1}{2}\Delta f_s = \frac{2v_s}{\pi\omega_0}\cos\theta_B \\
+                     &= \frac{2nv_s^2}{\lambda L f_s}\cos\theta_B = \frac{2M_1}{\lambda L f_s M_2}\cos\theta_B \lt \frac{1}{2}f_s \\
+          M_1 &= (nv_s^2)M_2 = \frac{n^7 P^2}{\rho v_s} \\
+          \eta_s\Delta f_m &= \frac{2\pi^2 M_1}{\lambda^3 f_s H}P_s
+          \end{aligned}$$
+          <ul>
+            <li><b>提高布喇格型带宽的 4 条措施（P8，问答必背）</b>：① <b>聚焦减小束腰半径 $\omega_0$</b>（或选高声速 $v_s$ 材料）以缩短声束渡越时间 $\tau=\omega_0/v_s$；② 选择<b>带宽品质因数 $M_1$ 大的材料</b>；③ 权衡减小 $L$（增 $L$ 和 $M_2$ 虽提效率却降带宽，故需用<b>效率带宽积 $\eta_s\Delta f_m$</b> 综合评价）；④ 采用<b>高频布喇格衍射</b>（因 $\Delta f_m\lt f_s/2$）。</li>
+            <li><b>附录：声光调 Q 开关（P10）</b>：加超声波 $\to$ 光偏离腔轴 $\to$ <b>高损耗、Q 值低、阈值高</b>，积累反转粒子；突然撤去超声波 $\to$ <b>低损耗、Q 值高、阈值低</b>，瞬间释放强激光巨脉冲。</li>
+          </ul>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课堂计算原题 5 精讲（课件 3.6–3.7 P17 · $\text{PbMoO}_4$ 布喇格衍射效率）</div>
+          <p><b>原题</b>：一钼酸铅（$\text{PbMoO}_4$）声光调制器对 He-Ne 激光器调制，已知 $P_s=1\text{ W}$，$L=1.8\text{ mm}$，$H=0.8\text{ mm}$，$M_2=36.3\times 10^{-15}\text{ s}^3\cdot\text{kg}^{-1}$，求布喇格衍射效率。</p>
+          <p><b>分步解答</b>：He-Ne 激光波长 $\lambda = 632.8\text{ nm} = 0.6328\times 10^{-6}\text{ m}$，$L/H = 1.8/0.8 = 2.25$。</p>
+          $$\begin{aligned}
+          \frac{\Delta\varphi}{2} &= \frac{\pi}{\sqrt{2}\lambda}\sqrt{\frac{L}{H}M_2 P_s} \\
+          &= \frac{\pi}{\sqrt{2}\times 0.6328\times 10^{-6}}\sqrt{2.25\times 36.3\times 10^{-15}\times 1} \\
+          &\approx 3.5105\times 10^6 \times 2.8579\times 10^{-7} \approx 1.0033\text{ rad} \\
+          \eta_s &= \sin^2(1.0033\text{ rad}) \approx (0.8432)^2 \approx 71.1\%
+          \end{aligned}$$
+        </div>
+      </section>
+
+      <!-- §3.4 -->
+      <section class="card" id="sec-3-4" data-chapter="ch3">
+        <h2>§3.4 磁光调制 <span class="sec-tag">课件 3.4–3.5 P1–P3</span></h2>
+        <div class="callout formula">
+          <div class="callout-title">📐 基于法拉第旋转效应的 YIG 磁光强度调制器</div>
+          $$\theta = \theta_s \frac{H_0\sin\omega_H t}{H_{dc}}$$
+          <ul>
+            <li><b>光路结构</b>：入射光 $\to$ 起偏器（沿 $z$ 轴）$\to$ <b>YIG（钇铁石榴石）棒</b> $\to$ 检偏器（与起偏器成 <b>$45^\circ$</b>，置于线性区）$\to$ 调制输出光。</li>
+            <li><b>双磁场配合</b>：① <b>垂直于光传播方向</b>加恒定磁场 $H_{dc}$，使 YIG <b>饱和磁化</b>以保证线性响应；② <b>平行于光传播方向</b>由绕在 YIG 上的线圈感生交变调制磁场 $H_0\sin\omega_H t$，使旋光角 $\theta$ 线性跟随信号变化（$\theta_s$ 为单位长度饱和法拉第转角）。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- §3.5 -->
+      <section class="card" id="sec-3-5" data-chapter="ch3">
+        <h2>§3.5 直接调制（LD 与 LED） <span class="sec-tag hot">🔥🔥 必考 · 课件 3.4–3.5 P4–P16</span></h2>
+
+        <p><b>定义</b>：将信息变为<b>电流信号</b>直接注入半导体光源（<b>LD 或 LED</b>），属<b>内调制</b>，是光纤通信系统普遍采用的实用化调制方法。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">对比维度</th>
+                <th style="width:41%;">半导体激光器（LD）</th>
+                <th style="width:41%;">半导体发光二极管（LED）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>阈值与光谱</b></td>
+                <td><b>阈值器件</b>（阈值电流 $I_t$，超阈值陡增、光谱极窄）</td>
+                <td><b>非阈值器件</b>（无突变，自发辐射光谱较宽）</td>
+              </tr>
+              <tr>
+                <td><b>线性与偏置</b></td>
+                <td>仅阈值以上线性，模拟/数字均常需<b>直流偏置 $I_b$</b>（带来功耗与温升，可用双异质结改善）</td>
+                <td><b>$P$-$I$ 曲线线性较好</b>；数字调制可直接脉冲驱动</td>
+              </tr>
+              <tr>
+                <td><b>模拟调制深度</b></td>
+                <td>$m_{\text{LD}} = \dfrac{I_m}{I_b - I_t}$</td>
+                <td>$m_{\text{LED}} = \dfrac{I_m}{I_b}$</td>
+              </tr>
+              <tr>
+                <td><b>速度与应用</b></td>
+                <td><b>响应快</b>，适合高速数字光纤通信</td>
+                <td><b>响应较慢</b>，广泛用于<b>模拟光纤通信</b>及中低速短距系统</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 数字调制消光比、SFP 模块与 EML 集成器件（P11–P16）</div>
+          <ul>
+            <li><b>PCM 消光比</b>：$\text{消光比} = P_1 / P_0$（逻辑“1”光功率与逻辑“0”光功率之比）。</li>
+            <li><b>Finisar SFP 收发模块</b>：由 <b>TOSA</b>（光发射组件）、<b>ROSA</b>（光接收组件）、<b>Driver 驱动芯片</b>、<b>Limiting Amplifier 限幅放大芯片</b>组成。</li>
+            <li><b>电吸收调制激光器（EML）</b>：单片集成外调制典范——前段为连续直流（CW）驱动的 <b>DFB 激光器</b>（稳定发窄线宽光），后段为 <b>EAM 电吸收调制器</b>（充当光开关，透光输出“1”、吸光输出“0”）。</li>
+            <li><b>前沿演进</b>：9 类调制器（EML、$\text{LiNbO}_3$ MZM、TFLN MZM、SiP MZM、InP MZM、SiP-Ring 等）及硅光微环（MRM）与马赫-曾德尔（MZM）之争。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- §3.6 -->
+      <section class="card" id="sec-3-6" data-chapter="ch3">
+        <h2>§3.6 光束扫描技术 <span class="sec-tag">课件 3.6–3.7 P1–P13</span></h2>
+
+        <p><b>按方式分类</b>：<b>模拟式扫描</b>（偏转角连续变化，用于<b>显示、加工</b>）与 <b>数字式扫描</b>（空间位置离散“跳变”，用于<b>光存储</b>）。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>扫描机制</th>
+                <th>原理与公式</th>
+                <th>核心特点与典型应用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>机械扫描</b></td>
+                <td>反射镜/棱镜旋转或振动</td>
+                <td><b>速度慢</b>，但<b>角度大、温漂小、损耗小、波段宽</b>（显示、微型图案激光加工）</td>
+              </tr>
+              <tr>
+                <td><b>电光模拟扫描</b></td>
+                <td>一般：$\theta=-L\dfrac{\mathrm{d}n}{\mathrm{d}x}$<br>双 KDP 棱镜：$\theta=\dfrac{L}{d}n_o^3 r_{63}E_z$<br>$m$ 级串联：$\theta_{\text{总}}=\dfrac{m L n_o^3 r_{63}}{h}\dfrac{V}{d}$</td>
+                <td><b>极快</b>，但单级偏角极小（$10^{-6}\text{ rad}$），需多级串联。<br><b>核心思考题（P7–P10）</b>：电光调制是 $\mathrm{d}n/\mathrm{d}t$；双 KDP 楔形棱镜内每块折射率均匀，实质是<b>光程 $\mathrm{d}(nL)$ 随 $\mathrm{d}x$ 线性变化</b>！</td>
+              </tr>
+              <tr>
+                <td><b>电光数字扫描</b></td>
+                <td>KDP（加/不加 $V_{\lambda/2}$）+ 方解石分离棱镜<br>一维 $n$ 级：$2^n$ 点；二维：$2^n\times 2^n$ 点</td>
+                <td>o/e 光占两空间地址（“0”/“1”），3 级得 8 点；定位精准，用于<b>光存储</b></td>
+              </tr>
+              <tr>
+                <td><b>声光扫描</b></td>
+                <td>布喇格衍射：$\theta = 2\theta_B = \dfrac{\lambda}{n v_s}f_s$</td>
+                <td>通过改变<b>超声波频率 $f_s$</b> 控制偏转角；速度快、无机械运动</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件 P10 算例精讲：双 KDP 楔形棱镜偏转角估算</div>
+          <p><b>原题</b>：取 $L=d=h=1\text{ cm}$，$r_{63}=10.5\times 10^{-12}\text{ m/V}$，$n_o=1.51$，$U=1000\text{ V}$，求偏转角 $\theta$。</p>
+          <p><b>解</b>：电场 $E_z = U/h = 1000 / 10^{-2} = 10^5\text{ V/m}$，代入得：</p>
+          $$\begin{aligned}
+          \theta &= \frac{L}{d}n_o^3 r_{63} E_z \\
+                 &= 1\times 1.51^3\times 10.5\times 10^{-12}\times 10^5 \\
+                 &\approx 36.2\times 10^{-7}\text{ rad} \quad (\text{课件近似记 }35\times 10^{-7}\text{ rad})
+          \end{aligned}$$
+          <p>可见即使加 $1000\text{ V}$ 高压，单级偏角仍仅微弧度量级，工程上常采用 $m$ 级串联。</p>
+        </div>
+      </section>
+
+      <!-- §3.7 -->
+      <section class="card" id="sec-3-7" data-chapter="ch3">
+        <h2>§3.7 空间光调制（SLM） <span class="sec-tag">课件 3.6–3.7 P14–P18</span></h2>
+
+        <ul>
+          <li><b>点（时域）vs 面（空域）调制器</b>：点调制器对光束整体统一调制；<b>空间光调制器（SLM）</b>对二维空间分布调制：振幅型 $A(x,y)=A_0 T(x,y)$，相位型 $A(x,y)=A_0 T\exp[i\theta(x,y)]$。常见类型：<b>泡克尔、液晶、声光</b>空间光调制器。</li>
+        </ul>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">层级（左 $\to$ 右）</th>
+                <th style="width:24%;">液晶光阀（LCLV）结构名称</th>
+                <th style="width:60%;">核心功能与非相干-相干转换机理（P16）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><b>A</b></td><td><b>导电膜</b></td><td>读出侧透明电极（与 F 间加交流工作电压）</td></tr>
+              <tr><td><b>B</b></td><td><b>液晶层</b></td><td>随局部电压改变液晶分子取向与双折射，空间调制相干读出光偏振/相位</td></tr>
+              <tr><td><b>C</b></td><td><b>介质反射镜</b></td><td>将左侧射入的相干读出光反射回偏振分光棱镜（PBS）</td></tr>
+              <tr><td><b>D</b></td><td><b>光阻挡层</b></td><td>光学隔离左侧强读出光与右侧写入光，防止互相干扰</td></tr>
+              <tr><td><b>E</b></td><td><b>光电导层</b></td><td>接收右侧<b>非相干写入光</b>图像，局部光强改变二维电阻，从而调制液晶层 B 的局部电压分布</td></tr>
+              <tr><td><b>F</b></td><td><b>导电膜</b></td><td>写入侧透明电极</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.86rem; color:#475569;">📝 <b>课件 P18 课后思考提示</b>：第 3 章课后练习题 3.2 和 3.6（课堂计算题 3、5 已分别收录于 §3.2 与 §3.3 精讲）。</p>
+      </section>
+
+      <!-- ==================== CHAPTER 4 ==================== -->
+      <div class="chapter-banner" id="ch4-start" data-chapter="ch4">
+        <h2>第四章：光辐射的探测（§4.1 – §4.4）</h2>
+        <p>对应课件 4.1（21 页）、4.2（13 页）、4.3（25 页）、4.4（11 页），共 70 页。核心主线：探测物理效应 $\to$ 性能参数与噪声 $\to$ 常用光电探测器特性大对比 $\to$ 直接探测 vs 外差探测。</p>
+      </div>
+
+      <!-- §4.1 -->
+      <section class="card" id="sec-4-1" data-chapter="ch4">
+        <h2>§4.1 光电探测器的物理效应 <span class="sec-tag hot">🔥🔥🔥 必考 · 课件 4.1 · 21 页</span></h2>
+
+        <h3>① 光子效应 vs 光热效应对比及表 4-1 器件分类（P2–P5）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">对比维度</th>
+                <th style="width:41%;">光子效应（Photonic）</th>
+                <th style="width:41%;">光热效应（Photothermal）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>物理机理</b></td>
+                <td>单个光子直接改变原子/分子内部电子状态</td>
+                <td>光能转为<b>晶格热运动能量</b>致元件温升，再改变电学或物理性质</td>
+              </tr>
+              <tr>
+                <td><b>频率选择性与速度</b></td>
+                <td><b>有频率选择性</b>（存在截止波长 $\lambda_c$）；响应<b>比较快</b></td>
+                <td><b>原则上无选择性</b>；响应<b>比较慢</b>；多用于<b>红外辐射探测</b></td>
+              </tr>
+              <tr>
+                <td><b>细分效应与对应器件（表 4-1）</b></td>
+                <td><b>外光电</b>：光阴极发射（光电管）、打拿极/通道倍增（光电倍增管、像增强管）<br><b>内光电</b>：光电导（光敏电阻）、光伏零偏（光电池）、光伏反偏（光电二极管）、雪崩（APD）、肖特基势垒、光电磁、光子牵引</td>
+                <td><b>测辐射热计</b>（负/正温度系数、超导远红外）<br><b>温差电</b>（热电偶、串联热电堆）<br><b>热释电</b>（热释电探测器）<br>其他（高莱盒、液晶等）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 五大物理效应与光电转换定律（P6–P21）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 核心公式组（含物理意义、单位与本质结论）</div>
+          $$\begin{aligned}
+          \text{外光电：}\ E_k &= h\nu - E_\varphi = \frac{1}{2}mv^2 \\
+          \lambda_c(\mu\text{m}) &= \frac{1.24}{E_\phi(\text{eV})} \quad (\text{需 }\lambda\le\lambda_c) \\
+          \text{光电导增益：}\ M &= \frac{\tau_n}{t_n},\qquad \lambda_c(\mu\text{m})=\frac{1.24}{E_g\text{ 或 }E_i} \\
+          \text{光伏伏安：}\ i &= i_D - i_\varphi \\
+          i_D &= i_{s0}\!\left[\exp\!\left(\frac{eu}{k_B T}\right)-1\right] \\
+          \text{热释电电流：}\ i &= A\frac{dP_s}{dt} = A\beta\frac{dT}{dt} \quad (\beta=\frac{dP_s}{dT}) \\
+          \text{光电转换定律：}\ i(t) &= D P(t) = \eta\frac{e}{h\nu}P(t)
+          \end{aligned}$$
+          <ul>
+            <li><b>外光电效应（P6–P8）</b>：发射体称<b>光阴极</b>；光电子在逃逸深度 $d_{\text{esc}}$ 内克服功函数 $E_\varphi$ 逸出。拓展：热电子发射 $\to$ 加高压衍生<b>热场发射</b>（热+隧道）与<b>冷场发射</b>（强场隧道，如 SEM）。</li>
+            <li><b>光电导效应（P9–P11，内光电-体效应）</b>：<b>仅半导体有、金属没有</b>（思考题 P9：金属本征自由电子浓度高达 $10^{22}\text{ cm}^{-3}$ 且无禁带，光照 $\Delta n/n\approx 0$ 且发热增阻；半导体热平衡载流子少，光照激发大量非平衡载流子 $\Delta n,\Delta p$ 显著增电导 $\Delta G$）。分本征（$E_g$）和杂质（$E_i$，可探长波红外）；当载流子寿命 $\tau_n\gt$ 渡越时间 $t_n$ 时获内增益 $M\gt 1$。</li>
+            <li><b>光生伏特效应（P12–P14，内光电-结效应）</b>：必须有<b>内部电势垒</b>（PN 结耗尽区）。光照激发少子扩散至耗尽区被内建电场扫向对面，建立开路电压/短路电流。三种偏置：<b>零偏 = 光电池</b>，<b>反偏 = 光电二极管</b>，<b>正偏 = 普通二极管</b>。</li>
+            <li><b>温差电 &amp; 热释电（P15–P18）</b>：异种材料两接头温差产生电动势，多热电偶<b>串联成热电堆</b>提灵敏度；热释电铁电体经直流<b>单畴极化</b>后 $P_s$ 随温度升高而降低，升至<b>居里温度 $T_c$</b> 极化突然消失；表面自由电荷中和缓慢（$1\sim 1000\text{ s}$），热释电是<b>交流/瞬时响应</b>器件（对恒定光无稳态响应）。</li>
+            <li><b>光电转换两条本质结论（P20–P21）</b>：① 光子探测器可视为一个<b>电流源</b>；② 因 $P\propto E^2$，它是<b>平方律探测器，本质上是非线性器件</b>。</li>
+          </ul>
+          <div class="errata-note">💡 <b>原课件符号说明</b>：4.1 P19 总结页将光伏方程误印作 $+i_\varphi$，按 P12/P14 及 4.3 P7 统一以 $i=i_D-i_\varphi$ 为准。</div>
+        </div>
+      </section>
+
+      <!-- §4.2 -->
+      <section class="card" id="sec-4-2" data-chapter="ch4">
+        <h2>§4.2 光电探测器的性能参数 <span class="sec-tag hot">🔥🔥🔥 必考 · 课件 4.2 · 13 页</span></h2>
+
+        <h3>① 分类体系与四大特性函数（P2–P8）</h3>
+        <ul>
+          <li><b>总分类（P2）</b>：热电探测元件、<b>光子探测元件</b>（外光电[非放大：真空/充气光电管；放大：PMT/像增强器/摄像管/变像管]；内光电[光电导本征/掺杂、光磁电、光伏非放大/放大]）、气体光电探测元件。案例：<b>超级神冈探测器</b>用 <b>11200 个 PMT</b> 发现中微子振荡（2015 诺奖）。</li>
+          <li><b>四大特性函数（P8）</b>：$i = F(u, P, \lambda, f)$ $\implies$ <b>伏安特性</b> $F(u)$、<b>光电特性</b> $F(P)$、<b>光谱特性</b> $F(\lambda)$、<b>频率特性</b> $F(f)$。</li>
+        </ul>
+
+        <h3>② 7 大核心性能参数总表（P7–P9，考场必查）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>参数名称</th>
+                <th>表达式</th>
+                <th>单位</th>
+                <th>物理意义与优劣判据</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>积分灵敏度</b></td>
+                <td>$R_i=\dfrac{di}{dp}=\dfrac{i}{p}$<br>$R_u=\dfrac{du}{dp}=\dfrac{u}{p}$</td>
+                <td>$\text{A/W}$<br>$\text{V/W}$</td>
+                <td>光电转换强弱量度（越大越好）</td>
+              </tr>
+              <tr>
+                <td><b>光谱灵敏度</b></td>
+                <td>$R_\lambda=\dfrac{di_\lambda}{dP_\lambda}$</td>
+                <td>$\text{A/W}$</td>
+                <td>对某一单色波长的响应能力</td>
+              </tr>
+              <tr>
+                <td><b>频率灵敏度</b></td>
+                <td>$R_f=\dfrac{i_f}{p}$</td>
+                <td>$\text{A/W}$</td>
+                <td>光电流随调制频率 $f$ 变化的量度</td>
+              </tr>
+              <tr>
+                <td><b>量子效率</b></td>
+                <td>$\eta=\dfrac{h\nu}{e}R_i$</td>
+                <td>无量纲</td>
+                <td>激发的光电子数与入射/吸收光子数之比（注：课件 P7 文字语序误倒，以公式为准）</td>
+              </tr>
+              <tr>
+                <td><b>通量阈</b></td>
+                <td>$P_{th}=\dfrac{i_n}{R_i}$</td>
+                <td>$\text{W}$</td>
+                <td>能探测的最小光功率（<b>越小越好</b>）</td>
+              </tr>
+              <tr>
+                <td><b>噪声等效功率</b></td>
+                <td>$NEP=P_s\Big|_{(SNR)_i=1}$</td>
+                <td>$\text{W}$</td>
+                <td>单位信噪比时的信号光功率（<b>越小越好</b>）</td>
+              </tr>
+              <tr>
+                <td><b>归一化探测度</b></td>
+                <td>$D^*=\dfrac{\sqrt{A\Delta f}}{NEP}$</td>
+                <td>$\text{cm}\cdot\text{Hz}^{1/2}/\text{W}$</td>
+                <td>剔除面积 $A$ 与带宽 $\Delta f$ 影响，横向比较本征品质（<b>越大越好</b>）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 噪声分类与统计描述（P9–P13）</div>
+            <ul>
+              <li><b>两大类型</b>：<b>有形噪声</b>（可预知消除）vs <b>无规噪声</b>（物理内部随机起伏）。</li>
+              <li><b>按原因分</b>：外部（人为、自然）；<b>内部三大噪声</b>：① <b>散粒噪声</b>（含产生-复合噪声、光子噪声）；② <b>热噪声</b>；③ <b>低频噪声（$1/f$ 噪声）</b>。</li>
+              <li><b>统计描述</b>：长时间平均值 $\overline{u_n}=0$，需用<b>方均根（均方差）</b> $u_n=\sqrt{\frac{1}{k}\sum_{j=1}^k u_n^2(t_j)}$ 及<b>功率谱</b> $g(f)=\overline{|u_n(f)|^2}$ 描述（注：课件 P12 将 $u$ 印作 $\mu$）。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">💭 课件 P6 思考题速答</span>
+            <p><b>问</b>：如何衡量探测器质量好坏？选型注意哪些指标？</p>
+            <p><b>答</b>：从三大维度衡量——① <b>转换能力</b>（$R_i, R_\lambda, \eta$）；② <b>响应速度</b>（$R_f$ 与带宽）；③ <b>弱光抗噪能力</b>（$P_{th}, NEP, D^*$）。选型重点看：工作波段匹配（$\lambda\le\lambda_c$）、灵敏度与线性动态范围、调制带宽、偏置与温度稳定性。</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- §4.3 -->
+      <section class="card" id="sec-4-3" data-chapter="ch4">
+        <h2>§4.3 常用光电探测器的基本特性 <span class="sec-tag hot">🔥🔥🔥 必考大头 · 课件 4.3 · 25 页</span></h2>
+
+        <h3>① 7 种常用光电探测器全景对比表（考场 10 秒对照）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>器件</th>
+                <th>物理效应与偏置</th>
+                <th>核心结构与材料</th>
+                <th>增益 / 速度</th>
+                <th>线性 / 噪声 / 典型应用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>光敏电阻</b><br>（P2–P6）</td>
+                <td>光电导-体效应<br>外加偏压（无极性）</td>
+                <td><b>梳状电极</b>；可见 $\text{CdS/CdSe}$，红外 $\text{PbS/PbSe/InSb}$</td>
+                <td>内增益 $M=\tau_n/t_n$；<b>慢</b>（$10^{-4}\sim 1\text{ s}$）</td>
+                <td>弱光线性($\gamma=1$)、强光非线性($\gamma=0.5$)；匹配 $R_L=R_g$；常温速度稳、低温变慢</td>
+              </tr>
+              <tr>
+                <td><b>光电池</b><br>（P8–P14）</td>
+                <td>光伏-结效应<br><b>第四象限（零偏）</b></td>
+                <td>大面积 PN 结（$\text{Se}$、$\text{Si}$）</td>
+                <td>无内增益；<b>频率特性差</b>（面积大、内阻低）</td>
+                <td><b>光电流区</b>线性（探测）、<b>光电压区</b>对数（开关）；<b>Si 温度 $\le 125^\circ\text{C}$</b></td>
+              </tr>
+              <tr>
+                <td><b>普通光电二极管</b><br>（P15–P21）</td>
+                <td>光伏-结效应<br><b>第三象限（反偏）</b></td>
+                <td>小面积 PN 结；<b>$\text{Si}\ E_g=1.12\text{ eV}$</b>（$\lambda_c\approx 1.11\ \mu\text{m}$）</td>
+                <td>无内增益；较快（受限于扩散 $10^{-9}\text{ s}$、结电容 $10^{-9}\text{ s}$、漂移 $10^{-11}\text{ s}$）</td>
+                <td><b>线性好、暗电流小、噪声低</b>；精密测光、中速光探测（第一象限正偏无探测意义）</td>
+              </tr>
+              <tr>
+                <td><b>光电三极管</b><br>（P22）</td>
+                <td>光伏 + 三极管放大</td>
+                <td>带一级光电流放大 $(1+\beta)I_P$</td>
+                <td><b>灵敏度高</b>（输出<b>毫安级</b>）；速度较 PD 慢</td>
+                <td><b>强光非线性</b>；多用作<b>光电开关元件、光电逻辑元件</b></td>
+              </tr>
+              <tr>
+                <td><b>PIN 管</b><br>（P23）</td>
+                <td>光伏（反偏）</td>
+                <td>P、N 间夹很厚的<b>本征 I 层</b></td>
+                <td>结电容大减，<b>带宽达 $10\text{ GHz}$</b>；I 层阻大，电流小（零点几$\sim$数 $\mu\text{A}$）</td>
+                <td>线性好、噪声低；高速光纤通信接收机</td>
+              </tr>
+              <tr>
+                <td><b>雪崩光电二极管（APD）</b><br>（P24）</td>
+                <td>光伏 + 高场雪崩电离<br><b>高反偏 $100\sim 200\text{ V}$</b></td>
+                <td>高电场雪崩倍增区（近反向击穿）</td>
+                <td><b>内增益几百</b>；<b>带宽达 $100\text{ GHz}$</b></td>
+                <td>因雪崩过程随机，<b>噪声很大</b>；远距离微弱高速光探测</td>
+              </tr>
+              <tr>
+                <td><b>光电倍增管（PMT）</b><br>（P25）</td>
+                <td>外光电 + 二次电子倍增<br>高压直流分压</td>
+                <td>入射窗+光阴极+聚焦极+多级倍增极+阳极（真空 <b>$\sim 10^{-4}\text{ Pa}$</b>）</td>
+                <td><b>极高内增益</b>；响应快</td>
+                <td>暗电流极低、单光子级；高能物理（中微子）与极弱光探测</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 关键计算公式与推导（P3–P4, P10–P13, P18–P20）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 光敏电阻、光电池与光电二极管负载设计公式</div>
+          $$\begin{aligned}
+          \text{光敏电阻：}\ i &= Ku^\alpha P^\gamma,\quad R_L=R_g \\
+          V &\lt \left(\frac{P_{\max}}{R_g}\right)^{1/2}(R_L+R_g) \xlongequal{R_L=R_g} (4R_g P_{\max})^{1/2} \\
+          \text{光电池：}\ u'_{oc} &= u_{oc} + 2.6\times 10^{-2}\ln\!\left(\frac{P'}{P}\right) \\
+          R_m &= 0.7\frac{u_{oc}}{i_\varphi},\qquad \eta=\frac{P_{\text{电}}}{P_{\text{光}}} \\
+          \text{PD 直流/慢变负载：}\ G_L &= \frac{S P''}{V(1-g/g') - S P''/g'} \\
+          \text{PD 慢变输出：}\ u_H &= \frac{S(P''-P')}{g+G_L} \\
+          \text{PD 快变交流负载：}\ G_p &= \frac{S(P''+P_o)+2g u''}{2(V-u'')}
+          \end{aligned}$$
+          <ul>
+            <li><b>光敏电阻时间响应影响因素（P5）</b>：上升时间 $t_r$（至 $1-1/e=0.63$）、下降时间 $t_f$（至 $1/e=0.37$），受三大因素影响：① <b>入射光照度</b>（照度越高越快，如 $100\text{ Lx}$ 快于 $10\text{ Lx}$）；② <b>电压、负载电阻</b>；③ <b>前历时间</b>。</li>
+            <li><b>光电池两工作区（P12–P13）</b>：$R_L$ 很小接近短路 $\Rightarrow i\approx i_\varphi$（<b>光电流区，线性，光电探测</b>）；$R_L$ 很大接近开路 $\Rightarrow u_1\approx\frac{k_B T}{e}\ln(\frac{i_\varphi}{i_{s0}}+1)$（<b>光电压区，对数，光电开关</b>）。</li>
+          </ul>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件核心推导精讲：光敏电阻最大偏压（P4）与 Si 截止波长（P15）</div>
+          <p><b>1. 光敏电阻匹配最大偏压推导</b>：分压 $u = \frac{R_g}{R_L+R_g}V$，功耗约束 $\frac{u^2}{R_g}\lt P_{\max}\Rightarrow u\lt(R_g P_{\max})^{1/2}$，代入得 $V\lt\left(\frac{P_{\max}}{R_g}\right)^{1/2}(R_L+R_g)$；在功率匹配条件 $R_L=R_g$ 下立即化简为 <b>$V\lt(4R_g P_{\max})^{1/2}$</b>。</p>
+          <p><b>2. Si 光电二极管本征截止波长</b>：已知 $E_g=1.12\text{ eV}$，则 $\lambda_c = \dfrac{1.24}{1.12} \approx \mathbf{1.11\ \mu\text{m}}$（与 P15 光谱响应曲线在 $1.1\sim 1.2\ \mu\text{m}$ 急剧截止吻合）。</p>
+        </div>
+      </section>
+
+      <!-- §4.4 -->
+      <section class="card" id="sec-4-4" data-chapter="ch4">
+        <h2>§4.4 直接探测与外差探测 <span class="sec-tag hot">🔥🔥🔥 必考压轴 · 课件 4.4 · 11 页</span></h2>
+
+        <h3>① 原理与核心公式推导（P2–P10）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 直接探测 vs 外差探测核心公式全解</div>
+          <p><b>1. 直接探测（包络 / 强度 / 非相干探测）</b>：平方律特性 $i_e(t)=\eta\frac{e}{h\nu}P(t)\propto E^2$，$P_e(t)=i_e^2 R\propto P^2$。</p>
+          $$\begin{aligned}
+          P_{so}+P_{no} &= k(P_{si}+P_{ni})^2 \\
+                        &= k(P_{si}^2+2P_{si}P_{ni}+P_{ni}^2) \\
+          (SNR)_o &= \frac{P_{si}^2}{2P_{si}P_{ni}+P_{ni}^2} \\
+                  &= \frac{(SNR)_i^2}{2(SNR)_i + 1} \\
+          NEP_{\text{直接}} &= \frac{h\nu\sqrt{\overline{i_{no}^2}}}{Me\eta} \xrightarrow{\text{仅信号散粒噪声}} 2\frac{h\nu}{\eta}\Delta f
+          \end{aligned}$$
+          <p><b>2. 外差探测（相干探测）</b>：信号光 $E_s$ 与本振光 $E_c$ 相干叠加——$\omega_s=\omega_c$ 为<b>零拍探测</b>（$\propto\cos\varphi_s(t)$）；$\omega_s\neq\omega_c$ 为<b>差拍探测</b>（中频 $\omega_{IF}=\omega_s-\omega_c$，用于<b>$\text{CO}_2$ 激光多普勒测速</b>与<b>相干光纤通信</b>）。</p>
+          $$\begin{aligned}
+          P_{IF} &= 2\!\left(\frac{e\eta}{h\nu}\right)^2 P_c P_s R_L \\
+          P_{\text{直}} &= \left(\frac{e\eta}{h\nu}P_s\right)^2 R_L \\
+          G &= \frac{P_{IF}}{P_{\text{直}}} = \frac{2P_c}{P_s} \quad (\text{转换增益}) \\
+          (SNR)_o &= \frac{2P_{ci}P_{si}}{2P_{ci}P_{ni}} = (SNR)_i \\
+          &\quad (\text{强本振：}P_{ci}\gg P_{si}, P_{ni}) \\
+          NEP_{\text{外差}} &= \frac{h\nu\Delta f_{IF}}{\eta} \quad (\text{仅本振散粒噪声，}M=1)
+          \end{aligned}$$
+        </div>
+
+        <h3>② 直接探测 vs 外差探测全方位对比（融合 P4/P8/P9 三大“讨论”与 P11 总结）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:20%;">比较维度</th>
+                <th style="width:40%;">直接探测（非相干）</th>
+                <th style="width:40%;">外差探测（相干）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>解调能力（P11①）</b></td>
+                <td>只响应光功率的时变包络</td>
+                <td><b>全息探测</b>：对<b>调幅、调频、调相</b>均可解调</td>
+              </tr>
+              <tr>
+                <td><b>转换机制与增益（P8, P11②）</b></td>
+                <td>光功率包络检波，无转换增益（$G=1$）</td>
+                <td>借助本振光将光频“转换”到中频电流，天然增益 $G=2P_c/P_s$；强光相差无几，<b>弱光增益极高</b></td>
+              </tr>
+              <tr>
+                <td><b>强信号信噪比（$(SNR)_i\gg 1$）</b></td>
+                <td>$(SNR)_o \approx \dfrac{1}{2}(SNR)_i$（损失一半）</td>
+                <td>$(SNR)_o = (SNR)_i$（比直接探测<b>仅高 1 倍</b>）</td>
+              </tr>
+              <tr>
+                <td><b>弱信号信噪比（$(SNR)_i\ll 1$）</b></td>
+                <td>$(SNR)_o \approx (SNR)_i^2 \ll (SNR)_i$（平方律严重恶化）</td>
+                <td>$(SNR)_o = (SNR)_i$（比直接探测<b>高得多</b>）</td>
+              </tr>
+              <tr>
+                <td><b>量子极限 $NEP$</b></td>
+                <td>$2\dfrac{h\nu}{\eta}\Delta f$（单光子探测灵敏度）</td>
+                <td>$\dfrac{h\nu}{\eta}\Delta f_{IF}$（同带宽下灵敏度高 1 倍）</td>
+              </tr>
+              <tr>
+                <td><b>抗噪与系统前提（P11 结论）</b></td>
+                <td>易受探测器热噪声等内部噪声淹没；结构简单</td>
+                <td>强本振光兼具<b>转换增益</b>与<b>清除探测器内部噪声</b>作用；前提是<b>获得高质量本振光</b>（需偏振控制、PLL/AFC 稳频）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== MOCK EXAM QUIZ ==================== -->
+      <section class="card" id="sec-quiz" data-chapter="quiz">
+        <h2>📝 全册开卷综合小模拟（10 题 · 填空 / 问答 / 计算全覆盖） <span class="sec-tag hot">考前热身验速</span></h2>
+        <p style="color:#475569; font-size:0.9rem;">模拟考场开卷节奏：用顶部搜索框在 10 秒内定位答案，做完点开绿色折叠栏核对标准踩分点与步骤！</p>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 · 1</span>（第 1 章）可见光波长范围为 $\underline{\hspace{2.2cm}}$，对应光子能量范围为 $\underline{\hspace{2.2cm}}$；在 $555\text{ nm}$ 处，$1\text{ W}$ 辐射通量对应 $\underline{\hspace{1.6cm}}\text{ lm}$；朗伯体辐射出射度与亮度满足 $M_e = \underline{\hspace{1.4cm}}$。</div>
+          <details class="answer-reveal">
+            <summary>👀 点开核对答案</summary>
+            <div class="answer-body"><b>$390\sim 770\text{ nm}$</b>；<b>$3.2\sim 1.6\text{ eV}$</b>；<b>$683$</b>；<b>$\pi L_e$</b>。（速查路径：§1.1、§1.2）</div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 · 2</span>（第 2 章）大气分子散射为 $\underline{\hspace{1.8cm}}$，气溶胶散射为 $\underline{\hspace{1.8cm}}$；KDP 晶体沿 $z$ 轴加电场后，感应主轴绕 $z$ 轴旋转 $\underline{\hspace{1.2cm}}$；法拉第磁致旋光属于 $\underline{\hspace{1.4cm}}$（可逆/非可逆）过程，制作光隔离器时单程转角应为 $\underline{\hspace{1.2cm}}$；光纤损耗换算 $\alpha(\text{dB/km}) = \underline{\hspace{1.4cm}}\beta(1/\text{km})$。</div>
+          <details class="answer-reveal">
+            <summary>👀 点开核对答案</summary>
+            <div class="answer-body"><b>瑞利散射</b>；<b>米氏散射</b>；<b>$45^\circ$</b>；<b>非可逆</b>；<b>$45^\circ$</b>；<b>$4.343$</b>。（速查路径：§2.1、§2.2、§2.4、§2.5）</div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 · 3</span>（第 3 章）脉冲编码调制（PCM）包含 $\underline{\hspace{2.4cm}}$ 三个步骤；电光强度调制获无失真线性输出需将工作点置于 $T = \underline{\hspace{1.2cm}}$，线性判据 $\Delta\varphi_m \le \underline{\hspace{1.4cm}}$；电光数字扫描器（KDP+方解石）$3$ 级串联可得 $\underline{\hspace{1cm}}$ 个扫描点；声光扫描通过改变 $\underline{\hspace{1.8cm}}$ 改变偏转角。</div>
+          <details class="answer-reveal">
+            <summary>👀 点开核对答案</summary>
+            <div class="answer-body"><b>抽样、量化、编码</b>；<b>$50\%$</b>；<b>$1\text{ rad}$</b>；<b>$8$（$2^3$）</b>；<b>超声波频率 $f_s$</b>。（速查路径：§3.1、§3.2、§3.6）</div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 · 4</span>（第 4 章）热释电体自发极化突然消失的温度称为 $\underline{\hspace{1.8cm}}$；光伏型器件工作于第三象限反偏的是 $\underline{\hspace{2cm}}$，工作于第四象限零偏的是 $\underline{\hspace{1.6cm}}$；PIN 管通过加厚 I 层减小 $\underline{\hspace{1.6cm}}$ 使带宽达 $10\text{ GHz}$；APD 反偏电压约 $\underline{\hspace{2cm}}$，带宽达 $100\text{ GHz}$，缺点是 $\underline{\hspace{1.8cm}}$。</div>
+          <details class="answer-reveal">
+            <summary>👀 点开核对答案</summary>
+            <div class="answer-body"><b>居里温度 $T_c$</b>；<b>光电二极管</b>；<b>光电池</b>；<b>结电容</b>；<b>$100\sim 200\text{ V}$</b>；<b>雪崩随机导致噪声很大</b>。（速查路径：§4.1、§4.3）</div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 5</span>（第 1 章 · 课件练习 1.8 同型）某理想黑体温度为 $T = 3000\text{ K}$，求其单色辐射出射度极大值对应的波长 $\lambda_m$、总辐射出射度 $M(T)$ 以及各方向辐射亮度 $L_e$。</div>
+          <details class="answer-reveal">
+            <summary>👀 点开核对步骤</summary>
+            <div class="answer-body">
+              (1) 由维恩位移定律：$\lambda_m = \dfrac{2897.7}{3000} \approx \mathbf{0.966\ \mu\text{m}}$（近红外）；<br>
+              (2) 由斯特藩-玻尔兹曼定律：$M(T) = \sigma T^4 = 5.670\times 10^{-8}\times (3000)^4 = 5.670\times 10^{-8}\times 8.1\times 10^{13} \approx \mathbf{4.59\times 10^6\text{ W/m}^2}$；<br>
+              (3) 黑体为朗伯体：$L_e = \dfrac{M(T)}{\pi} \approx \mathbf{1.46\times 10^6\text{ W/(sr}\cdot\text{m}^2)}$。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 6</span>（第 2 章 · 光纤与水下/距离选通）(1) 某阶跃光纤 $n_1=1.50,\ n_2=1.485$，求相对折射率差 $\Delta$ 与数值孔径 $NA$；(2) 若距离选通成像系统探测大气中距发射端 $1500\text{ m}$ 的目标，选通门应在脉冲发射后延迟多少微秒开启？</div>
+          <details class="answer-reveal">
+            <summary>👀 点开核对步骤</summary>
+            <div class="answer-body">
+              (1) $\Delta = \dfrac{1.50^2 - 1.485^2}{2\times 1.50^2} \approx \dfrac{1.50-1.485}{1.50} = \mathbf{0.01}$；$NA = \sqrt{1.50^2 - 1.485^2} \approx \mathbf{0.212}$（弱导近似 $n_1\sqrt{2\Delta}=1.50\sqrt{0.02}\approx 0.212$）。<br>
+              (2) 往返飞行时间 $\Delta t = \dfrac{2L}{c} = \dfrac{2\times 1500}{3\times 10^8} = 1.0\times 10^{-5}\text{ s} = \mathbf{10\ \mu\text{s}}$，故应延时 $10\ \mu\text{s}$ 开启选通像管。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 7</span>（第 3 章 · 课件课堂题 3/5 变式）已知某 $\text{KD}^*\text{P}$ 晶体在 $\lambda=0.628\ \mu\text{m}$ 处 $n_0=1.51$、$\gamma_{63}=23.6\times 10^{-12}\text{ m/V}$。若将两块相同晶体做成双块补偿横向调制器，且每块通光长度 $L=4\text{ cm}$、电极间距 $d=0.4\text{ cm}$，求该组合横向调制器的半波电压 $V_\pi$。</div>
+          <details class="answer-reveal">
+            <summary>👀 点开核对步骤</summary>
+            <div class="answer-body">
+              先算单块纵向半波电压：$V_{\pi,\text{纵}} = \dfrac{\lambda}{2n_0^3\gamma_{63}} = \dfrac{0.628\times 10^{-6}}{2\times 1.51^3\times 23.6\times 10^{-12}} \approx 3864.4\text{ V}$。<br>
+              双块补偿横向半波电压为纵向的 $d/L$ 倍：$V_{\pi,\text{横组合}} = \dfrac{d}{L} V_{\pi,\text{纵}} = \dfrac{0.4}{4}\times 3864.4 \approx \mathbf{386.4\text{ V}}$（仅为纵向的 $1/10$ 且无自然双折射温漂）。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">问答 · 8</span>（第 2–3 章综合）简述拉曼-纳斯衍射与布喇格衍射的判据及特征差异，并写出提高布喇格型声光调制器带宽的 4 条措施。</div>
+          <details class="answer-reveal">
+            <summary>👀 点开核对标准踩分点</summary>
+            <div class="answer-body">
+              <b>判据与差异</b>：以特征长度 $L_0\approx \frac{n_o\lambda_s^2}{4\lambda_0}$ 为界。$L\ll L_0$ 为拉曼-纳斯衍射（平面光栅、垂直入射、对称多级、$I_m\propto J_m^2$、效率低、低频窄带）；$L\gg L_0$ 为布喇格衍射（体光栅、以 $\theta_B$ 斜入射、仅 0 级与 $\pm 1$ 级、$I_1=I_i\sin^2(\Delta\varphi/2)$、效率理论可达 $100\%$、高频宽带）。<br>
+              <b>提高带宽 4 措施</b>：① 聚焦减小束腰 $\omega_0$ 以缩短渡越时间 $\tau=\omega_0/v_s$；② 选带宽品质因数 $M_1$ 大的材料；③ 合理减小互作用长度 $L$（权衡效率带宽积 $\eta_s\Delta f_m$）；④ 采用高频布喇格衍射（$\Delta f_m\lt f_s/2$）。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">问答 · 9</span>（第 3 章）说明液晶空间光调制器（液晶光阀）的 6 层结构名称，并简述它如何实现非相干光图像到相干光图像的转换。</div>
+          <details class="answer-reveal">
+            <summary>👀 点开核对标准踩分点</summary>
+            <div class="answer-body">
+              <b>6 层结构（由读出侧到写入侧）</b>：A 导电膜、B 液晶层、C 介质反射镜、D 光阻挡层、E 光电导层、F 导电膜，外配偏振分光棱镜（PBS）。<br>
+              <b>原理</b>：非相干写入光照射光电导层 E，使其局部电导率随图像光强二维分布，从而调制液晶层 B 两端的空间电压与双折射；光阻挡层 D 隔离读写光防止串扰；左侧相干读出光经 PBS 射入液晶层 B、由介质反射镜 C 反射再穿过 B 受空间偏振/相位调制，最后经 PBS 检偏输出携带写入图像信息的相干光。
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">问答与计算 · 10</span>（第 4 章压轴）比较直接探测与外差探测在信噪比与抗噪性能上的差异；若输入信噪比 $(SNR)_i = 0.1$（微弱信号），计算两种探测方式的输出信噪比 $(SNR)_o$ 之比。</div>
+          <details class="answer-reveal">
+            <summary>👀 点开核对步骤与踩分点</summary>
+            <div class="answer-body">
+              <b>(1) 差异要点</b>：直接探测 $(SNR)_o=\frac{(SNR)_i^2}{2(SNR)_i+1}$，强信号损失一半，弱信号按平方律急剧恶化，且易受探测器热噪声淹没；外差探测借助强本振光实现 $(SNR)_o=(SNR)_i$，既提供转换增益 $G=2P_c/P_s$ 又清除探测器内部噪声（强信号高 1 倍，弱信号高得多），前提是高质量本振光的获得。<br>
+              <b>(2) 数值计算</b>：当 $(SNR)_i=0.1$ 时：
+              $$\begin{aligned}
+              (SNR)_{o,\text{直接}} &= \frac{0.1^2}{2\times 0.1 + 1} = \frac{0.01}{1.2} \approx 0.00833 \\
+              (SNR)_{o,\text{外差}} &= 0.1 \\
+              \frac{(SNR)_{o,\text{外差}}}{(SNR)_{o,\text{直接}}} &= 2 + \frac{1}{0.1} = \mathbf{12\text{ 倍}}
+              \end{aligned}$$
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="bottom-nav" aria-label="底部导航">
+        <a href="./index.html">🏠 返回总站 ./index.html</a>
+        <div class="nav-neighbors">
+          <a href="./数电_核心与全章速记.html">← 上一科：数电速记</a>
+          <a href="#ch1-start">第1章</a>
+          <a href="#ch2-start">第2章</a>
+          <a href="#ch3-start">第3章</a>
+          <a href="#ch4-start">第4章</a>
+          <a href="./单片机_全章与作业精讲.html">下一科：单片机精讲 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="document.getElementById('searchInput').focus(); window.scrollTo({top:0,behavior:'smooth'});" title="去搜索">🔍</button>
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回总站 ./index.html</a>
+        <div style="font-weight:700; font-size:0.98rem;">光电子技术基础 · 全册目录</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <div id="mobileTocContainer"></div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleAllFolds(true); toggleDrawer(false);">展开全部</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词！</div>
+
+  <script>
+    const COURSE_PREFIX = '《光电子技术基础》';
+    let currentChapter = 'all';
+    let hitMarks = [];
+    let currentHitIdx = -1;
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，可直接粘贴提问！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️⚡🎯🗺️📊🏛️🚀🌡️💭]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || ['sec-index', 'sec-fillin-master', 'sec-formula-master', 'sec-qa-master', 'sec-quiz'].includes(sec.id)) return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        h2.appendChild(makeAskBtn(`我在复习${COURSE_PREFIX}【${secTitle}】，请用大白话帮我串讲这节的核心逻辑和开卷必查考点。`, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? `我在看${COURSE_PREFIX}（${secName}）的【${title}】，帮我把解题步骤和公式代入细节再拆讲一遍。`
+          : `我在看${COURSE_PREFIX}（${secName}）的【${title}】，帮我用通俗语言讲透这里的物理意义和公式用法。`;
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn(`帮我讲讲${COURSE_PREFIX}综合模拟第 ${idx + 1} 题的思路和易错点：${shortQ}`, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const dst = document.getElementById('mobileTocContainer');
+      const topList = document.getElementById('toc-top');
+      const chBox = document.getElementById('toc-chapters');
+      if (!dst || !topList || !chBox) return;
+      const topClone = topList.cloneNode(true);
+      topClone.removeAttribute('id');
+      const chClone = chBox.cloneNode(true);
+      chClone.removeAttribute('id');
+      chClone.querySelectorAll('details').forEach(d => { d.open = true; });
+      dst.appendChild(topClone);
+      dst.appendChild(chClone);
+      const quizLi = document.createElement('ul');
+      quizLi.className = 'toc-list';
+      quizLi.style.marginTop = '6px';
+      quizLi.innerHTML = '<li><a href="#sec-quiz">📝 全册开卷综合模拟（10 题）</a></li>';
+      dst.appendChild(quizLi);
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+          setChapterFilter('all', false);
+          toggleDrawer(false);
+        });
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    function toggleAllFolds(open) {
+      document.querySelectorAll('main.content details').forEach(d => { d.open = open; });
+    }
+
+    /* ===== Open-Book 10-Second Search & Safe Highlighting ===== */
+    function clearHighlights() {
+      document.querySelectorAll('mark.search-hit').forEach(m => {
+        const parent = m.parentNode;
+        if (parent) {
+          parent.replaceChild(document.createTextNode(m.textContent), m);
+          parent.normalize();
+        }
+      });
+      hitMarks = [];
+      currentHitIdx = -1;
+    }
+
+    function escapeRegExp(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightInElement(root, regex) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          let p = node.parentNode;
+          while (p && p !== root) {
+            if (p.nodeType === 1) {
+              const tag = p.tagName;
+              if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'BUTTON' || tag === 'INPUT' || tag === 'MARK') {
+                return NodeFilter.FILTER_REJECT;
+              }
+              if (p.classList && (p.classList.contains('katex') || p.classList.contains('katex-display'))) {
+                return NodeFilter.FILTER_REJECT;
+              }
+            }
+            p = p.parentNode;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const textNodes = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+      textNodes.forEach(node => {
+        const val = node.nodeValue;
+        regex.lastIndex = 0;
+        if (!regex.test(val)) return;
+        regex.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+        let lastIdx = 0;
+        let m;
+        while ((m = regex.exec(val)) !== null) {
+          if (m.index > lastIdx) {
+            frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+          }
+          const mark = document.createElement('mark');
+          mark.className = 'search-hit';
+          mark.textContent = m[0];
+          frag.appendChild(mark);
+          hitMarks.push(mark);
+          lastIdx = m.index + m[0].length;
+          if (m[0].length === 0) break;
+        }
+        if (lastIdx < val.length) {
+          frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+        }
+        node.parentNode.replaceChild(frag, node);
+      });
+    }
+
+    function applyFilterAndSearch() {
+      clearHighlights();
+      const raw = (document.getElementById('searchInput').value || '').trim();
+      const terms = raw ? raw.split(/\s+/).filter(Boolean) : [];
+      const blocks = document.querySelectorAll('main.content section.card, main.content .chapter-banner');
+      let visibleSections = 0;
+
+      blocks.forEach(el => {
+        const ch = el.getAttribute('data-chapter') || 'all';
+        const chMatch = (currentChapter === 'all' || ch === currentChapter);
+        if (!chMatch) {
+          el.classList.add('search-hidden');
+          return;
+        }
+        if (terms.length === 0) {
+          el.classList.remove('search-hidden');
+          if (el.tagName === 'SECTION') visibleSections++;
+          return;
+        }
+        if (el.classList.contains('chapter-banner')) {
+          // Banner visibility will be decided after sections check
+          el.classList.add('search-hidden');
+          return;
+        }
+        const hay = (el.textContent || '').toLowerCase();
+        const ok = terms.every(t => hay.includes(t.toLowerCase()));
+        if (ok) {
+          el.classList.remove('search-hidden');
+          visibleSections++;
+          // Auto-open collapsible details inside matched sections if they contain any term
+          el.querySelectorAll('details').forEach(d => {
+            const dh = (d.textContent || '').toLowerCase();
+            if (terms.some(t => dh.includes(t.toLowerCase()))) d.open = true;
+          });
+          const regex = new RegExp(terms.map(escapeRegExp).join('|'), 'gi');
+          highlightInElement(el, regex);
+        } else {
+          el.classList.add('search-hidden');
+        }
+      });
+
+      // Keep chapter banners visible if any section of that chapter is visible
+      if (terms.length > 0) {
+        document.querySelectorAll('main.content .chapter-banner').forEach(banner => {
+          const ch = banner.getAttribute('data-chapter');
+          const hasVis = document.querySelector(`main.content section.card[data-chapter="${ch}"]:not(.search-hidden)`);
+          if (hasVis) banner.classList.remove('search-hidden');
+        });
+      }
+
+      const status = document.getElementById('searchStatus');
+      if (terms.length === 0) {
+        status.textContent = `显示 ${visibleSections} 个模块`;
+      } else if (visibleSections === 0) {
+        status.textContent = '未找到匹配项';
+      } else {
+        status.textContent = `${visibleSections} 节 / ${hitMarks.length} 处高亮`;
+        if (hitMarks.length > 0) jumpHit(1);
+      }
+    }
+
+    function jumpHit(delta) {
+      if (hitMarks.length === 0) return;
+      if (currentHitIdx >= 0 && hitMarks[currentHitIdx]) {
+        hitMarks[currentHitIdx].classList.remove('current-hit');
+      }
+      if (currentHitIdx === -1) {
+        currentHitIdx = delta >= 0 ? 0 : hitMarks.length - 1;
+      } else {
+        currentHitIdx = (currentHitIdx + delta + hitMarks.length) % hitMarks.length;
+      }
+      const target = hitMarks[currentHitIdx];
+      target.classList.add('current-hit');
+      const det = target.closest('details');
+      if (det) det.open = true;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('searchStatus').textContent = `第 ${currentHitIdx + 1} / ${hitMarks.length} 处`;
+    }
+
+    function quickSearch(term) {
+      setChapterFilter('all', false);
+      const inp = document.getElementById('searchInput');
+      inp.value = term;
+      applyFilterAndSearch();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      setChapterFilter('all', true);
+    }
+
+    function setChapterFilter(ch, runNow) {
+      currentChapter = ch;
+      document.querySelectorAll('#chapterChips .filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-ch') === ch);
+      });
+      if (runNow) applyFilterAndSearch();
+    }
+
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      attachCopyButtons();
+      initMobileDrawer();
+
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+
+      // Bind search & chapter chips
+      const inp = document.getElementById('searchInput');
+      let debounceTimer;
+      inp.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(applyFilterAndSearch, 140);
+      });
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          jumpHit(1);
+        } else if (e.key === 'Escape') {
+          clearSearch();
+        }
+      });
+
+      document.querySelectorAll('#chapterChips .filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setChapterFilter(btn.getAttribute('data-ch'), true);
+        });
+      });
+
+      // Clicking sidebar TOC resets chapter filter if target is hidden
+      document.querySelectorAll('aside.sidebar a[href^="#"]').forEach(a => {
+        a.addEventListener('click', () => {
+          const target = document.querySelector(a.getAttribute('href'));
+          if (target && target.classList.contains('search-hidden')) {
+            clearSearch();
+          }
+        });
+      });
+
+      // Scroll progress & active TOC spy
+      const sections = document.querySelectorAll('main.content section.card');
+      const tocLinks = document.querySelectorAll('aside.sidebar a[href^="#"]');
+      window.addEventListener('scroll', () => {
+        const h = document.documentElement;
+        const maxScroll = Math.max(1, h.scrollHeight - h.clientHeight);
+        document.getElementById('progress-bar').style.width = ((h.scrollTop / maxScroll) * 100) + '%';
+
+        let current = '';
+        sections.forEach(sec => {
+          if (!sec.classList.contains('search-hidden') && window.scrollY >= sec.offsetTop - 165) {
+            current = sec.id;
+          }
+        });
+        if (!current) return;
+        tocLinks.forEach(a => {
+          const active = a.getAttribute('href') === '#' + current;
+          a.classList.toggle('active', active);
+          if (active) {
+            const grp = a.closest('details.toc-group');
+            if (grp) grp.open = true;
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
