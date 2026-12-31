@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单片机与接口技术 · 第八章 定时器与计数器原理和应用 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+    h4 {
+      margin: 14px 0 8px;
+      font-size: 0.98rem;
+      color: #0f766e;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.89em;
+    }
+    pre.code-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    pre.code-box .cm { color: #94a3b8; }
+    pre.code-box .kw { color: #38bdf8; font-weight: 600; }
+    pre.code-box .tp { color: #c084fc; font-weight: 600; }
+    pre.code-box .pp { color: #fb923c; font-weight: 600; }
+    pre.code-box .nm { color: #4ade80; }
+    pre.code-box .fn { color: #fbbf24; font-weight: 600; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+    }
+    table.reg-table th, table.reg-table td {
+      text-align: center;
+      padding: 7px 6px;
+      font-size: 0.84rem;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    table.reg-table th.bit-idx {
+      background: #eff6ff;
+      color: #1e40af;
+    }
+
+    /* Diagram card */
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fcfdff;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .diagram-caption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 16px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .viz-controls select, .viz-controls input[type="number"] {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 0.86rem;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .viz-controls input[type="number"] {
+      width: 82px;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .lab-cell-val {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .lab-cell-val.ok { color: #047857; }
+    .lab-cell-val.warn { color: #b45309; }
+    .lab-cell-val.danger { color: #dc2626; }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box,
+    .hw-grid > .table-wrap {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow safety */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      max-width: 100%;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      .nav-pill { font-size: 0.82rem; padding: 5px 10px; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站（全部讲义）</a>
+        <a class="home-link" href="./单片机_第07章.html">← 上一章：第07章 中断系统</a>
+        <a class="home-link" href="./单片机_第09章.html">→ 下一章：第09章 UART</a>
+      </div>
+      <div class="brand">《单片机与接口技术》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-12 09:00</div>
+      <div class="toc-title">第八章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考点权重与课程范围</a></li>
+        <li><a href="#sec-8-1">§8.1 定时/计数原理与门控 🔥</a></li>
+        <li><a href="#sec-8-2">§8.2 工作模式与8051避坑 🔥</a></li>
+        <li><a href="#sec-8-3">§8.3 初值、预分频与波特率计算 🔥</a></li>
+        <li><a href="#sec-8-4">§8.4 核心寄存器组全图谱 🔥</a></li>
+        <li><a href="#sec-lab">🧪 交互实验室：初值与代码生成</a></li>
+        <li><a href="#sec-8-6">§8.6 初始化与ISR完整模板 🔥</a></li>
+        <li><a href="#sec-quiz">📝 第八章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>冲刺口诀</b>：先判 1T/12T 与 <code>TMxPS+1</code>，再算计数值 $N$ 与 <code>65536 - N</code>；写代码牢记先停 <code>TRx=0</code>、先开 <code>EAXFR=1</code>！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">🏠 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第07章.html">← 第07章：中断系统</a>
+          <a class="nav-pill" href="./单片机_第09章.html">第09章：UART →</a>
+        </div>
+      </nav>
+
+      <!-- Hero Banner -->
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（STC32G12K128）</span>
+          <span>📄 对应课件：第8章 PPT (56页) + 综合复习 PPT (定时器部分) + 作业 3/4 与拓展复习题</span>
+        </div>
+        <h1>第八章：定时器与计数器原理和应用</h1>
+        <p>面向零基础与考前冲刺：彻底讲透 STC32G 的 5 个 24 位定时器（8 位预分频 + 16 位计数）、4 种工作模式、隐藏重装机制、精确初值与波特率计算、完整寄存器表与 C251 程序模板，并排对照作业原题与 5 道高仿真小模拟！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 本章考点权重地图与课程范围 <span class="sec-tag">先分轻重</span></h2>
+        <p>期末题型为<b>选择、判断、简答、程序题</b>。本章与第七章（中断）、第九章（UART）高度联动，是期末综合大题的核心抓手！</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">权重</th>
+                <th style="width:28%;">核心模块（对应课件）</th>
+                <th style="width:27%;">作业 / 复习题命中</th>
+                <th style="width:30%;">复习策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>定时初值、预分频 <code>TMxPS</code> 与方波/波特率计算</b></td>
+                <td>综合复习 6 大案例、作业 3 Q4、拓展复习 Q118–120、132</td>
+                <td>必须练到心算不出错：注意 $p+1$、$1\text{T}/12\text{T}$、方波周期 $= 2\times$ 翻转间隔！</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>T0/T1/T2 工作模式与传统 8051 差异</b></td>
+                <td>主 PPT S9–S33、拓展复习 Q114–117、121</td>
+                <td>死记 <b>模式 0 = 16 位自动重装</b>、<b>T0 模式 3 = 不可屏蔽 16 位自动重装</b>、<b>T1 模式 3 无效</b>！</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>核心寄存器组（<code>TCON</code> / <code>TMOD</code> / <code>AUXR</code> / <code>TMxPS</code> / <code>INT_CLKO</code> / <code>IE</code>）</b></td>
+                <td>主 PPT S34–S56、拓展复习 Q111、154–157</td>
+                <td>记住位顺序、地址、复位值，尤其 <code>TMOD</code>/<code>AUXR</code> 不可位寻址、<code>TMxPS</code> 属 XSFR 须 <code>EAXFR=1</code>。</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>完整初始化函数、ISR 节拍架构与 T2 波特率配置</b></td>
+                <td>综合复习 S29–S31、S35–S40；作业 3 Q4；作业 4 Q4(1)(2)</td>
+                <td>背熟 8 步初始化模板、<code>volatile</code> 标志解耦架构、以及 <code>ET2=0</code> 不影响 UART 波特率的原理。</td>
+              </tr>
+              <tr>
+                <td><b>⭐ 中频重点</b></td>
+                <td><b>门控逻辑 <code>GATE/INTx/TRx</code>、隐藏重装 <code>RL_THx/RL_TLx</code>、时钟输出 <code>TxCLKO</code></b></td>
+                <td>主 PPT S14–S18、S51–S53、拓展复习 Q112–113</td>
+                <td>会推 8 行真值表、解释先 <code>TR0=0</code> 的原因、知道 <code>TxCLKO</code> 频率为溢出率的 $1/2$ 且需禁中断。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">🧭 课程范围与跨平台概念对照说明（STC32G vs STM32 通用术语）</div>
+          <p>本课程基于 <b>STC32G12K128</b>，第 8 章课件完整聚焦于：<b>定时/计数原理、T0/T1/T2 工作模式、门控逻辑、预分频 <code>TMxPS</code> 与初值计算、可编程时钟输出 <code>TxCLKO</code>、以及 T2 作 UART 波特率发生器</b>；课件<b>不包含</b> STM32 风格的输入捕获（IC）、输出比较（OC）或高级 PWM 章节（注：PWM 硬件触发 ADC 仅在第 10 章 ADC 中作概念提及）。</p>
+          <p>如果你之前了解过通用定时器的 <b>PSC（预分频器）</b> 与 <b>ARR（自动重装值）</b>，可一键建立直觉对应：</p>
+          <ul>
+            <li><b>预分频系数（等价于 PSC+1）</b>：STC32G 把它拆为两级——8 位预分频器 <code>(TMxPS + 1)</code> 再乘以 <code>k</code>（1T 时 $k=1$，12T 时 $k=12$）；</li>
+            <li><b>每轮计数值（等价于 ARR+1）</b>：因为 STC32G 是<b>向上加 1 计数到满溢出（65536 或 256）</b>，所以计数值 $N_{\text{cnt}} = 65536 - [\text{THx},\text{TLx}]$（16 位）或 $256 - \text{THx}$（8 位）；</li>
+            <li><b>硬件方波输出（类简易输出翻转）</b>：通过 <code>INT_CLKO</code> 使能 <code>TxCLKO</code>，每次溢出自动翻转引脚，输出频率等于溢出频率的一半。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 8.1 -->
+      <section class="card" id="sec-8-1">
+        <h2>§ 8.1 定时/计数基本原理、时钟链与门控机制 <span class="sec-tag hot">🔥🔥🔥 核心基础 · PPT S4–S8, S13–S18</span></h2>
+
+        <h3>① 硬件资源总览：5 个 24 位定时器/计数器</h3>
+        <p>STC32G 系列单片机内部集成了 <b>5 个 24 位定时器/计数器</b>（<code>T0</code>、<code>T1</code>、<code>T2</code>、<code>T3</code>、<code>T4</code>）。所谓“24 位”，不是指单次能数到 $2^{24}$，而是由 <b>8 位预分频寄存器（<code>TMxPS</code>） + 16 位加法计数器</b> 组合而成，大大拓宽了最长定时时间！</p>
+        <ul>
+          <li>5 个模块（T0–T4）<b>均可</b>设置为<b>定时方式</b>或<b>计数方式</b>；</li>
+          <li><b>本质完全相同</b>：核心单元都是一个<b>加 1 计数器</b>，每来一个有效脉冲计数值加 1，当从全 <code>1</code>（如 <code>0xFFFF</code>）再加 1 翻转回全 <code>0</code>（<code>0x0000</code>）时发生<b>溢出</b>，硬件将溢出中断标志（如 <code>TF0</code>）置 <code>1</code>。</li>
+        </ul>
+
+        <h3>② 定时方式 vs 计数方式（由 <code>C/T</code> 位选择）</h3>
+        <div class="hw-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:18%;">对比维度</th>
+                  <th style="width:41%;">定时方式（<code>C/T = 0</code>）</th>
+                  <th style="width:41%;">计数方式（<code>C/T = 1</code>）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>脉冲来源</b></td>
+                  <td>内部系统时钟 <code>SYSclk</code>（先经 8 位预分频 <code>TMxPS</code>，再经 1T/12T 分频）</td>
+                  <td>外部引脚输入脉冲：<code>T0/P3.4</code>、<code>T1/P3.5</code>、<code>T2/P3.1</code></td>
+                </tr>
+                <tr>
+                  <td><b>控制位位置</b></td>
+                  <td colspan="2">T0/T1 在 <code>TMOD</code>（<code>T0_C/T</code>、<code>T1_C/T</code>）；T2 在 <code>AUXR</code>（<code>T2_C/T</code>）；T3/T4 在 <code>T4T3M</code>（<code>T3_C/T</code>、<code>T4_C/T</code>）</td>
+                </tr>
+                <tr>
+                  <td><b>速度/分频</b></td>
+                  <td>由 <code>AUXR</code> 的 <code>T0x12</code>/<code>T1x12</code>/<code>T2x12</code>（或 <code>T4T3M</code> 的 <code>T3x12</code>/<code>T4x12</code>）选 <code>0</code>=12T（÷12）或 <code>1</code>=1T（÷1）</td>
+                  <td><b>不经过系统时钟的 12T 分频！</b>外部引脚每检测到一个有效脉冲，计数值直接加 1</td>
+                </tr>
+                <tr>
+                  <td><b>典型应用</b></td>
+                  <td>精确延时、周期节拍（如每 5 ms 中断）、方波输出、串口波特率发生器</td>
+                  <td>统计外部按键按下次数、光电编码器/转速传感器脉冲计数</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 拓展复习原题 · Q111–112</span>
+            <p><b>111.</b> T0 和 T1 可同时工作。<code>TMOD</code> 的高四位控制 ____，低四位控制 ____。只想清除 T0 的四个配置位，可执行 <code>TMOD &amp;= 0x____</code>。</p>
+            <p><b>112.</b> <code>C/T = 0</code> 时，计数脉冲来自 ____。<code>C/T = 1</code> 时，计数脉冲来自 ____。后者每检测到一个有效脉冲加 1，____（经过/不经过）系统时钟的 12T 分频。</p>
+            <details>
+              <summary>点开核对标准答案</summary>
+              <div class="hw-ans">
+                111：<b>T1</b>、<b>T0</b>、<b>F0</b>（保留高 4 位不变，清低 4 位）。<br>
+                112：<b>内部时钟</b>、<b>外部引脚</b>、<b>不经过</b>。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <!-- SVG Block Diagram of T0 Mode 0 -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 880 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STC32G定时器T0模式0内部结构框图">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+              </marker>
+              <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+              </marker>
+            </defs>
+            <!-- Background -->
+            <rect x="0" y="0" width="880" height="285" rx="10" fill="#f8fafc"/>
+            <!-- SYSclk -->
+            <rect x="16" y="34" width="86" height="42" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="59" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">SYSclk</text>
+            <text x="59" y="68" text-anchor="middle" font-size="10.5" fill="#1d4ed8">系统时钟</text>
+            <!-- TM0PS -->
+            <line x1="102" y1="55" x2="128" y2="55" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+            <rect x="130" y="28" width="108" height="54" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="184" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">÷(TM0PS+1)</text>
+            <text x="184" y="64" text-anchor="middle" font-size="10.5" fill="#64748b">8位预分频器</text>
+            <text x="184" y="76" text-anchor="middle" font-size="9.5" fill="#dc2626">XSFR 需EAXFR=1</text>
+            <!-- T0clk label -->
+            <line x1="238" y1="55" x2="278" y2="55" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+            <text x="258" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">T0clk</text>
+            <!-- 1T / 12T selector -->
+            <rect x="280" y="26" width="106" height="58" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="333" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">1T / 12T 选通</text>
+            <text x="333" y="61" text-anchor="middle" font-size="10.5" fill="#334155">T0x12=1 → ÷1</text>
+            <text x="333" y="76" text-anchor="middle" font-size="10.5" fill="#334155">T0x12=0 → ÷12</text>
+            <!-- External Pin T0 -->
+            <rect x="16" y="108" width="124" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+            <text x="78" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">外部引脚 T0(P3.4)</text>
+            <text x="78" y="141" text-anchor="middle" font-size="10" fill="#b45309">外部计数脉冲(不÷12)</text>
+            <!-- C/T MUX -->
+            <line x1="386" y1="55" x2="418" y2="75" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+            <line x1="140" y1="128" x2="418" y2="108" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr)"/>
+            <rect x="420" y="62" width="76" height="62" rx="8" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="458" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">C/T 选择</text>
+            <text x="458" y="99" text-anchor="middle" font-size="10" fill="#0f766e">0: 定时</text>
+            <text x="458" y="114" text-anchor="middle" font-size="10" fill="#0f766e">1: 计数</text>
+            <!-- Gate Control Switch -->
+            <line x1="496" y1="93" x2="538" y2="93" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+            <rect x="540" y="67" width="66" height="52" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="573" y="89" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">启停开关</text>
+            <text x="573" y="106" text-anchor="middle" font-size="10" fill="#b91c1c">Control</text>
+            <!-- Gate Logic below -->
+            <rect x="280" y="176" width="216" height="86" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="388" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">门控逻辑（GATE / INT0 / TR0）</text>
+            <text x="388" y="216" text-anchor="middle" font-size="11" fill="#451a03">Control = TR0 · (¬GATE + INT0)</text>
+            <text x="388" y="234" text-anchor="middle" font-size="10.2" fill="#78350f">• GATE=0：只需 TR0=1 即计数</text>
+            <text x="388" y="250" text-anchor="middle" font-size="10.2" fill="#78350f">• GATE=1：需 TR0=1 且 INT0=1(高)</text>
+            <path d="M 496 219 L 573 219 L 573 121" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+            <!-- 16-bit Counter -->
+            <line x1="606" y1="93" x2="634" y2="93" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+            <rect x="636" y="54" width="118" height="78" rx="9" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+            <text x="695" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">[TH0, TL0]</text>
+            <text x="695" y="99" text-anchor="middle" font-size="11" fill="#93c5fd">16位加法计数器</text>
+            <text x="695" y="117" text-anchor="middle" font-size="10" fill="#cbd5e1">FFFFH→0000H 溢出</text>
+            <!-- Hidden Reload Register -->
+            <rect x="636" y="176" width="118" height="62" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
+            <text x="695" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">[RL_TH0, RL_TL0]</text>
+            <text x="695" y="216" text-anchor="middle" font-size="10.5" fill="#4338ca">隐藏16位重装寄存器</text>
+            <text x="695" y="230" text-anchor="middle" font-size="9.5" fill="#4338ca">溢出时自动重装</text>
+            <line x1="695" y1="176" x2="695" y2="134" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+            <!-- Outputs: TF0 and T0CLKO -->
+            <line x1="754" y1="76" x2="788" y2="76" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arr)"/>
+            <rect x="790" y="52" width="76" height="48" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="828" y="73" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991b1b">TF0 = 1</text>
+            <text x="828" y="90" text-anchor="middle" font-size="10" fill="#b91c1c">请求T0中断</text>
+
+            <line x1="754" y1="112" x2="788" y2="146" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arr)"/>
+            <rect x="772" y="148" width="94" height="58" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="819" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">÷2 翻转输出</text>
+            <text x="819" y="184" text-anchor="middle" font-size="10.5" fill="#0f766e">T0CLKO(P3.5)</text>
+            <text x="819" y="198" text-anchor="middle" font-size="9.5" fill="#475569">f = 溢出率 / 2</text>
+          </svg>
+          <div class="diagram-caption">图 8.1：STC32G 定时器/计数器 T0（模式 0）完整时钟链、门控逻辑、隐藏重装与输出结构图</div>
+        </div>
+
+        <h3>③ 门控逻辑 <code>GATE</code>、<code>INT0</code> 与 <code>TR0</code> 真值表</h3>
+        <div class="hw-grid">
+          <div>
+            <p><code>GATE</code>、<code>INT0</code>（P3.2 引脚电平）与 <code>TR0</code> 通过“非门 + 或门 + 与门”产生启停信号 <code>Control</code>：</p>
+            $$\text{Control} = \text{TR0} \cdot (\overline{\text{GATE}} + \text{INT0})$$
+            <div class="table-wrap">
+              <table class="center-table">
+                <thead>
+                  <tr>
+                    <th><code>GATE</code></th>
+                    <th><code>INT0</code> 电平</th>
+                    <th><code>TR0</code></th>
+                    <th>T0 是否运行</th>
+                    <th>物理记忆口诀</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>0</td><td>0 / 1</td><td>0</td><td>❌ 不启动</td><td rowspan="2"><code>GATE=0</code>：无视 <code>INT0</code>，纯软件由 <code>TR0</code> 控制</td></tr>
+                  <tr><td>0</td><td>0 / 1</td><td>1</td><td><b>✅ 启动计数</b></td></tr>
+                  <tr><td>1</td><td>0（低）</td><td>0 / 1</td><td>❌ 不启动</td><td rowspan="3"><code>GATE=1</code>：软硬双控，必须 <code>TR0=1</code> <b>且</b> <code>INT0=1</code>（高电平）才计数（常用于测外部正脉宽！）</td></tr>
+                  <tr><td>1</td><td>1（高）</td><td>0</td><td>❌ 不启动</td></tr>
+                  <tr><td>1</td><td>1（高）</td><td>1</td><td><b>✅ 启动计数</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 拓展复习原题 · Q113</span>
+            <p><b>113.</b> <code>TR0</code> 已置 1。若 <code>GATE = 0</code>，<code>INT0</code> 引脚电平 ____（影响/不影响）T0 启停。若 <code>GATE = 1</code>，只有该引脚为 ____ 电平时 T0 才运行。<code>TR0 = 0</code> 时两种配置均停计数。</p>
+            <details>
+              <summary>点开核对标准答案</summary>
+              <div class="hw-ans">
+                答案：<b>不影响</b>、<b>高</b>。<br>
+                速记：<code>TR0=0</code> 拥有“一票否决权”，不管 <code>GATE</code> 是 0 还是 1，只要 <code>TR0=0</code> 定时器必定停止！
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 8.2 -->
+      <section class="card" id="sec-8-2">
+        <h2>§ 8.2 T0 / T1 / T2 工作模式与传统 8051 避坑对照 <span class="sec-tag hot">🔥🔥🔥 必考易错 · PPT S9–S33</span></h2>
+
+        <div class="callout danger">
+          <div class="callout-title">🚨 考场第一大坑：STC32G 与传统 8051 的模式 0、模式 3 完全不同！</div>
+          <p>如果你以前背过传统 8051 教材（“模式 0 是 13 位、模式 3 是拆成两个 8 位”），在 STC32G12K128 试卷上<b>千万不要套用老教材</b>！请以本课程 PPT 的 STC32G 定义为准：</p>
+          <ul>
+            <li><b>模式 0（<code>M1M0 = 00</code>）</b>：在 STC32G 中升级为最常用的 <b>16 位自动重装载模式</b>（靠隐藏寄存器 <code>RL_THx / RL_TLx</code> 自动重载，周期精确无软件重装误差！）；</li>
+            <li><b>T0 模式 3（<code>M1M0 = 11</code>）</b>：在 STC32G 中升级为<b>不可屏蔽中断的 16 位自动重装载模式</b>（无视 <code>EA</code>，只要 <code>ET0=1</code> 就生效，优先级全场最高！）；</li>
+            <li><b>T1 模式 3（<code>M1M0 = 11</code>）</b>：<b>无效，停止计数</b>！</li>
+          </ul>
+        </div>
+
+        <h3>① T0、T1、T2 工作模式全对比表</h3>
+        <div class="hw-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:12%;"><code>M1 M0</code></th>
+                  <th style="width:12%;">模式</th>
+                  <th style="width:30%;">T0 功能（4 种全支持）</th>
+                  <th style="width:26%;">T1 功能</th>
+                  <th style="width:20%;">溢出重装行为</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>0 0</code></td>
+                  <td><b>模式 0</b></td>
+                  <td><b>16 位自动重装</b>（最常用周期定时）</td>
+                  <td>同 T0（16 位自动重装）</td>
+                  <td>硬件自动将 <code>[RL_THx, RL_TLx]</code> 装入 <code>[THx, TLx]</code></td>
+                </tr>
+                <tr>
+                  <td><code>0 1</code></td>
+                  <td><b>模式 1</b></td>
+                  <td><b>16 位不可自动重装</b></td>
+                  <td>同 T0（16 位不可重装）</td>
+                  <td>溢出归 <code>0000H</code>，要保持原间隔须<b>软件重写</b> <code>THx/TLx</code></td>
+                </tr>
+                <tr>
+                  <td><code>1 0</code></td>
+                  <td><b>模式 2</b></td>
+                  <td><b>8 位自动重装</b>（仅 <code>TL0</code> 计数）</td>
+                  <td>同 T0（8 位自动重装）</td>
+                  <td><code>TLx</code> 溢出时硬件自动把 <code>THx</code> 的值装入 <code>TLx</code></td>
+                </tr>
+                <tr>
+                  <td><code>1 1</code></td>
+                  <td><b>模式 3</b></td>
+                  <td><b>不可屏蔽中断 16 位自动重装</b>（RTOS 节拍/防跑飞监控）</td>
+                  <td><b>无效，停止计数</b></td>
+                  <td>同模式 0 自动重装；只需 <code>ET0=1</code>（不看 <code>EA</code>），不可被任何中断打断</td>
+                </tr>
+                <tr>
+                  <td colspan="2"><b>T2 / T3 / T4</b></td>
+                  <td colspan="3"><b>工作模式固定为 16 位自动重装载模式</b>（无模式选择位）。既可作独立定时/计数器，也可作串口波特率发生器（T2 可同时给 UART1–4 共享）及可编程时钟输出（如 <code>T2CLKO/P1.3</code>）。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 拓展复习原题 · Q114–117, 121</span>
+            <p><b>114–117.</b> 默写 STC32G 的 T0 四种工作模式：<code>00</code>=____、<code>01</code>=____、<code>10</code>=____、<code>11</code>=____。</p>
+            <p><b>121.</b> 方式 2 下，<code>TH0</code> 与 <code>TL0</code> 初值均为 <code>D8H</code>。第一次溢出要计 ____ 次，之后每隔 ____ 次再次溢出。若只给 <code>TH0</code> 赋初值，首次间隔可能 ____。</p>
+            <details>
+              <summary>点开核对标准答案</summary>
+              <div class="hw-ans">
+                114–117：<code>00</code> 16位自动重装；<code>01</code> 16位需软件重装；<code>10</code> 8位由 TH0 自动重装 TL0；<code>11</code> 16位自动重装且中断<b>不可屏蔽</b>。<br>
+                121：<code>0xD8 = 216</code>，$256 - 216 = \mathbf{40}$ 次，之后每隔 <b>40</b> 次；只给 <code>TH0</code> 赋初值时 <code>TL0</code> 从旧值（复位为 0）开始数，故首次间隔<b>不同</b>（复位时首轮为 256 次）。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 模式 0 核心精髓：隐藏重装寄存器 <code>RL_THx / RL_TLx</code> 的双态读写</h3>
+        <div class="callout tip">
+          <div class="callout-title">📌 为什么模式 0 只有 TH0/TL0 两个地址，却能实现 16 位自动重装？（PPT S14–S15, S26）</div>
+          <p>STC32G 为模式 0 暗藏了两个与 <code>TH0</code>/<code>TL0</code> <b>共用同一 SFR 地址</b> 的隐藏重装寄存器 <code>RL_TH0</code> 和 <code>RL_TL0</code>，硬件根据 <code>TR0</code> 的状态自动分流读写：</p>
+          <ul>
+            <li><b>当 <code>TR0 = 0</code>（停止状态）写 <code>TH0/TL0</code></b>：写入的值<b>同时</b>送入当前计数器 <code>[TH0, TL0]</code> 和隐藏寄存器 <code>[RL_TH0, RL_TL0]</code>！——这就是为什么<b>初始化赋初值前必须先写 <code>TR0 = 0;</code></b>，否则第一轮计数初值不会立即生效！</li>
+            <li><b>当 <code>TR0 = 1</code>（运行状态）写 <code>TH0/TL0</code></b>：写入的值<b>不会</b>破坏当前正在加 1 的 <code>[TH0, TL0]</code>，而是悄悄写入隐藏寄存器 <code>[RL_TH0, RL_TL0]</code>，等当前这轮溢出后、下一轮才生效！</li>
+            <li><b>任何时候读 <code>TH0/TL0</code></b>：读到的<b>永远是当前计数器</b> <code>TH0/TL0</code> 中的实时计数值，而不是隐藏寄存器里的值。</li>
+          </ul>
+        </div>
+
+        <h3>③ T0 模式 3（不可屏蔽中断 NMI）三大考点（PPT S23, S41）</h3>
+        <ol>
+          <li><b>与总中断 <code>EA</code> 无关</b>：只要把 <code>ET0 = 1</code>，即便 <code>EA = 0</code>（全局关中断），T0 模式 3 依然会正常触发中断！</li>
+          <li><b>最高优先级、不可打断</b>：一旦使能 <code>ET0 = 1</code>，该中断不可屏蔽，优先级高于所有其他中断，任何中断都无法抢占它。</li>
+          <li><b>工程用途</b>：实时操作系统（RTOS）的系统节拍定时器，或用于监控系统、防止程序跑飞。</li>
+        </ol>
+      </section>
+
+      <!-- Section 8.3 -->
+      <section class="card" id="sec-8-3">
+        <h2>§ 8.3 初值、预分频 <code>TMxPS</code>、周期与波特率计算 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S19, S22, S28, S31, S33, S54–56</span></h2>
+        <p>所有定时/波特率计算其实只靠一条主线：<b>系统时钟 → 除以预分频 $(p+1)$ → 除以 $k$（1T 或 12T）→ 得到计数频率 $f_{\text{cnt}}$ → 乘以时间 $t$ 得计数值 $N_{\text{cnt}}$ → 满值减去 $N_{\text{cnt}}$ 得初值！</b></p>
+
+        <h3>① 通用核心公式族（手机竖屏拆行版）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 1. 预分频时钟与计数频率（T0 / T1 / T2 通用）</div>
+          $$\begin{aligned}
+          f_{Tx\text{clk}} &= \frac{f_{\text{SYSclk}}}{\text{TM}x\text{PS} + 1} \\[4pt]
+          f_{\text{cnt}} &= \frac{f_{Tx\text{clk}}}{k} \\[4pt]
+          &= \frac{f_{\text{SYSclk}}}{k \cdot (\text{TM}x\text{PS} + 1)}
+          \end{aligned}$$
+          <p style="font-size:0.88rem; color:#475569;">其中 8 位预分频寄存器 $\text{TM}x\text{PS} \in [0, 255]$，实际预分频系数为 $\text{TM}x\text{PS} + 1 \in [1, 256]$；当 <code>Tx x12 = 1</code>（1T）时 $k=1$，当 <code>Tx x12 = 0</code>（12T，复位默认）时 $k=12$。</p>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 2. 16 位定时（模式 0 / 模式 1 / 模式 3 / T2）周期与初值</div>
+          <p><b>已知初值 $[\text{TH}x, \text{TL}x]$ 求溢出周期 $T_{\text{溢出}}$（PPT 原式）：</b></p>
+          $$\begin{aligned}
+          T_{\text{1T}} &= \frac{65536 - [\text{TH}x, \text{TL}x]}{f_{\text{SYSclk}} / (\text{TM}x\text{PS} + 1)} \\[6pt]
+          T_{\text{12T}} &= \frac{65536 - [\text{TH}x, \text{TL}x]}{f_{\text{SYSclk}} / (\text{TM}x\text{PS} + 1)} \times 12
+          \end{aligned}$$
+          <p><b>已知定时时间 $t$（单位：秒 $\text{s}$）反求 16 位初值 $X$（最常考！）：</b></p>
+          $$\begin{aligned}
+          N_{\text{cnt}} &= \frac{t \cdot f_{\text{SYSclk}}}{k \cdot (\text{TM}x\text{PS} + 1)} \\[4pt]
+          X &= 65536 - N_{\text{cnt}} \quad (1 \le N_{\text{cnt}} \le 65536)
+          \end{aligned}$$
+          <p style="font-size:0.88rem; color:#475569;">拆高低字节口诀（十进制转十六进制）：$\text{TH}x = \lfloor X / 256 \rfloor$（高 8 位），$\text{TL}x = X \bmod 256$（低 8 位）。若算出的 $N_{\text{cnt}} &gt; 65536$，说明单次溢出装不下，必须<b>增大 <code>TMxPS</code></b>、改为 <b>12T</b> 或在中断里用<b>软件计数器累加</b>！</p>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 3. 8 位自动重装（模式 2）周期与初值</div>
+          $$\begin{aligned}
+          T_{\text{模式2}} &= \frac{256 - \text{TH}x}{f_{\text{cnt}}} \\[4pt]
+          \text{TH}x &= \text{TL}x = 256 - N_{\text{cnt}}
+          \end{aligned}$$
+          <p style="font-size:0.86rem; color:#475569;">要求 $1 \le N_{\text{cnt}} \le 256$，且 $f_{\text{cnt}} = f_{\text{SYSclk}} / [k \cdot (\text{TM}x\text{PS} + 1)]$。</p>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 4. 方波输出频率（硬件 <code>TxCLKO</code> vs 软件中断翻转）</div>
+          <p><b>① 硬件可编程时钟输出（<code>T0CLKO/P3.5</code>、<code>T1CLKO/P3.4</code>、<code>T2CLKO/P1.3</code>）：</b>每溢出一次自动翻转引脚电平，故输出方波频率恒为溢出率的<b>一半</b>：</p>
+          $$\begin{aligned}
+          f_{\text{CLKO}} &= \frac{f_{\text{溢出}}}{2} = \frac{1}{2 \cdot T_{\text{溢出}}}
+          \end{aligned}$$
+          <p><b>② 软件定时中断翻转：</b>每次定时 $T_{\text{溢出}}$，每溢出 $M$ 次翻转一次 I/O 引脚（如 <code>P2 ^= 0x01;</code>），则相邻两次翻转间隔为<b>半个周期</b>，完整方波周期必须<b>乘以 2</b>！</p>
+          $$\begin{aligned}
+          T_{\text{翻转}} &= M \cdot T_{\text{溢出}} \\[4pt]
+          T_{\text{方波}} &= 2 \cdot T_{\text{翻转}} = 2 M \cdot T_{\text{溢出}} \\[4pt]
+          f_{\text{方波}} &= \frac{1}{T_{\text{方波}}} = \frac{1}{2 M \cdot T_{\text{溢出}}}
+          \end{aligned}$$
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 5. T2 作 UART1（方式 1/3）波特率发生器公式（作业 3 必考！）</div>
+          <p>STC32G 中，UART1 选用 T2 作波特率发生器（<code>S1BRT = 1</code>）时，<b>波特率等于 T2 溢出频率的 $1/4$</b>（注意系数是 <b>4</b>，不是传统 8051 的 32！）：</p>
+          $$\begin{aligned}
+          \text{Baud} &= \frac{f_{\text{T2溢出}}}{4} \\[4pt]
+          &= \frac{f_{\text{cnt}}}{4 \cdot (65536 - [\text{T2H},\text{T2L}])}
+          \end{aligned}$$
+          <p>反求 T2 重装初值（常用 <code>TM2PS = 0</code>，则 $f_{\text{cnt}} = f_{\text{SYSclk}} / k$）：</p>
+          $$\begin{aligned}
+          N_{\text{1T}} &= \frac{f_{\text{SYSclk}}}{4 \cdot \text{Baud}} \\[4pt]
+          N_{\text{12T}} &= \frac{f_{\text{SYSclk}}}{12 \cdot 4 \cdot \text{Baud}} \\[4pt]
+          [\text{T2H},\text{T2L}] &= 65536 - N
+          \end{aligned}$$
+        </div>
+
+        <h3>② 课件高频典例 + 作业原题分步精讲</h3>
+
+        <div class="example-box">
+          <div class="example-header">✅ 典例 1（综合复习案例 1–3）：11.0592 MHz 下的三组必背 T0 初值</div>
+          <p><b>题目</b>：已知 $f_{\text{SYSclk}} = 11.0592\text{ MHz}$，T0 工作在模式 0（16 位自动重装），分别求以下三种配置的初值 <code>TH0</code>、<code>TL0</code>：</p>
+          <ol>
+            <li><b>12T，<code>TM0PS = 0</code>，定时 $5\text{ ms}$</b>：
+              $$\begin{aligned}
+              N_{\text{cnt}} &= \frac{0.005 \times 11059200}{12 \times (0 + 1)} = 4608 \\[4pt]
+              X &= 65536 - 4608 = 60928 = \text{0xEE00}
+              \end{aligned}$$
+              故 <code>TH0 = 0xEE; TL0 = 0x00;</code>（注意 $4608 = 18 \times 256 = \text{0x1200}$，所以 $\text{0x10000} - \text{0x1200} = \text{0xEE00}$，笔算超快！）。
+            </li>
+            <li><b>12T，<code>TM0PS = 0</code>，定时 $10\text{ ms}$</b>：计数值翻倍 $N_{\text{cnt}} = 9216 = \text{0x2400}$，故：
+              $$\begin{aligned}
+              X &= 65536 - 9216 = 56320 = \text{0xDC00}
+              \end{aligned}$$
+              故 <code>TH0 = 0xDC; TL0 = 0x00;</code>。
+            </li>
+            <li><b>1T，预分频系数为 3（⚠️ 故 <code>TM0PS = 2</code>！），定时 $5\text{ ms}$</b>：
+              $$\begin{aligned}
+              N_{\text{cnt}} &= \frac{0.005 \times 11059200}{1 \times (2 + 1)} \\[4pt]
+              &= 18432 = \text{0x4800} \\[4pt]
+              X &= 65536 - 18432 = 47104 = \text{0xB800}
+              \end{aligned}$$
+              故 <code>TM0PS = 2; TH0 = 0xB8; TL0 = 0x00;</code>。
+            </li>
+          </ol>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例 2（拓展复习 Q119–120）：预分频 + 软件翻转求方波频率</div>
+            <p><b>解</b>：第一步算实际计数频率（牢记预分频系数 $= \text{TM0PS} + 1 = 3 + 1 = 4$）：</p>
+            $$\begin{aligned}
+            f_{\text{cnt}} &= \frac{24\times 10^6}{12 \times (3 + 1)} = 500\text{ kHz}
+            \end{aligned}$$
+            <p>第二步算定时 $6\text{ ms}$ 所需计数值与 16 位初值：</p>
+            $$\begin{aligned}
+            N_{\text{cnt}} &= 0.006 \times 500000 = 3000 \\[4pt]
+            X &= 65536 - 3000 = 62536 = \text{0xF448}
+            \end{aligned}$$
+            <p>（验算：$62536 \div 256 = 244$ 余 $72$；$244 = \text{0xF4}$，$72 = \text{0x48}$，故 <code>TH0 = 0xF4; TL0 = 0x48;</code>。）</p>
+            <p>第三步算方波周期与频率（⚠️ <b>千万别忘乘 2</b>！）：</p>
+            $$\begin{aligned}
+            T_{\text{翻转}} &= 25 \times 6\text{ ms} = 150\text{ ms} \\[4pt]
+            T_{\text{方波}} &= 2 \times 150\text{ ms} = 300\text{ ms} = 0.3\text{ s} \\[4pt]
+            f_{\text{方波}} &= \frac{1}{0.3\text{ s}} \approx 3.33\text{ Hz}
+            \end{aligned}$$
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 拓展复习原题 · Q119–120</span>
+            <p><b>119.</b> <code>SYSCLK = 24 MHz</code>，12T，<code>TM0PS = 3</code>。计数频率为 ____ kHz。定时 6 ms 需 ____ 次计数，初值为 ____ H，<code>TH0</code>、<code>TL0</code> 依次写入 ____ H、____ H。</p>
+            <p><b>120.</b> 按上述配置，每溢出 25 次翻转一次输出。相邻两次翻转相隔 ____ ms，一个完整方波周期为 ____ ms。输出频率约为 ____ Hz。</p>
+            <details>
+              <summary>点开核对标准答案</summary>
+              <div class="hw-ans">
+                119：<b>500</b>、<b>3000</b>、<b>F448</b>、<b>F4</b>、<b>48</b>。<br>
+                120：<b>150</b>、<b>300</b>、<b>3.33</b>。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例 3（作业 3 第 4 题 · 计算部分）：T2 产生 9600 bps 波特率</div>
+            <p><b>解</b>：（1）T2 采用 1T 模式（$k=1$），预分频系数为 1（<code>TM2PS = 0</code>），UART1 方式 1 波特率公式为：</p>
+            $$\begin{aligned}
+            \text{Baud} &= \frac{f_{\text{OSC}}}{4 \times (65536 - X)} \\[4pt]
+            N_{\text{cnt}} &= \frac{11059200}{4 \times 9600} = 288 \\[4pt]
+            X &= 65536 - 288 = 65248 = \text{0xFEE0}
+            \end{aligned}$$
+            <p>（2）高字节 <code>T2H = 0xFE</code>，低字节 <code>T2L = 0xE0</code>。</p>
+            <p><b>举一反三（综合复习 S36–37 速查）</b>：</p>
+            <ul>
+              <li>11.0592 MHz，1T，19200 bps：$N = 144 \Rightarrow X = 65392 = \text{0xFF70}$（<code>T2H=0xFF, T2L=0x70</code>）；</li>
+              <li>11.0592 MHz，12T，9600 bps：$N = 24 \Rightarrow X = 65512 = \text{0xFFE8}$（<code>T2H=0xFF, T2L=0xE8</code>）。</li>
+            </ul>
+            <p style="font-size:0.86rem; color:#475569;">👉 本题第（3）问完整 <code>UART1_Init()</code> 代码精讲见 <a href="#sec-8-6" style="color:#1d4ed8; font-weight:600;">§8.6 模板 4</a>。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 3 原题 · 第 4 题（30 分）</span>
+            <p>某 STC32G12K128 使用 11.0592 MHz 系统时钟，串口 1 工作在方式 1，采用定时器 2 作为波特率发生器。T2 采用 1T 模式，预分频系数为 1，要求串口波特率为 9600 bps。</p>
+            <p>（1）写出定时器 2 产生 UART1 波特率的计算公式，并计算 16 位重装初值。（10 分）</p>
+            <p>（2）写出定时器 2 高、低 8 位寄存器 <code>T2H</code> 和 <code>T2L</code> 的十六进制初值。（5 分）</p>
+            <p>（3）编写 <code>UART1_Init()</code> 初始化函数并注释关键语句。（15 分）</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 8.4 -->
+      <section class="card" id="sec-8-4">
+        <h2>§ 8.4 定时器/计数器核心寄存器组全图谱 <span class="sec-tag hot">🔥🔥🔥 必背查表 · PPT S34–S56</span></h2>
+        <p>写初始化程序和做选择/填空题时，最容易丢分的是<b>把位名记混</b>或<b>对不可位寻址的寄存器直接写位操作</b>。下面按寄存器逐一整理成“考场速查卡”。</p>
+
+        <h3>① <code>TCON</code> — 定时器/计数器控制寄存器（SFR <code>0x88</code>，可位寻址 ✅，复位值 <code>0x00</code>）</h3>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>TCON</code></th>
+                <td><b>TF1</b></td>
+                <td><b>TR1</b></td>
+                <td><b>TF0</b></td>
+                <td><b>TR0</b></td>
+                <td>IE1</td>
+                <td>IT1</td>
+                <td>IE0</td>
+                <td>IT0</td>
+              </tr>
+              <tr>
+                <th>作用域</th>
+                <td colspan="2">定时器 1 溢出/运行</td>
+                <td colspan="2">定时器 0 溢出/运行</td>
+                <td colspan="2">外部中断 1</td>
+                <td colspan="2">外部中断 0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><code>TF1 / TF0</code>：溢出中断标志。计数溢出时硬件置 1；<b>CPU 响应中断时由硬件自动清 0</b>；但若采用<b>软件查询方式</b>（不开中断），必须由<b>软件清 0</b>（<code>TF0 = 0;</code>）！</li>
+          <li><code>TR1 / TR0</code>：运行控制位，软件置 1 启动、清 0 停止（注意 <code>TR0 = 0</code> 暂停计数时，<b>不会</b>清除 <code>TH0/TL0</code> 里的原值）。</li>
+        </ul>
+
+        <h3>② <code>TMOD</code> — 工作模式寄存器（SFR <code>0x89</code>，不可位寻址 ❌，复位值 <code>0x00</code>）</h3>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>TMOD</code></th>
+                <td>T1_GATE</td>
+                <td>T1_C/T</td>
+                <td>T1_M1</td>
+                <td>T1_M0</td>
+                <td>T0_GATE</td>
+                <td>T0_C/T</td>
+                <td>T0_M1</td>
+                <td>T0_M0</td>
+              </tr>
+              <tr>
+                <th>作用域</th>
+                <td colspan="4">高 4 位：控制定时器 1</td>
+                <td colspan="4">低 4 位：控制定时器 0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><b>最佳实践</b>：修改 T0 时不要直接写 <code>TMOD = 0x00;</code>（会把正在运行的 T1 配置覆盖掉！），标准写法是先清低 4 位再按位或：<code>TMOD &amp;= 0xF0;</code>（若要设 T0 计数器模式 1 即低 4 位 <code>0101B</code>，则再写 <code>TMOD |= 0x05;</code>）。</p>
+
+        <h3>③ <code>AUXR</code> — 辅助寄存器（SFR <code>0x8E</code>，不可位寻址 ❌，复位值 <code>0x01</code> ⚠️）</h3>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>AUXR</code></th>
+                <td><b>T0x12</b></td>
+                <td><b>T1x12</b></td>
+                <td>UART_M0x6</td>
+                <td><b>T2R</b></td>
+                <td><b>T2_C/T</b></td>
+                <td><b>T2x12</b></td>
+                <td>EXTRAM</td>
+                <td><b>S1BRT</b></td>
+              </tr>
+              <tr>
+                <th>复位值</th>
+                <td>0 (12T)</td>
+                <td>0 (12T)</td>
+                <td>0 (12T)</td>
+                <td>0 (停)</td>
+                <td>0 (定时)</td>
+                <td>0 (12T)</td>
+                <td>0 (用eRAM)</td>
+                <td><b>1 (选T2!)</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><code>T0x12</code>(D7) / <code>T1x12</code>(D6) / <code>T2x12</code>(D2)：<code>0</code> = 传统 12T（÷12），<code>1</code> = 高速 1T（÷1）。常用位掩码：T0 选 12T 用 <code>AUXR &amp;= 0x7F;</code>，T0 选 1T 用 <code>AUXR |= 0x80;</code>。</li>
+          <li><code>T2R</code>(D4)：T2 运行控制（1=运行，0=停止）；<code>T2_C/T</code>(D3)：0=定时，1=计数（对 <code>T2/P3.1</code> 外部脉冲计数）。</li>
+          <li><code>S1BRT</code>(D0)：UART1 波特率发生器选择——<code>0</code> 选 T1，<b><code>1</code> 选 T2（复位默认即选 T2！）</b>。</li>
+          <li><code>EXTRAM</code>(D1)：<code>0</code> 允许使用“逻辑片外、物理片内”扩展 RAM（<code>XDATA</code>，用 <code>MOVX</code> 访问）；<code>1</code> 禁止。</li>
+        </ul>
+
+        <h3>④ <code>INT_CLKO</code> — 中断与时钟输出控制寄存器（SFR <code>0x8F</code>，不可位寻址 ❌）</h3>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位</th>
+                <th class="bit-idx">B7</th>
+                <th class="bit-idx">B6</th>
+                <th class="bit-idx">B5</th>
+                <th class="bit-idx">B4</th>
+                <th class="bit-idx">B3</th>
+                <th class="bit-idx">B2</th>
+                <th class="bit-idx">B1</th>
+                <th class="bit-idx">B0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>INT_CLKO</code></th>
+                <td>—</td>
+                <td>EX4</td>
+                <td>EX3</td>
+                <td>EX2</td>
+                <td>—</td>
+                <td><b>T2CLKO</b></td>
+                <td><b>T1CLKO</b></td>
+                <td><b>T0CLKO</b></td>
+              </tr>
+              <tr>
+                <th>对应输出引脚</th>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td><b>P1.3</b></td>
+                <td><b>P3.4</b></td>
+                <td><b>P3.5</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn">
+          <div class="callout-title">⚠️ 极易记反的引脚交叉 + 时钟输出铁律（PPT S51–S53）</div>
+          <ul>
+            <li><b>外部计数输入引脚</b>：<code>T0 → P3.4</code>，<code>T1 → P3.5</code>，<code>T2 → P3.1</code>；</li>
+            <li><b>可编程时钟输出引脚</b>：<code>T0CLKO → P3.5</code>，<code>T1CLKO → P3.4</code>，<code>T2CLKO → P1.3</code>（T0 与 T1 的输入/输出刚好交叉！）；</li>
+            <li>使用 <code>TxCLKO</code> 输出时钟时，必须工作在<b>自动重装模式</b>（模式 0 或模式 2，T2 仅支持模式 0），且<b>必须禁止对应的定时器中断</b>（如 <code>ET0 = 0</code>），否则 CPU 会被高频溢出中断拖死！</li>
+          </ul>
+        </div>
+
+        <h3>⑤ 计数寄存器、8 位预分频器（XSFR）与中断控制汇总表</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>定时器</th>
+                <th>初值寄存器（SFR 地址）</th>
+                <th>8 位预分频寄存器（<b>XSFR 地址</b>）</th>
+                <th>中断允许位</th>
+                <th>C251 中断号 / 向量</th>
+                <th>优先级控制</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>T0</b></td>
+                <td><code>TH0</code>(<code>0x8C</code>)、<code>TL0</code>(<code>0x8A</code>)</td>
+                <td><code>TM0PS</code>（<code>0x7EFEA0</code>）</td>
+                <td><code>ET0</code>（<code>IE.1</code>）+ <code>EA</code></td>
+                <td><code>interrupt 1</code> / <code>FF:000BH</code></td>
+                <td>4 级（<code>PT0H</code>, <code>PT0</code>）</td>
+              </tr>
+              <tr>
+                <td><b>T1</b></td>
+                <td><code>TH1</code>(<code>0x8D</code>)、<code>TL1</code>(<code>0x8B</code>)</td>
+                <td><code>TM1PS</code>（<code>0x7EFEA1</code>）</td>
+                <td><code>ET1</code>（<code>IE.3</code>）+ <code>EA</code></td>
+                <td><code>interrupt 3</code> / <code>FF:001BH</code></td>
+                <td>4 级（<code>PT1H</code>, <code>PT1</code>）</td>
+              </tr>
+              <tr>
+                <td><b>T2</b></td>
+                <td><code>T2H</code>(<code>0xD6</code>)、<code>T2L</code>(<code>0xD7</code>)</td>
+                <td><code>TM2PS</code>（<code>0x7EFEA2</code>）</td>
+                <td><code>ET2</code>（<code>IE2.2</code>，<code>0xAF</code>）+ <code>EA</code></td>
+                <td><code>interrupt 12</code> / <code>FF:0063H</code></td>
+                <td><b>固定最低级 <code>00B</code></b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.9rem; color:#dc2626; font-weight:600;">🚨 铁律：<code>TM0PS</code>、<code>TM1PS</code>、<code>TM2PS</code> 全部位于扩展特殊功能寄存器区（XSFR），读写它们之前<b>必须</b>先执行 <code>EAXFR = 1;</code>（或 <code>P_SW2 |= 0x80;</code>）！</p>
+      </section>
+
+      <!-- Section 8.5: Interactive Lab -->
+      <section class="card" id="sec-lab">
+        <h2>🧪 交互实验室：STC32G 定时器初值与初始化代码生成器 <span class="sec-tag">随调随算</span></h2>
+        <p style="font-size:0.9rem; color:#475569;">选好芯片时钟、定时器模式、1T/12T 与预分频 <code>TMxPS</code>，输入目标定时（ms）或波特率（bps），立刻验算十六进制初值 <code>THx/TLx</code> 并自动生成标准 STC32G C251 初始化代码！</p>
+
+        <div class="viz-box">
+          <div class="viz-controls">
+            <label>
+              <span>用途/模块：</span>
+              <select id="labMode">
+                <option value="t0_m0" selected>T0 模式0（16位自动重装定时）</option>
+                <option value="t0_m2">T0 模式2（8位自动重装定时）</option>
+                <option value="t1_m0">T1 模式0（16位自动重装定时）</option>
+                <option value="t2_tm">T2 定时（16位自动重装）</option>
+                <option value="t2_uart">T2 作 UART1 波特率发生器</option>
+              </select>
+            </label>
+            <label>
+              <span>SYSCLK：</span>
+              <select id="labClk">
+                <option value="11059200" selected>11.0592 MHz</option>
+                <option value="12000000">12 MHz</option>
+                <option value="22118400">22.1184 MHz</option>
+                <option value="24000000">24 MHz</option>
+              </select>
+            </label>
+            <label>
+              <span>分频模式：</span>
+              <select id="labSpeed">
+                <option value="12" selected>12T（Tx x12 = 0）</option>
+                <option value="1">1T（Tx x12 = 1）</option>
+              </select>
+            </label>
+            <label>
+              <span>TMxPS (0~255)：</span>
+              <input type="number" id="labPs" min="0" max="255" step="1" value="0" />
+            </label>
+            <label id="wrapTargetMs">
+              <span>目标定时 (ms)：</span>
+              <input type="number" id="labMs" min="0.01" max="5000" step="0.5" value="5" />
+            </label>
+            <label id="wrapTargetBaud" style="display:none;">
+              <span>波特率 (bps)：</span>
+              <select id="labBaud">
+                <option value="9600" selected>9600</option>
+                <option value="19200">19200</option>
+                <option value="38400">38400</option>
+                <option value="57600">57600</option>
+                <option value="115200">115200</option>
+              </select>
+            </label>
+          </div>
+          <div class="lab-grid" id="labCards"></div>
+          <pre class="code-box" id="labCode" style="margin-top:12px;"></pre>
+        </div>
+      </section>
+
+      <!-- Section 8.6 -->
+      <section class="card" id="sec-8-6">
+        <h2>§ 8.6 完整初始化、中断服务程序与综合应用模板 <span class="sec-tag hot">🔥🔥🔥 必背程序题 · 综合复习 S28–S40</span></h2>
+        <p>期末程序大题最常考两大类：① <b>T0 定时中断 + 软分频节拍 + <code>volatile</code> 标志通知主循环</b>；② <b>T2 配置为 UART1 波特率发生器</b>。下面把 5 个最标准的考场满分模板完整拆给你看！</p>
+
+        <h3>① 模板 1：T0 模式 0 定时中断初始化（8 步黄金顺序）</h3>
+        <div class="callout tip">
+          <div class="callout-title">📌 背代码口诀：停 → 开扩 → 选速 → 设模 → 预分 → 装初 → 清开 → 启</div>
+          <p>严格按这 8 步写，阅卷老师挑不出任何毛病（以综合复习案例 3：<b>11.0592 MHz，1T，预分频系数 3，每 5 ms 中断一次</b> 为例）：</p>
+        </div>
+<pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+
+<span class="kw">void</span> <span class="fn">Timer0_Init</span>(<span class="kw">void</span>)
+{
+    TR0 = <span class="nm">0</span>;               <span class="cm">// 1. 停：先停止T0，确保初值同步写入[TH0,TL0]和隐藏重装[RL_TH0,RL_TL0]</span>
+    EAXFR = <span class="nm">1</span>;             <span class="cm">// 2. 开扩：允许访问扩展特殊功能寄存器XSFR（等价于 P_SW2 |= 0x80;）</span>
+    AUXR |= <span class="nm">0x80</span>;          <span class="cm">// 3. 选速：T0x12=1选1T（若选12T则写 AUXR &amp;= 0x7F;）</span>
+    TMOD &amp;= <span class="nm">0xF0</span>;          <span class="cm">// 4. 设模：清低4位，GATE=0, C/T=0(定时), M1M0=00(16位自动重装)</span>
+    TM0PS = <span class="nm">2</span>;             <span class="cm">// 5. 预分：实际预分频系数 = TM0PS + 1 = 3（若不分频则写 0）</span>
+    TH0 = <span class="nm">0xB8</span>;            <span class="cm">// 6. 装初：65536 - 0.005*11059200/3 = 47104 = 0xB800</span>
+    TL0 = <span class="nm">0x00</span>;
+    TF0 = <span class="nm">0</span>;               <span class="cm">// 7. 清开：清除可能残留的溢出标志，再开T0分中断</span>
+    ET0 = <span class="nm">1</span>;
+    TR0 = <span class="nm">1</span>;               <span class="cm">// 8. 启：启动T0开始计数（全局总中断 EA = 1 通常在 main 末尾统一开启）</span>
+}</pre>
+        <p style="font-size:0.88rem; color:#475569;">💡 对比修改：若是 <b>11.0592 MHz、12T、5 ms</b>（综合复习案例 1），只需把第 3/5/6 步改为 <code>AUXR &amp;= 0x7F;</code>、<code>TM0PS = 0;</code>、<code>TH0 = 0xEE; TL0 = 0x00;</code>；若是 <b>10 ms</b>（案例 2），改为 <code>TH0 = 0xDC; TL0 = 0x00;</code>。</p>
+
+        <h3>② 模板 2：T0 定时节拍 + <code>volatile</code> 标志位 + 主循环解耦（必考架构！）</h3>
+        <div class="hw-grid">
+          <div>
+            <p>综合复习案例 3（S40）：利用 T0 的 5 ms 中断节拍，实现每 <b>1 秒</b>（$200 \times 5\text{ ms} = 1000\text{ ms}$）通过串口发送一次 <code>0x55</code>。核心原则：<b>中断服务程序（ISR）要短小精悍，只更新计数和置位标志，绝不在 ISR 中死等耗时操作！</b></p>
+<pre class="code-box"><span class="kw">volatile</span> <span class="tp">unsigned char</span> ticks = <span class="nm">0</span>;   <span class="cm">// 软分频计数器</span>
+<span class="kw">volatile</span> <span class="tp">bit</span> send_due = <span class="nm">0</span>;          <span class="cm">// 任务到期标志（供主程序轮询）</span>
+
+<span class="cm">// T0 中断服务函数：无参数、无返回值，中断号为 1</span>
+<span class="kw">void</span> <span class="fn">Timer0_ISR</span>(<span class="kw">void</span>) <span class="kw">interrupt</span> <span class="nm">1</span>
+{
+    <span class="cm">// 模式0自动重装初值，且响应中断时硬件自动清 TF0，无需手动写！</span>
+    <span class="kw">if</span> (++ticks &gt;= <span class="nm">200</span>) {           <span class="cm">// 200 × 5 ms = 1 s</span>
+        ticks = <span class="nm">0</span>;
+        send_due = <span class="nm">1</span>;               <span class="cm">// 仅置标志，不阻塞等待发送</span>
+    }
+}
+
+<span class="kw">void</span> <span class="fn">main</span>(<span class="kw">void</span>)
+{
+    <span class="fn">Timer0_Init</span>();
+    <span class="fn">UART1_Init</span>();
+    EA = <span class="nm">1</span>;                         <span class="cm">// 所有外设初始化完毕后开总中断</span>
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="kw">if</span> (send_due) {
+            send_due = <span class="nm">0</span>;           <span class="cm">// 先清标志，再执行任务</span>
+            <span class="fn">UART_SendByte</span>(<span class="nm">0x55</span>);
+        }
+    }
+}</pre>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 4 原题 · 四（1）（4 分）</span>
+            <p>T0 中断服务程序定期把全局变量 <code>sample_due</code> 置 1，主程序轮询该变量决定是否采样。写出变量声明，并解释为什么适合用 <code>volatile</code> 修饰。</p>
+            <details>
+              <summary>点开核对标准答案与得分点</summary>
+              <div class="hw-ans">
+                <b>标准声明</b>：<br>
+                <code>volatile unsigned char sample_due = 0;</code>（或 <code>volatile bit sample_due = 0;</code>）<br>
+                <b>原理说明</b>：<code>sample_due</code> 会在主程序流程之外被 T0 中断服务程序异步修改。若不加 <code>volatile</code>，编译器优化时可能把变量值缓存在寄存器中，导致主程序反复读取中断前的旧值（甚至死循环判断不到它已变 1）；加 <code>volatile</code> 可强制每次访问都从内存真实读写！
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>③ 模板 3：模式 1（软件重装）与查询方式（软件清 <code>TF0</code>）对比</h3>
+        <p>若考题特意指定使用<b>模式 1（16 位不可自动重装）</b>或<b>查询方式（不使用中断）</b>，务必注意这两处关键差异：</p>
+<pre class="code-box"><span class="cm">// 【对比A】若 T0 设为模式 1（TMOD = (TMOD &amp; 0xF0) | 0x01;），ISR 中必须软件重装！</span>
+<span class="kw">void</span> <span class="fn">Timer0_Mode1_ISR</span>(<span class="kw">void</span>) <span class="kw">interrupt</span> <span class="nm">1</span>
+{
+    TH0 = <span class="nm">0xEE</span>;          <span class="cm">// ⚠️ 模式1溢出后归0000H，必须手动重新装入初值！</span>
+    TL0 = <span class="nm">0x00</span>;
+    P2 ^= <span class="nm">0x01</span>;          <span class="cm">// 示例：翻转 P2.0</span>
+}
+
+<span class="cm">// 【对比B】若采用查询方式实现一次 5 ms 延时（此时 ET0 = 0，不进中断）</span>
+<span class="kw">void</span> <span class="fn">Delay5ms_Poll</span>(<span class="kw">void</span>)
+{
+    TR0 = <span class="nm">0</span>;
+    TF0 = <span class="nm">0</span>;             <span class="cm">// 启动前先清标志</span>
+    TH0 = <span class="nm">0xEE</span>; TL0 = <span class="nm">0x00</span>;
+    TR0 = <span class="nm">1</span>;
+    <span class="kw">while</span> (TF0 == <span class="nm">0</span>);    <span class="cm">// 阻塞查询等待溢出</span>
+    TR0 = <span class="nm">0</span>;
+    TF0 = <span class="nm">0</span>;             <span class="cm">// ⚠️ 查询方式下硬件不会清 TF0，必须由软件清零！</span>
+}</pre>
+
+        <h3>④ 模板 4：T2 作 UART1 波特率发生器完整初始化（作业 3 &amp; 4 联考！）</h3>
+        <div class="hw-grid">
+          <div>
+<pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+
+<span class="cm">// 11.0592 MHz，UART1 方式1，T2(1T, TM2PS=0) 产生 9600 bps</span>
+<span class="kw">void</span> <span class="fn">UART1_Init</span>(<span class="kw">void</span>)
+{
+    EAXFR = <span class="nm">1</span>;             <span class="cm">// 允许访问扩展寄存器 XSFR（TM2PS 需要）</span>
+    P_SW1 &amp;= <span class="nm">0x3F</span>;         <span class="cm">// 选择默认串口引脚：RXD=P3.0, TXD=P3.1</span>
+    P3M1 &amp;= <span class="nm">0xFC</span>;          <span class="cm">// P3.0、P3.1 设为准双向口 (00)</span>
+    P3M0 &amp;= <span class="nm">0xFC</span>;
+    P3 |= <span class="nm">0x03</span>;
+
+    SCON = <span class="nm">0x50</span>;           <span class="cm">// 0101 0000B：方式1(8位可变波特率)，REN=1允许接收</span>
+    PCON &amp;= <span class="nm">0x7F</span>;          <span class="cm">// SMOD=0（若综合复习写法 PCON &amp;= 0x3F 同时清SMOD0）</span>
+
+    T2R = <span class="nm">0</span>;               <span class="cm">// 先停止 T2 再配初值</span>
+    T2_CT = <span class="nm">0</span>;             <span class="cm">// 定时方式（注意：若无位定义，则操作 AUXR）</span>
+    T2x12 = <span class="nm">1</span>;             <span class="cm">// 1T 不分频</span>
+    TM2PS = <span class="nm">0</span>;             <span class="cm">// 无额外预分频（系数 = 1）</span>
+    T2H = <span class="nm">0xFE</span>;            <span class="cm">// 65536 - 11059200 / (4 * 9600) = 65248 = 0xFEE0</span>
+    T2L = <span class="nm">0xE0</span>;
+
+    ET2 = <span class="nm">0</span>;               <span class="cm">// ⚠️ 关闭 T2 溢出中断！不影响波特率输出</span>
+    S1BRT = <span class="nm">1</span>;             <span class="cm">// UART1 选择 T2 作为波特率发生器</span>
+    T2R = <span class="nm">1</span>;               <span class="cm">// 启动 T2 运行</span>
+
+    TI = <span class="nm">0</span>; RI = <span class="nm">0</span>;        <span class="cm">// 清串口收发中断标志</span>
+    ES = <span class="nm">1</span>;                <span class="cm">// 允许 UART1 串口中断</span>
+    EA = <span class="nm">1</span>;                <span class="cm">// 允许全局总中断</span>
+}</pre>
+            <p style="font-size:0.86rem; color:#475569;">💡 注：若头文件未把 <code>AUXR</code>/<code>IE2</code> 的各位单独定义为位宏，也可以直接写字节位运算：<code>AUXR = (AUXR &amp; 0xE3) | 0x05;</code>（清 <code>T2R/T2_CT</code>、置 <code>T2x12=1, S1BRT=1</code>）、<code>IE2 &amp;= ~0x04;</code>（关 <code>ET2</code>）、<code>AUXR |= 0x10;</code>（置 <code>T2R=1</code>）。课程 PPT 与作业参考答案均直接使用 <code>T2R</code>、<code>T2_CT</code>、<code>T2x12</code>、<code>S1BRT</code>、<code>ET2</code> 写法，考试按课件写法即可！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 4 原题 · 四（2）（4 分）</span>
+            <p>T2 已正确配置为 UART1 的波特率发生器并在运行。设置 <code>ET2 = 0</code>、<code>ES = 1</code>、<code>EA = 1</code>。说明为什么关闭 T2 溢出中断后，UART1 仍可收发并产生串口中断。</p>
+            <details>
+              <summary>点开核对标准答案与得分点</summary>
+              <div class="hw-ans">
+                <b>核心原理</b>：<code>ET2</code> <b>只控制 CPU 是否响应 T2 溢出中断</b>，并不影响 T2 正常计数溢出，也不影响 T2 通过内部硬件通路向 UART1 持续提供波特率时钟脉冲！<br>
+                串口收发完成后，硬件置位的是串口自己的标志位 <code>RI</code> 或 <code>TI</code>；只要 <code>ES = 1</code> 且 <code>EA = 1</code>，UART1 就能照常收发并向 CPU 申请串口中断（入口 <code>interrupt 4</code>）。相反，如果误开 <code>ET2 = 1</code>，T2 每溢出一次就打断 CPU，反而会严重拖慢系统！
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>⑤ 模板 5：硬件可编程时钟输出 <code>T0CLKO</code> 配置要点（PPT S51–S52）</h3>
+<pre class="code-box"><span class="cm">// 示例：利用 T0 模式0 在 P3.5(T0CLKO) 输出硬件方波（如 1 kHz 方波 → T0 溢出率须为 2 kHz）</span>
+<span class="kw">void</span> <span class="fn">T0_CLKO_Init</span>(<span class="kw">void</span>)
+{
+    TR0 = <span class="nm">0</span>;
+    EAXFR = <span class="nm">1</span>;
+    P3M1 &amp;= ~<span class="nm">0x20</span>; P3M0 |= <span class="nm">0x20</span>;  <span class="cm">// 将 P3.5 设为推挽输出，增强波形驱动</span>
+    AUXR |= <span class="nm">0x80</span>;                 <span class="cm">// 1T 模式（以 24 MHz 为例：2 kHz 溢出需计 12000 次）</span>
+    TMOD &amp;= <span class="nm">0xF0</span>;                 <span class="cm">// 模式0（16位自动重装）</span>
+    TM0PS = <span class="nm">0</span>;
+    TH0 = <span class="nm">0xD1</span>; TL0 = <span class="nm">0x20</span>;       <span class="cm">// 65536 - 12000 = 53536 = 0xD120 → 溢出率 2 kHz</span>
+    ET0 = <span class="nm">0</span>;                      <span class="cm">// ⚠️ 务必禁止 T0 中断，避免高频进出 ISR 拖慢 CPU！</span>
+    INT_CLKO |= <span class="nm">0x01</span>;             <span class="cm">// T0CLKO = 1，使能 P3.5 输出（频率 = 2 kHz / 2 = 1 kHz）</span>
+    TR0 = <span class="nm">1</span>;
+}</pre>
+
+        <div class="callout danger">
+          <div class="callout-title">🔥 考场程序题 7 大高危失分陷阱清单（交卷前逐条核对！）</div>
+          <ol>
+            <li><b>忘了写 <code>EAXFR = 1;</code></b>：只要代码里碰了 <code>TM0PS / TM1PS / TM2PS</code>（XSFR），没开 <code>EAXFR</code> 就全白写！</li>
+            <li><b>忘了先写 <code>TR0 = 0;</code> 再装 <code>TH0/TL0</code></b>：模式 0 下 <code>TR0=1</code> 时写入只进隐藏寄存器，首轮定时会出错。</li>
+            <li><b>把 <code>TMOD &amp;= 0xF0;</code> 写成 <code>TMOD = 0x00;</code></b>：会粗暴抹掉高 4 位 T1 的配置。</li>
+            <li><b>混淆 <code>TMxPS</code> 与分频系数</b>：题目说“预分频系数为 3”，寄存器必须写 <code>TM0PS = 2;</code>（减 1！）。</li>
+            <li><b>算方波频率忘了乘 2（或除 2）</b>：每翻转一次只是半个周期，一个完整方波需要翻转两次！</li>
+            <li><b>把硬件清零和软件清零记混</b>：响应 T0/T1/T2 中断时 <code>TFx</code> 由<b>硬件自动清零</b>；但<b>查询方式</b>下 <code>TFx</code> 必须<b>软件清零</b>，且串口 <code>RI/TI</code> 永远由<b>软件清零</b>。</li>
+            <li><b>ISR 与主程序共享的标志位漏写 <code>volatile</code></b>，或在 ISR 内写 <code>while(tx_busy);</code> 死等导致系统卡死。</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第八章小模拟（5 题 · 覆盖选择/判断/计算/程序题）<span class="sec-tag">实战验收</span></h2>
+        <p style="color:#475569;">先自己在草稿纸上算出初值、写出代码，再点开绿色折叠条核对每一步得分要点！</p>
+
+        <!-- Quiz 1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>关于 STC32G12K128 定时器/计数器的工作模式与机制，下列说法<b>正确</b>的是（　）</div>
+          <ul class="options">
+            <li>A. T0 工作在模式 0 时为 13 位不可重装定时器；工作在模式 3 时拆分为两个独立的 8 位定时器</li>
+            <li>B. T1 工作在模式 3 时与 T0 相同，均作为不可屏蔽中断的 16 位自动重装定时器使用</li>
+            <li>C. T0 模式 0 下，当 <code>TR0 = 1</code> 运行时写入 <code>TH0/TL0</code>，数值会写入隐藏寄存器 <code>RL_TH0/RL_TL0</code>，不影响当前计数轮次</li>
+            <li>D. 当 <code>C/T = 1</code> 工作在外部计数方式时，外部引脚脉冲仍需先经过 <code>AUXR</code> 中的 12T 分频器再送入计数器加 1</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • <b>A 错</b>：这是传统 8051 的旧定义！STC32G 中 T0 模式 0 为 <b>16 位自动重装</b>，模式 3 为<b>不可屏蔽中断的 16 位自动重装</b>。<br>
+              • <b>B 错</b>：T1 在模式 3 时<b>无效，停止计数</b>。<br>
+              • <b>C 对</b>：<code>TR0 = 0</code> 写同时进当前和隐藏重装寄存器；<code>TR0 = 1</code> 写只进隐藏寄存器 <code>RL_TH0/RL_TL0</code>，下一轮溢出重装生效。<br>
+              • <b>D 错</b>：外部计数方式（<code>C/T = 1</code>）每检测到一个有效外部脉冲直接加 1，<b>不经过</b>系统时钟的 12T 分频。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">判断与填空 · 2</span>请判断下列正误并补全关键语句：</div>
+          <ol>
+            <li>（判断）T0 工作在模式 3 时，只要置位 <code>ET0 = 1</code>，即使总中断允许位 <code>EA = 0</code>，T0 溢出仍可触发中断。（　）</li>
+            <li>（判断）将 <code>T0CLKO</code>（P3.5）用作硬件时钟输出时，应同时开启 <code>ET0 = 1</code> 以便在中断中翻转引脚。（　）</li>
+            <li>（填空）只将 T0 设为“门控关闭、外部计数方式、工作模式 1”而不影响 T1 配置，应写 <code>TMOD = (TMOD &amp; 0x____) | 0x____;</code>；此时外部计数脉冲从引脚 ______ 输入。</li>
+            <li>（填空）T0 工作在模式 0，采用<b>中断方式</b>时，溢出标志 <code>TF0</code> 在进入 ISR 后由 ______ 清除；若改用<b>查询方式</b>等待溢出，则 <code>TF0</code> 必须由 ______ 清除。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) <b>正确（✓）</b>：T0 模式 3 是不可屏蔽中断 16 位自动重装模式，不受 <code>EA</code> 屏蔽，且优先级最高。<br>
+              (2) <b>错误（✕）</b>：<code>T0CLKO</code> 由硬件在溢出时自动二分频翻转输出，<b>必须禁止 T0 中断（<code>ET0 = 0</code>）</b>，否则高频进出 ISR 会严重拖低 CPU 效率。<br>
+              (3) <code>0xF0</code>、<code>0x05</code>（低 4 位 <code>GATE=0, C/T=1, M1=0, M0=1 → 0101B = 0x05</code>）、<code>T0 / P3.4</code>。<br>
+              (4) <b>硬件自动</b>、<b>软件（<code>TF0 = 0;</code>）</b>。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 3</span>已知 STC32G12K128 系统时钟 $f_{\text{SYSclk}} = 24\text{ MHz}$，定时器 T0 工作在模式 0（16 位自动重装），<code>T0x12 = 0</code>（12T 模式），预分频寄存器 <code>TM0PS = 3</code>。<br>
+          （1）求 T0 的实际计数频率 $f_{\text{cnt}}$；<br>
+          （2）若要求每 $5\text{ ms}$ 溢出中断一次，求 16 位计数初值及 <code>TH0</code>、<code>TL0</code> 的十六进制值；<br>
+          （3）若在 T0 中断服务程序中每溢出 20 次翻转一次 P2.0 引脚电平，求 P2.0 输出方波的周期和频率；<br>
+          （4）若改为 1T 模式（<code>T0x12 = 1</code>）且 <code>TM0PS = 0</code>，单次 16 位计数能否直接实现 $5\text{ ms}$ 定时？请通过计算说明理由。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <p><b>（1）实际计数频率</b>（预分频系数 $= \text{TM0PS} + 1 = 4$，12T 取 $k=12$）：</p>
+              $$\begin{aligned}
+              f_{\text{cnt}} &= \frac{24 \times 10^6}{12 \times (3 + 1)} = 500\text{ kHz}
+              \end{aligned}$$
+              <p><b>（2）$5\text{ ms}$ 计数值与十六进制初值</b>：</p>
+              $$\begin{aligned}
+              N_{\text{cnt}} &= 0.005 \times 500000 = 2500 \\[4pt]
+              X &= 65536 - 2500 = 63036 = \text{0xF63C}
+              \end{aligned}$$
+              <p>验算：$63036 = 246 \times 256 + 60$，$246 = \text{0xF6}$，$60 = \text{0x3C}$，故 <b><code>TH0 = 0xF6</code>，<code>TL0 = 0x3C</code></b>。</p>
+              <p><b>（3）P2.0 输出方波周期与频率</b>（注意两次翻转才是 1 个完整周期！）：</p>
+              $$\begin{aligned}
+              T_{\text{翻转}} &= 20 \times 5\text{ ms} = 100\text{ ms} \\[4pt]
+              T_{\text{方波}} &= 2 \times 100\text{ ms} = 200\text{ ms} = 0.2\text{ s} \\[4pt]
+              f_{\text{方波}} &= \frac{1}{0.2\text{ s}} = 5\text{ Hz}
+              \end{aligned}$$
+              <p><b>（4）1T 且 <code>TM0PS = 0</code> 能否单次实现 $5\text{ ms}$</b>：</p>
+              $$\begin{aligned}
+              N'_{\text{cnt}} &= 0.005 \times 24 \times 10^6 = 120000 &gt; 65536
+              \end{aligned}$$
+              <p>因所需计数值 $120000$ 超过了 16 位计数器的最大量程 $65536$，<b>不能直接单次实现</b>（需至少将 <code>TM0PS</code> 设为 $\ge 1$，例如 <code>TM0PS = 1</code> 时 $N=60000 \le 65536$）。</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 + 代码补全 · 4</span>某 STC32G12K128 系统时钟为 $22.1184\text{ MHz}$，串口 1 工作在方式 1，采用定时器 T2（1T 模式，无额外预分频 <code>TM2PS = 0</code>）作为波特率发生器，要求串口波特率为 $115200\text{ bps}$。<br>
+          （1）写出波特率计算公式，并求出 <code>T2H</code> 与 <code>T2L</code> 的十六进制重装初值；<br>
+          （2）补全下面初始化片段中的 4 处空缺，并简述为什么必须设置 <code>ET2 = 0</code>：
+<pre class="code-box">EAXFR = 1;
+SCON = 0x50; PCON &amp;= 0x3F;
+T2R = 0; T2_CT = 0; T2x12 = 1; TM2PS = 0;
+T2H = _____; T2L = _____;   <span class="cm">// 空1、空2</span>
+_____ = 1; ET2 = 0;         <span class="cm">// 空3：选择T2作UART1波特率源</span>
+T2R = 1; TI = 0; RI = 0;
+_____ = 1; EA = 1;          <span class="cm">// 空4：允许串口1中断</span></pre>
+          </div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <p><b>（1）公式与重装初值计算</b>：</p>
+              $$\begin{aligned}
+              \text{Baud} &= \frac{f_{\text{SYSclk}}}{4 \times (65536 - [\text{T2H},\text{T2L}])} \\[4pt]
+              N_{\text{cnt}} &= \frac{22118400}{4 \times 115200} = 48 \\[4pt]
+              X &= 65536 - 48 = 65488 = \text{0xFFD0}
+              \end{aligned}$$
+              <p>故 <b><code>T2H = 0xFF</code>，<code>T2L = 0xD0</code></b>。</p>
+              <p><b>（2）代码空缺</b>：空1 <code>0xFF</code>、空2 <code>0xD0</code>、空3 <code>S1BRT</code>、空4 <code>ES</code>。</p>
+              <p><b>原因简述</b>：<code>ET2 = 0</code> 仅禁止 CPU 响应 T2 溢出中断，不影响 T2 继续计数溢出并向 UART1 提供波特率时钟；若不关闭 <code>ET2</code>，T2 将以 $4 \times 115200 = 460.8\text{ kHz}$ 的极高频率疯狂申请中断，瞬间拖垮 CPU！</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">综合编程题 · 5</span>基于 STC32G12K128（$f_{\text{SYSclk}} = 11.0592\text{ MHz}$），使用定时器 T0 模式 0、<b>1T 模式、预分频系数为 3</b>，实现每 $5\text{ ms}$ 触发一次定时中断。要求：<br>
+          （1）写出完整的 <code>Timer0_Init()</code> 初始化函数（包含停止 T0、扩展寄存器使能、1T、模式 0、预分频、初值、清标志、开分中断、启动 T0）；<br>
+          （2）编写 <code>Timer0_ISR()</code> 与 <code>main()</code> 核心循环：每满 $0.5\text{ s}$ 置位一次标志 <code>tick_half_sec</code>，在主循环中检测到该标志后清除标志并翻转 P2.0 所接 LED（假设 P2.0 已配置为推挽输出），注意正确使用 <code>volatile</code>。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看满分参考程序与评分点</summary>
+            <div class="answer-body">
+              <p><b>先算参数</b>：预分频系数 $= 3 \implies \text{TM0PS} = 3 - 1 = 2$；$N_{\text{cnt}} = 0.005 \times 11059200 / 3 = 18432 = \text{0x4800}$；初值 $X = 65536 - 18432 = 47104 = \text{0xB800}$。每 $0.5\text{ s}$ 需要 $500\text{ ms} / 5\text{ ms} = 100$ 次中断。</p>
+<pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+
+<span class="kw">volatile</span> <span class="tp">unsigned char</span> cnt_5ms = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> tick_half_sec = <span class="nm">0</span>;
+
+<span class="kw">void</span> <span class="fn">Timer0_Init</span>(<span class="kw">void</span>)
+{
+    TR0 = <span class="nm">0</span>;                <span class="cm">// 先停止T0，确保写初值同步进入隐藏重装寄存器</span>
+    EAXFR = <span class="nm">1</span>;              <span class="cm">// 允许访问 XSFR（TM0PS）</span>
+    AUXR |= <span class="nm">0x80</span>;           <span class="cm">// T0x12 = 1，1T模式</span>
+    TMOD &amp;= <span class="nm">0xF0</span>;           <span class="cm">// GATE=0, C/T=0(定时), 模式0(16位自动重装)</span>
+    TM0PS = <span class="nm">2</span>;              <span class="cm">// 预分频系数 = TM0PS + 1 = 3</span>
+    TH0 = <span class="nm">0xB8</span>;             <span class="cm">// 16位自动重装初值 0xB800</span>
+    TL0 = <span class="nm">0x00</span>;
+    TF0 = <span class="nm">0</span>;                <span class="cm">// 清除残留溢出标志</span>
+    ET0 = <span class="nm">1</span>;                <span class="cm">// 允许T0溢出中断</span>
+    TR0 = <span class="nm">1</span>;                <span class="cm">// 启动T0</span>
+}
+
+<span class="kw">void</span> <span class="fn">Timer0_ISR</span>(<span class="kw">void</span>) <span class="kw">interrupt</span> <span class="nm">1</span>
+{
+    <span class="kw">if</span> (++cnt_5ms &gt;= <span class="nm">100</span>) { <span class="cm">// 100 × 5 ms = 500 ms = 0.5 s</span>
+        cnt_5ms = <span class="nm">0</span>;
+        tick_half_sec = <span class="nm">1</span>;  <span class="cm">// 置位任务标志，不阻塞ISR</span>
+    }
+}
+
+<span class="kw">void</span> <span class="fn">main</span>(<span class="kw">void</span>)
+{
+    P2M1 &amp;= ~<span class="nm">0x01</span>; P2M0 |= <span class="nm">0x01</span>; <span class="cm">// P2.0 推挽输出</span>
+    <span class="fn">Timer0_Init</span>();
+    EA = <span class="nm">1</span>;                 <span class="cm">// 开启全局总中断</span>
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="kw">if</span> (tick_half_sec) {
+            tick_half_sec = <span class="nm">0</span>;
+            P2 ^= <span class="nm">0x01</span>;     <span class="cm">// 每0.5 s翻转一次P2.0（完整闪烁周期1 s）</span>
+        }
+    }
+}</pre>
+              <p><b>得分核查</b>：① <code>EAXFR = 1</code>（1分）；② <code>TM0PS = 2</code> 非 3（2分）；③ <code>TH0 = 0xB8, TL0 = 0x00</code>（2分）；④ <code>interrupt 1</code> 且无参无返回（2分）；⑤ <code>volatile</code> 修饰共享变量且主循环清标志翻转 P2.0（3分）。</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./单片机_第07章.html">← 上一章：第07章 中断系统</a>
+        <a class="nav-pill" href="./index.html">🏠 返回总站</a>
+        <a class="nav-pill" href="./单片机_第09章.html">下一章：第09章 UART →</a>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总站</a>
+        <div style="font-weight:700; font-size:1rem;">第八章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./单片机_第07章.html" style="flex:1; justify-content:center;">← 上一章</a>
+      <a class="nav-pill" href="./单片机_第09章.html" style="flex:1; justify-content:center;">下一章 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《单片机与接口技术》第八章（定时器与计数器）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️⚠️🚨🧪🧭]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = '我在看' + CHAPTER_PREFIX + '的【' + secTitle + '】，帮我用大白话串一下这节最核心的逻辑和必背考点。';
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。'
+          : '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，不太理解这里的公式/寄存器，帮我用大白话讲透。';
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = '帮我讲解' + CHAPTER_PREFIX + '【' + bText + '】的思路和标准答题要点：' + shortQ;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn('帮我讲讲' + CHAPTER_PREFIX + '小模拟第 ' + (idx + 1) + ' 题的思路和易错点：' + shortQ, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    /* Interactive Timer & Baudrate Calculator */
+    function toHex2(n) {
+      return '0x' + (n & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+    }
+    function toHex4(n) {
+      return '0x' + (n & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+    }
+    function updateTimerLab() {
+      const mode = document.getElementById('labMode').value;
+      const fSys = parseFloat(document.getElementById('labClk').value);
+      const k = parseInt(document.getElementById('labSpeed').value, 10);
+      let ps = parseInt(document.getElementById('labPs').value, 10);
+      if (isNaN(ps) || ps < 0) ps = 0;
+      if (ps > 255) ps = 255;
+
+      const isUart = (mode === 't2_uart');
+      const is8Bit = (mode === 't0_m2');
+      document.getElementById('wrapTargetMs').style.display = isUart ? 'none' : 'flex';
+      document.getElementById('wrapTargetBaud').style.display = isUart ? 'flex' : 'none';
+
+      const fCnt = fSys / (k * (ps + 1));
+      const maxN = is8Bit ? 256 : 65536;
+      let nExact = 0;
+      let targetDesc = '';
+
+      if (isUart) {
+        const baud = parseFloat(document.getElementById('labBaud').value);
+        nExact = fCnt / (4 * baud);
+        targetDesc = baud + ' bps';
+      } else {
+        let ms = parseFloat(document.getElementById('labMs').value);
+        if (isNaN(ms) || ms <= 0) ms = 1;
+        nExact = (ms / 1000) * fCnt;
+        targetDesc = ms + ' ms';
+      }
+
+      const nRound = Math.round(nExact);
+      const outRange = (nRound < 1 || nRound > maxN);
+      const errPct = nExact > 0 ? Math.abs(nRound - nExact) / nExact * 100 : 0;
+      const initVal = maxN - nRound;
+      const hi = (initVal >> 8) & 0xFF;
+      const lo = initVal & 0xFF;
+
+      const fCntStr = fCnt >= 1e6 ? (fCnt / 1e6).toFixed(4) + ' MHz' : (fCnt / 1e3).toFixed(2) + ' kHz';
+      let initDisp = '';
+      if (outRange) {
+        initDisp = '超量程 (N=' + nExact.toFixed(1) + ' > ' + maxN + ')';
+      } else if (is8Bit) {
+        initDisp = 'TH0=TL0=' + toHex2(lo) + ' (' + initVal + ')';
+      } else if (mode === 't2_tm' || mode === 't2_uart') {
+        initDisp = 'T2H=' + toHex2(hi) + ', T2L=' + toHex2(lo) + ' (' + toHex4(initVal) + ')';
+      } else if (mode === 't1_m0') {
+        initDisp = 'TH1=' + toHex2(hi) + ', TL1=' + toHex2(lo) + ' (' + toHex4(initVal) + ')';
+      } else {
+        initDisp = 'TH0=' + toHex2(hi) + ', TL0=' + toHex2(lo) + ' (' + toHex4(initVal) + ')';
+      }
+
+      let extraLabel = isUart ? '实际波特率 / 误差' : '实际定时 / 误差';
+      let extraVal = '';
+      if (outRange) {
+        extraVal = '请增大 TMxPS 或切换 12T';
+      } else if (isUart) {
+        const realBaud = fCnt / (4 * nRound);
+        extraVal = realBaud.toFixed(1) + ' bps (' + errPct.toFixed(3) + '%)';
+      } else {
+        const realMs = (nRound / fCnt) * 1000;
+        extraVal = realMs.toFixed(4) + ' ms (' + errPct.toFixed(3) + '%)';
+      }
+
+      document.getElementById('labCards').innerHTML =
+        '<div class="lab-cell"><div class="lab-cell-label">实际计数频率 f_cnt</div><div class="lab-cell-val ok">' + fCntStr + '</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">所需计数值 N_cnt (上限 ' + maxN + ')</div><div class="lab-cell-val ' + (outRange ? 'danger' : 'ok') + '">' + nExact.toFixed(2) + (outRange ? ' ⚠️越界' : ' → 取 ' + nRound) + '</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">十六进制重装初值</div><div class="lab-cell-val ' + (outRange ? 'danger' : 'ok') + '">' + initDisp + '</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">' + extraLabel + '</div><div class="lab-cell-val ' + (outRange ? 'danger' : (errPct > 0.5 ? 'warn' : 'ok')) + '">' + extraVal + '</div></div>';
+
+      const codeEl = document.getElementById('labCode');
+      if (outRange) {
+        codeEl.textContent = '// ⚠️ 当前参数组合下 N_cnt = ' + nExact.toFixed(1) + ' 超出 ' + (is8Bit ? '8位(256)' : '16位(65536)') + ' 计数上限！\n'
+          + '// 解决方法：1) 增大 TMxPS 预分频值；2) 切换为 12T 模式；3) 缩短单次定时并在 ISR 中软件计数累加。';
+        return;
+      }
+
+      let code = '';
+      if (mode === 't0_m0') {
+        code = '// T0 模式0（16位自动重装）| SYSCLK=' + (fSys / 1e6) + 'MHz | ' + k + 'T | TM0PS=' + ps + ' | 定时 ' + targetDesc + '\n'
+          + 'void Timer0_Init(void)\n{\n'
+          + '    TR0 = 0;               // 先停止T0\n'
+          + '    EAXFR = 1;             // 允许访问扩展寄存器 TM0PS\n'
+          + (k === 1 ? '    AUXR |= 0x80;          // T0x12=1，选1T模式\n' : '    AUXR &= 0x7F;          // T0x12=0，选12T模式\n')
+          + '    TMOD &= 0xF0;          // GATE=0, C/T=0, 模式0(16位自动重装)\n'
+          + '    TM0PS = ' + ps + ';             // 实际预分频系数 = ' + (ps + 1) + '\n'
+          + '    TH0 = ' + toHex2(hi) + '; TL0 = ' + toHex2(lo) + '; // 初值 ' + toHex4(initVal) + ' (N=' + nRound + ')\n'
+          + '    TF0 = 0; ET0 = 1;      // 清溢出标志，允许T0中断\n'
+          + '    TR0 = 1;               // 启动T0（EA=1 在 main 末尾开启）\n}';
+      } else if (mode === 't0_m2') {
+        code = '// T0 模式2（8位自动重装）| SYSCLK=' + (fSys / 1e6) + 'MHz | ' + k + 'T | TM0PS=' + ps + ' | 定时 ' + targetDesc + '\n'
+          + 'void Timer0_Mode2_Init(void)\n{\n'
+          + '    TR0 = 0;\n'
+          + '    EAXFR = 1;\n'
+          + (k === 1 ? '    AUXR |= 0x80;          // 1T模式\n' : '    AUXR &= 0x7F;          // 12T模式\n')
+          + '    TMOD = (TMOD & 0xF0) | 0x02; // 模式2（8位自动重装）\n'
+          + '    TM0PS = ' + ps + ';\n'
+          + '    TH0 = ' + toHex2(lo) + '; TL0 = ' + toHex2(lo) + '; // TH0与TL0同时赋初值，确保首轮间隔一致\n'
+          + '    TF0 = 0; ET0 = 1;\n'
+          + '    TR0 = 1;\n}';
+      } else if (mode === 't1_m0') {
+        code = '// T1 模式0（16位自动重装）| SYSCLK=' + (fSys / 1e6) + 'MHz | ' + k + 'T | TM1PS=' + ps + ' | 定时 ' + targetDesc + '\n'
+          + 'void Timer1_Init(void)\n{\n'
+          + '    TR1 = 0;\n'
+          + '    EAXFR = 1;\n'
+          + (k === 1 ? '    AUXR |= 0x40;          // T1x12=1，选1T模式\n' : '    AUXR &= 0xBF;          // T1x12=0，选12T模式\n')
+          + '    TMOD &= 0x0F;          // 清高4位：T1模式0(16位自动重装)\n'
+          + '    TM1PS = ' + ps + ';\n'
+          + '    TH1 = ' + toHex2(hi) + '; TL1 = ' + toHex2(lo) + '; // 初值 ' + toHex4(initVal) + '\n'
+          + '    TF1 = 0; ET1 = 1;\n'
+          + '    TR1 = 1;\n}';
+      } else if (mode === 't2_tm') {
+        code = '// T2 定时（固定16位自动重装）| SYSCLK=' + (fSys / 1e6) + 'MHz | ' + k + 'T | TM2PS=' + ps + ' | 定时 ' + targetDesc + '\n'
+          + 'void Timer2_Init(void)\n{\n'
+          + '    T2R = 0;               // 先停止T2\n'
+          + '    EAXFR = 1;\n'
+          + '    T2_CT = 0;             // 定时方式\n'
+          + (k === 1 ? '    T2x12 = 1;             // 1T模式\n' : '    T2x12 = 0;             // 12T模式\n')
+          + '    TM2PS = ' + ps + ';\n'
+          + '    T2H = ' + toHex2(hi) + '; T2L = ' + toHex2(lo) + '; // 初值 ' + toHex4(initVal) + '\n'
+          + '    ET2 = 1;               // 允许T2溢出中断（入口 interrupt 12）\n'
+          + '    T2R = 1;\n}';
+      } else {
+        code = '// T2 作 UART1 波特率发生器 | SYSCLK=' + (fSys / 1e6) + 'MHz | ' + k + 'T | TM2PS=' + ps + ' | ' + targetDesc + '\n'
+          + 'void UART1_Init(void)\n{\n'
+          + '    EAXFR = 1;\n'
+          + '    PCON &= 0x3F;          // SMOD=0, SMOD0=0\n'
+          + '    SCON = 0x50;           // UART1方式1，允许接收\n'
+          + '    T2R = 0; T2_CT = 0;\n'
+          + (k === 1 ? '    T2x12 = 1;             // 1T模式\n' : '    T2x12 = 0;             // 12T模式\n')
+          + '    TM2PS = ' + ps + ';\n'
+          + '    T2H = ' + toHex2(hi) + '; T2L = ' + toHex2(lo) + '; // 初值 ' + toHex4(initVal) + ' (N=' + nRound + ')\n'
+          + '    S1BRT = 1; ET2 = 0;    // 选T2为波特率源，关闭T2溢出中断\n'
+          + '    T2R = 1; TI = 0; RI = 0;\n'
+          + '    ES = 1;                // 允许UART1中断（EA=1 在 main 开启）\n}';
+      }
+      codeEl.textContent = code;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      updateTimerLab();
+      ['labMode', 'labClk', 'labSpeed', 'labPs', 'labMs', 'labBaud'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('change', updateTimerLab);
+          el.addEventListener('input', updateTimerLab);
+        }
+      });
+
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = h.scrollHeight - h.clientHeight;
+      const pct = denom > 0 ? (h.scrollTop / denom) * 100 : 0;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
