@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单片机与接口技术 · 第三章 指令集与汇编程序设计 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+    h4 {
+      margin: 14px 0 8px;
+      font-size: 0.98rem;
+      color: #0f766e;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.89em;
+    }
+    pre.asm-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    pre.asm-box .cm { color: #94a3b8; }
+    pre.asm-box .kw { color: #38bdf8; font-weight: 600; }
+    pre.asm-box .lb { color: #fbbf24; font-weight: 700; }
+    pre.asm-box .nm { color: #4ade80; }
+    pre.calc-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 8px 0;
+      color: #0f172a;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Diagram SVG Wrapper */
+    .svg-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      background: #fcfdff;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .svg-box svg {
+      width: 100%;
+      max-width: 780px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .svg-caption {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Interactive Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 14px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .viz-controls input[type="number"],
+    .viz-controls input[type="text"],
+    .viz-controls select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .lab-cell-val {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-all;
+    }
+    .lab-cell-val.err { color: var(--danger); }
+    .lab-cell-val.ok { color: #0f766e; }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box,
+    .hw-grid > .table-wrap {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow fix */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      pre.asm-box { font-size: 0.8rem; padding: 10px 12px; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站目录</a>
+        <a class="home-link" href="./单片机_第02章.html" style="color:#475569;">← 上一章：第 2 章 单片机的内核</a>
+        <a class="home-link" href="./单片机_第04章.html" style="color:#0d9488;">下一章：第 4 章 C 语言程序设计 →</a>
+      </div>
+      <div class="brand">《单片机与接口技术》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-12 09:00</div>
+      <div class="toc-title">第三章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考情与本章权重地图</a></li>
+        <li><a href="#sec-3-1">§3.1 指令格式与标识符</a></li>
+        <li><a href="#sec-3-2">§3.2 七大寻址方式 🔥</a></li>
+        <li><a href="#sec-3-3">§3.3 五大类指令精讲 🔥</a></li>
+        <li><a href="#sec-3-4">§3.4 标志位变化总规律 🔥</a></li>
+        <li><a href="#sec-3-5">§3.5 伪指令与程序结构</a></li>
+        <li><a href="#sec-3-6">§3.6 经典程序阅读与编写 🔥</a></li>
+        <li><a href="#sec-lab">🎛️ 交互实验：移位与相对转移</a></li>
+        <li><a href="#sec-quiz">📝 第三章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>冲刺口诀</b>：本章抓四条主线——<b>寻址辨空间（MOV/MOVX/MOVC）、运算判标志（CY/AC/OV/P）、循环看 DJNZ/CJNE、套路背 6 大程序模板</b>，作业与期末汇编大题直接拿下！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第02章.html">← 上一章：第 2 章 单片机的内核</a>
+          <a class="nav-pill" href="./单片机_第04章.html">下一章：第 4 章 C 语言程序设计 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（刘旭东）</span>
+          <span>📄 对应课件：第 3 章 指令集与汇编程序设计 (80 页) + 作业 1/2 对应原题与参考答案</span>
+        </div>
+        <h1>第三章：单片机指令集与汇编程序设计</h1>
+        <p>面向零基础与期末冲刺：系统拆解 <b>MCS-51 全部 111 条核心指令</b>（兼顾 STC32G 的 MCS-251 扩展），彻底打通<b>七大寻址方式、五大类指令用法与禁忌、PSW 标志位变化全矩阵、9 大伪指令与内存排布、以及 6 大必考汇编程序阅读与编写模板</b>！作业 1/2 原题并排对照，文末附 5 道高仿真小模拟。</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 考情定位与本章考点权重地图 <span class="sec-tag">先分轻重</span></h2>
+
+        <div class="callout warn">
+          <div class="callout-title">📢 本章在期末闭卷考中的出题画像（选择 / 判断 / 填空 / 程序分析与编写）</div>
+          <ul>
+            <li><b>作业直接命中</b>：作业 1 的 <b>单选 Q4、Q5、Q6、Q7、Q9，填空 Q5、Q6，程序分析大题</b>；作业 2 的 <b>单选 Q2、Q3、Q4，填空 Q3，程序题 1（统计零值个数）与程序题 2（片内→片外数据块传送）</b> 均直接出自本章！</li>
+            <li><b>高频翻车点预警</b>：① <code>#20H</code>（立即数）与 <code>20H</code>（直接地址）混用；② 误写 <code>MOV R0, R1</code> 或 <code>MOV A, @R2</code>；③ 做减法忘先 <code>CLR C</code>；④ <code>DJNZ</code> 初值为 <code>00H</code> 时不知道会循环 256 次；⑤ <code>CJNE</code> 忘记它<b>不改操作数</b>且“左小于右时 <code>CY=1</code>”；⑥ <code>MOVC A, @A+PC</code> 漏算指令字节偏移。</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">考点权重</th>
+                <th style="width:29%;">知识模块（PPT 页码）</th>
+                <th style="width:28%;">作业 1–4 命中情况</th>
+                <th style="width:28%;">冲刺得分策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>3.2 七大寻址方式</b>（S9–S17）</td>
+                <td>作业 1 单选 Q9；作业 2 单选 Q2；拓展复习 Q17–18, Q25–26, Q62</td>
+                <td>背熟 7 种方式的操作数形态、访问空间及 <code>rel</code> 补码计算</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>3.3 五大类指令分类与用法</b>（S18–S62）</td>
+                <td>作业 1 单选 Q5–Q7、填空 Q6；作业 2 单选 Q3–Q4、填空 Q3</td>
+                <td>吃透 MOV/MOVX/MOVC、SUBB/MUL/DIV/DA、ANL/ORL/XRL、RL/RLC、CJNE/DJNZ、位操作</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>3.4 PSW 标志位变化规律</b>（S28, S41）</td>
+                <td>作业 1 单选 Q4、填空 Q5、程序分析大题（20 分）</td>
+                <td>记住每类指令影响哪些位，手算 <code>ADD/ADDC/SUBB</code> 四标志位零失误</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>3.6 经典汇编程序阅读与编写</b>（S50–S60, S69–S80）</td>
+                <td>作业 2 程序题 1（10 分）、程序题 2（10 分）</td>
+                <td>背通数据传送、计数统计、软件延时、ASCII 转换、查表、散转 6 套模板</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥 中高频</b></td>
+                <td><b>3.1 格式与标识 / 3.5 伪指令</b>（S5–S8, S63–S68）</td>
+                <td>拓展复习 Q24、Q31（ORG/DB/DW/DS/END）</td>
+                <td>分清标号冒号/注释分号，会算 <code>DB/DW/DS</code> 字节占用与程序收尾框架</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 3.1 -->
+      <section class="card" id="sec-3-1">
+        <h2>§ 3.1 汇编指令格式、标识符与指令集概览 <span class="sec-tag">PPT S5–S8</span></h2>
+
+        <h3>① 指令、指令系统与 MCS-51 / MCS-251 关系</h3>
+        <ul>
+          <li><b>指令（Instruction）</b>：CPU 能够直接识别并完成一个基本操作的命令（如数据传送、加减、跳转）。</li>
+          <li><b>指令系统（ISA）</b>：一台计算机所能执行的全部指令的集合。</li>
+          <li><b>MCS-51 vs MCS-251</b>：
+            <ul>
+              <li>传统 <b>MCS-51 ISA</b> 共有 <b>111 条指令、42 种助记符</b>，按功能分为 <b>五大类</b>（数据传送 29 条、算术运算 24 条、逻辑操作 24 条、控制转移 17 条、位操作 17 条）。</li>
+              <li>STC32G 所采用的 <b>MCS-251 ISA</b> 向下完全兼容 MCS-51，同时扩展至 <b>268 条指令</b>，新增 8/16/32 位操作数运算（例如字加法 <code>ADD WR4, WR6</code>，结果存入左操作数 <code>WR4</code>）及更丰富的寻址模式。课程第 3 章以经典 <b>MCS-51 汇编指令</b> 为核心基础！</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3>② 标准指令格式（四段式）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 汇编语句统一语法结构</div>
+          <pre class="calc-box">[标号:]   操作码助记符   [目的操作数][, 源操作数]   [; 注释]</pre>
+          <p>例如：<code>FETCH1: MOV A, R5 ; read sample</code></p>
+          <ul>
+            <li><b>标号（Label，可选）</b>：该条指令的符号地址，后面<b>必须带英文冒号 <code>:</code></b>（如 <code>FETCH1:</code>、<code>LOOP:</code>），供跳转/调用指令定位。</li>
+            <li><b>操作码助记符（Opcode，必选）</b>：表明执行什么动作（如 <code>MOV</code>、<code>ADD</code>、<code>DJNZ</code>），与操作数之间用<b>空格</b>隔开。</li>
+            <li><b>操作数（Operand，0~3 个）</b>：操作码的作用对象，多个操作数之间用<b>英文逗号 <code>,</code></b> 隔开。绝大多数双操作数指令遵循 <b>「目的在左，源在右」</b>（右送左：<code>目的 ← 源</code>）。</li>
+            <li><b>注释（Comment，可选）</b>：以<b>英文分号 <code>;</code></b> 开头，专给人读，汇编器直接忽略。</li>
+          </ul>
+        </div>
+
+        <h3>③ 教材与考题常用标识符速查</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">符号</th>
+                <th style="width:40%;">标准含义</th>
+                <th style="width:42%;">零基础秒懂举例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Rn</code></td>
+                <td>当前工作寄存器区的 8 个通用寄存器（$n = 0 \sim 7$）</td>
+                <td><code>R0, R1, ..., R7</code></td>
+              </tr>
+              <tr>
+                <td><code>Ri</code></td>
+                <td>可作间接寻址指针的工作寄存器（<b>只能 $i = 0$ 或 $1$</b>）</td>
+                <td><code>@R0</code>、<code>@R1</code>（写 <code>@R2</code> 直接报错！）</td>
+              </tr>
+              <tr>
+                <td><code>#data</code> / <code>#data16</code></td>
+                <td>8 位 / 16 位<b>立即数（常数）</b>，前缀 <code>#</code> 绝不可省</td>
+                <td><code>#20H</code>（数值 20H）、<code>#2000H</code></td>
+              </tr>
+              <tr>
+                <td><code>direct</code></td>
+                <td>8 位<b>直接字节地址</b>（片内低 128B RAM <code>00H~7FH</code> 或 SFR <code>80H~FFH</code>）</td>
+                <td><code>30H</code>、<code>P1</code>（90H）、<code>ACC</code>（E0H）</td>
+              </tr>
+              <tr>
+                <td><code>bit</code></td>
+                <td>可位寻址区的直接<b>位地址</b>（片内 20H~2FH 或可位寻址 SFR）</td>
+                <td><code>20H.3</code>、<code>P1.0</code>、<code>TR0</code>、<code>02H</code></td>
+              </tr>
+              <tr>
+                <td><code>rel</code></td>
+                <td>8 位<b>有符号补码相对偏移量</b>，范围 <b>$-128 \sim +127$</b></td>
+                <td>用于 <code>SJMP</code>、<code>JZ</code>、<code>CJNE</code>、<code>DJNZ</code> 等</td>
+              </tr>
+              <tr>
+                <td><code>addr11</code> / <code>addr16</code></td>
+                <td>11 位（2 KB 范围）/ 16 位（64 KB 范围）程序存储区直接地址</td>
+                <td><code>AJMP/ACALL addr11</code>；<code>LJMP/LCALL addr16</code></td>
+              </tr>
+              <tr>
+                <td><code>(X)</code> 与 <code>((X))</code></td>
+                <td><code>(X)</code> 表示 X 单元里的内容；<code>((X))</code> 表示以 <code>(X)</code> 为地址的单元内容</td>
+                <td>若 <code>(R0)=30H, (30H)=12H</code>，则 <code>((R0))=12H</code></td>
+              </tr>
+              <tr>
+                <td><code>/</code> 与 <code>→</code></td>
+                <td><code>/bit</code> 表示对该位<b>取反参与运算，但不改原位值</b>；<code>→</code> 或 <code>←</code> 表示数据流向</td>
+                <td><code>ANL C, /P1.2</code> 执行后 <code>P1.2</code> 原值不变</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 3.2 -->
+      <section class="card" id="sec-3-2">
+        <h2>§ 3.2 七大寻址方式（数的寻址 + 指令寻址） <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S9–S17</span></h2>
+
+        <p>所谓<b>寻址方式（Addressing Mode）</b>，就是 <b>CPU 去哪里找操作数（或下一条指令地址）的方法</b>。按对象分为两大阵营：<b>数的寻址</b>（6 种细分，若将存储器数归类可合记为 4 类）与<b>指令寻址</b>（2 种），考卷常统筹称为 <b>7 大经典寻址方式</b>（把绝对/相对合并或把位寻址计入）。下面逐一吃透：</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">寻址方式</th>
+                <th style="width:20%;">语法特征与举例</th>
+                <th style="width:26%;">操作数在哪里（访问空间）</th>
+                <th style="width:38%;">零基础核心拆解与防坑指南</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>1. 立即寻址</b><br>（常数寻址）</td>
+                <td>操作数前加 <code>#</code><br><code>MOV A, #20H</code><br><code>MOV DPTR, #2000H</code></td>
+                <td>操作数就是<b>紧跟在操作码后的常数</b>（存在 ROM 指令流中）</td>
+                <td>用于赋初值。⚠️ 只能作<b>源操作数</b>，绝不能写 <code>MOV #20H, A</code>！若十六进制数以字母 <code>A~F</code> 开头，前面必须补 <code>0</code>（如 <code>#0F6H</code>）。</td>
+              </tr>
+              <tr>
+                <td><b>2. 寄存器寻址</b></td>
+                <td>直接写寄存器名<br><code>MOV A, R0</code><br><code>ADD A, R5</code></td>
+                <td>操作数在 <code>R0~R7</code>、<code>A</code>、<code>B</code>、<code>DPTR</code> 等通用/专用寄存器内</td>
+                <td>指令最短、执行最快！⚠️ <code>MOV</code> 不能直接在两个工作寄存器间传（<code>MOV R0, R1</code> 非法）。</td>
+              </tr>
+              <tr>
+                <td><b>3. 直接寻址</b></td>
+                <td>直接给 8 位地址（无 <code>#</code> 无 <code>@</code>）<br><code>MOV A, 20H</code><br><code>MOV P1, A</code></td>
+                <td><b>片内低 128B RAM</b>（<code>00H~7FH</code>）与 <b>SFR</b>（<code>80H~FFH</code>）</td>
+                <td>⚠️ <b>访问 SFR 的唯一方式！</b>区别：<code>MOV R4, #62H</code> 送数值 <code>62H</code>；<code>MOV R4, 62H</code> 是去 <code>62H</code> 单元取里面存的值！</td>
+              </tr>
+              <tr>
+                <td><b>4. 寄存器间接寻址</b></td>
+                <td>寄存器前加 <code>@</code><br><code>MOV A, @R0</code><br><code>MOVX A, @DPTR</code></td>
+                <td>地址放在指针寄存器里：<br>• <code>@R0/@R1</code> + <code>MOV</code> → 片内 RAM（00H~FFH）<br>• <code>@R0/@R1</code> + <code>MOVX</code> → 片外 RAM 低 256B<br>• <code>@DPTR</code> + <code>MOVX</code> → 64 KB 片外 RAM</td>
+                <td>🔥 <b>超级必考</b>：间接寻址工作寄存器<b>只有 <code>R0</code> 和 <code>R1</code></b>！且在 <code>80H~FFH</code> 段：<code>MOV A, @R0</code> 访<b>高 128B 片内 RAM</b>，而 <code>MOV A, 92H</code> 访 <b>SFR</b>！</td>
+              </tr>
+              <tr>
+                <td><b>5. 变址寻址</b><br>（基址+变址）</td>
+                <td><code>@A+DPTR</code> 或 <code>@A+PC</code><br><code>MOVC A, @A+DPTR</code><br><code>JMP @A+DPTR</code></td>
+                <td><b>程序存储器（ROM / Flash）</b></td>
+                <td>有效地址 = 基址（<code>DPTR</code> 或 <code>PC</code>）+ 变址（无符号 <code>A</code>）。专用于<b>查常量表（MOVC）</b>与<b>多分支散转（JMP）</b>，程序区只读不写！</td>
+              </tr>
+              <tr>
+                <td><b>6. 位寻址</b></td>
+                <td>直接给出位地址或位符号<br><code>SETB P1.0</code><br><code>MOV C, 20H.3</code></td>
+                <td>片内位寻址 RAM（传统 <code>20H~2FH</code>，STC32G 扩至 <code>7FH</code>）及可位寻址 SFR</td>
+                <td><b>4 种合法写法</b>：① 直接位地址 <code>00H~FFH</code>（如 <code>SETB 02H</code> 即 <code>20H.2</code>）；② 字节.位号（<code>20H.3</code>）；③ SFR.位号（<code>P0.1</code>）；④ 位符号名（<code>TR0</code>、<code>EA</code>）。</td>
+              </tr>
+              <tr>
+                <td><b>7. 指令寻址</b><br>（绝对 + 相对）</td>
+                <td><b>绝对</b>：<code>LJMP 2000H</code>、<code>AJMP addr11</code><br><b>相对</b>：<code>SJMP rel</code>、<code>JZ rel</code></td>
+                <td>程序存储器中的<b>跳转目标地址</b></td>
+                <td>绝对寻址直接给出目的地址；相对寻址以<b>当前 PC（即下一条指令首地址）</b>为基准加上 8 位补码 <code>rel</code> 得出目的地址。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 相对寻址目标地址公式（高频计算必考！）</div>
+            $$
+            \begin{aligned}
+            \text{目的地址} &= \text{当前 PC} + \text{rel} \\
+                           &= (\text{转移指令地址} + \text{指令字节数}) + \text{rel}
+            \end{aligned}
+            $$
+            <ul>
+              <li><b>当前 PC 的含义</b>：CPU 取出转移指令后，PC 已经自动加上本条指令的字节数（<code>SJMP/JZ/JNZ/JC/JNC</code> 为 <b>2 字节</b>；<code>CJNE/JB/JNB/JBC</code> 为 <b>3 字节</b>；<code>DJNZ Rn, rel</code> 为 2 字节，<code>DJNZ direct, rel</code> 为 3 字节），因此「当前 PC」永远等于<b>下一条指令的地址</b>！</li>
+              <li><b><code>rel</code> 的范围</b>：8 位有符号补码，取值 <b>$-128 \sim +127$ 字节</b>（负值向前跳，正值向后跳；<code>rel = 0FEH = -2</code> 时，<code>SJMP &#36;</code> 跳过 2 字节又退回 2 字节，实现原地死循环！）。</li>
+            </ul>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 2 · 单选 Q2</span>
+              <p>寄存器间接寻址方式中，可作间接地址寄存器的只有（　）。<br>A. R0 和 R1　B. R0～R7　C. 累加器 A 和寄存器 B　D. DPTR 和 PC</p>
+              <details>
+                <summary>点开核对答案</summary>
+                <div class="hw-ans"><b>答案：A</b>（8051 中 <code>@Ri</code> 寄存器间接寻址只能用 <code>@R0</code> 或 <code>@R1</code>；<code>DPTR</code> 用于片外 <code>@DPTR</code>，但 <code>PC</code> 不能作寄存器间接寻址）。</div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 单选 Q9</span>
+              <p><code>SJMP rel</code> 指令中，<code>rel</code> 的取值范围是（　）。<br>A. 0~255　B. -128~+127　C. 0~65535　D. -32768~+32767</p>
+              <details>
+                <summary>点开核对答案</summary>
+                <div class="hw-ans"><b>答案：B</b>（相对偏移量 <code>rel</code> 以 8 位补码表示，范围 $-128 \sim +127$ 字节）。</div>
+              </details>
+            </aside>
+          </div>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 典例精讲：二级间址追踪 &amp; 相对偏移 <code>rel</code> 补码手算</div>
+          <p><b>题 A（间接寻址套娃）</b>：片内 RAM 中，<code>48H</code> 单元存 <code>2DH</code>，<code>2DH</code> 单元存 <code>73H</code>。依次执行下列指令后，<code>R1</code> 和 <code>R6</code> 的值分别是多少？</p>
+          <pre class="asm-box"><span class="kw">MOV</span> R1, <span class="nm">#48H</span>   <span class="cm">; 立即寻址：R1 = 48H</span>
+<span class="kw">MOV</span> A,  @R1    <span class="cm">; 间接寻址：去 48H 单元取数 → A = 2DH</span>
+<span class="kw">MOV</span> R1, A      <span class="cm">; 寄存器寻址：R1 = 2DH（指针改指 2DH！）</span>
+<span class="kw">MOV</span> A,  @R1    <span class="cm">; 间接寻址：去 2DH 单元取数 → A = 73H</span>
+<span class="kw">MOV</span> R6, A      <span class="cm">; 寄存器寻址：R6 = 73H</span></pre>
+          <p><b>解</b>：最终 <b><code>R1 = 2DH</code>，<code>R6 = 73H</code></b>。牢记 <code>@R1</code> 永远先看 <code>R1</code> 里面装的数值，再把它当门牌号去敲对应的 RAM 单元！</p>
+          <hr style="border:none; border-top:1px dashed #cbd5e1; margin:12px 0;" />
+          <p><b>题 B（相对偏移 <code>rel</code> 计算）</b>：一条相对转移指令执行时，下一条指令首地址为 <code>128AH</code>，要跳转到目标地址 <code>127CH</code>，求偏移量 <code>rel</code> 的十进制值和 8 位补码十六进制值。</p>
+          <p><b>解</b>：由 $\text{rel} = \text{目的地址} - \text{当前 PC}$ 得：</p>
+          $$
+          \begin{aligned}
+          \text{rel} &= \text{127CH} - \text{128AH} \\
+                     &= -\text{0EH} = \mathbf{-14} \\
+          [-14]_{\text{补}} &= 256 - 14 = 242 \\
+                            &= \mathbf{\text{F2H}}
+          \end{aligned}
+          $$
+          <p style="font-size:0.88rem; color:#475569;">💡 负数补码秒算诀窍：直接用 <code>100H - 0EH = F2H</code>（或 <code>FFH - 0EH + 1 = F1H + 1 = F2H</code>）！</p>
+        </div>
+      </section>
+
+      <!-- Section 3.3 -->
+      <section class="card" id="sec-3-3">
+        <h2>§ 3.3 五大类常用指令分类与核心功能精讲 <span class="sec-tag hot">🔥🔥🔥 核心主力 · PPT S18–S62</span></h2>
+
+        <p>MCS-51 的 111 条指令看似多，其实高度对称规整！按五大功能分类抓规律、记禁忌，一遍就能通杀 95% 的考题。</p>
+
+        <!-- Category 1 -->
+        <h3>（一）数据传送指令（29 条 · 8 个助记符：MOV / MOVX / MOVC / XCH / XCHD / SWAP / PUSH / POP）</h3>
+
+        <div class="hw-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:18%;">分组</th>
+                  <th style="width:32%;">指令格式</th>
+                  <th style="width:22%;">功能</th>
+                  <th style="width:28%;">铁律与必考要点</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>片内传送</b><br>（EDATA / DATA / SFR）</td>
+                  <td>
+                    <code>MOV A, Rn/direct/@Ri/#data</code><br>
+                    <code>MOV Rn, A/direct/#data</code><br>
+                    <code>MOV direct, A/Rn/direct/@Ri/#data</code><br>
+                    <code>MOV @Ri, A/direct/#data</code><br>
+                    <code>MOV DPTR, #data16</code>
+                  </td>
+                  <td>目的 ← 源<br>（复制，源不变）</td>
+                  <td>⚠️ <b>铁律</b>：<code>Rn</code> 与 <code>Rn</code>、<code>@Ri</code> 与 <code>@Ri</code>、<code>Rn</code> 与 <code>@Ri</code> <b>不能直接互传</b>（如 <code>MOV R0, R6</code> 非法），必须借道 <code>A</code>！但 <code>MOV direct, direct</code> 合法！</td>
+                </tr>
+                <tr>
+                  <td><b>片外传送</b><br>（XDATA）</td>
+                  <td>
+                    <code>MOVX A, @DPTR</code> / <code>MOVX @DPTR, A</code><br>
+                    <code>MOVX A, @Ri</code> / <code>MOVX @Ri, A</code>
+                  </td>
+                  <td>读/写外部或片内扩展 RAM</td>
+                  <td>🔥 <b>必须经过累加器 A</b>！<code>@DPTR</code> 寻址 64 KB；<code>@Ri</code> 仅寻址低 256B（或配合 P2 分页）。</td>
+                </tr>
+                <tr>
+                  <td><b>程序区查表</b><br>（CODE）</td>
+                  <td>
+                    <code>MOVC A, @A+DPTR</code><br>
+                    <code>MOVC A, @A+PC</code>
+                  </td>
+                  <td><code>A ← ((A+DPTR))</code><br><code>A ← ((A+PC))</code></td>
+                  <td>🔥 <b>只读不写、必须送入 A</b>！用于读取 ROM/Flash 里的常量表或数码管段码表。</td>
+                </tr>
+                <tr>
+                  <td><b>数据交换</b></td>
+                  <td>
+                    <code>XCH A, Rn/direct/@Ri</code><br>
+                    <code>XCHD A, @Ri</code><br>
+                    <code>SWAP A</code>
+                  </td>
+                  <td>整字节互换<br>低 4 位互换<br>A 高低 4 位互换</td>
+                  <td><code>XCHD</code> 只换 <code>A0~3</code> 与 <code>(Ri)0~3</code>，高 4 位不动；<code>SWAP A</code> 配合 <code>ANL A, #0FH</code> 可提取高 4 位！</td>
+                </tr>
+                <tr>
+                  <td><b>堆栈操作</b></td>
+                  <td>
+                    <code>PUSH direct</code><br>
+                    <code>POP direct</code>
+                  </td>
+                  <td><code>SP+1 → (SP)←(dir)</code><br><code>(dir)←(SP) → SP-1</code></td>
+                  <td>先入后出（LIFO）！⚠️ 操作数<b>必须是直接地址</b>：压栈累加器须写 <code>PUSH ACC</code>（不能写 <code>PUSH A</code>，PPT 例 2 为简写示意；也不能写 <code>PUSH R0</code>，要写 <code>PUSH 00H</code>）。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 单选 Q6 &amp; Q7</span>
+              <p><b>Q6</b>：指令 <code>MOVX A, @DPTR</code> 访问的存储空间是（　）。<br>A. 片内 EDATA　B. 程序存储器　C. XDATA（扩展数据 RAM）　D. 寄存器区</p>
+              <p><b>Q7</b>：STC32G 中，EDATA 和 XDATA 的区别是（　）。<br>A. EDATA 在片外，XDATA 在片内<br>B. EDATA 用 MOV 访问，XDATA 用 MOVX 访问<br>C. EDATA 是程序存储器，XDATA 是数据存储器<br>D. EDATA 比 XDATA 速度慢</p>
+              <details>
+                <summary>点开核对答案</summary>
+                <div class="hw-ans"><b>Q6：C</b>；<b>Q7：B</b>（STC32G 中两者都在片内，EDATA 4KB 用 <code>MOV</code>，XDATA 8KB 用 <code>MOVX</code>）。</div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 填空 Q6</span>
+              <p>指令 <code>MOVC A, @A+DPTR</code> 访问的是__________存储器。</p>
+              <details>
+                <summary>点开核对答案</summary>
+                <div class="hw-ans"><b>程序存储器</b>（ROM 或 Flash，记法：MOV<b>C</b> 的 C = <b>C</b>ode）。</div>
+              </details>
+            </aside>
+          </div>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件例题精讲（PPT 例 1 &amp; 例 2 · 跨空间传送与堆栈顺序）</div>
+          <p><b>【例 1】</b>写出完成下列功能的汇编程序段（体会“借道 A”的万能思路）：</p>
+          <div class="table-wrap" style="margin:8px 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:45%;">题目要求</th>
+                  <th style="width:55%;">标准程序段</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>(1) 将 <code>R0</code> 的内容送 <code>R6</code> 中（<code>MOV R6, R0</code> 非法！）</td>
+                  <td><code>MOV A, R0</code><br><code>MOV R6, A</code></td>
+                </tr>
+                <tr>
+                  <td>(2) 将片内 RAM <code>30H</code> 单元送片外 <code>60H</code> 单元</td>
+                  <td><code>MOV A, 30H</code><br><code>MOV R0, #60H</code><br><code>MOVX @R0, A</code></td>
+                </tr>
+                <tr>
+                  <td>(3) 将片外 RAM <code>1000H</code> 单元送片内 <code>20H</code> 单元</td>
+                  <td><code>MOV DPTR, #1000H</code><br><code>MOVX A, @DPTR</code><br><code>MOV 20H, A</code></td>
+                </tr>
+                <tr>
+                  <td>(4) 将 ROM <code>2000H</code> 单元送片内 RAM <code>30H</code> 单元</td>
+                  <td><code>MOV A, #0</code><br><code>MOV DPTR, #2000H</code><br><code>MOVC A, @A+DPTR</code><br><code>MOV 30H, A</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p><b>【例 2】</b>若保护现场时入栈顺序为 <code>PUSH ACC</code>（PPT 简写 <code>PUSH A</code>）、<code>PUSH B</code>，则恢复现场时出栈顺序必须相反：<b>先 <code>POP B</code>，后 <code>POP ACC</code></b>（后进先出 LIFO）。</p>
+        </div>
+
+        <!-- Category 2 -->
+        <h3>（二）算术运算指令（24 条 · 8 个助记符：ADD / ADDC / INC / SUBB / DEC / MUL / DIV / DA）</h3>
+
+        <div class="hw-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:17%;">指令</th>
+                  <th style="width:31%;">格式与功能</th>
+                  <th style="width:52%;">核心机制与高频考坑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>不带进位加</b><br><code>ADD</code></td>
+                  <td><code>ADD A, Rn/direct/@Ri/#data</code><br>$A \leftarrow A + \text{src}$</td>
+                  <td>🔥 <b>不把原来的 CY 加进来</b>！哪怕执行前 <code>CY=1</code> 也直接忽略。结果送回 <code>A</code>，更新 <code>CY, AC, OV, P</code>。</td>
+                </tr>
+                <tr>
+                  <td><b>带进位加</b><br><code>ADDC</code></td>
+                  <td><code>ADDC A, Rn/direct/@Ri/#data</code><br>$A \leftarrow A + \text{src} + CY$</td>
+                  <td>把上一步低字节相加产生的 <code>CY</code> 一起加上！<b>多字节加法固定套路</b>：最低字节用 <code>ADD</code>，其余高字节一律用 <code>ADDC</code>。</td>
+                </tr>
+                <tr>
+                  <td><b>加 1 / 减 1</b><br><code>INC</code> / <code>DEC</code></td>
+                  <td><code>INC A/Rn/direct/@Ri/DPTR</code><br><code>DEC A/Rn/direct/@Ri</code></td>
+                  <td>⚠️ <b>不影响 CY、AC、OV</b>（仅目的为 <code>A</code> 时影响 <code>P</code>）！有 <code>INC DPTR</code>（16 位加 1），但<b>没有 <code>DEC DPTR</code></b>！<code>0FFH</code> 加 1 变 <code>00H</code>，<code>00H</code> 减 1 变 <code>0FFH</code>。</td>
+                </tr>
+                <tr>
+                  <td><b>带借位减</b><br><code>SUBB</code></td>
+                  <td><code>SUBB A, Rn/direct/@Ri/#data</code><br>$A \leftarrow A - \text{src} - CY$</td>
+                  <td>🔥 <b>必考</b>：51 单片机<b>没有不带借位的普通减法指令</b>！做普通单字节减法（或多字节最低字节减法）前，<b>必须先写 <code>CLR C</code></b> 将借位清零！</td>
+                </tr>
+                <tr>
+                  <td><b>无符号乘法</b><br><code>MUL AB</code></td>
+                  <td><code>MUL AB</code><br>$B\text{(高8位)}A\text{(低8位)} \leftarrow A \times B$</td>
+                  <td>🔥 仅限<b>无符号数</b>！积的高字节在 <b><code>B</code></b>，低字节在 <b><code>A</code></b>。执行后 <code>CY=0</code>；当积 $&gt; 255$（即 <code>B ≠ 0</code>）时 <b><code>OV = 1</code></b>，否则 <code>OV = 0</code>。</td>
+                </tr>
+                <tr>
+                  <td><b>无符号除法</b><br><code>DIV AB</code></td>
+                  <td><code>DIV AB</code><br>$A\text{(商)} \leftarrow \lfloor A / B \rfloor,\; B\text{(余)} \leftarrow A \bmod B$</td>
+                  <td>🔥 仅限<b>无符号数</b>！商在 <b><code>A</code></b>，余数在 <b><code>B</code></b>。正常时 <code>CY=0, OV=0</code>；当除数 <b><code>B = 0</code></b> 时 <b><code>OV = 1</code></b>（PPT S35/S41 注明 <code>CY</code> 和 <code>OV</code> 置 1，此时商和余数无意义）。</td>
+                </tr>
+                <tr>
+                  <td><b>十进制调整</b><br><code>DA A</code></td>
+                  <td><code>DA A</code><br>压缩 BCD 码加法修正</td>
+                  <td>⚠️ <b>只能紧跟在 <code>ADD</code> 或 <code>ADDC</code> 后使用</b>（不能用于减法！）：<br>① 低 4 位为 <code>A~F</code> 或 <code>AC=1</code> → <code>A ← A + 06H</code>；<br>② 高 4 位为 <code>A~F</code> 或 <code>CY=1</code> → <code>A ← A + 60H</code>（进位送 <code>CY</code>）。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 2 · 单选 Q3</span>
+              <p>执行 <code>MUL AB</code> 指令后，乘积的高 8 位存放在（　）。<br>A. 累加器 A　B. 寄存器 B　C. 数据指针 DPTR　D. 程序状态字 PSW</p>
+              <details>
+                <summary>点开核对答案</summary>
+                <div class="hw-ans"><b>答案：B</b>（记法：结果拼起来叫 <b>BA</b>——高在 B，低在 A；除法则是 <b>商 A 余 B</b>）。</div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 2 · 填空 Q3</span>
+              <p>MCS-51 只有带借位减法指令（　　　），没有一般减法指令；实现一般减法时应先执行（　　　）将借位清零。</p>
+              <details>
+                <summary>点开核对答案</summary>
+                <div class="hw-ans"><b><code>SUBB</code></b>；<b><code>CLR C</code></b>。</div>
+              </details>
+            </aside>
+          </div>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件例题精讲（PPT 例 3 / 例 4 / 例 5 · 16 位加法、BCD 调整与单字节减法）</div>
+          <p><b>【例 3 · 16 位加法】</b>将 <code>R1R2</code> 与 <code>R3R4</code> 中的两个 16 位数相加（<code>R1/R3</code> 为高字节，<code>R2/R4</code> 为低字节），结果存 <code>R5R6</code>：</p>
+          <pre class="asm-box"><span class="kw">MOV</span>  A, R2     <span class="cm">; 先加低字节（用 ADD，不带原进位）</span>
+<span class="kw">ADD</span>  A, R4
+<span class="kw">MOV</span>  R6, A     <span class="cm">; 低字节和送 R6（进位已留在 CY 中）</span>
+<span class="kw">MOV</span>  A, R1     <span class="cm">; 再加高字节（必须用 ADDC，吃进低位进位 CY）</span>
+<span class="kw">ADDC</span> A, R3
+<span class="kw">MOV</span>  R5, A     <span class="cm">; 高字节和送 R5</span></pre>
+          <p><b>【例 4 · 压缩 BCD 码十进制调整 <code>DA A</code>】</b><code>R3 = 67H</code>（表示十进制 67），<code>R2 = 85H</code>（表示十进制 85），做十进制加法送 <code>R5</code>：</p>
+          <pre class="asm-box"><span class="kw">MOV</span> A, R3
+<span class="kw">ADD</span> A, R2      <span class="cm">; 67H + 85H = ECH (低4位 C > 9, 高4位 E > 9)</span>
+<span class="kw">DA</span>  A          <span class="cm">; 先低4位加 06H → F2H; 再高4位加 60H → A=52H, CY=1</span>
+<span class="kw">MOV</span> R5, A      <span class="cm">; 最终结果 CY:A = 1:52H，即十进制 152！</span></pre>
+          <p><b>【例 5 · 单字节一般减法】</b>求 <code>R3 ← R2 - R1</code>：记住<b>先 <code>CLR C</code> 再 <code>SUBB</code></b>：</p>
+          <pre class="asm-box"><span class="kw">MOV</span>  A, R2
+<span class="kw">CLR</span>  C         <span class="cm">; ⚠️ 关键一步！清除旧借位</span>
+<span class="kw">SUBB</span> A, R1
+<span class="kw">MOV</span>  R3, A</pre>
+        </div>
+
+        <!-- Category 3 -->
+        <h3>（三）逻辑操作与循环移位指令（24 条 · 9 个助记符：ANL / ORL / XRL / CLR / CPL / RL / RR / RLC / RRC）</h3>
+
+        <div class="callout tip">
+          <div class="callout-title">🔑 逻辑掩码三板斧（汇编 &amp; C 语言通用必考！）</div>
+          <ul>
+            <li><b>逻辑与 <code>ANL</code>（按位清 0 专用）</b>：想把哪几位<b>清 0</b>，掩码对应位就写 <b><code>0</code></b>，想保持不变的位写 <b><code>1</code></b>（规则：$x \land 0 = 0,\; x \land 1 = x$）。</li>
+            <li><b>逻辑或 <code>ORL</code>（按位置 1 专用）</b>：想把哪几位<b>置 1</b>，掩码对应位就写 <b><code>1</code></b>，想保持不变的位写 <b><code>0</code></b>（规则：$x \lor 1 = 1,\; x \lor 0 = x$）。</li>
+            <li><b>逻辑异或 <code>XRL</code>（按位取反 / 检变专用）</b>：想把哪几位<b>取反</b>，掩码对应位就写 <b><code>1</code></b>，其余位写 <b><code>0</code></b>（规则：$x \oplus 1 = \bar{x},\; x \oplus 0 = x$）。把两次读数异或，结果为 <code>1</code> 的位恰好是发生变化的位！</li>
+            <li><b>目的操作数注意</b>：<code>ANL / ORL / XRL</code> 除了支持 <code>A, Rn/direct/@Ri/#data</code>，还直接支持 <b><code>direct, A</code></b> 和 <b><code>direct, #data</code></b>（无需借道 A 就能改内存/I/O 口！）。另外还有 <code>CLR A</code>（A 清零）、<code>CPL A</code>（A 按位取反）。</li>
+          </ul>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件例题精讲（PPT 例 6 · 指定位清 0 / 置 1 / 取反）</div>
+          <p>位号从最低位 <code>D0</code> 到最高位 <code>D7</code>（<code>D7 D6 D5 D4 D3 D2 D1 D0</code>）：</p>
+          <ul>
+            <li>(1) 对 <code>A</code> 中的 <b>1、3、5 位清 0</b>，其余不变：掩码把 D5/D3/D1 写 0，其余写 1 → <code>1101 0101B = D5H</code> → <code>ANL A, #11010101B</code>（或 <code>#0D5H</code>）。</li>
+            <li>(2) 对 <code>A</code> 中的 <b>2、4、6 位置 1</b>，其余不变：掩码把 D6/D4/D2 写 1，其余写 0 → <code>0101 0100B = 54H</code> → <code>ORL A, #01010100B</code>。</li>
+            <li>(3) 对 <code>A</code> 中的 <b>0、1 位取反</b>，其余不变：掩码把 D1/D0 写 1，其余写 0 → <code>0000 0011B = 03H</code> → <code>XRL A, #00000011B</code>。</li>
+          </ul>
+        </div>
+
+        <h4>四大循环移位指令图解（只作用于累加器 A！）</h4>
+        <div class="svg-box">
+          <svg viewBox="0 0 760 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="8051 四大循环移位指令示意图">
+            <defs>
+              <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+              </marker>
+              <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+              </marker>
+            </defs>
+            <!-- Top Left: RL A -->
+            <rect x="12" y="12" width="356" height="90" rx="10" fill="#f8fbff" stroke="#bfdbfe"/>
+            <text x="26" y="33" font-size="13" font-weight="700" fill="#1d4ed8">1) RL A（8 位不带进位循环左移 · 不改 CY）</text>
+            <rect x="52" y="48" width="276" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="72" y="68" font-size="13" font-weight="700" fill="#0f172a">D7</text>
+            <text x="112" y="68" font-size="12" fill="#475569">← D6 ← D5 ← ... ← D1 ←</text>
+            <text x="292" y="68" font-size="13" font-weight="700" fill="#0f172a">D0</text>
+            <path d="M 52 63 L 30 63 L 30 92 L 344 92 L 344 63 L 330 63" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)"/>
+
+            <!-- Top Right: RR A -->
+            <rect x="392" y="12" width="356" height="90" rx="10" fill="#f8fbff" stroke="#bfdbfe"/>
+            <text x="406" y="33" font-size="13" font-weight="700" fill="#1d4ed8">2) RR A（8 位不带进位循环右移 · 不改 CY）</text>
+            <rect x="432" y="48" width="276" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="452" y="68" font-size="13" font-weight="700" fill="#0f172a">D7</text>
+            <text x="490" y="68" font-size="12" fill="#475569">→ D6 → D5 → ... → D1 →</text>
+            <text x="672" y="68" font-size="13" font-weight="700" fill="#0f172a">D0</text>
+            <path d="M 708 63 L 732 63 L 732 92 L 412 92 L 412 63 L 430 63" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)"/>
+
+            <!-- Bottom Left: RLC A -->
+            <rect x="12" y="114" width="356" height="92" rx="10" fill="#f0fdfa" stroke="#99f6e4"/>
+            <text x="26" y="135" font-size="13" font-weight="700" fill="#0f766e">3) RLC A（9 位带进位循环左移 · CY 参环）</text>
+            <rect x="38" y="150" width="44" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+            <text x="50" y="170" font-size="13" font-weight="700" fill="#dc2626">CY</text>
+            <line x1="106" y1="165" x2="84" y2="165" stroke="#0d9488" stroke-width="2" marker-end="url(#arrT)"/>
+            <rect x="108" y="150" width="226" height="30" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+            <text x="120" y="170" font-size="13" font-weight="700" fill="#0f172a">D7</text>
+            <text x="150" y="170" font-size="12" fill="#475569">← D6 ← ... ← D1 ←</text>
+            <text x="302" y="170" font-size="13" font-weight="700" fill="#0f172a">D0</text>
+            <path d="M 38 165 L 24 165 L 24 196 L 348 196 L 348 165 L 336 165" fill="none" stroke="#0d9488" stroke-width="2" marker-end="url(#arrT)"/>
+
+            <!-- Bottom Right: RRC A -->
+            <rect x="392" y="114" width="356" height="92" rx="10" fill="#f0fdfa" stroke="#99f6e4"/>
+            <text x="406" y="135" font-size="13" font-weight="700" fill="#0f766e">4) RRC A（9 位带进位循环右移 · CY 参环）</text>
+            <rect x="418" y="150" width="44" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+            <text x="430" y="170" font-size="13" font-weight="700" fill="#dc2626">CY</text>
+            <line x1="462" y1="165" x2="486" y2="165" stroke="#0d9488" stroke-width="2" marker-end="url(#arrT)"/>
+            <rect x="488" y="150" width="226" height="30" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+            <text x="500" y="170" font-size="13" font-weight="700" fill="#0f172a">D7</text>
+            <text x="530" y="170" font-size="12" fill="#475569">→ D6 → ... → D1 →</text>
+            <text x="682" y="170" font-size="13" font-weight="700" fill="#0f172a">D0</text>
+            <path d="M 714 165 L 734 165 L 734 196 L 404 196 L 404 165 L 416 165" fill="none" stroke="#0d9488" stroke-width="2" marker-end="url(#arrT)"/>
+          </svg>
+          <div class="svg-caption">实战速记：无符号数除以 2 并取余 → 先 <code>CLR C</code> 再 <code>RRC A</code>（商在 A，余数落入 CY）；无符号数乘以 2 → 先 <code>CLR C</code> 再 <code>RLC A</code>！</div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>初值：<code>A = 95H (1001 0101B)</code>，<code>CY = 0</code></th>
+                <th>移出位去向</th>
+                <th>执行后 <code>A</code>（二进制）</th>
+                <th>执行后 <code>A</code>（Hex）</th>
+                <th>执行后 <code>CY</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>RL A</code></td>
+                <td>原 <code>D7(1)</code> → <code>D0</code></td>
+                <td><code>0010 1011B</code></td>
+                <td><b><code>2BH</code></b></td>
+                <td><code>0</code>（不变）</td>
+              </tr>
+              <tr>
+                <td><code>RR A</code></td>
+                <td>原 <code>D0(1)</code> → <code>D7</code></td>
+                <td><code>1100 1010B</code></td>
+                <td><b><code>CAH</code></b></td>
+                <td><code>0</code>（不变）</td>
+              </tr>
+              <tr>
+                <td><code>RLC A</code></td>
+                <td>原 <code>D7(1)</code> → <code>CY</code>，原 <code>CY(0)</code> → <code>D0</code></td>
+                <td><code>0010 1010B</code></td>
+                <td><b><code>2AH</code></b></td>
+                <td><b><code>1</code></b></td>
+              </tr>
+              <tr>
+                <td><code>RRC A</code></td>
+                <td>原 <code>D0(1)</code> → <code>CY</code>，原 <code>CY(0)</code> → <code>D7</code></td>
+                <td><code>0100 1010B</code></td>
+                <td><b><code>4AH</code></b></td>
+                <td><b><code>1</code></b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Category 4 -->
+        <h3>（四）控制转移与子程序调用指令（17 条 · 12 个助记符）</h3>
+
+        <div class="hw-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:17%;">分组</th>
+                  <th style="width:31%;">指令格式</th>
+                  <th style="width:52%;">跳转范围、执行流程与必背考坑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>无条件转移</b></td>
+                  <td>
+                    <code>LJMP addr16</code>（3B）<br>
+                    <code>AJMP addr11</code>（2B）<br>
+                    <code>SJMP rel</code>（2B）<br>
+                    <code>JMP @A+DPTR</code>（1B）
+                  </td>
+                  <td>
+                    • <code>LJMP</code>：全空间 <b>64 KB</b>；<code>AJMP</code>：当前所在 <b>2 KB</b> 页内；<code>SJMP</code>：<b>$-128\sim+127$ 字节</b>。<br>
+                    • 程序末尾必写 <code>SJMP &#36;</code>（或 <code>HERE: SJMP HERE</code>）原地踏步停机，防止跑飞！<br>
+                    • <code>JMP @A+DPTR</code>：多分支散转核心指令。
+                  </td>
+                </tr>
+                <tr>
+                  <td><b>判零转移</b></td>
+                  <td><code>JZ rel</code> / <code>JNZ rel</code></td>
+                  <td>若 <code>A = 0</code>（<code>JZ</code>）或 <code>A ≠ 0</code>（<code>JNZ</code>）则转移；<b>只看 A，不改变 A，也不看标志位</b>！</td>
+                </tr>
+                <tr>
+                  <td><b>比较不等转移</b><br><code>CJNE</code> 🔥</td>
+                  <td>
+                    <code>CJNE A, direct/#data, rel</code><br>
+                    <code>CJNE Rn/@Ri, #data, rel</code>
+                  </td>
+                  <td>
+                    🔥 <b>三大铁律</b>（按无符号数比较）：<br>
+                    ① <b>不相等就转移</b>，相等就顺序往下执行；<br>
+                    ② <b>两个操作数原值均不变</b>；<br>
+                    ③ 若 <b>左操作数 $&lt;$ 右操作数</b>，则 <b><code>CY = 1</code></b>；若 <b>左 $\ge$ 右</b>，则 <b><code>CY = 0</code></b>！紧跟 <code>JC</code> 即可区分「小于」与「大于」。
+                  </td>
+                </tr>
+                <tr>
+                  <td><b>减 1 不为零转移</b><br><code>DJNZ</code> 🔥</td>
+                  <td>
+                    <code>DJNZ Rn, rel</code>（2B）<br>
+                    <code>DJNZ direct, rel</code>（3B）
+                  </td>
+                  <td>
+                    🔥 <b>循环之王</b>：<b>先将操作数减 1，再判断结果是否为 0，不为 0 则跳转</b>！<br>
+                    ⚠️ <b>经典考坑</b>：若循环变量初值为 <b><code>00H</code></b>，第一次减 1 回绕成 <code>FFH</code>，整个循环体会执行 <b>256 次</b>！
+                  </td>
+                </tr>
+                <tr>
+                  <td><b>子程序调用</b><br><code>LCALL</code>/<code>ACALL</code></td>
+                  <td>
+                    <code>LCALL addr16</code>（3B）<br>
+                    <code>ACALL addr11</code>（2B）
+                  </td>
+                  <td>先 <code>PC</code> 指向下一条指令（断点），再将断点<b>低 8 位（PCL）先压栈、高 8 位（PCH）后压栈</b>（<code>SP ← SP + 2</code>），最后跳转子程序入口。</td>
+                </tr>
+                <tr>
+                  <td><b>返回指令</b><br><code>RET</code> / <code>RETI</code></td>
+                  <td><code>RET</code>（子程序返回）<br><code>RETI</code>（中断返回）</td>
+                  <td>两者都先弹高 8 位再弹低 8 位恢复 PC（<code>SP ← SP - 2</code>）。⚠️ <b>区别</b>：<code>RETI</code> 还会<b>硬件清零当前中断优先级触发器</b>，让后续同级/低级中断能再次响应，绝不可与 <code>RET</code> 混用！</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 2 · 单选 Q4</span>
+            <p>指令 <code>DJNZ R2, LOOP</code> 的执行过程是（　）。<br>A. 先将 R2 减 1，若结果不为 0 则转移到 LOOP<br>B. 先判断 R2 是否为 0，再减 1<br>C. 先将 R2 加 1，若结果不为 0 则转移到 LOOP<br>D. 无条件转移到 LOOP</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans"><b>答案：A</b>（<b>D</b>ecrement and <b>J</b>ump if <b>N</b>ot <b>Z</b>ero = 先减 1，非零则转）。</div>
+            </details>
+          </aside>
+        </div>
+
+        <!-- Category 5 -->
+        <h3>（五）位操作指令（17 条）与空操作 <code>NOP</code></h3>
+        <p>8051 内置独立的 1 位布尔处理器，以进位标志 <b><code>C</code>（即 PSW.7 = CY）</b>作为「位累加器」：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:17%;">分组</th>
+                <th style="width:33%;">指令格式</th>
+                <th style="width:50%;">功能与易错点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>位传送</b></td>
+                <td><code>MOV C, bit</code> / <code>MOV bit, C</code></td>
+                <td>⚠️ <b>不能直接把一位送到另一位</b>（<code>MOV P2.4, P3.5</code> 非法！），必须通过 <code>C</code> 中转。</td>
+              </tr>
+              <tr>
+                <td><b>位逻辑运算</b></td>
+                <td>
+                  <code>CLR C</code> / <code>CLR bit</code>（清 0）<br>
+                  <code>SETB C</code> / <code>SETB bit</code>（置 1）<br>
+                  <code>CPL C</code> / <code>CPL bit</code>（取反）<br>
+                  <code>ANL C, bit</code> / <code>ANL C, /bit</code><br>
+                  <code>ORL C, bit</code> / <code>ORL C, /bit</code>
+                </td>
+                <td>
+                  • <code>/bit</code> 表示先取反再与 <code>C</code> 做与/或，<b><code>bit</code> 原值不变</b>！<br>
+                  • 例：将 <code>P3.5</code> 取反后送 <code>P2.4</code>：<br>
+                  <code>MOV C, P3.5</code> → <code>CPL C</code> → <code>MOV P2.4, C</code>。
+                </td>
+              </tr>
+              <tr>
+                <td><b>位条件转移</b></td>
+                <td>
+                  <code>JC rel</code> / <code>JNC rel</code>（判 C）<br>
+                  <code>JB bit, rel</code> / <code>JNB bit, rel</code>（判 bit）<br>
+                  <code>JBC bit, rel</code>（判 1 则转且清 0）
+                </td>
+                <td>🔥 <b>特别记住 <code>JBC</code></b>：若 <code>(bit) = 1</code>，跳转到 <code>rel</code> <b>并且把该位硬件清 0</b>；若为 0 则既不跳也不改值。</td>
+              </tr>
+              <tr>
+                <td><b>空操作</b></td>
+                <td><code>NOP</code>（1 字节）</td>
+                <td><code>PC ← PC + 1</code>，不做任何数据改动，只消耗 <b>1 个机器周期</b>，专用于精确微调延时或等待外设稳定。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件例题精讲（PPT 例 9 · 用位指令模拟硬件逻辑电路）</div>
+          <p>用 8051 位指令实现如下组合逻辑门电路（输出到 <code>P1.5</code>），利用 PSW 中的用户可用位 <code>F0</code> 暂存前半支路结果：</p>
+          $$
+          \begin{aligned}
+          F_0 &= \overline{P_{1.0}\cdot P_{1.1}} + \overline{P_{1.2}} \\
+          P_{1.5} &= \overline{F_0 \cdot (P_{1.3} + P_{1.4})}
+          \end{aligned}
+          $$
+          <pre class="asm-box"><span class="kw">MOV</span> C, P1.0    <span class="cm">; C = P1.0</span>
+<span class="kw">ANL</span> C, P1.1    <span class="cm">; C = P1.0 · P1.1</span>
+<span class="kw">CPL</span> C          <span class="cm">; C = /(P1.0 · P1.1)</span>
+<span class="kw">ORL</span> C, /P1.2   <span class="cm">; C = /(P1.0 · P1.1) + /P1.2</span>
+<span class="kw">MOV</span> F0, C      <span class="cm">; 借用 PSW.5 (F0) 暂存左半支路</span>
+<span class="kw">MOV</span> C, P1.3    <span class="cm">; C = P1.3</span>
+<span class="kw">ORL</span> C, P1.4    <span class="cm">; C = P1.3 + P1.4</span>
+<span class="kw">ANL</span> C, F0      <span class="cm">; C = F0 · (P1.3 + P1.4)</span>
+<span class="kw">CPL</span> C          <span class="cm">; 整体取反（与非门输出）</span>
+<span class="kw">MOV</span> P1.5, C    <span class="cm">; 结果送 P1.5</span>
+<span class="kw">SJMP</span> &#36;</pre>
+        </div>
+
+        <details class="answer-reveal" style="margin-top:12px;">
+          <summary>📖 附：高频助记符英文全称速记表（PPT S61–S62，看懂英文秒记指令！）</summary>
+          <div class="table-wrap" style="margin-top:8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>助记符</th>
+                  <th>英文全称</th>
+                  <th>助记符</th>
+                  <th>英文全称</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>MOVX</code></td><td>Move External RAM</td><td><code>LJMP / AJMP / SJMP</code></td><td>Long / Absolute / Short Jump</td></tr>
+                <tr><td><code>MOVC</code></td><td>Move Code</td><td><code>JZ / JNZ</code></td><td>Jump if Zero / Not Zero</td></tr>
+                <tr><td><code>XCH / XCHD</code></td><td>Exchange / Exchange low-order Digit</td><td><code>CJNE</code></td><td>Compare and Jump if Not Equal</td></tr>
+                <tr><td><code>INC / DEC</code></td><td>Increment / Decrement</td><td><code>DJNZ</code></td><td>Decrement and Jump if Not Zero</td></tr>
+                <tr><td><code>SUBB</code></td><td>Subtract with Borrow</td><td><code>ACALL / LCALL</code></td><td>Absolute / Long subroutine Call</td></tr>
+                <tr><td><code>DA</code></td><td>Decimal Adjust</td><td><code>RET / RETI</code></td><td>Return from subroutine / Interruption</td></tr>
+                <tr><td><code>ANL / ORL / XRL</code></td><td>AND / OR / Exclusive-OR Logic</td><td><code>JC / JNC</code></td><td>Jump if Carry set / not set</td></tr>
+                <tr><td><code>CPL / CLR</code></td><td>Complement / Clear</td><td><code>JB / JNB / JBC</code></td><td>Jump if Bit set / not set / set and Clear</td></tr>
+                <tr><td><code>RLC / RRC</code></td><td>Rotate Left / Right through Carry</td><td><code>NOP</code></td><td>No Operation</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <!-- Section 3.4 -->
+      <section class="card" id="sec-3-4">
+        <h2>§ 3.4 标志位变化全规律（PSW 终极速查矩阵） <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S28, S41</span></h2>
+
+        <p>考试最爱考「执行完某条指令后，<code>CY</code>、<code>AC</code>、<code>OV</code>、<code>P</code> 分别为多少？」。先回顾四个标志位的物理定义：</p>
+        <ul>
+          <li><b><code>CY</code>（进位/借位，PSW.7）</b>：无符号加法的最高位 $D_7$ 进位（$C_7$），或减法的最高位借位；也充当位累加器 <code>C</code>。</li>
+          <li><b><code>AC</code>（辅助/半进位，PSW.6）</b>：低 4 位向高 4 位（$D_3 \to D_4$）的进位或借位（$C_3$），供 <code>DA A</code> 使用。</li>
+          <li><b><code>OV</code>（有符号溢出，PSW.2）</b>：判断 8 位<b>有符号补码</b>运算是否超出 $-128 \sim +127$。口诀：<b>「同号相加变异号（或异号相减变号）必溢出」</b>，数学判据：$OV = C_7 \oplus C_6$（最高位进位与次高位进位异或）。</li>
+          <li><b><code>P</code>（偶校验位，PSW.0）</b>：硬件实时统计累加器 <code>A</code> 中二进制 <code>1</code> 的个数——<b>奇 1 偶 0</b>（A 有奇数个 1 则 <code>P=1</code>，偶数个 1 则 <code>P=0</code>）。</li>
+        </ul>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th style="width:26%;">指令类别 / 指令</th>
+                <th style="width:11%;">CY</th>
+                <th style="width:11%;">AC</th>
+                <th style="width:11%;">OV</th>
+                <th style="width:11%;">P</th>
+                <th style="width:30%;">关键变化规则（闭卷必背）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align:left;"><b>数据传送类</b>（<code>MOV/MOVX/MOVC/XCH/PUSH/POP</code>）</td>
+                <td>×</td>
+                <td>×</td>
+                <td>×</td>
+                <td>*</td>
+                <td style="text-align:left;">PPT S28 简记「不影响标志位」（不改 CY/AC/OV；若改写了 <code>A</code>，硬件自动按 A 刷新 <code>P</code>）</td>
+              </tr>
+              <tr>
+                <td style="text-align:left;"><code>ADD</code>、<code>ADDC</code>、<code>SUBB</code></td>
+                <td><b>✓</b></td>
+                <td><b>✓</b></td>
+                <td><b>✓</b></td>
+                <td><b>✓</b></td>
+                <td style="text-align:left;">四标志全动！<code>OV = C7 ⊕ C6</code>；<code>SUBB</code> 借位则 <code>CY=1</code></td>
+              </tr>
+              <tr>
+                <td style="text-align:left;"><code>INC</code>、<code>DEC</code></td>
+                <td>×</td>
+                <td>×</td>
+                <td>×</td>
+                <td>*</td>
+                <td style="text-align:left;">⚠️ <b>绝不改 CY/AC/OV！</b>仅 <code>INC A</code>/<code>DEC A</code> 影响 <code>P</code></td>
+              </tr>
+              <tr>
+                <td style="text-align:left;"><code>MUL AB</code></td>
+                <td><b>0</b></td>
+                <td>×</td>
+                <td><b>✓</b></td>
+                <td><b>✓</b></td>
+                <td style="text-align:left;"><code>CY</code> 恒清 0；积 $&gt;255$（<code>B≠0</code>）时 <code>OV=1</code>，否则 <code>0</code></td>
+              </tr>
+              <tr>
+                <td style="text-align:left;"><code>DIV AB</code></td>
+                <td><b>0/1</b></td>
+                <td>×</td>
+                <td><b>✓</b></td>
+                <td><b>✓</b></td>
+                <td style="text-align:left;">正常 <code>CY=0, OV=0</code>；除数 <code>B=0</code> 时 <code>OV=1</code>（PPT 写 CY、OV 均置 1）</td>
+              </tr>
+              <tr>
+                <td style="text-align:left;"><code>DA A</code></td>
+                <td><b>✓</b></td>
+                <td>×</td>
+                <td>×</td>
+                <td><b>✓</b></td>
+                <td style="text-align:left;">BCD 调整产生百位进位时置 <code>CY=1</code>（否则保持原 CY）</td>
+              </tr>
+              <tr>
+                <td style="text-align:left;"><code>ANL/ORL/XRL/CLR A/CPL A</code></td>
+                <td>×</td>
+                <td>×</td>
+                <td>×</td>
+                <td>*</td>
+                <td style="text-align:left;">字节逻辑运算不改 CY/AC/OV（改 A 时刷新 P）</td>
+              </tr>
+              <tr>
+                <td style="text-align:left;"><code>RL A</code>、<code>RR A</code>、<code>SWAP A</code></td>
+                <td>×</td>
+                <td>×</td>
+                <td>×</td>
+                <td>×</td>
+                <td style="text-align:left;">只重排 A 中 0/1 位置，不改 1 的总数也不改 CY</td>
+              </tr>
+              <tr>
+                <td style="text-align:left;"><code>RLC A</code>、<code>RRC A</code></td>
+                <td><b>✓</b></td>
+                <td>×</td>
+                <td>×</td>
+                <td><b>✓</b></td>
+                <td style="text-align:left;">移出位进入 <code>CY</code>，原 <code>CY</code> 移入 A（可能改变 P）</td>
+              </tr>
+              <tr>
+                <td style="text-align:left;"><code>CJNE</code></td>
+                <td><b>✓</b></td>
+                <td>×</td>
+                <td>×</td>
+                <td>×</td>
+                <td style="text-align:left;">左 $&lt;$ 右 → <code>CY=1</code>；左 $\ge$ 右 → <code>CY=0</code>（操作数不变）</td>
+              </tr>
+              <tr>
+                <td style="text-align:left;">位操作（<code>CLR C/SETB C/CPL C/ANL C/ORL C/MOV C</code>）</td>
+                <td><b>✓</b></td>
+                <td>×</td>
+                <td>×</td>
+                <td>×</td>
+                <td style="text-align:left;">直接修改 <code>C (CY)</code> 本身</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 作业 1 压轴大题精讲（20 分原题 · 满分答题模板）</div>
+            <p><b>已知</b>：执行前 <code>A = 5CH</code>，<code>CY = 0</code>，执行指令 <code>ADD A, #9BH</code>。</p>
+            <p><b>（1）十六进制与二进制加法运算过程</b>：</p>
+            <p>把两个操作数按高/低 4 位展开：<code>5CH = 0101 1100B</code>，<code>9BH = 1001 1011B</code>。</p>
+            $$
+            \begin{aligned}
+            \text{低 4 位：} &\ \text{CH}(12) + \text{BH}(11) = 23 \\
+                            &= 16 + 7 \implies 7\text{H},\; C_3 = 1 \\
+            \text{高 4 位：} &\ 5 + 9 + C_3(1) = 15 \\
+                            &= \text{FH} \implies \text{FH},\; C_7 = 0
+            \end{aligned}
+            $$
+            <pre class="calc-box">    0 1 0 1   1 1 0 0 B   (5CH，有符号 +92)
+  + 1 0 0 1   1 0 1 1 B   (9BH，有符号 -101)
+  ---------------------
+    1 1 1 1   0 1 1 1 B   (F7H，有符号 -9)
+  进位：C7=0, C6=0, C3=1</pre>
+            <p><b>（2）执行后 A 的值</b>：<b><code>A = F7H</code></b>。</p>
+            <p><b>（3）标志位判定及依据</b>：</p>
+            <ul>
+              <li><b><code>CY = 0</code></b>：最高位 $D_7$ 无进位（$C_7 = 0$，无符号和 $92 + 155 = 247 \le 255$）。</li>
+              <li><b><code>OV = 0</code></b>：依据一（直观法）：<code>5CH</code> 为正数（$+92$），<code>9BH</code> 为负数（$-101$），<b>一正一负相加绝不会溢出</b>（和为 $-9 \in [-128, +127]$）；依据二（公式法）：$OV = C_7 \oplus C_6 = 0 \oplus 0 = 0$。</li>
+              <li><b>补充核对</b>：<b><code>AC = 1</code></b>（低 4 位向高 4 位进位 $C_3=1$）；<b><code>P = 1</code></b>（<code>F7H = 1111 0111B</code> 含 7 个 1，奇数个 1 故 <code>P = 1</code>）。</li>
+            </ul>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 四、程序分析题（20 分）</span>
+              <p>已知执行前：<code>A = 5CH</code>，<code>CY = 0</code>。<br>执行指令：<code>ADD A, #9BH</code></p>
+              <p>要求：<br>（1）写出十六进制加法运算过程（8 分）<br>（2）计算执行后 A 的值（4 分）<br>（3）判断 CY 和 OV 标志位的值，并简要说明判断依据（8 分）</p>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 单选 Q4/Q5 &amp; 填空 Q5</span>
+              <p><b>单选 Q4</b>：PSW 中，溢出标志位是（　）。A. CY　B. AC　C. OV　D. P</p>
+              <p><b>单选 Q5</b>：8051 执行加、减等算术运算时，必须通过哪个寄存器？（　）A. R0　B. B　C. ACC　D. DPTR</p>
+              <p><b>填空 Q5</b>：当 <code>ADD A, R0</code> 运算后，若累加器 A 中结果有偶数个 1，则 P 标志位 = _____。</p>
+              <details>
+                <summary>点开核对答案</summary>
+                <div class="hw-ans"><b>单选 Q4：C (OV)</b>；<b>单选 Q5：C (ACC)</b>；<b>填空 Q5：0</b>（偶校验，奇 1 偶 0）。</div>
+              </details>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3.5 -->
+      <section class="card" id="sec-3-5">
+        <h2>§ 3.5 常用伪指令与汇编程序标准结构 <span class="sec-tag">PPT S63–S68</span></h2>
+
+        <h3>① 什么是伪指令？</h3>
+        <p><b>伪指令（Assembler Directives）</b>是写给<b>汇编器（编译软件）</b>看的“排版与配置说明”，用来告诉汇编器把程序放在 ROM 的哪个起始地址、如何存常量表、给符号起什么别名、源文件在哪里结束。⚠️ <b>核心特征：伪指令在汇编时不产生 CPU 可执行机器指令码（不占执行时间）！</b></p>
+
+        <h3>② 9 大常用伪指令全解（PPT S64–S67）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:14%;">伪指令</th>
+                <th style="width:27%;">标准格式</th>
+                <th style="width:31%;">功能说明</th>
+                <th style="width:28%;">举例与易错点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b><code>ORG</code></b></td>
+                <td><code>ORG 十六进制地址</code></td>
+                <td>规定紧随其后的程序或数据在 <b>ROM 中的存放起始地址</b></td>
+                <td><code>ORG 0000H</code>（复位入口）<br><code>ORG 0100H</code>（主程序起点）</td>
+              </tr>
+              <tr>
+                <td><b><code>END</code></b></td>
+                <td><code>END</code></td>
+                <td>标明整个汇编源程序到此结束</td>
+                <td>放在全文件最后一行，后面的内容不再汇编</td>
+              </tr>
+              <tr>
+                <td><b><code>DB</code></b></td>
+                <td><code>[标号:] DB 项表</code></td>
+                <td>定义<b>字节（8 位）</b>常数或 ASCII 字符串（每个字符占 1 字节）</td>
+                <td><code>TAB: DB 12H, 'A', 'abc'</code><br>（共占 $1+1+3=5$ 字节）</td>
+              </tr>
+              <tr>
+                <td><b><code>DW</code></b></td>
+                <td><code>[标号:] DW 项表</code></td>
+                <td>定义<b>字（16 位）</b>数据，每项占 <b>2 字节</b>（8051 按<b>高字节在低地址</b>存放）</td>
+                <td><code>TAB2: DW 1234H</code><br>低地址存 <code>12H</code>，高地址存 <code>34H</code></td>
+              </tr>
+              <tr>
+                <td><b><code>DS</code></b></td>
+                <td><code>[标号:] DS 数值表达式</code></td>
+                <td>在 ROM 当前位置起<b>保留指定字节数的空单元</b></td>
+                <td><code>DS 2H</code> → 空出 2 个字节单元</td>
+              </tr>
+              <tr>
+                <td><b><code>EQU</code></b></td>
+                <td><code>符号 EQU 项</code></td>
+                <td>通用常数/地址别名定义（类似 C 的 <code>#define</code>）</td>
+                <td><code>TAB1 EQU 1000H</code></td>
+              </tr>
+              <tr>
+                <td><b><code>DATA</code></b></td>
+                <td><code>符号 DATA 片内字节地址</code></td>
+                <td>为<b>片内 RAM</b> 字节单元取符号名</td>
+                <td><code>NUM DATA 60H</code></td>
+              </tr>
+              <tr>
+                <td><b><code>XDATA</code></b></td>
+                <td><code>符号 XDATA 片外地址</code></td>
+                <td>为<b>片外 RAM</b> 单元取符号名</td>
+                <td><code>PORT1 XDATA 2000H</code></td>
+              </tr>
+              <tr>
+                <td><b><code>BIT</code></b></td>
+                <td><code>符号 BIT 位地址</code></td>
+                <td>为某个可位寻址的<b>二进制位</b>取符号名</td>
+                <td><code>A1 BIT P1.0</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 典例拆解（PPT S66 · <code>ORG / DB / DS / DW</code> 内存排布全图）</div>
+          <pre class="asm-box"><span class="kw">ORG</span>  <span class="nm">1000H</span>
+<span class="lb">TAB1:</span> <span class="kw">DB</span> <span class="nm">12H</span>, <span class="nm">34H</span>       <span class="cm">; 1000H←12H, 1001H←34H</span>
+      <span class="kw">DB</span> <span class="nm">'A'</span>, <span class="nm">'abc'</span>     <span class="cm">; 1002H←41H('A'), 1003H←61H('a'), 1004H←62H('b'), 1005H←63H('c')</span>
+      <span class="kw">DS</span> <span class="nm">2H</span>             <span class="cm">; 保留 1006H、1007H 共 2 个字节</span>
+<span class="lb">TAB2:</span> <span class="kw">DW</span> <span class="nm">1234H</span>          <span class="cm">; 1008H←12H(高字节), 1009H←34H(低字节)</span></pre>
+          <p style="font-size:0.9rem;">📌 <b>高频细节</b>：字符 <code>'A'</code> 的 ASCII 码是 <code>41H</code>，<code>'a'</code> 是 <code>61H</code>，数字 <code>'0'</code> 是 <code>30H</code>；经 <code>DS 2H</code> 跳过 2 字节后，<code>TAB2</code> 的地址恰好落在 <b><code>1008H</code></b>！</p>
+        </div>
+
+        <h3>③ 汇编程序设计 4 步骤与考试标准骨架</h3>
+        <div class="callout tip">
+          <div class="callout-title">🧱 编写完整汇编程序的万能得分骨架（写大题套这个绝不丢格式分！）</div>
+          <p>PPT S68 四步骤：① 明确需求 → ② 复杂问题分解 → ③ 存储器与寄存器资源分配（指针、计数器、结果单元）→ ④ 编制、汇编与调试。考试写完整程序时，开头结尾按如下标准写：</p>
+          <pre class="asm-box"><span class="kw">ORG</span>  <span class="nm">0000H</span>          <span class="cm">; 复位向量入口</span>
+<span class="kw">LJMP</span> MAIN           <span class="cm">; 跳过 0003H~002FH 的中断向量区！</span>
+<span class="kw">ORG</span>  <span class="nm">0100H</span>          <span class="cm">; 主程序安全起始地址（也可写 0030H）</span>
+<span class="lb">MAIN:</span>               <span class="cm">; 1) 初始化指针(R0/DPTR)、计数器(R2)、结果寄存器</span>
+                    <span class="cm">; 2) 主体循环 / 分支处理</span>
+      <span class="kw">SJMP</span> &#36;        <span class="cm">; 3) 原地踏步停机（若为子程序则写 RET）</span>
+<span class="kw">END</span>                 <span class="cm">; 4) 源程序结束伪指令</span></pre>
+        </div>
+      </section>
+
+      <!-- Section 3.6 -->
+      <section class="card" id="sec-3-6">
+        <h2>§ 3.6 经典汇编程序阅读与编写（6 大必考模板） <span class="sec-tag hot">🔥🔥🔥 必考大题 · PPT S50–S80</span></h2>
+
+        <p>把下面 <b>6 大母题模板</b>（覆盖课件全部例题与作业 2 两道汇编大题）吃透，考场上无论让你「读程序写功能」还是「按要求写完整汇编」，都能直接套用拿满分！</p>
+
+        <!-- Template 1 -->
+        <h3>模板 1：数据块传送程序（定长传送 &amp; 遇 0 结束传送）</h3>
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 模板 1A：定长数据块传送（作业 2 程序题 2 = PPT 例 11）</div>
+            <p><b>核心思路</b>：片内 RAM 指针用 <code>R0</code>（初值 <code>40H</code>），片外 RAM 指针用 <code>DPTR</code>（初值 <code>2000H</code>），循环次数放 <code>R2</code>（初值 <code>16</code>），借 <code>A</code> 搬运，每轮双指针 <code>INC</code> + <code>DJNZ</code>。</p>
+            <pre class="asm-box"><span class="kw">ORG</span>  <span class="nm">0000H</span>
+<span class="kw">LJMP</span> MAIN
+<span class="kw">ORG</span>  <span class="nm">0100H</span>
+<span class="lb">MAIN:</span> <span class="kw">MOV</span>  R0, <span class="nm">#40H</span>     <span class="cm">; 片内源首地址 40H</span>
+      <span class="kw">MOV</span>  DPTR, <span class="nm">#2000H</span> <span class="cm">; 片外目的首地址 2000H</span>
+      <span class="kw">MOV</span>  R2, <span class="nm">#16</span>      <span class="cm">; 字节个数 = 16（40H~4FH）</span>
+<span class="lb">LOOP:</span> <span class="kw">MOV</span>  A, @R0       <span class="cm">; 读片内 RAM → A</span>
+      <span class="kw">MOVX</span> @DPTR, A     <span class="cm">; 写 A → 片外 RAM</span>
+      <span class="kw">INC</span>  R0           <span class="cm">; 源指针 +1</span>
+      <span class="kw">INC</span>  DPTR         <span class="cm">; 目的指针 +1</span>
+      <span class="kw">DJNZ</span> R2, LOOP     <span class="cm">; R2 减 1，未到 0 继续搬运</span>
+      <span class="kw">SJMP</span> &#36;            <span class="cm">; 搬运完成，原地停机</span>
+<span class="kw">END</span></pre>
+            <p style="font-size:0.88rem; color:#475569;">💡 <b>变式（PPT 例 7 · 遇 0 结束）</b>：若将片外 <code>30H</code> 起始数据搬到片内 <code>40H</code>，直到搬到 <code>0</code> 为止，把计数器换成 <code>JNZ LOOP</code> 即可（注意 <code>MOVX A,@R0</code> → <code>MOV @R1,A</code> → 双 <code>INC</code> → <code>JNZ LOOP</code>，因为 <code>INC R0/R1</code> 和 <code>MOV @R1,A</code> 都不会改 <code>A</code>，所以最后 <code>JNZ</code> 判的仍是刚搬走的字节！）。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 2 · 四、程序题 2（10 分）</span>
+            <p>用汇编语言编写程序：将片内 RAM 的 <code>40H～4FH</code> 共 16 个字节的内容，传送到片外 RAM 的 <code>2000H</code> 起始单元。要求写出完整程序。</p>
+            <details>
+              <summary>评分关键点速查</summary>
+              <div class="hw-ans">① <code>ORG/LJMP/END/SJMP &#36;</code> 框架完整；② 片内用 <code>MOV A, @R0</code>、片外用 <code>MOVX @DPTR, A</code>；③ 循环次数为 <code>#16</code>（或 <code>#10H</code>）且循环内双指针均自增。</div>
+            </details>
+          </aside>
+        </div>
+
+        <!-- Template 2 -->
+        <h3>模板 2：数据统计与分类程序（数 0 / 数正负零）</h3>
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 模板 2A：统计零值个数（作业 2 程序题 1 = PPT 例 8）</div>
+            <p><b>读程序必答 4 要素</b>：① 数据范围（首地址 + 长度 → 末地址）；② 指针寄存器；③ 循环计数器；④ 统计结果存哪！</p>
+            <ul>
+              <li><b>程序总功能</b>：逐个扫描片内 RAM 的 <b><code>30H～43H</code> 共 20 个字节单元</b>（$30\text{H} + 20 - 1 = 30\text{H} + 13\text{H} = 43\text{H}$），统计其中数值等于 <b><code>0</code></b> 的单元个数，最终结果存放在 <b><code>R7</code></b> 中。</li>
+              <li><b>各寄存器作用</b>：
+                <ul>
+                  <li><b><code>R0</code></b>：片内 RAM <b>地址指针</b>，初值 <code>30H</code>，每轮 <code>INC R0</code> 指向下一个单元；</li>
+                  <li><b><code>R2</code></b>：<b>循环计数器</b>，初值 <code>20</code>，配合 <code>DJNZ</code> 控制共检查 20 个字节；</li>
+                  <li><b><code>R7</code></b>：<b>零值个数计数器</b>，初值 <code>0</code>，当 <code>CJNE A, #0, NEXT</code> 判定 <code>A == 0</code>（不跳转）时执行 <code>INC R7</code> 加 1。</li>
+                </ul>
+              </li>
+            </ul>
+            <p style="font-size:0.88rem; color:#0f766e;">🔥 <b>进阶变式（PPT 例 10 · 统计片外 <code>30H</code> 起 100 个有符号数中的正数 <code>R5</code> / 零 <code>R6</code> / 负数 <code>R7</code>）</b>：</p>
+            <pre class="asm-box">      <span class="kw">MOV</span> R2, <span class="nm">#100</span>   <span class="cm">; 计数器=100; R0=#30H; R5=R6=R7=0</span>
+<span class="lb">LOOP:</span> <span class="kw">MOVX</span> A, @R0    <span class="cm">; 读片外 RAM 低 256B</span>
+      <span class="kw">CJNE</span> A, <span class="nm">#0</span>, NEXT1
+      <span class="kw">INC</span>  R6        <span class="cm">; A == 0 → 零计数 R6+1</span>
+      <span class="kw">SJMP</span> NEXT3
+<span class="lb">NEXT1:</span><span class="kw">CLR</span>  C         <span class="cm">; 排除 0 后：正数 01H~7FH，负数 80H~FFH</span>
+      <span class="kw">SUBB</span> A, <span class="nm">#80H</span>   <span class="cm">; 正数减 80H 必借位(CY=1)，负数不借位(CY=0)</span>
+      <span class="kw">JC</span>   NEXT2     <span class="cm">; CY=1 → 是正数，转 NEXT2</span>
+      <span class="kw">INC</span>  R7        <span class="cm">; CY=0 → 是负数，R7+1</span>
+      <span class="kw">SJMP</span> NEXT3
+<span class="lb">NEXT2:</span><span class="kw">INC</span>  R5        <span class="cm">; 正数计数 R5+1</span>
+<span class="lb">NEXT3:</span><span class="kw">INC</span>  R0
+      <span class="kw">DJNZ</span> R2, LOOP
+      <span class="kw">SJMP</span> &#36;</pre>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 2 · 四、程序题 1（10 分）</span>
+            <p>分析下列汇编程序的功能，并说明寄存器 <code>R0</code>、<code>R2</code>、<code>R7</code> 在程序中的作用。</p>
+            <pre class="calc-box" style="font-size:0.78rem; padding:8px;">      MOV R0, #30H
+      MOV R2, #20
+      MOV R7, #0
+LOOP: MOV A, @R0
+      CJNE A, #0, NEXT
+      INC R7
+NEXT: INC R0
+      DJNZ R2, LOOP
+      SJMP &#36;</pre>
+            <details>
+              <summary>核对官方参考答案</summary>
+              <div class="hw-ans">统计片内 RAM <code>30H～43H</code> 共 20 个单元中零值单元的个数。<code>R0</code> 指向当前单元，<code>R2</code> 记录剩余循环次数，<code>R7</code> 从 0 开始统计 0 的个数并保存最终结果。</div>
+            </details>
+          </aside>
+        </div>
+
+        <!-- Template 3 -->
+        <h3>模板 3：软件延时程序与精确延时计算（PPT 例 12）</h3>
+        <div class="example-box">
+          <div class="example-header">✅ 典例精讲：12 MHz 传统 12T 8051 延时 10 ms（必会算总周期！）</div>
+          <p>传统 12T 8051 在系统时钟 $f_{\text{osc}} = 12\text{ MHz}$ 时，1 个机器周期 $T_M = \dfrac{12}{12\text{ MHz}} = 1\ \mu\text{s}$。</p>
+          <pre class="asm-box"><span class="lb">DEL10ms:</span>  <span class="kw">MOV</span>  R6, <span class="nm">#20</span>        <span class="cm">; 1 MC（执行 1 次）</span>
+<span class="lb">DEL500us:</span> <span class="kw">MOV</span>  R7, <span class="nm">#249</span>       <span class="cm">; 1 MC（外层每轮执行 1 次，共 20 次）</span>
+          <span class="kw">DJNZ</span> R7, &#36;          <span class="cm">; 2 MC（内层每轮执行 249 次）</span>
+          <span class="kw">DJNZ</span> R6, DEL500us   <span class="cm">; 2 MC（外层执行 20 次）</span>
+          <span class="kw">RET</span>                 <span class="cm">; 2 MC（子程序返回，执行 1 次）</span></pre>
+          <p><b>精确总延时推导</b>（从内往外算）：</p>
+          $$
+          \begin{aligned}
+          T_{\text{内轮}} &= 1 + 249 \times 2 + 2 = 501\text{ MC} \\
+          T_{\text{总}} &= (1 + 20 \times 501 + 2) \times 1\ \mu\text{s} \\
+                        &= 10023\ \mu\text{s} = \mathbf{10.023\text{ ms}}
+          \end{aligned}
+          $$
+          <p style="font-size:0.88rem; color:#92400e;">⚠️ <b>两处防坑</b>：① <code>DJNZ R7, &#36;</code> 表示“R7 减 1 不为 0 就原地再执行本条 <code>DJNZ</code>”，省去了写标号；② <b>千万别把 <code>MOV R7, #249</code> 写到外层循环上面</b>，否则第二轮进内层时 <code>R7=0</code> 会变成执行 <b>256 次</b>！</p>
+        </div>
+
+        <!-- Template 4 -->
+        <h3>模板 4：代码转换程序——十六进制转 ASCII 码（PPT 例 13）</h3>
+        <div class="example-box">
+          <div class="example-header">✅ 典例精讲：一位十六进制数（<code>0~F</code>）→ ASCII 码（存回 <code>R2</code>）</div>
+          <p><b>规律洞察</b>：数字 <code>0~9</code> 的 ASCII 码为 <code>30H~39H</code>（直接 <b><code>+ 30H</code></b>）；字母 <code>A~F</code>（值 <code>0AH~0FH</code>）的 ASCII 码为 <code>41H~46H</code>（需 <b><code>+ 37H</code> = 先 <code>+ 07H</code> 再 <code>+ 30H</code></b>！）。</p>
+          <pre class="asm-box"><span class="kw">ORG</span>   <span class="nm">0200H</span>
+      <span class="kw">MOV</span>  A, R2       <span class="cm">; 取出待转换的一位十六进制数</span>
+      <span class="kw">CLR</span>  C
+      <span class="kw">SUBB</span> A, <span class="nm">#0AH</span>     <span class="cm">; 试探性减 0AH：0~9 产生借位(CY=1)，A~F 无借位(CY=0)</span>
+      <span class="kw">MOV</span>  A, R2       <span class="cm">; 恢复原值到 A（MOV 不改 CY！）</span>
+      <span class="kw">JC</span>   ADD30       <span class="cm">; CY=1 说明是 0~9 → 跳过 +07H，直接加 30H</span>
+      <span class="kw">ADD</span>  A, <span class="nm">#07H</span>     <span class="cm">; 是 A~F → 先补加 07H</span>
+<span class="lb">ADD30:</span><span class="kw">ADD</span>  A, <span class="nm">#30H</span>     <span class="cm">; 统一加 30H（A~F 累计加了 37H）</span>
+      <span class="kw">MOV</span>  R2, A       <span class="cm">; 结果送回 R2</span>
+      <span class="kw">RET</span></pre>
+        </div>
+
+        <!-- Template 5 -->
+        <h3>模板 5：查表程序——<code>MOVC</code> 两种写法大对比（PPT 例 14）</h3>
+        <div class="example-box">
+          <div class="example-header">✅ 典例精讲：一位十六进制数 → 8 段共阴极数码管段码（<code>@A+DPTR</code> vs <code>@A+PC</code>）</div>
+          <p>当输入输出没有算术规律（如数码管段码 <code>3FH, 06H, 5BH, ...</code>）时，把常量放 ROM 表格中用 <code>MOVC</code> 查表：</p>
+          <div class="table-wrap" style="margin:8px 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:50%;">写法 ①：<code>MOVC A, @A+DPTR</code>（最常用，表放哪都行）</th>
+                  <th style="width:50%;">写法 ②：<code>MOVC A, @A+PC</code>（不占用 DPTR，必算偏移！）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+<pre class="asm-box" style="margin:0;"><span class="kw">ORG</span> <span class="nm">0200H</span>
+<span class="lb">CONVERT:</span>
+  <span class="kw">MOV</span>  DPTR, <span class="nm">#TAB</span>   <span class="cm">; 指向表首</span>
+  <span class="kw">MOV</span>  A, R2        <span class="cm">; 索引进 A</span>
+  <span class="kw">MOVC</span> A, @A+DPTR   <span class="cm">; 查表！</span>
+  <span class="kw">MOV</span>  R2, A
+  <span class="kw">RET</span>
+<span class="lb">TAB:</span> <span class="kw">DB</span> <span class="nm">3FH,06H,5BH,4FH</span>
+     <span class="kw">DB</span> <span class="nm">66H,6DH,7DH,07H</span>
+     <span class="kw">DB</span> <span class="nm">7FH,67H,77H,7CH</span>
+     <span class="kw">DB</span> <span class="nm">39H,5EH,79H,71H</span></pre>
+                  </td>
+                  <td>
+<pre class="asm-box" style="margin:0;"><span class="kw">ORG</span> <span class="nm">0200H</span>
+<span class="lb">CONVERT:</span>
+  <span class="kw">MOV</span>  A, R2        <span class="cm">; 1B (0200H)</span>
+  <span class="kw">ADD</span>  A, <span class="nm">#02H</span>      <span class="cm">; 2B (0201~0202H)</span>
+  <span class="kw">MOVC</span> A, @A+PC     <span class="cm">; 1B (0203H)→PC=0204H</span>
+  <span class="kw">MOV</span>  R2, A        <span class="cm">; 1B (0204H)</span>
+  <span class="kw">RET</span>               <span class="cm">; 1B (0205H)</span>
+<span class="lb">TAB:</span> <span class="kw">DB</span> <span class="nm">3FH,06H,5BH,4FH</span> <span class="cm">; 0206H起!</span>
+     <span class="kw">DB</span> <span class="nm">66H,6DH,7DH,07H</span>
+     <span class="kw">DB</span> <span class="nm">7FH,67H,77H,7CH</span>
+     <span class="kw">DB</span> <span class="nm">39H,5EH,79H,71H</span></pre>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>🔥 <b>为什么写法 ② 必须加 <code>ADD A, #02H</code>？</b> 执行 <code>MOVC A, @A+PC</code>（位于 <code>0203H</code>）时，<code>PC</code> 已自动加 1 指向下一条指令 <code>MOV R2, A</code>（<code>0204H</code>）。在 <code>0204H</code> 与表首 <code>TAB</code>（<code>0206H</code>）之间隔着 <code>MOV R2, A</code>（<b>1 字节</b>）和 <code>RET</code>（<b>1 字节</b>），共 <b>2 字节</b>！因此必须把 <code>A</code> 预先加上 <code>02H</code>，才能让 <code>A + PC</code> 精准落到 <code>TAB + R2</code>！</p>
+        </div>
+
+        <!-- Template 6 -->
+        <h3>模板 6：多分支散转程序——<code>JMP @A+DPTR</code>（PPT 例 15）</h3>
+        <div class="example-box">
+          <div class="example-header">✅ 典例精讲：10 路分支散转（分支号 $0 \sim 9$ 在 <code>R2</code> 中，分别跳 <code>OPR0~OPR9</code>）</div>
+          <p><b>核心原理</b>：先在 ROM 建一张“无条件跳转表”<code>TAB</code>，每条表项跳去一个分支子程序。关键在于<b>每条跳转指令占几个字节，分支号就必须乘以几</b>！</p>
+          <ul>
+            <li><b>方案 A（2 KB 范围内用 <code>AJMP</code> 表）</b>：每条 <code>AJMP OPRi</code> 占 <b>2 字节</b> → 分支号乘 2 → 用 <b><code>RL A</code></b>（或 <code>ADD A, ACC</code>）左移 1 位即可！</li>
+            <li><b>方案 B（全 64 KB 空间用 <code>LJMP</code> 表）</b>：每条 <code>LJMP OPRi</code> 占 <b>3 字节</b> → 分支号乘 3 → 用 <b><code>MOV B, #3</code> + <code>MUL AB</code></b>（低 8 位积自动在 <code>A</code> 中）！</li>
+          </ul>
+          <pre class="asm-box"><span class="cm">; 方案 A：AJMP 散转表（每项 2 字节 → ×2）</span>      <span class="cm">; 方案 B：LJMP 散转表（每项 3 字节 → ×3）</span>
+<span class="kw">MOV</span> DPTR, <span class="nm">#TAB</span>                              <span class="kw">MOV</span> DPTR, <span class="nm">#TAB</span>
+<span class="kw">MOV</span> A, R2                                   <span class="kw">MOV</span> A, R2
+<span class="kw">RL</span>  A           <span class="cm">; A ← 2 × R2</span>                <span class="kw">MOV</span> B, <span class="nm">#3</span>
+<span class="kw">JMP</span> @A+DPTR     <span class="cm">; 跳至对应 AJMP</span>             <span class="kw">MUL</span> AB          <span class="cm">; A ← 3 × R2</span>
+<span class="lb">TAB:</span> <span class="kw">AJMP</span> OPR0                              <span class="kw">JMP</span> @A+DPTR     <span class="cm">; 跳至对应 LJMP</span>
+     <span class="kw">AJMP</span> OPR1                              <span class="lb">TAB:</span> <span class="kw">LJMP</span> OPR0
+     ...                                         <span class="kw">LJMP</span> OPR1 ... <span class="kw">LJMP</span> OPR9
+     <span class="kw">AJMP</span> OPR9</pre>
+        </div>
+      </section>
+
+      <!-- Section Interactive Lab -->
+      <section class="card" id="sec-lab">
+        <h2>🎛️ 交互验算器：循环移位 &amp; 相对转移 <code>rel</code> 实验室 <span class="sec-tag">动手秒懂</span></h2>
+
+        <div class="viz-box">
+          <div class="callout-title" style="color:#0f766e;">🔧 实验 A：累加器 A 循环移位 / 交换模拟器</div>
+          <p style="font-size:0.86rem; color:#475569; margin-bottom:10px;">输入 <code>A</code> 的十六进制值和初始 <code>CY</code>，点击指令按钮，实时观察二进制各位流动与 <code>CY / P</code> 变化！</p>
+          <div class="viz-controls">
+            <label>A (Hex): <input type="text" id="shiftA" value="95" maxlength="2" style="width:54px; text-transform:uppercase;" /></label>
+            <label>CY:
+              <select id="shiftCY">
+                <option value="0" selected>0</option>
+                <option value="1">1</option>
+              </select>
+            </label>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="runShift('RL')">RL A</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="runShift('RR')">RR A</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="runShift('RLC')">RLC A</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="runShift('RRC')">RRC A</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="runShift('SWAP')">SWAP A</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="runShift('CPL')">CPL A</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="resetShift()">重置 95H</button>
+          </div>
+          <div class="lab-grid" id="shiftOutput"></div>
+        </div>
+
+        <div class="viz-box">
+          <div class="callout-title" style="color:#1d4ed8;">🔧 实验 B：相对转移偏移量 <code>rel</code> 补码自动计算器</div>
+          <p style="font-size:0.86rem; color:#475569; margin-bottom:10px;">验证公式 $\text{rel} = \text{目标地址} - (\text{指令地址} + \text{指令字节数})$，即时判定是否超出 $-128 \sim +127$ 范围。</p>
+          <div class="viz-controls">
+            <label>转移指令地址 (Hex): <input type="text" id="relInstAddr" value="1288" maxlength="4" style="width:68px; text-transform:uppercase;" /></label>
+            <label>指令字节数:
+              <select id="relLen">
+                <option value="2" selected>2 字节 (SJMP/JZ/JNZ/JC/DJNZ Rn)</option>
+                <option value="3">3 字节 (CJNE/JB/JNB/JBC/DJNZ dir)</option>
+              </select>
+            </label>
+            <label>目标地址 (Hex): <input type="text" id="relTarget" value="127C" maxlength="4" style="width:68px; text-transform:uppercase;" /></label>
+          </div>
+          <div class="lab-grid" id="relOutput"></div>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第三章小模拟（5 题 · 含程序阅读与编写 · 折叠解析） <span class="sec-tag">实战验收</span></h2>
+        <p style="color:#475569;">严格贴合深圳大学期末考试「选择 + 判断/填空 + 运算分析 + 程序阅读 + 程序编写」全题型！先在草稿纸独立做完，再点开绿色折叠框逐行批改。</p>
+
+        <!-- Q1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>关于 MCS-51 寻址方式与指令合法性，下列选项中<b>完全正确</b>的一组指令是（　）。</div>
+          <ul class="options">
+            <li>A. <code>MOV R0, R2</code>；<code>MOVX A, @DPTR</code>；<code>PUSH A</code></li>
+            <li>B. <code>MOV A, @R2</code>；<code>MOVC A, @A+DPTR</code>；<code>INC DPTR</code></li>
+            <li>C. <code>MOV 30H, 40H</code>；<code>MOVX @R1, A</code>；<code>XCHD A, @R0</code></li>
+            <li>D. <code>MOV P1.0, P2.0</code>；<code>DEC DPTR</code>；<code>SUBB A, #20H</code></li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与逐项排错</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • <b>A 错</b>：<code>MOV R0, R2</code> 非法（工作寄存器间不能直接 <code>MOV</code>，须借道 A）；压累加器必须写直接地址 <code>PUSH ACC</code>（标准汇编不可写 <code>PUSH A</code>）。<br>
+              • <b>B 错</b>：<code>MOV A, @R2</code> 非法（寄存器间接寻址指针只能用 <code>@R0</code> 或 <code>@R1</code>）。<br>
+              • <b>C 全对</b>：① <code>MOV direct, direct</code> 合法（片内 40H 单元内容送 30H 单元）；② <code>MOVX @R1, A</code> 合法（A 写入片外低 256B）；③ <code>XCHD A, @R0</code> 合法（低 4 位半字节交换）。<br>
+              • <b>D 错</b>：位传送必须借道位累加器 <code>C</code>（<code>MOV P1.0, P2.0</code> 非法）；且 8051 <b>没有 <code>DEC DPTR</code> 指令</b>！
+            </div>
+          </details>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 + 判断 · 2</span>完成下面 4 道高频基础速测题：
+            <ol style="margin-top:6px;">
+              <li>已知 <code>A = 24H</code>、<code>B = 0CH</code>，执行 <code>MUL AB</code> 后，<code>A =</code> <u>&emsp;&emsp;</u>H，<code>B =</code> <u>&emsp;&emsp;</u>H，<code>OV =</code> <u>&emsp;</u>，<code>CY =</code> <u>&emsp;</u>。</li>
+              <li>已知 <code>R7 = 00H</code>，执行循环 <code>LOOP: INC R5</code> / <code>DJNZ R7, LOOP</code>，则 <code>INC R5</code> 共执行 <u>&emsp;&emsp;</u> 次；执行前若 <code>R3 = 0FFH, CY = 1</code>，执行 <code>INC R3</code> 后，<code>R3 =</code> <u>&emsp;&emsp;</u>H，<code>CY =</code> <u>&emsp;</u>。</li>
+              <li>已知 <code>A = 5FH</code>，执行 <code>CJNE A, #60H, DIFF</code> 后，程序<u>&emsp;&emsp;</u>（填“会”或“不会”）转移到 <code>DIFF</code>，此时 <code>CY =</code> <u>&emsp;</u>，<code>A =</code> <u>&emsp;&emsp;</u>H。</li>
+              <li><b>[判断]</b> <code>ORG 1000H</code>、<code>DB 12H, 34H</code> 和 <code>END</code> 等伪指令会像 <code>MOV</code> 一样在 CPU 运行时逐条执行并消耗机器周期。（　）</li>
+            </ol>
+          </div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>(1) <code>B0</code>H、<code>01</code>H、<code>1</code>、<code>0</code></b>：<br>
+              $24\text{H} = 36,\; 0\text{CH} = 12$，无符号乘积 $36 \times 12 = 432 = 1 \times 256 + 176 = \mathbf{01\text{B0H}}$。高 8 位放 <code>B = 01H</code>，低 8 位放 <code>A = B0H</code>；因乘积 $&gt; 255$（<code>B ≠ 0</code>），故 <b><code>OV = 1</code></b>，<code>MUL</code> 恒清 <b><code>CY = 0</code></b>。<br>
+              <b>(2) <code>256</code> 次；<code>00</code>H、<code>1</code></b>：<br>
+              <code>DJNZ</code> 先减 1 再判非零，<code>00H</code> 减 1 回绕成 <code>FFH</code>，一直减到 <code>00H</code> 共执行 <b>256 次</b>！<code>INC R3</code> 使 <code>0FFH → 00H</code>，且 <b><code>INC</code> 不影响 <code>CY</code></b>，故 <code>CY</code> 仍保持 <code>1</code>。<br>
+              <b>(3) 会；<code>1</code>；<code>5F</code>H</b>：<br>
+              <code>5FH ≠ 60H</code> 所以转移；因左操作数 <code>5FH &lt; 60H</code>，故 <code>CY = 1</code>；<code>CJNE</code> <b>不改变操作数原值</b>，故 <code>A</code> 仍为 <code>5FH</code>。<br>
+              <b>(4) 错误（×）</b>：<br>
+              伪指令仅供汇编器在汇编阶段分配地址、定义常量与结束文件，不产生 CPU 可执行指令码，不消耗运行时机器周期。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">运算与标志位 · 3</span>按以下独立小题分别写出执行结果与标志位：
+            <ol style="margin-top:6px;">
+              <li>执行前 <code>A = 6EH</code>、<code>CY = 1</code>，执行 <code>ADD A, #19H</code>，求执行后 <code>A</code> 及 <code>CY, AC, OV, P</code> 的值。</li>
+              <li>执行前 <code>A = 34H</code>、<code>CY = 1</code>，执行 <code>SUBB A, #16H</code>，求 <code>A</code> 的值；若只想计算 $34\text{H} - 16\text{H}$，应补什么指令？结果变为多少？</li>
+              <li>两个压缩 BCD 数 <code>28H</code> 与 <code>15H</code> 相加：先执行 <code>MOV A, #28H</code>、<code>ADD A, #15H</code>，再执行 <code>DA A</code>，分别写出 <code>ADD</code> 后与 <code>DA A</code> 后累加器 <code>A</code> 的十六进制值。</li>
+              <li>执行前 <code>A = 63H</code>，依次执行 <code>CLR C</code> 与 <code>RRC A</code>，求执行后 <code>A</code> 和 <code>CY</code> 的值，并说明这两条指令组合的算术意义。</li>
+            </ol>
+          </div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整分步解析</summary>
+            <div class="answer-body">
+              <b>(1) <code>ADD A, #19H</code>（不计原 CY = 1！）</b>：<br>
+              <code>6EH = 0110 1110B</code>（$+110$），<code>19H = 0001 1001B</code>（$+25$）。
+              $$
+              \begin{aligned}
+              \text{低 4 位：}&\ 14 + 9 = 23 \\
+                              &= 16 + 7 \implies 7\text{H},\; C_3 = 1 \\
+              \text{高 4 位：}&\ 6 + 1 + 1 = 8 \\
+                              &\implies 8\text{H},\; C_6 = 1,\; C_7 = 0
+              \end{aligned}
+              $$
+              结果：<b><code>A = 87H</code></b>（<code>1000 0111B</code>）；<b><code>CY = 0</code></b>（$C_7=0$），<b><code>AC = 1</code></b>（$C_3=1$），<b><code>OV = 1</code></b>（两正数 $+110+25=+135 &gt; 127$ 变成负数 <code>87H</code>，且 $C_7\oplus C_6=0\oplus 1=1$），<b><code>P = 0</code></b>（<code>1000 0111B</code> 有 4 个 1，偶数个）。<br><br>
+              <b>(2) <code>SUBB A, #16H</code></b>：<br>
+              因原 <code>CY = 1</code>，<code>SUBB</code> 计算 $34\text{H} - 16\text{H} - 1 = 1\text{EH} - 1 = \mathbf{1\text{DH}}$。<br>
+              若只想算 $34\text{H} - 16\text{H}$，应先执行 <b><code>CLR C</code></b> 清借位，此时结果 <b><code>A = 1EH</code></b>。<br><br>
+              <b>(3) 压缩 BCD 加法与 <code>DA A</code></b>：<br>
+              • <code>ADD</code> 后：<code>28H + 15H = 3DH</code>（低 4 位为 <code>D</code>，落在 <code>A~F</code> 之间）。<br>
+              • <code>DA A</code> 后：低 4 位加 <code>06H</code> → <code>3DH + 06H = 43H</code>（恰好等于十进制 $28 + 15 = 43$！）。<br><br>
+              <b>(4) <code>CLR C</code> + <code>RRC A</code></b>：<br>
+              <code>63H = 0110 0011B</code>（十进制 99），<code>CY = 0</code>。带进位右移 1 位后：最高位补 <code>0</code>，最低位 <code>1</code> 落入 <code>CY</code> → <code>0011 0001B = 31H</code>（十进制 49），<b><code>CY = 1</code></b>。<br>
+              <b>算术意义</b>：实现<b>无符号数除以 2 并舍去小数</b>（$99 \div 2 = 49\cdots 1$，商留在 <code>A</code>，余数留在 <code>CY</code>）。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">程序阅读题 · 4</span>仔细阅读下面一段 8051 汇编程序，回答问题：
+            <pre class="asm-box" style="margin-top:8px;"><span class="kw">ORG</span>  <span class="nm">0100H</span>
+<span class="lb">START:</span> <span class="kw">MOV</span>  R0, <span class="nm">#30H</span>
+       <span class="kw">MOV</span>  R2, <span class="nm">#15</span>
+       <span class="kw">MOV</span>  A, @R0
+       <span class="kw">MOV</span>  R7, A
+<span class="lb">NEXT:</span>  <span class="kw">INC</span>  R0
+       <span class="kw">MOV</span>  A, @R0
+       <span class="kw">CLR</span>  C
+       <span class="kw">SUBB</span> A, R7
+       <span class="kw">JC</span>   SKIP
+       <span class="kw">MOV</span>  A, @R0
+       <span class="kw">MOV</span>  R7, A
+<span class="lb">SKIP:</span>  <span class="kw">DJNZ</span> R2, NEXT
+       <span class="kw">MOV</span>  40H, R7
+       <span class="kw">SJMP</span> &#36;
+<span class="kw">END</span></pre>
+            <p>(1) 说明该程序完成的总功能（需写明数据所在的地址范围及结果存放单元）。<br>
+            (2) 为什么循环计数器 <code>R2</code> 的初值是 <code>15</code> 而不是 <code>16</code>？<br>
+            (3) 说明 <code>SUBB A, R7</code> 后紧跟 <code>JC SKIP</code> 的判断逻辑，以及为什么后面需要再执行一次 <code>MOV A, @R0</code>？</p>
+          </div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与逐行剖析</summary>
+            <div class="answer-body">
+              <b>(1) 程序总功能</b>：<br>
+              在片内 RAM 的 <b><code>30H～3FH</code> 共 16 个无符号字节数据</b>中找出<b>最大值</b>，并将该最大值存入片内 RAM 的 <b><code>40H</code></b> 单元。<br><br>
+              <b>(2) 为什么 <code>R2 = 15</code>？</b>：<br>
+              程序在进入循环前已经先取出了第 1 个数 <code>(30H)</code> 放入 <code>R7</code> 作为“初始擂主（当前最大值）”，剩下的只需逐一比较后面的 <b>15 个数（<code>31H～3FH</code>）</b>，因此循环次数设 <code>15</code> 次，总计覆盖 $1 + 15 = 16$ 个单元。<br><br>
+              <b>(3) <code>SUBB A, R7</code> + <code>JC SKIP</code> 及重复 <code>MOV A, @R0</code> 的原因</b>：<br>
+              • <code>CLR C</code> 后执行 <code>SUBB A, R7</code> 计算的是「新数 <code>(@R0)</code> − 当前最大值 <code>R7</code>」。若新数 $&lt;$ <code>R7</code>，产生借位 <b><code>CY = 1</code></b>，则 <code>JC SKIP</code> 成立，跳过更新（保留旧擂主）；若新数 $\ge$ <code>R7</code>，无借位 <b><code>CY = 0</code></b>，则顺序执行更新擂主。<br>
+              • 必须再执行 <code>MOV A, @R0</code> 是因为 <b><code>SUBB A, R7</code> 已经把差值覆写进了 <code>A</code>，破坏了 <code>A</code> 中原有的新数</b>，所以更新 <code>R7</code> 前必须从 <code>@R0</code> 重新读回原数！（💡 思考：若改用 <code>CJNE A, 07H, ...</code> 就不破坏 <code>A</code>，但 <code>SUBB</code> 法是教材最经典写法。）
+            </div>
+          </details>
+        </div>
+
+        <!-- Q5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">程序编写题 · 5</span>用 8051 汇编语言编写完整程序：求片内 RAM <b><code>30H～3FH</code></b> 共 16 个<b>无符号单字节数据</b>的累加和，将 16 位累加和的<b>高 8 位存入 <code>40H</code> 单元、低 8 位存入 <code>41H</code> 单元</b>。要求写出完整程序结构（含 <code>ORG</code>、<code>END</code>、停机指令）并加简要注释。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看标准满分代码与得分点拆解</summary>
+            <div class="answer-body">
+              <b>核心思路</b>：16 个 8 位无符号数最大和为 $16 \times 255 = 4080 = \text{0FF0H}$，必然会超出 8 位（255），因此必须用两个寄存器保存 16 位和（如 <code>R6</code> 存高字节进位累计，<code>R7</code> 存低字节和）：每次把新数加到低字节 <code>R7</code>，再把本次产生的进位 <code>CY</code> 用 <code>ADDC A, #0</code>（或 <code>JNC</code> + <code>INC R6</code>）累加到高字节 <code>R6</code>！
+              <pre class="asm-box"><span class="kw">ORG</span>  <span class="nm">0000H</span>
+<span class="kw">LJMP</span> MAIN
+<span class="kw">ORG</span>  <span class="nm">0100H</span>
+<span class="lb">MAIN:</span> <span class="kw">MOV</span>  R0, <span class="nm">#30H</span>     <span class="cm">; 数据区首地址 30H</span>
+      <span class="kw">MOV</span>  R2, <span class="nm">#16</span>      <span class="cm">; 共 16 个字节（30H~3FH）</span>
+      <span class="kw">MOV</span>  R6, <span class="nm">#00H</span>     <span class="cm">; R6 存 16 位和的高 8 位，清零</span>
+      <span class="kw">MOV</span>  R7, <span class="nm">#00H</span>     <span class="cm">; R7 存 16 位和的低 8 位，清零</span>
+<span class="lb">LOOP:</span> <span class="kw">MOV</span>  A, R7        <span class="cm">; 取当前低 8 位和</span>
+      <span class="kw">ADD</span>  A, @R0       <span class="cm">; 加上当前字节数据（结果进位自动入 CY）</span>
+      <span class="kw">MOV</span>  R7, A        <span class="cm">; 存回低 8 位和</span>
+      <span class="kw">MOV</span>  A, R6        <span class="cm">; 取当前高 8 位和（MOV 不影响 CY！）</span>
+      <span class="kw">ADDC</span> A, <span class="nm">#00H</span>      <span class="cm">; 把低字节产生的进位 CY 加到高字节</span>
+      <span class="kw">MOV</span>  R6, A        <span class="cm">; 存回高 8 位和</span>
+      <span class="kw">INC</span>  R0           <span class="cm">; 指针后移</span>
+      <span class="kw">DJNZ</span> R2, LOOP     <span class="cm">; 循环 16 次</span>
+      <span class="kw">MOV</span>  40H, R6      <span class="cm">; 高 8 位存入 40H</span>
+      <span class="kw">MOV</span>  41H, R7      <span class="cm">; 低 8 位存入 41H</span>
+      <span class="kw">SJMP</span> &#36;            <span class="cm">; 原地踏步停机</span>
+<span class="kw">END</span></pre>
+              <b>等价简洁写法（更省代码）</b>：把 <code>MOV A, R6 / ADDC A, #00H / MOV R6, A</code> 替换为：
+              <pre class="calc-box" style="margin:6px 0;">      JNC  NO_CY        ; 低字节加法无进位(CY=0)则跳过
+      INC  R6           ; 有进位(CY=1)则高字节 R6 加 1
+NO_CY: INC R0</pre>
+              <b>评分踩分点</b>：① 指针 <code>R0=#30H</code>、计数 <code>R2=#16</code> 及高/低字节和清零；② 正确处理低字节向高字节的进位（<code>ADDC A, #0</code> 或 <code>JNC/INC</code>）；③ 最终高字节进 <code>40H</code>、低字节进 <code>41H</code>（千万别写反！）；④ 完整伪指令与 <code>SJMP &#36;</code>。
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第02章.html">← 上一章：第 2 章 单片机的内核</a>
+          <a class="nav-pill" href="./单片机_第04章.html">下一章：第 4 章 C 语言程序设计 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">单片机第三章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./单片机_第02章.html" style="flex:1; justify-content:center;">← 上一章</a>
+      <a class="nav-pill" href="./单片机_第04章.html" style="flex:1; justify-content:center;">下一章 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《单片机与接口技术》第三章（指令集与汇编程序设计）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️📢⚠️💡🔑🚀🔧🧱📖]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = '我在看' + CHAPTER_PREFIX + '的【' + secTitle + '】，帮我用大白话串一下这节最核心的逻辑和必背考点。';
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        if (el.closest('#sec-lab')) return;
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。'
+          : '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，不太理解这里的指令/规律，帮我用大白话讲透。';
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = '帮我讲解' + CHAPTER_PREFIX + '【' + bText + '】的思路和标准答题要点：' + shortQ;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn('帮我讲讲' + CHAPTER_PREFIX + '小模拟第 ' + (idx + 1) + ' 题的思路和易错点：' + shortQ, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    // Lab A: Shift & Rotate simulator
+    function fmt8(n) {
+      const b = (n & 0xFF).toString(2).padStart(8, '0');
+      return b.slice(0, 4) + ' ' + b.slice(4);
+    }
+    function toHex2(n) {
+      return (n & 0xFF).toString(16).toUpperCase().padStart(2, '0') + 'H';
+    }
+    function toHex4(n) {
+      return (n & 0xFFFF).toString(16).toUpperCase().padStart(4, '0') + 'H';
+    }
+
+    function renderShiftState(opDesc, oldA, oldCY, newA, newCY) {
+      const ones = newA.toString(2).split('').filter(x => x === '1').length;
+      const p = ones % 2;
+      const cards = [
+        { label: '执行操作', val: opDesc, cls: 'ok' },
+        { label: '当前累加器 A', val: toHex2(newA) + ' (' + fmt8(newA) + 'B)', cls: 'ok' },
+        { label: '进位标志 CY', val: 'CY = ' + newCY + (oldCY !== newCY ? ' (原 ' + oldCY + ' → ' + newCY + ')' : ' (未变)'), cls: newCY ? 'err' : 'ok' },
+        { label: '奇偶标志 P（奇1偶0）', val: 'P = ' + p + '（含 ' + ones + ' 个 1）', cls: '' }
+      ];
+      document.getElementById('shiftOutput').innerHTML = cards.map(c =>
+        '<div class="lab-cell"><div class="lab-cell-label">' + c.label + '</div><div class="lab-cell-val ' + (c.cls || '') + '">' + c.val + '</div></div>'
+      ).join('');
+    }
+
+    function readShiftInputs() {
+      const rawA = document.getElementById('shiftA').value.trim();
+      const cy = parseInt(document.getElementById('shiftCY').value, 10);
+      if (!/^[0-9a-fA-F]{1,2}$/.test(rawA)) {
+        document.getElementById('shiftOutput').innerHTML = '<div class="lab-cell"><div class="lab-cell-label">输入错误</div><div class="lab-cell-val err">请输入 1~2 位十六进制数（00 ~ FF）</div></div>';
+        return null;
+      }
+      return { a: parseInt(rawA, 16), cy: cy };
+    }
+
+    function runShift(op) {
+      const st = readShiftInputs();
+      if (!st) return;
+      let a = st.a, cy = st.cy;
+      let newA = a, newCY = cy, desc = '';
+      if (op === 'RL') {
+        newA = ((a << 1) & 0xFF) | ((a >> 7) & 1);
+        desc = 'RL A：D7(' + ((a >> 7) & 1) + ') → D0，CY 不变';
+      } else if (op === 'RR') {
+        newA = (a >> 1) | ((a & 1) << 7);
+        desc = 'RR A：D0(' + (a & 1) + ') → D7，CY 不变';
+      } else if (op === 'RLC') {
+        newCY = (a >> 7) & 1;
+        newA = ((a << 1) & 0xFF) | cy;
+        desc = 'RLC A：D7(' + newCY + ') → CY，原 CY(' + cy + ') → D0';
+      } else if (op === 'RRC') {
+        newCY = a & 1;
+        newA = (a >> 1) | (cy << 7);
+        desc = 'RRC A：D0(' + newCY + ') → CY，原 CY(' + cy + ') → D7';
+      } else if (op === 'SWAP') {
+        newA = ((a & 0x0F) << 4) | ((a & 0xF0) >> 4);
+        desc = 'SWAP A：高 4 位与低 4 位互换';
+      } else if (op === 'CPL') {
+        newA = (~a) & 0xFF;
+        desc = 'CPL A：A 各位按位取反';
+      }
+      document.getElementById('shiftA').value = (newA & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+      document.getElementById('shiftCY').value = String(newCY);
+      renderShiftState(desc, a, cy, newA, newCY);
+    }
+
+    function resetShift() {
+      document.getElementById('shiftA').value = '95';
+      document.getElementById('shiftCY').value = '0';
+      renderShiftState('初始状态（未执行移位）', 0x95, 0, 0x95, 0);
+    }
+
+    // Lab B: Relative Jump offset calculator
+    function updateRelLab() {
+      const rawInst = document.getElementById('relInstAddr').value.trim();
+      const rawTgt = document.getElementById('relTarget').value.trim();
+      const len = parseInt(document.getElementById('relLen').value, 10);
+      const out = document.getElementById('relOutput');
+      if (!/^[0-9a-fA-F]{1,4}$/.test(rawInst) || !/^[0-9a-fA-F]{1,4}$/.test(rawTgt)) {
+        out.innerHTML = '<div class="lab-cell"><div class="lab-cell-label">输入错误</div><div class="lab-cell-val err">请输入 1~4 位十六进制地址（0000 ~ FFFF）</div></div>';
+        return;
+      }
+      const instAddr = parseInt(rawInst, 16);
+      const tgtAddr = parseInt(rawTgt, 16);
+      const curPC = (instAddr + len) & 0xFFFF;
+      const diff = tgtAddr - curPC;
+      const inRange = (diff >= -128 && diff <= 127);
+      const comp8 = inRange ? ((diff + 256) & 0xFF) : null;
+      const dirText = diff < 0 ? '向前跳（低地址）' : (diff > 0 ? '向后跳（高地址）' : '原地落到下一条');
+
+      const cards = [
+        { label: '当前 PC（下一条指令地址）', val: toHex4(curPC) + '（' + toHex4(instAddr) + ' + ' + len + '）', cls: 'ok' },
+        { label: '十进制相对偏移量 rel', val: (diff >= 0 ? '+' : '') + diff + ' 字节（' + dirText + '）', cls: inRange ? 'ok' : 'err' },
+        { label: '8 位补码机器码', val: inRange ? toHex2(comp8) + ' (' + fmt8(comp8) + 'B)' : '超出 -128~+127！需改用 AJMP/LJMP', cls: inRange ? 'ok' : 'err' }
+      ];
+      out.innerHTML = cards.map(c =>
+        '<div class="lab-cell"><div class="lab-cell-label">' + c.label + '</div><div class="lab-cell-val ' + (c.cls || '') + '">' + c.val + '</div></div>'
+      ).join('');
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      resetShift();
+      updateRelLab();
+      ['shiftA', 'shiftCY'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          const st = readShiftInputs();
+          if (st) renderShiftState('已更新初值（点击上方指令按钮执行）', st.a, st.cy, st.a, st.cy);
+        });
+      });
+      ['relInstAddr', 'relLen', 'relTarget'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateRelLab);
+        document.getElementById(id).addEventListener('change', updateRelLab);
+      });
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
