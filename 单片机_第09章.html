@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单片机与接口技术 · 第九章 UART原理和应用 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+    h4 {
+      margin: 14px 0 8px;
+      font-size: 0.98rem;
+      color: #0f766e;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.89em;
+    }
+    pre.code-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    pre.code-box .cm { color: #94a3b8; }
+    pre.code-box .kw { color: #38bdf8; font-weight: 600; }
+    pre.code-box .tp { color: #c084fc; font-weight: 600; }
+    pre.code-box .pp { color: #fb923c; font-weight: 600; }
+    pre.code-box .nm { color: #4ade80; }
+    pre.code-box .fn { color: #fbbf24; font-weight: 600; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+    }
+    table.reg-table th, table.reg-table td {
+      text-align: center;
+      padding: 7px 6px;
+      font-size: 0.84rem;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    table.reg-table th.bit-idx {
+      background: #eff6ff;
+      color: #1e40af;
+    }
+
+    /* Diagram card */
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fcfdff;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .diagram-caption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 16px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .viz-controls select, .viz-controls input[type="text"] {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 0.86rem;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .viz-controls input[type="text"] {
+      width: 72px;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .lab-cell-val {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .lab-cell-val.ok { color: #047857; }
+    .lab-cell-val.warn { color: #b45309; }
+    .lab-cell-val.danger { color: #dc2626; }
+
+    .frame-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 12px 0 8px;
+    }
+    .bit-pill {
+      flex: 1 0 46px;
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .bit-pill .bp-tag { font-size: 0.7rem; color: var(--muted); display: block; }
+    .bit-pill .bp-val { font-size: 0.96rem; font-weight: 800; display: block; }
+    .bit-pill.bp-start { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .bit-pill.bp-stop { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+    .bit-pill.bp-data-1 { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .bit-pill.bp-data-0 { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box,
+    .hw-grid > .table-wrap {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow safety */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      max-width: 100%;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      .nav-pill { font-size: 0.82rem; padding: 5px 10px; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站（全部讲义）</a>
+        <a class="home-link" href="./单片机_第08章.html">← 上一章：第08章 定时器与计数器</a>
+        <a class="home-link" href="./单片机_第10章.html">→ 下一章：第10章 ADC原理与应用</a>
+      </div>
+      <div class="brand">《单片机与接口技术》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-12 09:00</div>
+      <div class="toc-title">第九章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考点权重地图与考纲</a></li>
+        <li><a href="#sec-9-1">§9.1 串行通信基础与总线对比 🔥</a></li>
+        <li><a href="#sec-9-2">§9.2 UART 数据帧与 16 倍采样 🔥</a></li>
+        <li><a href="#sec-9-3">§9.3 波特率计算与误差分析 🔥</a></li>
+        <li><a href="#sec-9-4">§9.4 串口寄存器组与多机通信 🔥</a></li>
+        <li><a href="#sec-lab">🧪 交互实验室：波特率与帧时序</a></li>
+        <li><a href="#sec-9-5">§9.5 查询/中断收发程序模板 🔥</a></li>
+        <li><a href="#sec-quiz">📝 第九章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>冲刺口诀</b>：8N1 低位先出 10 位帧；写 <code>SBUF</code> 发、读 <code>SBUF</code> 收；<code>TI/RI</code> 共用中断号 4 且必须软件清零；T2 产波特率记住 <code>ET2=0, S1BRT=1</code>！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">🏠 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第08章.html">← 第08章：定时器与计数器</a>
+          <a class="nav-pill" href="./单片机_第10章.html">第10章：ADC原理与应用 →</a>
+        </div>
+      </nav>
+
+      <!-- Hero Banner -->
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（STC32G12K128）</span>
+          <span>📄 对应课件：第9章 UART PDF (41页) + 综合复习 PPT (UART部分) + 作业 3 全套 + 作业 4 综合题 + 拓展复习题</span>
+        </div>
+        <h1>第九章：UART 原理和应用（串行通信）</h1>
+        <p>面向零基础与考前冲刺：彻底打通串行通信基础（同步/异步、单工/半双工/全双工、UART/SPI/I²C）、8N1 数据帧时序与 16 倍“三中取二”采样、STC32G T2/T1 波特率公式与晶振误差推导、全套寄存器配置，以及查询/中断收发与 T0 联动的考场满分代码模板！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 本章考点权重地图与复习策略 <span class="sec-tag">先分轻重</span></h2>
+        <p>期末闭卷题型覆盖<b>选择、判断、简答、程序题</b>。本章单独占据了整个<b>作业 3（100 分）</b>，并在<b>作业 4 综合题</b>和<b>定时器-中断-UART 综合复习 PPT</b>中反复压轴出现，属于全书最核心的拿分大章！</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">权重</th>
+                <th style="width:28%;">核心模块（对应课件）</th>
+                <th style="width:27%;">作业 / 复习题命中</th>
+                <th style="width:30%;">复习策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>UART 数据帧格式、LSB 顺序与有效速率</b></td>
+                <td>作业 3 Q2（20分）、拓展复习 Q126–127</td>
+                <td>会画任意字节（如 <code>55H</code>、<code>32H</code>）的 8N1 波形；分清波特率与有效字节速率！</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>UART1 寄存器组（<code>SCON/SBUF/PCON/AUXR/IE</code>）</b></td>
+                <td>作业 3 Q3（25分）、作业 4 四(2)、拓展复习 Q110、124、128–131、158–160</td>
+                <td>熟背 <code>SCON=0x50</code>、<code>SBUF</code> 双缓冲独立性、<code>TI/RI</code> 共用中断号 4 且必须软件清零、<code>ET2=0</code> 的原理！</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>T2 / T1 波特率计算与晶振误差分析</b></td>
+                <td>作业 3 Q4（30分）、综合复习案例 1–3、拓展复习 Q132</td>
+                <td>牢记 STC32G T2 公式 $N = 65536 - \frac{f_{\text{SYSCLK}}}{4k(p+1)B}$，理解为何用 <code>11.0592 MHz</code> 及 $|\delta|\le 2.5\%$！</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>查询 / 中断收发代码与 T0 综合联动</b></td>
+                <td>作业 3 Q3–Q4、综合复习 S32–S40、拓展复习 Q142</td>
+                <td>默写 <code>UART1_Init()</code>、<code>UART1_ISR()</code>、<code>UART_SendByte()</code>；牢记两独立 <code>if</code>、<code>volatile</code> 与 ISR 不阻塞铁律！</td>
+              </tr>
+              <tr>
+                <td><b>🔥 高频简答</b></td>
+                <td><b>串行通信分类 &amp; UART / SPI / I²C 对比</b></td>
+                <td>作业 3 Q1（25分）、作业 4 四(4)、拓展复习 Q125</td>
+                <td>背熟同步/异步、单工/半双工/全双工、SPI 4 线作用、I²C 开漏+上拉电阻作用及画图！</td>
+              </tr>
+              <tr>
+                <td><b>⭐ 中频原理</b></td>
+                <td><b>16 倍“三中取二”采样 &amp; 自动地址识别</b></td>
+                <td>第 9 章 PDF P28–P39</td>
+                <td>记住第 7/8/9 拍三中取二抗干扰、<code>SADDR</code>/<code>SADEN</code> 掩码匹配规则即可！</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 9.1 -->
+      <section class="card" id="sec-9-1">
+        <h2>§ 9.1 串行通信基础与三大总线对比 <span class="sec-tag hot">🔥 高频简答 · PDF P3–P16</span></h2>
+
+        <h3>① 串行通信 vs 并行通信</h3>
+        <ul>
+          <li><b>并行通信</b>：多根数据线同时传输 1 个字节的各位（如 8 根线一次传 8 bit）。速度快，但连线多、成本高、抗串扰差，仅适合极短距离（板内总线、并行 LCD）。</li>
+          <li><b>串行通信</b>：数据按<b>一个比特接着一个比特</b>的方式，在一根信号线上逐位传输。优点是<b>传输线少、连线简单、抗干扰强、传输距离远</b>。</li>
+          <li><b>发端与收端的核心动作</b>：
+            <ul>
+              <li><b>信源（发送方）</b>：将 CPU 内部的并行字节“<b>打包封装</b>”（加起始/停止位），经移位寄存器转为一位一位的串行比特流发往 <code>TxD</code>；</li>
+              <li><b>信宿（接收方）</b>：从 <code>RxD</code> 逐位采样串行比特流，进行“<b>拆包</b>”并由移位寄存器还原为并行字节供 CPU 读取。</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3>② 异步通信 vs 同步通信（核心辨析）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">对比维度</th>
+                <th style="width:42%;">异步串行通信（Asynchronous）</th>
+                <th style="width:42%;">同步串行通信（Synchronous）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>代表接口</b></td>
+                <td><b>UART / RS-232 / RS-485</b>（STC32G 串口模式 1/2/3）</td>
+                <td><b>SPI、I²C</b>、STC32G 串口模式 0（同步移位寄存器）</td>
+              </tr>
+              <tr>
+                <td><b>时钟线</b></td>
+                <td><b>无公共时钟线</b>；收发双方各自使用本地时钟</td>
+                <td><b>有公共同步时钟线</b>（如 SPI 的 <code>SCLK</code>、I²C 的 <code>SCL</code>）</td>
+              </tr>
+              <tr>
+                <td><b>同步机制</b></td>
+                <td>双方预先约定相同的<b>波特率</b>，在每帧头尾加<b>起始位（0）和停止位（1）</b>实现逐帧重同步</td>
+                <td>完全按公共时钟线的<b>上升沿/下降沿</b>统一移位与采样</td>
+              </tr>
+              <tr>
+                <td><b>优缺点</b></td>
+                <td>连线极简（TXD/RXD/GND）；但起停位占开销（8N1 有效率 80%），且双方波特率偏差不能过大</td>
+                <td>无起停位开销、传输效率高、对双方晶振精度不敏感；但多占用一根时钟线</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>③ 通信方向分类：单工、半双工、全双工</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">通信制式</th>
+                <th style="width:38%;">定义与特征</th>
+                <th style="width:46%;">典型实例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>单工<br>(Simplex)</b></td>
+                <td>数据只能<b>固定沿单一方向</b>传送，发端只能发、收端只能收</td>
+                <td>收音机广播、仅用 TXD 输出调试日志的单向串口、单向传感器上报</td>
+              </tr>
+              <tr>
+                <td><b>半双工<br>(Half-Duplex)</b></td>
+                <td>数据可双向传送，但<b>同一时刻只能有一方发送</b>，共用同一条数据线，分时切换方向</td>
+                <td>对讲机、<b>I²C 总线（单根双向 SDA）</b>、两线制 RS-485</td>
+              </tr>
+              <tr>
+                <td><b>全双工<br>(Full-Duplex)</b></td>
+                <td>收发通道物理独立，<b>同一时刻可以同时发送和接收</b></td>
+                <td>电话通话、<b>UART（独立 TXD + RXD 与双 SBUF）</b>、<b>4 线 SPI（独立 MOSI + MISO）</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>④ UART / SPI / I²C 三大常用串行接口终极对比（必背！）</h3>
+        <div class="callout tip">
+          <div class="callout-title">📌 双板 UART 互联铁律与电平常识</div>
+          <ul>
+            <li><b>UART 交叉接线 + 共地</b>（拓展复习 Q125）：甲板 <code>TXD</code> 接乙板 <code>RXD</code>，乙板 <code>TXD</code> 接甲板 <code>RXD</code>，<b>两板必须共地（GND 连 GND）</b>！且双方波特率、数据位、校验位、停止位必须完全一致。</li>
+            <li><b>TTL 电平 vs RS-232 电平</b>：单片机引脚直接输出 <b>TTL/CMOS 电平</b>（高电平 $3.3\text{ V}/5\text{ V}$ 为 1，低电平 $0\text{ V}$ 为 0）；传统 PC 的 DB9 串口采用 <b>RS-232 负逻辑电平</b>（$-3\sim -15\text{ V}$ 表示逻辑 1，$+3\sim +15\text{ V}$ 表示逻辑 0），二者互联必须经 MAX232 或 USB-TTL 芯片转换，不能直连！</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:14%;">对比项</th>
+                <th style="width:28%;">UART（通用异步收发器）</th>
+                <th style="width:29%;">SPI（串行外设接口）</th>
+                <th style="width:29%;">I²C（两线式串行总线）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>同步方式</b></td>
+                <td><b>异步</b>（靠波特率 + 起始位同步）</td>
+                <td><b>同步</b>（靠主机 <code>SCLK</code> 边沿同步）</td>
+                <td><b>同步</b>（靠主机 <code>SCL</code> 时钟同步）</td>
+              </tr>
+              <tr>
+                <td><b>信号线</b></td>
+                <td>2 根数据线（<code>TXD</code>、<code>RXD</code>）+ <code>GND</code></td>
+                <td>4 线：<code>SCLK</code>、<code>MOSI</code>、<code>MISO</code>、<code>CS/SS</code>（低有效）</td>
+                <td>2 线：<code>SCL</code>（时钟）、<code>SDA</code>（双向数据）+ <b>上拉电阻</b></td>
+              </tr>
+              <tr>
+                <td><b>双工模式</b></td>
+                <td><b>全双工</b>（点对点为主）</td>
+                <td><b>全双工</b>（一主多从，每从机占 1 根 CS）</td>
+                <td><b>半双工</b>（多主多从，靠 7 位从机地址寻址）</td>
+              </tr>
+              <tr>
+                <td><b>应答与输出</b></td>
+                <td>硬件无字节应答（可选奇偶校验）；推挽/准双向口</td>
+                <td>无硬件应答位，速度最快（常达数 MHz~数十 MHz）</td>
+                <td>每字节后有 <b>ACK/NACK</b>；<b>开漏输出</b>，需外接上拉电阻</td>
+              </tr>
+              <tr>
+                <td><b>典型外设</b></td>
+                <td>PC 串口助手、蓝牙/Wi-Fi/GPS 模块、双机通信</td>
+                <td>Flash 存储芯片（W25Qxx）、高速显示屏、SD 卡</td>
+                <td>温湿度传感器（AHT20/SHT30）、EEPROM（AT24C02）、OLED</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SVG Schematic: UART Cross Connection & I2C One-Master Two-Slaves -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 860 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UART交叉接线与I2C一主两从上拉电路原理图">
+            <rect x="0" y="0" width="860" height="270" rx="10" fill="#ffffff" />
+            <!-- Left half: UART -->
+            <rect x="14" y="14" width="356" height="242" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
+            <text x="192" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">① UART 全双工双板交叉接线（共地！）</text>
+
+            <rect x="34" y="66" width="102" height="152" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+            <text x="85" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">单片机甲</text>
+            <text x="85" y="124" text-anchor="middle" font-size="12" fill="#0f172a">TXD (P3.1)</text>
+            <text x="85" y="164" text-anchor="middle" font-size="12" fill="#0f172a">RXD (P3.0)</text>
+            <text x="85" y="202" text-anchor="middle" font-size="12" fill="#334155">GND</text>
+
+            <rect x="248" y="66" width="102" height="152" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" />
+            <text x="299" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">单片机乙</text>
+            <text x="299" y="124" text-anchor="middle" font-size="12" fill="#0f172a">TXD (P3.1)</text>
+            <text x="299" y="164" text-anchor="middle" font-size="12" fill="#0f172a">RXD (P3.0)</text>
+            <text x="299" y="202" text-anchor="middle" font-size="12" fill="#334155">GND</text>
+
+            <!-- Crossed wires -->
+            <path d="M 136 120 L 172 120 L 212 160 L 248 160" fill="none" stroke="#2563eb" stroke-width="2.2" />
+            <path d="M 136 160 L 172 160 L 212 120 L 248 120" fill="none" stroke="#0d9488" stroke-width="2.2" />
+            <line x1="136" y1="198" x2="248" y2="198" stroke="#475569" stroke-width="2.2" stroke-dasharray="5,3" />
+            <text x="192" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">必须共地</text>
+            <text x="192" y="242" text-anchor="middle" font-size="11.5" fill="#dc2626">切忌 TXD 接 TXD！必须交叉对接</text>
+
+            <!-- Right half: I2C -->
+            <rect x="386" y="14" width="460" height="242" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
+            <text x="616" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">② I²C 一主两从电路原理图（作业 3 Q1 必会画图）</text>
+
+            <!-- VCC & Pull-up resistors -->
+            <text x="530" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">VCC (3.3V/5V)</text>
+            <line x1="500" y1="68" x2="560" y2="68" stroke="#dc2626" stroke-width="2" />
+            <!-- Rp1 to SCL -->
+            <line x1="514" y1="68" x2="514" y2="82" stroke="#dc2626" stroke-width="1.6" />
+            <rect x="507" y="82" width="14" height="28" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+            <text x="488" y="100" font-size="10.5" fill="#b45309">Rp1</text>
+            <line x1="514" y1="110" x2="514" y2="128" stroke="#2563eb" stroke-width="1.8" />
+            <circle cx="514" cy="128" r="3.2" fill="#2563eb" />
+            <!-- Rp2 to SDA -->
+            <line x1="546" y1="68" x2="546" y2="82" stroke="#dc2626" stroke-width="1.6" />
+            <rect x="539" y="82" width="14" height="28" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+            <text x="557" y="100" font-size="10.5" fill="#b45309">Rp2</text>
+            <line x1="546" y1="110" x2="546" y2="158" stroke="#0d9488" stroke-width="1.8" />
+            <circle cx="546" cy="158" r="3.2" fill="#0d9488" />
+
+            <!-- SCL & SDA Buses -->
+            <line x1="484" y1="128" x2="808" y2="128" stroke="#2563eb" stroke-width="2.2" />
+            <text x="822" y="132" font-size="12" font-weight="700" fill="#2563eb">SCL</text>
+            <line x1="484" y1="158" x2="808" y2="158" stroke="#0d9488" stroke-width="2.2" />
+            <text x="822" y="162" font-size="12" font-weight="700" fill="#0d9488">SDA</text>
+
+            <!-- Master MCU -->
+            <rect x="402" y="104" width="82" height="82" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+            <text x="443" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">单片机</text>
+            <text x="443" y="155" text-anchor="middle" font-size="11" fill="#475569">（主机）</text>
+            <text x="443" y="174" text-anchor="middle" font-size="10.5" fill="#64748b">开漏输出</text>
+
+            <!-- Slave 1 -->
+            <rect x="594" y="182" width="96" height="54" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.6" />
+            <text x="642" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">从设备 1</text>
+            <text x="642" y="224" text-anchor="middle" font-size="10.5" fill="#64748b">独立地址 A1</text>
+            <line x1="624" y1="128" x2="624" y2="182" stroke="#2563eb" stroke-width="1.6" />
+            <circle cx="624" cy="128" r="3" fill="#2563eb" />
+            <line x1="660" y1="158" x2="660" y2="182" stroke="#0d9488" stroke-width="1.6" />
+            <circle cx="660" cy="158" r="3" fill="#0d9488" />
+
+            <!-- Slave 2 -->
+            <rect x="710" y="182" width="96" height="54" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.6" />
+            <text x="758" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">从设备 2</text>
+            <text x="758" y="224" text-anchor="middle" font-size="10.5" fill="#64748b">独立地址 A2</text>
+            <line x1="740" y1="128" x2="740" y2="182" stroke="#2563eb" stroke-width="1.6" />
+            <circle cx="740" cy="128" r="3" fill="#2563eb" />
+            <line x1="776" y1="158" x2="776" y2="182" stroke="#0d9488" stroke-width="1.6" />
+            <circle cx="776" cy="158" r="3" fill="#0d9488" />
+
+            <text x="488" y="246" text-anchor="middle" font-size="11" fill="#475569">注：各设备共地 GND，Rp 常用 4.7 kΩ</text>
+          </svg>
+          <div class="diagram-caption">图 9-1　左：UART 双板交叉接线示意图；右：I²C 一主两从开漏上拉总线原理图</div>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（作业 3 · 第 1 题标准答题骨架）</div>
+            <p><b>（1）SPI 串行通信得分要点</b>：</p>
+            <ul>
+              <li><b>定义与同步性</b>：SPI（Serial Peripheral Interface）是一种高速、全双工的<b>同步串行通信</b>接口。</li>
+              <li><b>四根信号线作用</b>：
+                <ul>
+                  <li><code>SCLK</code>：串行时钟线，由主机产生，提供移位和采样节拍；</li>
+                  <li><code>MOSI</code>：主出从入（Master Out Slave In），数据从主机传向从机；</li>
+                  <li><code>MISO</code>：主入从出（Master In Slave Out），数据从从机传向主机；</li>
+                  <li><code>CS / SS</code>：片选线（通常<b>低电平有效</b>），主机拉低某从机 CS 即选中该从机通信。</li>
+                </ul>
+              </li>
+              <li><b>工作过程</b>：主机拉低目标从机 <code>CS</code> 并输出 <code>SCLK</code>；主从双方按约定的时钟边沿，在 <code>MOSI</code> 和 <code>MISO</code> 上同时移位发送与采样接收（全双工交换数据）；传输完毕主机拉高 <code>CS</code> 释放从机。</li>
+              <li><b>SPI vs UART</b>：SPI 靠 <code>SCLK</code> 同步、4 线制、适合一主多从高速短距；UART 无时钟线、靠约定波特率与起始位异步同步、仅需 TXD/RXD 2 线。两者均支持<b>全双工</b>。</li>
+            </ul>
+            <p><b>（2）I²C 通信与上拉电阻得分要点</b>：</p>
+            <ul>
+              <li><b>特点与过程</b>：各设备共用时钟线 <code>SCL</code> 和双向数据线 <code>SDA</code>（半双工）。主机发<b>起始信号</b> $\to$ 发送<b>从机地址 + 读写位</b> $\to$ 每传 1 字节由接收方回 <b>ACK/NACK</b> 应答 $\to$ 主机发<b>停止信号</b>结束。</li>
+              <li><b>上拉电阻作用（必考关键词！）</b>：<code>SDA</code> 和 <code>SCL</code> 均采用<b>开漏输出</b>（只能主动拉低，不能主动输出高电平），因此必须外接上拉电阻。任一器件都可将总线拉低实现“线与”，当所有器件释放总线时，由上拉电阻将总线电平拉高回逻辑 1。</li>
+            </ul>
+          </div>
+          <div>
+            <aside class="hw-card" style="margin-bottom:12px;">
+              <span class="hw-badge">📄 作业 3 原题 · Q1（25 分）</span>
+              <p><b>（1）</b>回答关于 SPI 的问题：① 定义及同步/异步；② <code>SCLK/MOSI/MISO/CS</code> 作用；③ 主从收发过程；④ SPI 与 UART 在时钟同步、线路和传输方式上的区别。（15 分）</p>
+              <p><b>（2）</b>说明 I²C 通信及主要特点；画出一台单片机通过 I²C 连接两台外设的电路图，说明 <code>SDA</code>、<code>SCL</code> 及上拉电阻的作用。（10 分）</p>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 4 原题 · 四（4）（4 分）</span>
+              <p>现有模拟电压输出的光照传感器、I²C 温湿度传感器、SPI 存储芯片。分别指出单片机应使用哪种外设或接口读取数据，并简述依据。</p>
+              <details>
+                <summary>点开核对参考答案</summary>
+                <div class="hw-ans">
+                  ① 光照传感器 $\to$ <b>ADC</b>（模拟连续电压需模数转换）；<br>
+                  ② 温湿度传感器 $\to$ <b>I²C 接口</b>（双线 SCL/SDA 按地址读写）；<br>
+                  ③ 存储芯片 $\to$ <b>SPI 接口</b>（片选 CS + 高速同步读写大批量数据）。
+                </div>
+              </details>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 9.2 -->
+      <section class="card" id="sec-9-2">
+        <h2>§ 9.2 UART 数据帧格式、时序图与 16 倍采样 <span class="sec-tag hot">🔥🔥🔥 必考 · PDF P6–P13, P34–P39</span></h2>
+
+        <h3>① 异步起停数据帧结构（重点掌握 8N1）</h3>
+        <p>异步通信没有时钟线，接收方怎么知道新字节何时到来、何时结束？全靠每帧头尾的固定标志——<b>起始位</b>和<b>停止位</b>！串口助手中常见的 <b><code>9600, 8, N, 1</code></b> 就是指：波特率 9600 bps、8 位数据位、无校验（None）、1 位停止位。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">帧字段</th>
+                <th style="width:18%;">逻辑电平 / 长度</th>
+                <th style="width:64%;">核心规则与考场避坑点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>空闲态（Idle）</b></td>
+                <td>高电平 <code>1</code></td>
+                <td>线路无数据传输时保持逻辑 <code>1</code>（高电平），以便起始位 <code>0</code> 能制造出明显的 <b>1→0 下降沿</b>。</td>
+              </tr>
+              <tr>
+                <td><b>起始位（Start）</b></td>
+                <td>低电平 <code>0</code>（固定 1 位）</td>
+                <td>标志新一帧数据开始；接收器一旦捕获 <code>1→0</code> 下降沿，立即复位位时钟实现帧同步。</td>
+              </tr>
+              <tr>
+                <td><b>数据位（Data）</b></td>
+                <td>5～8 位（常用 8 位）</td>
+                <td>⚠️ <b>铁律：低位在先（LSB first）</b>！必须先发 <code>D0</code>，最后发 <code>D7</code>，千万别从高位往低位画！</td>
+              </tr>
+              <tr>
+                <td><b>奇偶校验位（Parity）</b></td>
+                <td>0 位或 1 位（可选）</td>
+                <td>• <b>无校验（N）</b>：不发该位（8N1 共 10 位）；<br>• <b>偶校验（E）</b>：数据位 + 校验位中 <code>1</code> 的总数为<b>偶数</b>；<br>• <b>奇校验（O）</b>：数据位 + 校验位中 <code>1</code> 的总数为<b>奇数</b>。<br>发收双方必须约定一致；STC32G 中用<b>模式 2/3 的第 9 位（TB8/RB8）</b>实现校验。</td>
+              </tr>
+              <tr>
+                <td><b>停止位（Stop）</b></td>
+                <td>高电平 <code>1</code>（1 / 1.5 / 2 位）</td>
+                <td>标志本帧结束并拉回高电平，为下一帧起始位下降沿做准备，帮助硬件重新同步。STC32G 模式 1 固定为 <b>1 位</b>停止位。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SVG Timing Diagram for 0x55 (Homework 3 Q2!) -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 860 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UART 9600bps 8N1 发送 55H 时序波形图">
+            <rect x="0" y="0" width="860" height="225" rx="10" fill="#ffffff" />
+            <text x="430" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">9600 bps · 8N1 格式发送数据 55H（0101 0101B）时 TXD 引脚完整时序图</text>
+
+            <!-- Grid columns: 12 slots (Idle + Start + D0..D7 + Stop + Idle), x from 44 to 824, step=65 -->
+            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,3">
+              <line x1="109" y1="42" x2="109" y2="164" />
+              <line x1="174" y1="42" x2="174" y2="164" />
+              <line x1="239" y1="42" x2="239" y2="164" />
+              <line x1="304" y1="42" x2="304" y2="164" />
+              <line x1="369" y1="42" x2="369" y2="164" />
+              <line x1="434" y1="42" x2="434" y2="164" />
+              <line x1="499" y1="42" x2="499" y2="164" />
+              <line x1="564" y1="42" x2="564" y2="164" />
+              <line x1="629" y1="42" x2="629" y2="164" />
+              <line x1="694" y1="42" x2="694" y2="164" />
+              <line x1="759" y1="42" x2="759" y2="164" />
+            </g>
+
+            <!-- Level labels -->
+            <text x="24" y="72" font-size="12" font-weight="700" fill="#2563eb">1(高)</text>
+            <text x="24" y="142" font-size="12" font-weight="700" fill="#dc2626">0(低)</text>
+
+            <!-- Highlight boxes for Start and Stop -->
+            <rect x="109" y="52" width="65" height="98" fill="#fef2f2" opacity="0.7" />
+            <rect x="694" y="52" width="65" height="98" fill="#ecfdf5" opacity="0.75" />
+
+            <!-- Waveform: Idle=1, Start=0, D0=1, D1=0, D2=1, D3=0, D4=1, D5=0, D6=1, D7=0, Stop=1, Idle=1 -->
+            <polyline fill="none" stroke="#1d4ed8" stroke-width="3"
+              points="44,68 109,68 109,138 174,138 174,68 239,68 239,138 304,138 304,68 369,68 369,138 434,138 434,68 499,68 499,138 564,138 564,68 629,68 629,138 694,138 694,68 824,68" />
+
+            <!-- Bit values inside waveform -->
+            <g text-anchor="middle" font-size="12" font-weight="700">
+              <text x="76" y="58" fill="#64748b">空闲 1</text>
+              <text x="141" y="128" fill="#dc2626">0</text>
+              <text x="206" y="92" fill="#1d4ed8">1</text>
+              <text x="271" y="128" fill="#1d4ed8">0</text>
+              <text x="336" y="92" fill="#1d4ed8">1</text>
+              <text x="401" y="128" fill="#1d4ed8">0</text>
+              <text x="466" y="92" fill="#1d4ed8">1</text>
+              <text x="531" y="128" fill="#1d4ed8">0</text>
+              <text x="596" y="92" fill="#1d4ed8">1</text>
+              <text x="661" y="128" fill="#1d4ed8">0</text>
+              <text x="726" y="92" fill="#047857">1</text>
+              <text x="791" y="58" fill="#64748b">空闲 1</text>
+            </g>
+
+            <!-- Bit labels below -->
+            <g text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">
+              <text x="141" y="176" fill="#dc2626">起始位</text>
+              <text x="206" y="176">D0(LSB)</text>
+              <text x="271" y="176">D1</text>
+              <text x="336" y="176">D2</text>
+              <text x="401" y="176">D3</text>
+              <text x="466" y="176">D4</text>
+              <text x="531" y="176">D5</text>
+              <text x="596" y="176">D6</text>
+              <text x="661" y="176">D7(MSB)</text>
+              <text x="726" y="176" fill="#047857">停止位</text>
+            </g>
+
+            <!-- Total frame bracket -->
+            <line x1="109" y1="194" x2="759" y2="194" stroke="#0f766e" stroke-width="1.8" />
+            <line x1="109" y1="188" x2="109" y2="200" stroke="#0f766e" stroke-width="1.8" />
+            <line x1="759" y1="188" x2="759" y2="200" stroke="#0f766e" stroke-width="1.8" />
+            <text x="434" y="213" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">1 帧 = 10 位（1 起始 + 8 数据 + 1 停止），位宽 T_b ≈ 104.17 μs，总帧长 T_frame ≈ 1.0417 ms（发送顺序：LSB → MSB）</text>
+          </svg>
+          <div class="diagram-caption">图 9-2　发送 <code>55H</code> 时恰好形成整齐方波（<code>0-1-0-1-0-1-0-1-0-1</code>），是工程中用示波器测波特率最常用的测试字节！</div>
+        </div>
+
+        <h3>② 波特率、帧时间与有效数据传输速率（必考计算！）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 帧传输时间与有效数据速率公式</div>
+          <p>设波特率为 $B$（单位 $\text{bps}$ 或 $\text{Bd}$），单帧总位数为 $L_{\text{frame}}$（8N1 时为 $10$，8E1/8O1 时为 $11$），其中有效数据位数为 $L_{\text{data}}$（通常为 $8$）：</p>
+          $$\begin{aligned}
+          T_b &= \frac{1}{B} \quad (\text{单比特持续时间}) \\
+          T_{\text{frame}} &= L_{\text{frame}} \cdot T_b = \frac{L_{\text{frame}}}{B}
+          \end{aligned}$$
+          $$\begin{aligned}
+          R_{\text{eff}} &= B \times \frac{L_{\text{data}}}{L_{\text{frame}}}\ (\text{bit/s}) \\
+          R_{\text{byte}} &= \frac{B}{L_{\text{frame}}}\ (\text{B/s})
+          \end{aligned}$$
+          <p style="font-size:0.9rem; color:#475569;"><b>核心辨析</b>：在二进制 UART 中，每个码元携带 1 bit，故<b>波特率（符号/秒）在数值上等于总比特率（bit/s）</b>；但总比特率包含了起始位、校验位、停止位等协议开销，因此<b>有效数据传输速率严格小于波特率</b>（8N1 仅占 $8/10 = 80\%$）。</p>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（作业 3 · 第 2 题 + 拓展复习 Q126/Q127）</div>
+            <p><b>【作业 3 Q2 解答】</b>9600 bps，8N1（共 10 位），发送 <code>55H</code>：</p>
+            <p>（1）<code>55H = 0101 0101B</code>。空闲高电平 1 $\to$ 起始位 <code>0</code> $\to$ 低位在先依次发送 <code>D0~D7 = 1,0,1,0,1,0,1,0</code> $\to$ 停止位 <code>1</code>（波形见上图 9-2）。</p>
+            <p>（2）时间与有效速率计算：</p>
+            $$\begin{aligned}
+            T_b &= \frac{1}{9600}\text{ s} \approx 104.17\ \mu\text{s} \\
+            T_{\text{frame}} &= \frac{10}{9600}\text{ s} \approx 1.0417\text{ ms} \\
+            R_{\text{eff}} &= 9600 \times \frac{8}{10} = 7680\text{ bit/s} \\
+            R_{\text{byte}} &= \frac{9600}{10} = 960\text{ B/s}
+            \end{aligned}$$
+            <p><b>【拓展复习 Q126/Q127 速练】</b></p>
+            <ul>
+              <li>8N1 发 <code>32H</code>（<code>0011 0010B</code>）：低位在先，8 位数据序列为 <b><code>01001100</code></b>（千万别写成 <code>00110010</code>！）。</li>
+              <li><code>19200 Bd</code> 连续发 48 个 8N1 字符：共 $48 \times 10 = 480$ 位，耗时 $t = \dfrac{480}{19200} = 0.025\text{ s} = \mathbf{25\text{ ms}}$；若帧间有空闲间隔，实际耗时<b>增加</b>。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 3 原题 · Q2（20 分）</span>
+            <p>某 UART 采用 9600 bps 波特率、8 位数据位、无校验位、1 位停止位。</p>
+            <p>（1）画出发送数据 <code>55H</code> 时 TXD 引脚上的完整数据帧时序图，标明起始位、各数据位和停止位，并注明数据位的发送顺序。（12 分）</p>
+            <p>（2）计算发送一个完整数据帧所需要的时间，并说明波特率与有效数据传输速率之间的区别。（8 分）</p>
+          </aside>
+        </div>
+
+        <h3>③ STC32G 硬件发送与 16 倍“三中取二”接收机制（PDF P34–P39）</h3>
+        <div class="callout">
+          <div class="callout-title">⚙️ 芯片内部收发器是怎么干活的？（模式 1 核心原理）</div>
+          <ul>
+            <li><b>发送过程（TxD）</b>：CPU 执行写 <code>SBUF</code> 指令即启动发送 $\to$ 硬件把逻辑 <code>1</code>（停止位）装入发送移位寄存器第 9 位，并在左侧不断补 <code>0</code> $\to$ 通过 <b>16 分频计数器</b>按波特率节拍从 <code>TxD</code> 逐位（LSB 先）移出 $\to$ 当数据最高位 <code>D7</code> 移出、紧随第 9 位停止位 <code>1</code> 且其左侧全 <code>0</code> 时，完成停止位发送并硬件置 <b><code>TI = 1</code></b>，申请中断！</li>
+            <li><b>接收过程（RxD，16 倍采样 + 三中取二抗干扰！）</b>：
+              <ol>
+                <li>当 <code>REN = 1</code> 时，接收器以<b>选定波特率的 16 倍频率</b>不断扫描 <code>RxD</code>；</li>
+                <li>一旦检测到 <code>1 → 0</code> 下降沿，立刻<b>清零 16 分频计数器</b>并将 <code>0x1FF</code> 装入接收移位寄存器，从而把内部节拍精准锁齐到输入比特的边界；</li>
+                <li>每 1 比特时间被均匀切分为 16 拍，硬件只在最稳定的中央位置——<b>第 7、8、9 拍</b>对 <code>RxD</code> 连续采样 3 次，采用<b>“三中取二”</b>表决作为该位最终值，有效滤除线路毛刺干扰！</li>
+                <li>若起始位表决结果不为 <code>0</code>，判定为毛刺干扰，直接复位重等下降沿；若有效，则依次右移入移位寄存器，把 <code>0x1FF</code> 向左挤出，直到起始位 <code>0</code> 移到最左端完成整帧接收；</li>
+                <li><b>有效入库条件（必记）</b>：仅当同时满足 <b><code>RI == 0</code></b> 且（<b><code>SM2 == 0</code> 或收到的停止位为 <code>1</code></b>）时，才把 8 位数据装入接收 <code>SBUF</code>、停止位装入 <code>RB8</code>，并硬件置 <b><code>RI = 1</code></b>；否则丢弃该帧（若之前未清 <code>RI</code> 就会丢失新帧！）。</li>
+              </ol>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 9.3 -->
+      <section class="card" id="sec-9-3">
+        <h2>§ 9.3 波特率计算公式与误差深度分析 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PDF P40–P41 &amp; 综合复习</span></h2>
+
+        <h3>① STC32G 串口 1 四种工作方式的波特率总览</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:14%;">模式 (SM0,SM1)</th>
+                <th style="width:20%;">帧结构</th>
+                <th style="width:36%;">波特率计算公式</th>
+                <th style="width:30%;">说明与课程权重</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>模式 0</b><br>(0, 0)</td>
+                <td>8 位同步移位</td>
+                <td><code>UART_M0x6=0</code>: $B = \dfrac{f_{\text{SYSCLK}}}{12}$<br><code>UART_M0x6=1</code>: $B = \dfrac{f_{\text{SYSCLK}}}{2}$</td>
+                <td>同步移位扩展 I/O，了解概念即可</td>
+              </tr>
+              <tr>
+                <td><b>模式 1 🔥</b><br>(0, 1)</td>
+                <td><b>10 位异步</b><br>(1起+8数+1停)</td>
+                <td><b>由 T2（<code>S1BRT=1</code>）或 T1（<code>S1BRT=0</code>）溢出率决定</b>（见下方核心公式）</td>
+                <td><b>绝对必考！</b>点对点通信与作业/实验默认模式</td>
+              </tr>
+              <tr>
+                <td><b>模式 2</b><br>(1, 0)</td>
+                <td>11 位异步<br>(1起+9数+1停)</td>
+                <td>$B = \dfrac{2^{\text{SMOD}}}{64} \cdot f_{\text{SYSCLK}}$</td>
+                <td>波特率固定不可调（仅受 <code>SMOD</code> 翻倍控制）</td>
+              </tr>
+              <tr>
+                <td><b>模式 3</b><br>(1, 1)</td>
+                <td>11 位异步<br>(1起+9数+1停)</td>
+                <td><b>与模式 1 完全相同</b>（由 T2 或 T1 决定，波特率可变）</td>
+                <td>多机通信 / 带第 9 位校验时常用</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 课程主推：STC32G 定时器 2（T2）产生 UART1 波特率公式</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 STC32G T2 波特率与 16 位重装初值公式（背到肌肉记忆！）</div>
+          <p>在 STC32G12K128 中，T2 固定为 <b>16 位自动重装模式</b>，由 <code>S1BRT = 1</code> 选作 UART1 波特率发生器。波特率固定为 <b>T2 溢出频率的 $\frac{1}{4}$</b>（⚠️ 注意：<b>T2 产波特率不受 <code>PCON.SMOD</code> 倍速位影响</b>！）：</p>
+          $$\begin{aligned}
+          f_{\text{cnt}} &= \frac{f_{\text{SYSCLK}}}{k \cdot (\text{TM2PS} + 1)} \\
+          B &= \frac{f_{\text{T2溢出}}}{4} = \frac{f_{\text{cnt}}}{4 \cdot (65536 - N)} \\
+          &= \frac{f_{\text{SYSCLK}}}{4 \cdot k \cdot (\text{TM2PS} + 1) \cdot (65536 - N)}
+          \end{aligned}$$
+          <p><b>反解 16 位重装初值 $N$（高字节入 <code>T2H</code>，低字节入 <code>T2L</code>）</b>：</p>
+          $$\begin{aligned}
+          N_{\text{cnt}} &= \frac{f_{\text{SYSCLK}}}{4 \cdot k \cdot (\text{TM2PS} + 1) \cdot B} \\
+          N &= 65536 - N_{\text{cnt}}
+          \end{aligned}$$
+          <p style="font-size:0.9rem;">其中：$k = 1$（1T 模式，<code>T2x12 = 1</code>）或 $k = 12$（12T 模式，<code>T2x12 = 0</code>）；无额外预分频时 <code>TM2PS = 0</code>（预分频系数 $= \text{TM2PS}+1 = 1$）。</p>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">⚠️ T1 作波特率发生器（<code>S1BRT = 0</code>）的两种模式对比（防混用！）</div>
+          <ul>
+            <li><b>STC32G T1 模式 0（16 位自动重装）</b>：公式与 T2 完全一致，$B = \dfrac{f_{\text{SYSCLK}}}{4 \cdot k \cdot (\text{TM1PS}+1) \cdot (65536 - N)}$。</li>
+            <li><b>传统 8051 / T1 模式 2（8 位自动重装）</b>：溢出率除以 $32/2^{\text{SMOD}}$（受 <code>SMOD</code> 控制）：
+              $$\begin{aligned}
+              B &= \frac{2^{\text{SMOD}}}{32} \cdot \frac{f_{\text{SYSCLK}}}{k \cdot (256 - \text{TH1})} \\
+              \text{TH1} &= 256 - \frac{2^{\text{SMOD}} \cdot f_{\text{SYSCLK}}}{32 \cdot k \cdot B}
+              \end{aligned}$$
+              传统 8051 固定 $k = 12$，即为经典教科书公式 $B = \dfrac{2^{\text{SMOD}}}{32}\cdot\dfrac{f_{\text{osc}}}{12(256-\text{TH1})}$。
+            </li>
+          </ul>
+        </div>
+
+        <h3>③ 课件与作业 4 大必考初值速查表（直接核对计算手感）</h3>
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>出处</th>
+                <th>$f_{\text{SYSCLK}}$</th>
+                <th>T2 模式</th>
+                <th>目标波特率</th>
+                <th>计数值 $N_{\text{cnt}}$</th>
+                <th>重装初值 $N = 65536 - N_{\text{cnt}}$</th>
+                <th><code>T2H</code> / <code>T2L</code></th>
+                <th>误差</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>作业 3 Q4 / 案例 1</b></td>
+                <td>11.0592 MHz</td>
+                <td>1T, TM2PS=0</td>
+                <td>9600 bps</td>
+                <td>$288$</td>
+                <td>$65248 = \text{0xFEE0}$</td>
+                <td><code>0xFE</code> / <code>0xE0</code></td>
+                <td><b>0.00%</b></td>
+              </tr>
+              <tr>
+                <td><b>综合复习案例 2</b></td>
+                <td>11.0592 MHz</td>
+                <td>1T, TM2PS=0</td>
+                <td>19200 bps</td>
+                <td>$144$</td>
+                <td>$65392 = \text{0xFF70}$</td>
+                <td><code>0xFF</code> / <code>0x70</code></td>
+                <td><b>0.00%</b></td>
+              </tr>
+              <tr>
+                <td><b>综合复习案例 3</b></td>
+                <td>11.0592 MHz</td>
+                <td>12T, TM2PS=0</td>
+                <td>9600 bps</td>
+                <td>$24$</td>
+                <td>$65512 = \text{0xFFE8}$</td>
+                <td><code>0xFF</code> / <code>0xE8</code></td>
+                <td><b>0.00%</b></td>
+              </tr>
+              <tr>
+                <td><b>拓展复习 Q132</b></td>
+                <td>22.1184 MHz</td>
+                <td>1T, TM2PS=0</td>
+                <td>57600 bps</td>
+                <td>$96$</td>
+                <td>$65440 = \text{0xFFA0}$</td>
+                <td><code>0xFF</code> / <code>0xA0</code></td>
+                <td><b>0.00%</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>④ 波特率误差分析：为什么工程偏爱 11.0592 MHz？（深度推导）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 相对误差公式与最大容许误差推导（8N1 帧）</div>
+          <p>由于定时器初值 $N$ 只能取整数，实际波特率 $B_{\text{实际}}$ 与目标波特率 $B_{\text{目标}}$ 之间会产生相对误差 $\delta$：</p>
+          $$\begin{aligned}
+          \delta &= \frac{B_{\text{实际}} - B_{\text{目标}}}{B_{\text{目标}}} \times 100\%
+          \end{aligned}$$
+          <p><b>为什么单端误差一般不能超过 $\pm 2.5\%$（工程保守 $\le 2\%$）？</b></p>
+          <p>异步通信只在每帧起始位下降沿对齐一次时钟，之后接收器靠本地时钟在每位中央（约 $0.5 T_b$ 处的第 7/8/9 拍）采样。一帧 8N1 有 10 位，累积到第 10 位（停止位）时，偏移量不能超过半个位宽 $0.5 T_b$，否则采样点就会滑出本位导致<b>帧错误 / 乱码</b>：</p>
+          $$\begin{aligned}
+          |\delta_{\text{总}}| &\lt \frac{0.5 T_b}{10 T_b} = 5\% \\
+          |\delta_{\text{单端}}| &\lt \frac{5\%}{2} = 2.5\%
+          \end{aligned}$$
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>时钟频率 &amp; 模式</th>
+                <th>目标波特率</th>
+                <th>理论 $N_{\text{cnt}}$</th>
+                <th>取整后初值</th>
+                <th>实际波特率</th>
+                <th>相对误差 $\delta$</th>
+                <th>能否稳定通信？</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>11.0592 MHz</b> (任意模式)</td>
+                <td>9600 / 19200 / 115200</td>
+                <td>288 / 144 / 24</td>
+                <td>精准整除</td>
+                <td>完全相等</td>
+                <td><b>0.000%</b></td>
+                <td>✅ <b>完美零误差！</b></td>
+              </tr>
+              <tr>
+                <td><b>12 MHz</b> (STC32G T2 1T)</td>
+                <td>9600 bps</td>
+                <td>$312.50$</td>
+                <td>$312$ (<code>0xFEC8</code>) 或 $313$</td>
+                <td>$9615.38$ / $9584.66$</td>
+                <td>$\pm 0.160\%$</td>
+                <td>✅ 1T+16位分辨率高，可正常通信</td>
+              </tr>
+              <tr>
+                <td><b>24 MHz</b> (STC32G T2 1T)</td>
+                <td>115200 bps</td>
+                <td>$52.083$</td>
+                <td>$52$ (<code>0xFFCC</code>)</td>
+                <td>$115384.62$</td>
+                <td>$+0.160\%$</td>
+                <td>✅ 误差极小，稳定通信</td>
+              </tr>
+              <tr>
+                <td><b>12 MHz</b> (传统 12T, T1 方式2, SMOD=0)</td>
+                <td>9600 bps</td>
+                <td>$3.255$</td>
+                <td>$3$ (<code>TH1=0xFD</code>)</td>
+                <td>$10416.67$</td>
+                <td><b style="color:#dc2626;">+8.507%</b></td>
+                <td>❌ <b>远超 2.5%，必然乱码！</b></td>
+              </tr>
+              <tr>
+                <td><b>12 MHz</b> (传统 12T, T1 方式2, SMOD=1)</td>
+                <td>9600 bps</td>
+                <td>$6.510$</td>
+                <td>$7$ (<code>TH1=0xF9</code>)</td>
+                <td>$8928.57$</td>
+                <td><b style="color:#dc2626;">-6.994%</b></td>
+                <td>❌ <b>仍超限，不可靠！</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.9rem; color:#475569;">💡 <b>一眼看懂玄机</b>：$11.0592\text{ MHz} = 11059200 = 2^{12} \times 3^3 \times 100$，它是常见标准波特率（300/1200/2400/4800/9600/19200/38400/57600/115200）的公倍数，因此能做到<b>理论 0% 误差</b>！而 STC32G 的 <b>1T + 16 位 T2</b> 把计数分辨率提高了 12 倍，因此即便使用 12 MHz / 24 MHz 内部 HIRC 也能把误差压进 $0.2\%$ 以内。</p>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（作业 3 · 第 4 题完整分步解）</div>
+            <p><b>（1）计算公式与 16 位初值</b>：T2 为 1T（$k=1$）、无预分频（<code>TM2PS=0</code>）：</p>
+            $$\begin{aligned}
+            B &= \frac{f_{\text{OSC}}}{4 \times (65536 - N)} \\
+            N &= 65536 - \frac{11059200}{4 \times 9600} \\
+            &= 65536 - 288 = 65248 = \text{0xFEE0}
+            \end{aligned}$$
+            <p><b>（2）高低字节初值</b>：<code>T2H = 0xFE;</code>，<code>T2L = 0xE0;</code>。</p>
+            <p><b>（3）<code>UART1_Init()</code> 满分代码</b>（注意补齐 <code>EAXFR</code>、引脚、<code>PCON</code>、停 T2 再配初值、<code>ET2=0</code>）：</p>
+<pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+
+<span class="tp">void</span> <span class="fn">UART1_Init</span>(<span class="tp">void</span>)
+{
+    EAXFR = <span class="nm">1</span>;                  <span class="cm">// 允许访问扩展寄存器 TM2PS</span>
+    P_SW1 &amp;= <span class="nm">0x3F</span>;              <span class="cm">// 选默认引脚: RXD=P3.0, TXD=P3.1</span>
+    P3M1 &amp;= <span class="nm">0xFC</span>; P3M0 &amp;= <span class="nm">0xFC</span>; <span class="cm">// P3.0/P3.1 设为准双向口</span>
+    P3 |= <span class="nm">0x03</span>;
+    SCON = <span class="nm">0x50</span>;                <span class="cm">// 方式1(8位UART)，允许接收(REN=1)</span>
+    PCON &amp;= <span class="nm">0x3F</span>;               <span class="cm">// SMOD=0, SMOD0=0</span>
+    T2R = <span class="nm">0</span>; T2_CT = <span class="nm">0</span>;         <span class="cm">// 先停T2，选定时方式</span>
+    T2x12 = <span class="nm">1</span>; TM2PS = <span class="nm">0</span>;       <span class="cm">// 1T模式，无额外预分频</span>
+    T2H = <span class="nm">0xFE</span>; T2L = <span class="nm">0xE0</span>;     <span class="cm">// 9600 bps 重装初值 0xFEE0</span>
+    ET2 = <span class="nm">0</span>; S1BRT = <span class="nm">1</span>;         <span class="cm">// 关T2中断，选T2作UART1波特率源</span>
+    T2R = <span class="nm">1</span>;                    <span class="cm">// 启动T2</span>
+    TI = <span class="nm">0</span>; RI = <span class="nm">0</span>;             <span class="cm">// 清收发标志</span>
+    ES = <span class="nm">1</span>; EA = <span class="nm">1</span>;             <span class="cm">// 开串口1中断与总中断</span>
+}</pre>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 3 原题 · Q4（30 分）</span>
+            <p>某 STC32G12K128 使用 11.0592 MHz 系统时钟，串口 1 工作在方式 1，采用定时器 2 作为波特率发生器。T2 采用 1T 模式，预分频系数为 1，要求串口波特率为 9600 bps。</p>
+            <p>（1）写出 T2 产生 UART1 波特率的计算公式，并计算 16 位重装初值。（10 分）</p>
+            <p>（2）写出 T2H 和 T2L 的十六进制初值。（5 分）</p>
+            <p>（3）编写 <code>UART1_Init()</code>，配置方式 1、T2 波特率源、接收使能和串口中断允许，加关键注释。（15 分）</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 9.4 -->
+      <section class="card" id="sec-9-4">
+        <h2>§ 9.4 UART1 核心寄存器组、引脚切换与多机通信 <span class="sec-tag hot">🔥🔥🔥 必考 · PDF P15–P31</span></h2>
+
+        <h3>① 串口控制寄存器 <code>SCON</code>（SFR 地址 <code>0x98</code>，可位寻址，复位值 <code>0x00</code>）</h3>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>SCON</b></td>
+                <td><b>SM0/FE</b></td>
+                <td><b>SM1</b></td>
+                <td>SM2</td>
+                <td><b>REN</b></td>
+                <td>TB8</td>
+                <td>RB8</td>
+                <td><b>TI</b></td>
+                <td><b>RI</b></td>
+              </tr>
+              <tr>
+                <td><b>常用值 0x50</b></td>
+                <td>0</td>
+                <td>1</td>
+                <td>0</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><b><code>SM0/FE</code>（D7）与 <code>SM1</code>（D6）</b>：当 <code>PCON.SMOD0 = 0</code> 时，二者共同决定 4 种串口工作模式（<code>01</code> 即最常用的模式 1）；当 <code>SMOD0 = 1</code> 时，D7 变为帧错误标志 <code>FE</code>（检测到无效停止位硬件置 1，软件清 0）。</li>
+          <li><b><code>SM2</code>（D5）</b>：模式 2/3 的多机通信控制位。模式 0/1 为非多机方式，必须设为 <b><code>0</code></b>！</li>
+          <li><b><code>REN</code>（D4）</b>：串行接收允许位。<code>1</code> 允许接收；<code>0</code> 禁止接收。⚠️ <b>高频考坑</b>（拓展复习 Q128）：若写成 <code>SCON = 0x40</code>（<code>0100 0000B</code>），则 <code>REN = 0</code>，此时只能发不能收！允许收发必须写 <b><code>SCON = 0x50</code></b>！</li>
+          <li><b><code>TB8</code>（D3）/ <code>RB8</code>（D2）</b>：模式 2/3 要发送/接收到的第 9 位数据（作奇偶校验位或地址/数据帧标志位）；模式 0/1 不使用。</li>
+          <li><b><code>TI</code>（D1）发送中断标志 &amp; <code>RI</code>（D0）接收中断标志</b>：
+            <ul>
+              <li>模式 1 中：开始发送停止位时硬件置 <code>TI = 1</code>；接收到停止位中点且有效入库时硬件置 <code>RI = 1</code>；</li>
+              <li>⚠️ <b>铁律（必考！）</b>：<code>TI</code> 和 <code>RI</code> 以<b>逻辑“或”</b>关系共同向 CPU 申请<b>同一个中断（中断号 4，入口 <code>FF:0023H</code>）</b>！CPU 进入 ISR 后无法自动分辨是谁触发的，也<b>不会自动清零</b>，因此<b>必须在 ISR 中分别查询 <code>RI</code> 和 <code>TI</code> 并由软件清零</b>！（对比定时器 <code>TF0</code> 响应中断时由硬件自动清零！）</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3>② 数据缓冲器 <code>SBUF</code>（SFR 地址 <code>0x99</code>，复位值 <code>0x00</code>）</h3>
+        <div class="callout tip">
+          <div class="callout-title">📌 为什么 UART 能同时收发（全双工）？—— <code>SBUF</code> 物理双缓冲结构！</div>
+          <p><code>SBUF</code> 虽然在软件层面只占一个 SFR 地址（<code>0x99</code>），但在芯片内部物理上是<b>两个完全独立的寄存器</b>：</p>
+          <ul>
+            <li><b>执行写操作</b>（如 <code>SBUF = 0x6A;</code>）：数据写入<b>发送缓冲器</b>，并立即自动触发 <code>TxD</code> 启动发送；</li>
+            <li><b>执行读操作</b>（如 <code>dat = SBUF;</code>）：读出<b>接收缓冲器</b>里刚收好的字节，绝不会读到自己刚写进去待发送的 <code>0x6A</code>！（拓展复习 Q129 原考点！）</li>
+          </ul>
+        </div>
+
+        <h3>③ 电源控制 <code>PCON</code>、辅助寄存器 <code>AUXR</code>、中断 <code>IE/IE2</code> 与引脚切换 <code>P_SW1</code></h3>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">寄存器 (地址)</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>PCON</b> (0x87)</td>
+                <td><b>SMOD</b></td>
+                <td><b>SMOD0</b></td>
+                <td>LVDF</td>
+                <td>POF</td>
+                <td>GF1</td>
+                <td>GF0</td>
+                <td>PD</td>
+                <td>IDL</td>
+              </tr>
+              <tr>
+                <td><b>AUXR</b> (0x8E)</td>
+                <td>T0x12</td>
+                <td>T1x12</td>
+                <td><b>UART_M0x6</b></td>
+                <td><b>T2R</b></td>
+                <td><b>T2_C/T</b></td>
+                <td><b>T2x12</b></td>
+                <td>EXTRAM</td>
+                <td><b>S1BRT</b></td>
+              </tr>
+              <tr>
+                <td><b>IE</b> (0xA8)</td>
+                <td><b>EA</b></td>
+                <td>ELVD</td>
+                <td>EADC</td>
+                <td><b>ES</b></td>
+                <td>ET1</td>
+                <td>EX1</td>
+                <td>ET0</td>
+                <td>EX0</td>
+              </tr>
+              <tr>
+                <td><b>IE2</b> (0xAF)</td>
+                <td>EUSB</td>
+                <td>ET4</td>
+                <td>ET3</td>
+                <td>ES4</td>
+                <td>ES3</td>
+                <td><b>ET2</b></td>
+                <td>ESPI</td>
+                <td>ES2</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><b><code>AUXR.S1BRT</code>（D0，复位值 <code>1</code>）</b>：<code>0</code> 选择 <b>T1</b> 作 UART1 波特率发生器；<code>1</code> 选择 <b>T2</b> 作 UART1 波特率发生器。⚠️ 若清零 <code>S1BRT=0</code> 却只启动了 T2 没启动 T1，串口将无法按预期波特率工作！（拓展复习 Q131）</li>
+          <li><b><code>P_SW1</code>（串口 1 四组引脚切换，S1_S[1:0] 为 D7~D6）</b>：
+            <ul>
+              <li><code>00</code>：<code>[RxD/P3.0, TxD/P3.1]</code>（默认，复位后默认准双向口）；</li>
+              <li><code>01</code>：<code>[RxD_2/P3.6, TxD_2/P3.7]</code>；<code>10</code>：<code>[RxD_3/P1.6, TxD_3/P1.7]</code>；<code>11</code>：<code>[RxD_4/P4.3, TxD_4/P4.4]</code>。</li>
+            </ul>
+          </li>
+          <li><b>中断优先级与中断号</b>：串口 1 中断号为 <b><code>4</code></b>（向量 <code>FF:0023H</code>），分允许位 <code>ES</code>，优先级由 <code>PSH</code>（<code>IPH.4</code>）和 <code>PS</code>（<code>IP.4</code>）两位组成 4 级（00~11 递增）。</li>
+        </ul>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（作业 3 · Q3 &amp; 作业 4 · 四(2) 核心分析）</div>
+            <p><b>【作业 3 Q3 分析】</b>执行 <code>SCON = 0x50; ES = 1; EA = 1;</code>：</p>
+            <ul>
+              <li><code>0x50 = 0101 0000B</code> $\implies$ <code>SM0=0, SM1=1</code>（<b>方式 1</b>，8 位可变波特率 UART，10 位帧），<code>REN=1</code>（允许接收），<code>TI=0, RI=0</code>；<code>ES=1, EA=1</code> 允许串口 1 中断。</li>
+              <li>（1）发送完成置 <b><code>TI=1</code></b>，接收完成置 <b><code>RI=1</code></b>，均硬件置 1、<b>软件清 0</b>。</li>
+              <li>（2）写 <code>SBUF</code> 启动发送，读 <code>SBUF</code> 取接收数据；物理双缓冲器共用地址 <code>0x99</code>，硬件相互独立，故可全双工同时收发。</li>
+              <li>（3）共用中断号 4，在 ISR 中用<b>两个独立 <code>if</code></b> 分别判断并清零：</li>
+            </ul>
+<pre class="code-box"><span class="kw">volatile</span> <span class="tp">unsigned char</span> rx_data = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> rx_ready = <span class="nm">0</span>, tx_done = <span class="nm">1</span>;
+
+<span class="tp">void</span> <span class="fn">UART1_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">4</span>
+{
+    <span class="kw">if</span> (RI) {
+        rx_data = SBUF;   <span class="cm">// 读取接收数据</span>
+        RI = <span class="nm">0</span>;           <span class="cm">// 软件清除RI</span>
+        rx_ready = <span class="nm">1</span>;     <span class="cm">// 通知主程序</span>
+    }
+    <span class="kw">if</span> (TI) {
+        TI = <span class="nm">0</span>;           <span class="cm">// 软件清除TI</span>
+        tx_done = <span class="nm">1</span>;      <span class="cm">// 标记发送完成</span>
+    }
+}</pre>
+            <p><b>【作业 4 四(2) 深度解析】</b>为何 <code>ET2=0</code> 时 UART1 仍能正常收发并进串口中断？</p>
+            <p>答：<code>ET2</code> 仅控制 <b>T2 溢出时是否向 CPU 发出 T2 中断请求</b>，完全不影响 T2 自身计数溢出以及内部硬件向 UART1 提供波特率时钟！只要 T2 正常运行（<code>T2R=1, S1BRT=1</code>），UART1 就能按波特率收发；收发完成时由 <code>RI/TI</code> 经 <code>ES=1, EA=1</code> 触发串口中断。</p>
+          </div>
+          <div>
+            <aside class="hw-card" style="margin-bottom:12px;">
+              <span class="hw-badge">📄 作业 3 原题 · Q3（25 分）</span>
+              <p>说明 <code>SCON</code> 中 <code>SM0/SM1/REN/TI/RI</code> 的作用。已知执行 <code>SCON = 0x50; ES = 1; EA = 1;</code>，分析工作方式、数据格式与中断状态，并答：（1）收发完成标志位；（2）读写 <code>SBUF</code> 功能与全双工原因；（3）共用入口的 C 语言 ISR 与清除方法。</p>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 4 原题 · 四（2）（4 分）</span>
+              <p>T2 已正确配置为 UART1 的波特率发生器并在运行。设置 <code>ET2=0</code>、<code>ES=1</code>、<code>EA=1</code>。说明为什么关闭 T2 溢出中断后，UART1 仍可收发并产生串口中断。</p>
+            </aside>
+          </div>
+        </div>
+
+        <h3>④ 扩展考点：多机通信与自动地址识别（<code>SM2</code>、<code>SADDR</code>、<code>SADEN</code>，PDF P28–P31）</h3>
+        <div class="callout">
+          <div class="callout-title">📡 一主多从自动硬件过滤规则（看懂就能拿满分）</div>
+          <ul>
+            <li><b>工作前提</b>：串口设为 9 位模式（通常选波特率可变的<b>模式 3</b>），第 9 位（<code>TB8/RB8</code>）为 <b><code>1</code> 表示地址帧</b>，为 <b><code>0</code> 表示数据帧</b>。</li>
+            <li><b>从机筛选机制</b>：从机置 <code>SM2 = 1</code> 时，硬件自动丢弃第 9 位为 <code>0</code> 的数据帧（不置 <code>RI</code>）；遇到第 9 位为 <code>1</code> 的地址帧时，硬件自动将该字节与本机 <b>从机地址寄存器 <code>SADDR</code>（<code>0xA9</code>）</b> 和 <b>从机地址屏蔽寄存器 <code>SADEN</code>（<code>0xB9</code>）</b> 比对：
+              <ul>
+                <li><code>SADEN</code> 中某位为 <b><code>1</code></b> $\implies$ 该位必须与 <code>SADDR</code> 对应位<b>严格一致</b>；</li>
+                <li><code>SADEN</code> 中某位为 <b><code>0</code></b> $\implies$ 该位被屏蔽（<b>不关心 <code>x</code></b>，0 或 1 均可匹配，便于实现组播/广播！）。</li>
+              </ul>
+            </li>
+            <li><b>课件原例（PDF P31）</b>：若 <code>SADDR = 1100 1010B</code>（<code>0xCA</code>），<code>SADEN = 1000 0001B</code>（<code>0x81</code>），则仅 D7 和 D0 参与严格匹配，有效匹配地址为 <b><code>1xxxxxx0B</code></b>（即只要主机发出的地址帧最高位为 1 且最低位为 0，本从机即置 <code>RI=1</code> 响应中断，随后将 <code>SM2</code> 清 0 接收后续数据帧！）。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Interactive Lab -->
+      <section class="card" id="sec-lab">
+        <h2>🧪 交互实验室：STC32G UART1 波特率误差与 8N1 帧时序 <span class="sec-tag">实战验算</span></h2>
+        <p style="font-size:0.9rem; color:#475569;">切换不同系统时钟、波特率发生器和目标波特率，立刻对比 <code>11.0592 MHz</code> 与 <code>12 MHz</code> 的误差差异，并可视化任意十六进制字节的 8N1 串行发送序列（LSB 在先）！</p>
+        <div class="viz-box">
+          <div class="viz-controls">
+            <label>时钟 $f_{\text{SYSCLK}}$
+              <select id="uartClk">
+                <option value="11059200" selected>11.0592 MHz</option>
+                <option value="22118400">22.1184 MHz</option>
+                <option value="12000000">12.0000 MHz</option>
+                <option value="24000000">24.0000 MHz</option>
+              </select>
+            </label>
+            <label>波特率源
+              <select id="uartSrc">
+                <option value="t2_1t" selected>STC32G T2 (1T, 16位)</option>
+                <option value="t2_12t">STC32G T2 (12T, 16位)</option>
+                <option value="t1_8051_s0">传统 8051 T1方式2 (12T, SMOD=0)</option>
+                <option value="t1_8051_s1">传统 8051 T1方式2 (12T, SMOD=1)</option>
+              </select>
+            </label>
+            <label>目标波特率
+              <select id="uartBaud">
+                <option value="4800">4800 bps</option>
+                <option value="9600" selected>9600 bps</option>
+                <option value="19200">19200 bps</option>
+                <option value="57600">57600 bps</option>
+                <option value="115200">115200 bps</option>
+              </select>
+            </label>
+            <label>测试字节 (Hex)
+              <input type="text" id="uartByte" value="55" maxlength="2" />
+            </label>
+          </div>
+          <div class="lab-grid" id="uartLabCards"></div>
+          <div style="margin-top:12px; font-size:0.86rem; font-weight:700; color:#1e40af;">📶 8N1 发送位序预览（从左到右按时间发出，LSB D0 在先）：</div>
+          <div class="frame-strip" id="uartFrameStrip"></div>
+          <pre class="code-box" id="uartLabCode" style="margin-top:10px;"></pre>
+        </div>
+      </section>
+
+      <!-- Section 9.5 -->
+      <section class="card" id="sec-9-5">
+        <h2>§ 9.5 查询/中断收发程序模板与综合实战 <span class="sec-tag hot">🔥🔥🔥 必背代码 · 综合复习 S32–S40</span></h2>
+
+        <h3>① 查询方式收发模板（<code>ES = 0</code>，不使用串口中断）</h3>
+        <p>查询方式适合简单、单任务的调试输出，初始化时保持 <b><code>ES = 0</code></b>，主程序用 <code>while</code> 死等标志位 <code>TI</code> / <code>RI</code> 变 1 后手动清零。</p>
+<pre class="code-box"><span class="cm">// 查询方式发送 1 个字节（对应综合复习 案例2；前提：ES = 0）</span>
+<span class="tp">void</span> <span class="fn">UART_SendByte_Poll</span>(<span class="tp">unsigned char</span> dat)
+{
+    TI = <span class="nm">0</span>;           <span class="cm">// 清除旧发送标志</span>
+    SBUF = dat;       <span class="cm">// 写入发送缓冲器，硬件自动启动发送</span>
+    <span class="kw">while</span> (TI == <span class="nm">0</span>);  <span class="cm">// 原地阻塞等待发送完成</span>
+    TI = <span class="nm">0</span>;           <span class="cm">// 必须由软件清零 TI</span>
+}
+
+<span class="cm">// 查询方式接收 1 个字节</span>
+<span class="tp">unsigned char</span> <span class="fn">UART_RecvByte_Poll</span>(<span class="tp">void</span>)
+{
+    <span class="kw">while</span> (RI == <span class="nm">0</span>);  <span class="cm">// 等待收到完整一帧</span>
+    RI = <span class="nm">0</span>;           <span class="cm">// 软件清零 RI</span>
+    <span class="kw">return</span> SBUF;      <span class="cm">// 读取接收缓冲器</span>
+}
+
+<span class="cm">// 发送字符串（查询或中断发送函数均可直接复用）</span>
+<span class="tp">void</span> <span class="fn">UART_SendString</span>(<span class="tp">const char</span> *s)
+{
+    <span class="kw">while</span> (*s) {
+        <span class="fn">UART_SendByte_Poll</span>((<span class="tp">unsigned char</span>)*s++);
+    }
+}</pre>
+
+        <div class="callout danger">
+          <div class="callout-title">🚨 考场/实验第一大死机坑：查询发送绝不可与清 <code>TI</code> 的串口中断混用！</div>
+          <p>如果你开启了 <code>ES = 1; EA = 1;</code> 且在 <code>UART1_ISR()</code> 中写了 <code>if (TI) TI = 0;</code>，同时又在主程序里调用上面查询方式的 <code>while (TI == 0);</code>，那么一旦发送完成硬件把 <code>TI</code> 置 1，CPU 会瞬间跳进 ISR 把 <code>TI</code> 清回 0，回到主程序时 <code>TI</code> 永远是 0，主程序立刻<b>无限死循环卡死</b>！<br>✅ <b>正确做法</b>：开串口中断时，发送函数必须等待软件标志 <b><code>tx_busy</code></b>（见下方模板 ②）！</p>
+        </div>
+
+        <h3>② 中断方式收发标准模板（<code>ES = 1, EA = 1</code>，考试首选！）</h3>
+<pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+
+<span class="cm">// 中断与主程序共享变量必须加 volatile，防止编译器优化读取旧值！</span>
+<span class="kw">volatile</span> <span class="tp">unsigned char</span> rx_data = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> rx_ready = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> tx_busy  = <span class="nm">0</span>;
+
+<span class="cm">// 中断方式发送 1 字节（对应综合复习 S38）</span>
+<span class="tp">void</span> <span class="fn">UART_SendByte</span>(<span class="tp">unsigned char</span> dat)
+{
+    <span class="kw">while</span> (tx_busy);   <span class="cm">// 等待上一字节发送完毕（由 ISR 在 TI 中清零）</span>
+    tx_busy = <span class="nm">1</span>;       <span class="cm">// 先上锁，再写 SBUF 启动发送</span>
+    SBUF = dat;
+}
+
+<span class="cm">// 串口 1 中断服务程序（中断号固定为 4！）</span>
+<span class="tp">void</span> <span class="fn">UART1_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">4</span>
+{
+    <span class="kw">if</span> (RI) {          <span class="cm">// 两个独立 if！不可写成 else if（全双工可能同时置位）</span>
+        rx_data = SBUF;
+        RI = <span class="nm">0</span>;        <span class="cm">// 软件清零 RI</span>
+        rx_ready = <span class="nm">1</span>;  <span class="cm">// 置标志位，交由主循环处理</span>
+    }
+    <span class="kw">if</span> (TI) {
+        TI = <span class="nm">0</span>;        <span class="cm">// 软件清零 TI</span>
+        tx_busy = <span class="nm">0</span>;   <span class="cm">// 释放发送忙标志</span>
+    }
+}</pre>
+
+        <h3>③ 综合复习 PPT 压轴模板：定时器 T0 + 中断 + UART1 三模块联动</h3>
+        <p>老师在《定时器、中断与 UART 综合复习》PPT（S33–S40）重点强调了一种工程与考试双满分的黄金架构：<b>“中断只做置标志/简短赋值，耗时操作与串口发送全部放进 <code>main()</code> 主循环！”</b></p>
+
+<pre class="code-box"><span class="cm">// 综合案例：T0 每 5 ms 节拍，每秒向串口发一次 0x55；同时接收 0x01/0x00 启停 LED 闪烁</span>
+<span class="kw">volatile</span> <span class="tp">unsigned char</span> t0_ticks = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> send_due = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> flash_enable = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> tx_busy = <span class="nm">0</span>;
+
+<span class="tp">void</span> <span class="fn">Timer0_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">1</span>   <span class="cm">// 5 ms 节拍（11.0592MHz, 12T, TH0=0xEE, TL0=0x00）</span>
+{
+    <span class="kw">if</span> (++t0_ticks &gt;= <span class="nm">200</span>) {        <span class="cm">// 200 × 5 ms = 1 s</span>
+        t0_ticks = <span class="nm">0</span>;
+        send_due = <span class="nm">1</span>;               <span class="cm">// 仅置标志，绝不在 ISR 中调用阻塞发送！</span>
+        <span class="kw">if</span> (flash_enable) P2 ^= <span class="nm">0x01</span>;
+    }
+}
+
+<span class="tp">void</span> <span class="fn">UART1_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">4</span>
+{
+    <span class="tp">unsigned char</span> cmd;
+    <span class="kw">if</span> (RI) {
+        cmd = SBUF; RI = <span class="nm">0</span>;
+        <span class="kw">if</span> (cmd == <span class="nm">0x01</span>)      flash_enable = <span class="nm">1</span>;  <span class="cm">// 启动闪烁</span>
+        <span class="kw">else if</span> (cmd == <span class="nm">0x00</span>) flash_enable = <span class="nm">0</span>;  <span class="cm">// 停止闪烁</span>
+    }
+    <span class="kw">if</span> (TI) { TI = <span class="nm">0</span>; tx_busy = <span class="nm">0</span>; }
+}
+
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>)
+{
+    P2M1 &amp;= <span class="nm">0xFE</span>; P2M0 |= <span class="nm">0x01</span>;     <span class="cm">// P2.0 推挽输出接 LED</span>
+    <span class="fn">Timer0_Init</span>();                  <span class="cm">// 初始化 T0 (ET0=1)</span>
+    <span class="fn">UART1_Init</span>();                   <span class="cm">// 初始化 UART1 + T2 (ET2=0, ES=1)</span>
+    EA = <span class="nm">1</span>;                         <span class="cm">// 所有外设就绪后统一开总中断</span>
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="kw">if</span> (send_due) {
+            send_due = <span class="nm">0</span>;
+            <span class="fn">UART_SendByte</span>(<span class="nm">0x55</span>);    <span class="cm">// 主循环安全发送</span>
+        }
+    }
+}</pre>
+
+        <div class="callout warn">
+          <div class="callout-title">📌 考前最后检查：查询方式 vs 中断方式核心对比</div>
+          <div class="table-wrap" style="margin:6px 0 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>维度</th>
+                  <th>查询方式（<code>ES = 0</code>）</th>
+                  <th>中断方式（<code>ES = 1, EA = 1</code>）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>CPU 利用率</b></td>
+                  <td>低（<code>while(!TI)</code> / <code>while(!RI)</code> 原地空转浪费 CPU）</td>
+                  <td>高（CPU 正常执行主任务，收发完成才短暂响应中断）</td>
+                </tr>
+                <tr>
+                  <td><b>丢数风险</b></td>
+                  <td>主程序忙于其它任务时容易漏检 <code>RI</code> 导致数据覆盖</td>
+                  <td>实时响应，配合环形缓冲区几乎不丢数据</td>
+                </tr>
+                <tr>
+                  <td><b>共享变量</b></td>
+                  <td>无需中断共享变量</td>
+                  <td>与主程序共享的 <code>rx_data / rx_ready / tx_busy</code> 必须加 <b><code>volatile</code></b></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第九章小模拟（5 题 · 含计算题、概念辨析与完整编程）<span class="sec-tag">闭卷实战</span></h2>
+        <p style="color:#475569;">先在草稿纸上独立演算和手写代码，全部做完再点开绿色折叠解析逐项核对得分点！</p>
+
+        <!-- Quiz 1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>关于 STC32G12K128 的 UART1 模块与中断控制，下列说法中<b>完全正确</b>的是（　）</div>
+          <ul class="options">
+            <li>A. 串口 1 的发送缓冲器和接收缓冲器共用 SFR 地址 <code>0x99</code>，物理上是同一个寄存器，因此无法同时发送和接收</li>
+            <li>B. CPU 响应串口 1 中断（中断号 4）进入中断服务程序后，硬件会自动清零 <code>RI</code> 和 <code>TI</code> 标志位</li>
+            <li>C. 用定时器 2 作为 UART1 波特率发生器时，关闭 T2 溢出中断（<code>ET2 = 0</code>）不会影响 UART1 正常收发和触发串口中断</li>
+            <li>D. 写 <code>SCON = 0x40;</code> 可将 UART1 设置为方式 1 且同时允许串行接收</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与逐项解析</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • <b>A 错</b>：<code>SBUF</code> 共用地址 <code>0x99</code>，但物理上是<b>两个独立的缓冲器</b>（写进发送缓冲器，读自接收缓冲器），支持全双工同时收发。<br>
+              • <b>B 错</b>：定时器 <code>TF0/TF1</code> 响应中断时硬件自动清零，但串口 <code>TI</code> 和 <code>RI</code> <b>绝不会自动清零</b>，必须由软件在 ISR 中手动清零。<br>
+              • <b>C 正确</b>：<code>ET2</code> 仅决定 T2 溢出时是否触发 T2 中断，T2 溢出脉冲仍经硬件直连提供给 UART1 作波特率时钟（作业 4 四(2) 原考点）。<br>
+              • <b>D 错</b>：<code>0x40 = 0100 0000B</code> 中 <code>REN = 0</code>（禁止接收），允许接收必须写 <code>SCON = 0x50</code>。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空与判断 · 2</span>高频细节速查：</div>
+          <ol>
+            <li>UART 采用 8N1 格式发送字节 <code>0x6A</code>（<code>0110 1010B</code>），线路上 8 个数据位按时间先后依次发送的序列为 $\underline{\hspace{2.8cm}}$；若改用 <b>8E1（偶校验）</b>，校验位应填 $\underline{\hspace{1.2cm}}$；若改用 <b>8O1（奇校验）</b>，校验位应填 $\underline{\hspace{1.2cm}}$。</li>
+            <li>STC32G 串口 1 复位后默认引脚为 <code>RxD =</code> $\underline{\hspace{1.4cm}}$、<code>TxD =</code> $\underline{\hspace{1.4cm}}$；切换串口 1 波特率源（T1 或 T2）的控制位叫 $\underline{\hspace{1.8cm}}$，位于寄存器 $\underline{\hspace{1.6cm}}$ 中。</li>
+            <li>接收器对每一位按 16 倍波特率分频，在每比特的第 $\underline{\hspace{1.8cm}}$ 拍采样并采用“三中取二”抗干扰；多机通信中若从机 <code>SADDR = 0xCA</code>、<code>SADEN = 0x81</code>，则主机发送地址帧 <code>0x80</code> 时，该从机 $\underline{\hspace{1.4cm}}$（填“会”或“不会”）置 <code>RI = 1</code> 响应。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) <code>0x6A = 0110 1010B</code>，低位在先（LSB $\to$ MSB）反过来读即 <b><code>01010110</code></b>；该字节共有 4 个 <code>1</code>（偶数个），故偶校验位填 <b><code>0</code></b>（保持总 1 数为偶），奇校验位填 <b><code>1</code></b>（使总 1 数变为 5 奇数）。<br>
+              (2) <b><code>P3.0</code></b>、<b><code>P3.1</code></b>；控制位为 <b><code>S1BRT</code></b>，位于 <b><code>AUXR</code></b>（D0 位，0 选 T1，1 选 T2）。<br>
+              (3) 第 <b><code>7、8、9</code></b> 拍；<code>SADDR = 1100 1010B</code>，<code>SADEN = 1000 0001B</code> $\implies$ 匹配模式为 <code>1xxxxxx0B</code>，而 <code>0x80 = 1000 0000B</code> 恰好满足 D7=1 且 D0=0，因此<b>会</b>匹配并置 <code>RI = 1</code>！
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算题 · 3（波特率初值与误差分析）</span>回答下列关于波特率与晶振误差的问题：</div>
+          <ol>
+            <li>STC32G12K128 采用内部时钟 $f_{\text{SYSCLK}} = 24\text{ MHz}$，UART1 工作在方式 1，由定时器 2（1T 模式，<code>TM2PS = 0</code>）产生 <b><code>115200 bps</code></b> 波特率。求 16 位重装初值（写出 <code>T2H</code> 与 <code>T2L</code> 的十六进制值）、实际波特率及相对误差，并判断能否可靠通信（单端误差容限 $\pm 2.5\%$）。</li>
+            <li>若改用传统 12T 8051 单片机、外接 $12\text{ MHz}$ 晶振，由 T1 方式 2（8 位自动重装，<code>SMOD = 0</code>）产生 <b><code>9600 bps</code></b>，求 <code>TH1</code> 最佳整数初值与相对误差，并解释为何传统 51 单片机串口通信常选用 <code>11.0592 MHz</code> 晶振。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>（1）STC32G（24 MHz，T2 1T，115200 bps）</b>：
+              $$\begin{aligned}
+              N_{\text{cnt}} &= \frac{24000000}{4 \times 115200} = 52.083 \approx 52 \\
+              N &= 65536 - 52 = 65484 = \text{0xFFCC}
+              \end{aligned}$$
+              故 <b><code>T2H = 0xFF</code>，<code>T2L = 0xCC</code></b>。实际波特率与相对误差：
+              $$\begin{aligned}
+              B_{\text{实际}} &= \frac{24000000}{4 \times 52} \approx 115384.62\text{ bps} \\
+              \delta &= \frac{115384.62 - 115200}{115200} \times 100\% \approx +0.160\%
+              \end{aligned}$$
+              因为 $|\delta| = 0.160\% \ll 2.5\%$，<b>完全可以稳定可靠通信</b>！<br><br>
+              <b>（2）传统 12T 8051（12 MHz，T1 方式 2，SMOD=0，9600 bps）</b>：
+              $$\begin{aligned}
+              N_{\text{cnt}} &= \frac{12000000}{32 \times 12 \times 9600} = 3.255 \approx 3 \\
+              \text{TH1} &= 256 - 3 = 253 = \text{0xFD} \\
+              B_{\text{实际}} &= \frac{12000000}{32 \times 12 \times 3} \approx 10416.67\text{ bps} \\
+              \delta &= \frac{10416.67 - 9600}{9600} \times 100\% \approx +8.507\%
+              \end{aligned}$$
+              由于 $+8.507\%$ 远超 $\pm 2.5\%$ 容限，传输 10 位帧时采样点会严重漂移出界造成乱码。改用 <b><code>11.0592 MHz</code></b> 后，$\dfrac{11059200}{32\times 12\times 9600} = 3$ 恰好整除，相对误差降至 <b>$0\%$</b>！
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算与简答 · 4（帧传输时间与总线对比）</span>某传感器节点通过 UART 连续上传数据，通信参数为 <b><code>19200 bps, 8E1</code></b>（8 位数据位、1 位偶校验位、1 位停止位）：</div>
+          <ol>
+            <li>计算单比特时间 $T_b$、单帧传输时间 $T_{\text{frame}}$，以及连续发送 <b>160 字节</b> 数据的总耗时（单位：ms）；</li>
+            <li>计算该参数下的最大理论<b>有效数据传输速率</b>（分别以 <code>bit/s</code> 和 <code>B/s</code> 表示）；</li>
+            <li>简答：为什么 I²C 总线的 <code>SDA</code> 和 <code>SCL</code> 引脚必须外接上拉电阻，而 UART 的 <code>TXD</code> 引脚（推挽/准双向）通常不需要外接上拉电阻？</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>（1）时间计算</b>：⚠️ 注意本题是 <b>8E1</b>（1 起始 + 8 数据 + 1 偶校验 + 1 停止 = <b>11 位/帧</b>，不是 10 位！）：
+              $$\begin{aligned}
+              T_b &= \frac{1}{19200}\text{ s} \approx 52.08\ \mu\text{s} \\
+              T_{\text{frame}} &= \frac{11}{19200}\text{ s} \approx 0.5729\text{ ms} \\
+              T_{160} &= 160 \times \frac{11}{19200}\text{ s} \\
+              &= \frac{1760}{19200}\text{ s} \approx \mathbf{91.67\text{ ms}}
+              \end{aligned}$$
+              <b>（2）有效数据速率</b>：
+              $$\begin{aligned}
+              R_{\text{eff}} &= 19200 \times \frac{8}{11} \approx \mathbf{13963.64\text{ bit/s}} \\
+              R_{\text{byte}} &= \frac{19200}{11} \approx \mathbf{1745.45\text{ B/s}}
+              \end{aligned}$$
+              <b>（3）上拉电阻对比简答</b>：I²C 是多设备共享总线，为了防止多器件同时输出高低电平造成电源短路并实现“线与”仲裁，其 <code>SDA/SCL</code> 均采用<b>开漏输出</b>（只能主动拉低、无法主动输出高电平），因此必须靠外部上拉电阻将释放后的总线拉回高电平；而 UART 是点对点单向发送，<code>TXD</code> 由单个发送端独占驱动（内部已具备高电平驱动/弱上拉能力），不存在多主争用，故无需外接上拉电阻。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">程序综合题 · 5（高仿期末大题）</span>STC32G12K128 系统时钟为 <code>11.0592 MHz</code>，要求使用 <b>定时器 2（1T 模式，<code>TM2PS = 0</code>）</b> 为 UART1 产生 <b><code>19200 bps</code></b> 波特率（方式 1，8N1，默认引脚 P3.0/P3.1，中断方式收发）。请完成以下编程与简答：</div>
+          <ol>
+            <li>计算 T2 的 16 位重装初值并编写完整的 <code>void UART1_Init(void)</code> 函数（含注释）；</li>
+            <li>编写中断方式发送函数 <code>void UART_SendByte(unsigned char dat)</code> 与串口 1 中断服务程序 <code>UART1_ISR()</code>：要求单片机收到字符 <code>'A'</code>（<code>0x41</code>）时置 <code>run_flag = 1</code>，收到 <code>'S'</code>（<code>0x53</code>）时置 <code>run_flag = 0</code>，并将接收到的字节存入 <code>rx_buf</code>、置位 <code>rx_flag = 1</code>，由主循环负责将该字节原样回传（Echo）给上位机；</li>
+            <li>简要说明：① 为什么 <code>UART1_ISR()</code> 中检测 <code>RI</code> 和 <code>TI</code> 要用两个独立的 <code>if</code> 而不是 <code>if...else if</code>？② 为什么建议在主循环而非 ISR 内部直接调用 <code>UART_SendByte()</code> 回传？</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看满分参考程序与评分点</summary>
+            <div class="answer-body">
+              <p><b>（1）初值计算</b>：$N_{\text{cnt}} = \dfrac{11059200}{4\times 19200} = 144$，$N = 65536 - 144 = 65392 = \mathbf{\text{0xFF70}}$（<code>T2H = 0xFF, T2L = 0x70</code>）。</p>
+<pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+
+<span class="kw">volatile</span> <span class="tp">unsigned char</span> rx_buf = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> rx_flag  = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> run_flag = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> tx_busy  = <span class="nm">0</span>;
+
+<span class="tp">void</span> <span class="fn">UART1_Init</span>(<span class="tp">void</span>)
+{
+    EAXFR = <span class="nm">1</span>;                  <span class="cm">// 允许访问扩展寄存器 TM2PS</span>
+    P_SW1 &amp;= <span class="nm">0x3F</span>;              <span class="cm">// 默认引脚 P3.0(RXD), P3.1(TXD)</span>
+    P3M1 &amp;= <span class="nm">0xFC</span>; P3M0 &amp;= <span class="nm">0xFC</span>; <span class="cm">// 准双向口</span>
+    P3 |= <span class="nm">0x03</span>;
+    PCON &amp;= <span class="nm">0x3F</span>;               <span class="cm">// SMOD=0, SMOD0=0</span>
+    SCON = <span class="nm">0x50</span>;                <span class="cm">// 方式1(8N1), 允许接收(REN=1)</span>
+    T2R = <span class="nm">0</span>; T2_CT = <span class="nm">0</span>;         <span class="cm">// 停T2，选定时方式</span>
+    T2x12 = <span class="nm">1</span>; TM2PS = <span class="nm">0</span>;       <span class="cm">// 1T，无额外预分频</span>
+    T2H = <span class="nm">0xFF</span>; T2L = <span class="nm">0x70</span>;     <span class="cm">// 19200 bps 初值 0xFF70</span>
+    S1BRT = <span class="nm">1</span>; ET2 = <span class="nm">0</span>;         <span class="cm">// 选T2为波特率源，关T2中断</span>
+    T2R = <span class="nm">1</span>;                    <span class="cm">// 启动T2</span>
+    TI = <span class="nm">0</span>; RI = <span class="nm">0</span>;
+    ES = <span class="nm">1</span>;                     <span class="cm">// 允许UART1中断（EA在main统一开启）</span>
+}
+
+<span class="tp">void</span> <span class="fn">UART_SendByte</span>(<span class="tp">unsigned char</span> dat)
+{
+    <span class="kw">while</span> (tx_busy);            <span class="cm">// 等待上一字节发送完成</span>
+    tx_busy = <span class="nm">1</span>;
+    SBUF = dat;                 <span class="cm">// 写SBUF启动发送</span>
+}
+
+<span class="tp">void</span> <span class="fn">UART1_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">4</span>
+{
+    <span class="kw">if</span> (RI) {
+        rx_buf = SBUF;
+        RI = <span class="nm">0</span>;                 <span class="cm">// 必须软件清零RI</span>
+        <span class="kw">if</span> (rx_buf == <span class="nm">'A'</span>)      run_flag = <span class="nm">1</span>;
+        <span class="kw">else if</span> (rx_buf == <span class="nm">'S'</span>) run_flag = <span class="nm">0</span>;
+        rx_flag = <span class="nm">1</span>;            <span class="cm">// 交由主循环回传</span>
+    }
+    <span class="kw">if</span> (TI) {
+        TI = <span class="nm">0</span>;                 <span class="cm">// 必须软件清零TI</span>
+        tx_busy = <span class="nm">0</span>;
+    }
+}
+
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>)
+{
+    <span class="fn">UART1_Init</span>();
+    EA = <span class="nm">1</span>;
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="kw">if</span> (rx_flag) {
+            rx_flag = <span class="nm">0</span>;
+            <span class="fn">UART_SendByte</span>(rx_buf); <span class="cm">// 主循环原样回传</span>
+        }
+    }
+}</pre>
+              <p><b>（3）两问标准答法</b>：① UART 为全双工，发送完成与接收完成可能在同一时刻触发，使 <code>RI</code> 和 <code>TI</code> 同时为 1；用两个独立 <code>if</code> 可在一次中断内同时处理两个事件，若用 <code>else if</code> 会漏处理后者导致标志延迟清除或丢数。② <code>UART_SendByte()</code> 内含 <code>while (tx_busy);</code> 等待；若在 <code>UART1_ISR</code> 内部直接调用且此时上一字节正忙，因同级串口中断无法嵌套自己，<code>TI</code> 永远得不到响应，系统会<b>永久死锁</b>！</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./单片机_第08章.html">← 上一章：第08章 定时器与计数器</a>
+        <a class="nav-pill" href="./index.html">🏠 返回总站</a>
+        <a class="nav-pill" href="./单片机_第10章.html">下一章：第10章 ADC原理与应用 →</a>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总站</a>
+        <div style="font-weight:700; font-size:1rem;">第九章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./单片机_第08章.html" style="flex:1; justify-content:center;">← 上一章</a>
+      <a class="nav-pill" href="./单片机_第10章.html" style="flex:1; justify-content:center;">下一章 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《单片机与接口技术》第九章（UART原理和应用）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️⚠️🚨🧪🧭⚙️📡📶]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = '我在看' + CHAPTER_PREFIX + '的【' + secTitle + '】，帮我用大白话串一下这节最核心的逻辑和必背考点。';
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。'
+          : '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，不太理解这里的公式/寄存器，帮我用大白话讲透。';
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = '帮我讲解' + CHAPTER_PREFIX + '【' + bText + '】的思路和标准答题要点：' + shortQ;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn('帮我讲讲' + CHAPTER_PREFIX + '小模拟第 ' + (idx + 1) + ' 题的思路和易错点：' + shortQ, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    /* Interactive UART Baudrate & Frame Lab */
+    function toHex2(n) {
+      return '0x' + (n & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+    }
+    function toHex4(n) {
+      return '0x' + (n & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function updateUartLab() {
+      const fSys = parseFloat(document.getElementById('uartClk').value);
+      const src = document.getElementById('uartSrc').value;
+      const baud = parseFloat(document.getElementById('uartBaud').value);
+      const rawHex = (document.getElementById('uartByte').value || '55').trim();
+      let byteVal = parseInt(rawHex, 16);
+      if (isNaN(byteVal) || byteVal < 0 || byteVal > 255) byteVal = 0x55;
+
+      let nExact = 0, maxMod = 65536, divFactor = 4, k = 1, is8051 = false, smod = 0;
+      if (src === 't2_1t') { k = 1; divFactor = 4; maxMod = 65536; }
+      else if (src === 't2_12t') { k = 12; divFactor = 4; maxMod = 65536; }
+      else if (src === 't1_8051_s0') { k = 12; divFactor = 32; maxMod = 256; is8051 = true; smod = 0; }
+      else { k = 12; divFactor = 16; maxMod = 256; is8051 = true; smod = 1; }
+
+      nExact = fSys / (k * divFactor * baud);
+      const nRound = Math.max(1, Math.round(nExact));
+      const outRange = (nExact < 0.5 || nRound > maxMod);
+      const realBaud = fSys / (k * divFactor * nRound);
+      const errPct = ((realBaud - baud) / baud) * 100;
+      const absErr = Math.abs(errPct);
+      const initVal = maxMod - nRound;
+      const hi = (initVal >> 8) & 0xFF;
+      const lo = initVal & 0xFF;
+
+      const tbUs = 1e6 / baud;
+      const tFrameMs = (10 / baud) * 1000;
+      const effBps = baud * 0.8;
+
+      let initStr = '';
+      if (outRange) {
+        initStr = '越界 (N=' + nExact.toFixed(2) + ')';
+      } else if (is8051) {
+        initStr = 'TH1=TL1=' + toHex2(lo) + ' (N=' + nRound + ')';
+      } else {
+        initStr = 'T2H=' + toHex2(hi) + ', T2L=' + toHex2(lo) + ' (' + toHex4(initVal) + ')';
+      }
+
+      const errClass = outRange ? 'danger' : (absErr > 2.5 ? 'danger' : (absErr > 1.0 ? 'warn' : 'ok'));
+      const errStatus = outRange ? '无法实现' : (absErr > 2.5 ? ' ❌超2.5%易乱码' : ' ✅达标');
+
+      document.getElementById('uartLabCards').innerHTML =
+        '<div class="lab-cell"><div class="lab-cell-label">重装初值</div><div class="lab-cell-val ' + (outRange ? 'danger' : 'ok') + '">' + initStr + '</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">实际波特率 / 误差</div><div class="lab-cell-val ' + errClass + '">' + (outRange ? '—' : realBaud.toFixed(1) + ' bps (' + (errPct >= 0 ? '+' : '') + errPct.toFixed(3) + '%)' + errStatus) + '</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">8N1 位宽 / 单帧时长</div><div class="lab-cell-val ok">' + tbUs.toFixed(2) + ' μs / ' + tFrameMs.toFixed(4) + ' ms</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">8N1 有效数据速率</div><div class="lab-cell-val ok">' + effBps.toFixed(0) + ' bit/s (' + (baud / 10).toFixed(0) + ' B/s)</div></div>';
+
+      // Render 8N1 bit strip (LSB first)
+      let stripHtml = '<div class="bit-pill bp-start"><span class="bp-tag">起始位</span><span class="bp-val">0</span></div>';
+      for (let i = 0; i < 8; i++) {
+        const b = (byteVal >> i) & 1;
+        stripHtml += '<div class="bit-pill ' + (b ? 'bp-data-1' : 'bp-data-0') + '"><span class="bp-tag">D' + i + (i === 0 ? '(LSB)' : (i === 7 ? '(MSB)' : '')) + '</span><span class="bp-val">' + b + '</span></div>';
+      }
+      stripHtml += '<div class="bit-pill bp-stop"><span class="bp-tag">停止位</span><span class="bp-val">1</span></div>';
+      document.getElementById('uartFrameStrip').innerHTML = stripHtml;
+
+      const codeEl = document.getElementById('uartLabCode');
+      if (outRange) {
+        codeEl.textContent = '// ⚠️ 当前配置下 N_cnt = ' + nExact.toFixed(2) + ' 超出定时器范围（请切换 1T 模式或调整系统时钟）';
+        return;
+      }
+      if (is8051) {
+        codeEl.textContent = '// 传统 12T 8051 · T1 方式2 (8位自动重装) | f=' + (fSys / 1e6) + 'MHz | ' + baud + ' bps | 误差 ' + (errPct >= 0 ? '+' : '') + errPct.toFixed(3) + '%\n'
+          + 'void UART1_8051_Init(void)\n{\n'
+          + (smod ? '    PCON |= 0x80;          // SMOD = 1（波特率加倍）\n' : '    PCON &= 0x7F;          // SMOD = 0\n')
+          + '    SCON  = 0x50;          // 方式1, 允许接收\n'
+          + '    TMOD  = (TMOD & 0x0F) | 0x20; // T1 方式2(8位自动重装)\n'
+          + '    TH1 = ' + toHex2(lo) + '; TL1 = ' + toHex2(lo) + '; // 初值 ' + initVal + ' (N=' + nRound + ')\n'
+          + '    ET1 = 0; TR1 = 1;      // 关T1中断，启动T1\n'
+          + '    ES  = 1; EA  = 1;\n}';
+      } else {
+        codeEl.textContent = '// STC32G12K128 · T2 (' + k + 'T, TM2PS=0) | SYSCLK=' + (fSys / 1e6) + 'MHz | ' + baud + ' bps | 误差 ' + (errPct >= 0 ? '+' : '') + errPct.toFixed(3) + '%\n'
+          + 'void UART1_Init(void)\n{\n'
+          + '    EAXFR = 1;             // 允许访问扩展寄存器 TM2PS\n'
+          + '    PCON &= 0x3F;          // SMOD=0, SMOD0=0\n'
+          + '    SCON  = 0x50;          // 方式1(8N1), 允许接收(REN=1)\n'
+          + '    T2R = 0; T2_CT = 0;    // 停T2，选定时方式\n'
+          + (k === 1 ? '    T2x12 = 1; TM2PS = 0;  // 1T模式，无额外预分频\n' : '    T2x12 = 0; TM2PS = 0;  // 12T模式，无额外预分频\n')
+          + '    T2H = ' + toHex2(hi) + '; T2L = ' + toHex2(lo) + '; // 重装初值 ' + toHex4(initVal) + ' (N=' + nRound + ')\n'
+          + '    S1BRT = 1; ET2 = 0;    // 选T2作波特率源，关T2溢出中断\n'
+          + '    T2R = 1; TI = 0; RI = 0;\n'
+          + '    ES = 1;                // 允许串口1中断（EA=1 在 main 开启）\n}';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      updateUartLab();
+      ['uartClk', 'uartSrc', 'uartBaud', 'uartByte'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('change', updateUartLab);
+          el.addEventListener('input', updateUartLab);
+        }
+      });
+
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = h.scrollHeight - h.clientHeight;
+      const pct = denom > 0 ? (h.scrollTop / denom) * 100 : 0;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
