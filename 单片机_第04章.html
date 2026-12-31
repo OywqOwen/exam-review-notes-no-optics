@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单片机与接口技术 · 第四章 单片机 C 语言程序设计 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+    h4 {
+      margin: 14px 0 8px;
+      font-size: 0.98rem;
+      color: #0f766e;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.89em;
+    }
+    pre.code-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    pre.code-box .cm { color: #94a3b8; }
+    pre.code-box .kw { color: #38bdf8; font-weight: 600; }
+    pre.code-box .tp { color: #c084fc; font-weight: 600; }
+    pre.code-box .pp { color: #fb923c; font-weight: 600; }
+    pre.code-box .nm { color: #4ade80; }
+    pre.code-box .fn { color: #fbbf24; font-weight: 600; }
+    pre.code-box .bl { background: #1e3a8a; color: #fde047; padding: 0 4px; border-radius: 3px; font-weight: 700; }
+
+    pre.calc-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 8px 0;
+      color: #0f172a;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 16px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .viz-controls input[type="text"],
+    .viz-controls select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .bit-leds {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .bit-cell {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .bit-cell.on {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+    .bit-cell .b-idx { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .bit-cell .b-val { font-size: 1.1rem; font-weight: 800; font-family: "Cascadia Code", "Consolas", monospace; }
+    .bit-cell .b-mask { font-size: 0.68rem; color: #64748b; font-family: "Cascadia Code", "Consolas", monospace; }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .lab-cell-val {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-all;
+    }
+    .lab-cell-val.ok { color: #0f766e; }
+    .lab-cell-val.err { color: var(--danger); }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box,
+    .hw-grid > .table-wrap {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow fix */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      pre.code-box { font-size: 0.8rem; padding: 10px 12px; }
+      .bit-leds { gap: 4px; }
+      .bit-cell { padding: 6px 2px; }
+      .bit-cell .b-val { font-size: 0.95rem; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站目录</a>
+        <a class="home-link" href="./单片机_第03章.html" style="color:#475569;">← 上一章：第 3 章 汇编指令集</a>
+        <a class="home-link" href="./单片机_第05章.html" style="color:#0d9488;">下一章：第 5 章 时钟与复位 →</a>
+      </div>
+      <div class="brand">《单片机与接口技术》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-12 09:00</div>
+      <div class="toc-title">第四章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考情与本章权重地图</a></li>
+        <li><a href="#sec-4-1">§4.1 嵌入式 C 基础与存储类别</a></li>
+        <li><a href="#sec-4-2">§4.2 数据类型与存储模式 🔥</a></li>
+        <li><a href="#sec-4-3">§4.3 位操作（置位/清零/翻转/判断）🔥</a></li>
+        <li><a href="#sec-4-4">§4.4 寄存器与绝对地址访问 🔥</a></li>
+        <li><a href="#sec-4-5">§4.5 volatile 关键字深度解析 🔥</a></li>
+        <li><a href="#sec-4-6">§4.6 函数、中断修饰符与软件延时 🔥</a></li>
+        <li><a href="#sec-4-7">§4.7 经典程序阅读与填空实战 🔥</a></li>
+        <li><a href="#sec-lab">🎛️ 交互实验：8 位位操作沙盒</a></li>
+        <li><a href="#sec-quiz">📝 第四章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>冲刺口诀</b>：本章是后续 GPIO、中断、定时器、串口、ADC 全部 C 编程题的<b>总地基</b>！牢记四件套：<b>类型字节与溢出、位操作四招（置1/清0/翻转/判断）、<code>sfr/sbit/interrupt/using/reentrant</code>、<code>volatile</code> 防优化</b>！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第03章.html">← 上一章：第 3 章 指令集与汇编</a>
+          <a class="nav-pill" href="./单片机_第05章.html">下一章：第 5 章 时钟、复位和电源管理 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（刘旭东）</span>
+          <span>📄 对应课件：第 4 章 单片机 C 语言程序设计 (59 页) + 作业 2 &amp; 作业 4 原题与参考答案</span>
+        </div>
+        <h1>第四章：单片机 C 语言程序设计（C51 / C251）</h1>
+        <p>面向闭卷期末（选择、判断、简答、程序阅读与编写）的零基础直通讲义：吃透数据类型与存储模式、位操作四大神技、寄存器/绝对地址访问、<code>volatile</code> 防优化、中断函数与精确延时，配齐作业 2/4 全部对应原题卡与 5 道高仿真小模拟！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 考情与本章权重地图 <span class="sec-tag">先分轻重</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">权重</th>
+                <th style="width:28%;">核心模块（对应 PPT 页码）</th>
+                <th style="width:27%;">作业 &amp; 复习卷命中</th>
+                <th style="width:30%;">闭卷提分策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考大头</b></td>
+                <td><b>4.2 数据类型、存储类型与存储模式</b>（S11–S21）</td>
+                <td>作业 2 单选 5/6/8、作业 4 四(5)、拓展卷 Q63–Q68</td>
+                <td>死记 <code>char/int/long</code> 字节数与上限防溢出；分清 <code>bit</code> 与 <code>sbit</code>、<code>SMALL/COMPACT/LARGE</code> 默认区</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考大头</b></td>
+                <td><b>4.3 位操作（置位/清零/翻转/判断）</b>（S50–S55）</td>
+                <td>作业 2 单选 7、程序题 3；拓展卷 Q70/Q73/Q143</td>
+                <td>条件反射写出 <code>|=</code>、<code>&amp;=~</code>、<code>^=</code>、<code>&amp;</code>；严防 <code>&amp;</code> 与 <code>&amp;&amp;</code> 混淆</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考大头</b></td>
+                <td><b>4.4 寄存器访问与绝对地址访问</b>（S22–S31）</td>
+                <td>作业 2 单选 8、拓展卷 Q66/Q69/Q152/Q153</td>
+                <td>会写 <code>sfr</code>、<code>sbit</code>（绝对位地址与 <code>P1^0</code>）、<code>XBYTE[]</code>、<code>_at_</code>；记牢 XSFR 先开 <code>EAXFR=1</code></td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考大头</b></td>
+                <td><b>4.5 <code>volatile</code> 关键字</b>（综合高频）</td>
+                <td>作业 4 四(1)、作业 3 Q3、拓展卷 Q71/Q142</td>
+                <td>必背简答话术：“防止编译器缓存优化，强制每次从内存重新读取”；并知其<b>不能保证原子性</b></td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考大头</b></td>
+                <td><b>4.6 C251 函数修饰符与本征/延时</b>（S32–S49, S56–S59）</td>
+                <td>作业 2 单选 1、填空 1/2/4/5、程序题 4；拓展卷 Q71/Q109</td>
+                <td>背熟 <code>interrupt m</code>（0～31，向量 $8m+3$）、<code>using n</code>（0～3）、<code>reentrant</code> 六大规则；会读嵌入汇编延时</td>
+              </tr>
+              <tr>
+                <td><b>⭐ 中频基础</b></td>
+                <td><b>4.1 嵌入式 C 基础、宏与存储类别</b>（S5–S10, S17–S19）</td>
+                <td>拓展卷 Q72（编译与 HEX 下载）</td>
+                <td>理解与标准 C 的 4 大差异、<code>static/extern</code> 区别、<code>#define</code> 替换规则、<code>.c → .hex</code> 流程</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 4.1 -->
+      <section class="card" id="sec-4-1">
+        <h2>§ 4.1 嵌入式 C 基础、存储类别与编译流程 <span class="sec-tag">PPT S5–S10, S17–S19</span></h2>
+
+        <h3>① C51 / C251 与标准 C 语言的四大核心区别</h3>
+        <p>在 PC 上写标准 C 语言（如 <code>printf("Hello")</code>）时，操作系统帮你管理内存，你根本不用关心变量存在哪块芯片里；但单片机片内资源极其紧张，且采用<b>哈佛/多区段存储架构</b>（程序 Flash、片内 RAM、扩展 RAM、SFR 各自独立），因此 Keil C51 / C251 对标准 C 做了四大硬件级扩展：</p>
+        <ol>
+          <li><b>数据类型扩展</b>：新增直接对应硬件的 <code>bit</code>、<code>sbit</code>、<code>sfr</code>、<code>sfr16</code>，且 <code>int</code> 固定为 <b>2 字节（16 位）</b>（不同于 PC 64 位系统的 4 字节！）。</li>
+          <li><b>变量存储类型扩展</b>：定义变量时可指明它存放在哪块物理存储器（<code>data</code> / <code>idata</code> / <code>bdata</code> / <code>ebdata</code> / <code>pdata</code> / <code>xdata</code> / <code>code</code>）。</li>
+          <li><b>绝对地址访问扩展</b>：支持通过 <code>&lt;absacc.h&gt;</code> 宏、存储器型指针、<code>_at_</code> 关键字直接读写指定物理地址。</li>
+          <li><b>函数修饰符扩展</b>：支持用 <code>interrupt m</code> 定义中断服务函数、用 <code>using n</code> 指定工作寄存器组、用 <code>reentrant</code> 声明可重入函数、用 <code>small/compact/large</code> 指定函数默认存储模式。</li>
+        </ol>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 单片机 C 程序基本骨架与编译下载流程（拓展卷 Q72）</div>
+          <p>标准 PC 程序跑完 <code>main()</code> 就退出返回操作系统；而单片机没有操作系统，<code>main()</code> 末尾必须有 <b><code>while(1)</code> 死循环</b>（让芯片持续工作或停在原地，防止跑飞重新复位！）。</p>
+          <pre class="code-box"><span class="pp">#include</span> &lt;STC32G.h&gt;      <span class="cm">// 包含芯片 SFR 与特殊位定义（对应 reg51.h / reg251s.h）</span>
+<span class="pp">#define</span>  uchar <span class="tp">unsigned char</span>  <span class="cm">// 宏定义简化类型名（预处理时纯文本替换，末尾不加分号！）</span>
+
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>)
+{
+    <span class="cm">/* 1. 硬件初始化（GPIO 模式、外设寄存器、中断允许等） */</span>
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="cm">/* 2. 主循环任务（轮询标志、数据采集、显示刷新等） */</span>
+    }
+}</pre>
+          <p><b>从代码到芯片运行四步流</b>：源程序 <code>.c</code> $\xrightarrow{\text{C251 编译器}}$ 目标文件 <code>.obj</code> $\xrightarrow{\text{链接器 Linker}}$ 绝对目标文件 $\xrightarrow{\text{格式转换}}$ 十六进制机器码 <b><code>.HEX</code></b> 文件 $\xrightarrow{\text{STC-ISP 烧录}}$ 写入片内 <b>Flash</b>（断电不丢失）。</p>
+        </div>
+
+        <h3>② 宏定义 <code>#define</code> 与四种存储类别（PPT S18–S19）</h3>
+        <ul>
+          <li><b>无参宏</b>：<code>#define PI 3.1415926</code>，预处理阶段直接原样替换。⚠️ <b>易错坑</b>：宏末尾<b>绝对不要加分号</b>！若写 <code>#define N 10;</code>，则 <code>a = N + 1;</code> 会被展开成 <code>a = 10; + 1;</code> 直接语法报错。</li>
+          <li><b>带参宏（括号保护陷阱）</b>：PPT 例子 <code>#define s(a,b) a*b</code>，若调用 <code>s(2,3)</code> 得 <code>2*3=6</code>；但若调用 <code>s(1+2, 3+4)</code> 会展开成 <code>1+2*3+4 = 11</code>（不是 21！），工程中标准安全写法应加全括号：<code>#define s(a,b) ((a)*(b))</code>。</li>
+        </ul>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">存储类别关键字</th>
+                <th style="width:24%;">作用域与生命周期</th>
+                <th style="width:60%;">核心特点与考试辨析</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>auto</code></td>
+                <td>局部、函数执行期间</td>
+                <td>局部变量<b>默认</b>存储类别，可省略不写；每次进入函数重新分配/初始化。</td>
+              </tr>
+              <tr>
+                <td><code>static</code></td>
+                <td>局部或本文件、<b>整个程序运行期</b></td>
+                <td>在函数内部声明时，<b>只在启动时初始化一次</b>，函数退出后<b>保留上次的值</b>，下次进入不会被重新初始化！（常用于中断/子函数内部计数）</td>
+              </tr>
+              <tr>
+                <td><code>extern</code></td>
+                <td>跨文件全局变量/函数声明</td>
+                <td>声明该变量/函数已在<b>另一个源模块（<code>.c</code>）中定义</b>；⚠️ 用 <code>extern</code> 声明变量时<b>不能赋初值</b>（初始化已在定义处完成）。</td>
+              </tr>
+              <tr>
+                <td><code>register</code></td>
+                <td>局部、函数执行期间</td>
+                <td>建议编译器把高频使用的局部变量直接放在 <b>CPU 工作寄存器</b>中以提高速度。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 4.2 -->
+      <section class="card" id="sec-4-2">
+        <h2>§ 4.2 数据类型、存储类型与存储模式 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S11–S21</span></h2>
+
+        <h3>① C251 数据类型字节数与取值范围（直接背表！）</h3>
+        <div class="hw-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>数据类型</th>
+                  <th>长度</th>
+                  <th>取值范围</th>
+                  <th>典型用途与避坑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>unsigned char</code></td>
+                  <td><b>1 字节</b>（8 位）</td>
+                  <td>$0 \sim 255$（<code>0x00~0xFF</code>）</td>
+                  <td>8 位 I/O 口、单字节串口数据、小循环计数；<b>超过 255 自动回绕到 0！</b></td>
+                </tr>
+                <tr>
+                  <td><code>signed char</code></td>
+                  <td><b>1 字节</b>（8 位）</td>
+                  <td>$-128 \sim +127$</td>
+                  <td>带符号小偏移量（如 8 位补码）</td>
+                </tr>
+                <tr>
+                  <td><code>unsigned int</code></td>
+                  <td><b>2 字节</b>（16 位）</td>
+                  <td>$0 \sim 65535$（<code>0x0000~0xFFFF</code>）</td>
+                  <td><b>重点！不是 4 字节！</b>16 位定时器初值、12 位 ADC 码值与小规模累加</td>
+                </tr>
+                <tr>
+                  <td><code>signed int</code></td>
+                  <td><b>2 字节</b>（16 位）</td>
+                  <td>$-32768 \sim +32767$</td>
+                  <td>带符号 16 位整数</td>
+                </tr>
+                <tr>
+                  <td><code>unsigned long</code></td>
+                  <td><b>4 字节</b>（32 位）</td>
+                  <td>$0 \sim 2^{32}-1$（约 $4.29\times 10^9$）</td>
+                  <td>大数值累加、系统时钟频率 <code>24000000UL</code>、波特率计算</td>
+                </tr>
+                <tr>
+                  <td><code>signed long</code></td>
+                  <td><b>4 字节</b>（32 位）</td>
+                  <td>$-2^{31} \sim 2^{31}-1$</td>
+                  <td>带符号 32 位大整数</td>
+                </tr>
+                <tr>
+                  <td><code>float</code></td>
+                  <td><b>4 字节</b>（32 位）</td>
+                  <td>IEEE-754 单精度浮点</td>
+                  <td>物理量换算（如电压、温度），运算开销大，单片机尽量少用</td>
+                </tr>
+                <tr>
+                  <td><code>bit</code></td>
+                  <td><b>1 位</b>（1 bit）</td>
+                  <td>$0$ 或 $1$</td>
+                  <td>普通布尔标志位，<b>由编译器在位寻址区自动分配地址</b>（每次编译可能不同）</td>
+                </tr>
+                <tr>
+                  <td><code>sbit</code></td>
+                  <td><b>1 位</b>（1 bit）</td>
+                  <td>$0$ 或 $1$</td>
+                  <td>特殊功能位，<b>必须绑定到固定的可位寻址单元</b>，编译和运行期位地址均不可变</td>
+                </tr>
+                <tr>
+                  <td><code>sfr</code></td>
+                  <td><b>1 字节</b>（8 位）</td>
+                  <td>$0 \sim 255$</td>
+                  <td>8 位特殊功能寄存器（如 <code>P1</code>、<code>PSW</code>、<code>SCON</code>）</td>
+                </tr>
+                <tr>
+                  <td><code>sfr16</code></td>
+                  <td><b>2 字节</b>（16 位）</td>
+                  <td>$0 \sim 65535$</td>
+                  <td>16 位特殊功能寄存器（如 <code>DPTR</code>、<code>T0</code>）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 作业 2 单选 5 &amp; 8</span>
+            <p><b>[单选 5]</b> C251 中，<code>unsigned int</code> 型数据占（　）个字节。<br>A. 1　B. 2　C. 4　D. 8</p>
+            <p><b>[单选 8]</b> 下列关于 <code>sbit</code> 定义位变量的说法，正确的是（　）。<br>A. 编译时位地址可任意分配<br>B. 必须与可位寻址的位单元绑定，位地址不可变化<br>C. 只能定义在 xdata 区<br>D. 占一个字节的存储空间</p>
+            <details>
+              <summary>点开核对官方答案</summary>
+              <div class="hw-ans"><b>单选 5：B（2 字节，0～65535）</b>。<br><b>单选 8：B</b>（A 描述的是 <code>bit</code>；<code>sbit</code> 必须在可位寻址区且只占 1 bit）。</div>
+            </details>
+          </aside>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout danger">
+            <div class="callout-title">⚠️ 高频实战坑：数据类型选小导致的「回绕 / 溢出」事故！</div>
+            <p>考试非常喜欢在程序题或简答题里故意把数组下标、累加和的类型选小：</p>
+            <ul>
+              <li><b>坑 1（下标回绕）</b>：<code>unsigned char</code> 最大值是 $255$。当它等于 $255$ 再执行 <code>+1</code> 时，二进制 <code>1111 1111 + 1</code> 溢出回绕变成 <code>0000 0000</code>（即 $0$）！所以它<b>永远不可能达到 $256$</b>！</li>
+              <li><b>坑 2（累加和溢出）</b>：
+                <br>• 累加 4 个 8 位 ADC 高字节：最大值 $4 \times 255 = 1020 &gt; 255$，不能用 <code>unsigned char</code>，须用 <b><code>unsigned int</code></b>（上限 $65535$）！
+                <br>• 累加 32 个 12 位 ADC 最大码值（拓展卷 Q63）：
+                $$
+                \begin{aligned}
+                S_{\max} &= 32 \times (2^{12}-1) \\
+                         &= 32 \times 4095 = 131040 &gt; 65535
+                \end{aligned}
+                $$
+                连 <code>unsigned int</code> 都装不下，必须选用 <b><code>unsigned long</code></b>（4 字节）！
+              </li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 作业 4 四(5)</span>
+            <p>长度为 300 的环形采样缓冲区，下标从 0 开始。原程序用无符号 8 位变量作下标，每写一次就加 1。指出哪些槽位永远写不到，并写出正确的下标类型和回绕条件。</p>
+            <details>
+              <summary>点开核对官方答案</summary>
+              <div class="hw-ans">
+                • <b>永远写不到的槽位</b>：无符号 8 位变量（<code>unsigned char</code>）取值范围仅为 <b>0～255</b>，加到 255 后再加 1 直接回绕为 0，因此下标 <b>256～299（共 44 个槽位）</b>永远写不到！<br>
+                • <b>正确类型</b>：改用 16 位无符号整型 <code>unsigned int idx = 0;</code><br>
+                • <b>正确回绕条件</b>：每次写入后执行 <code>if (++idx &gt;= 300) idx = 0;</code>（或 <code>idx = (idx + 1) % 300;</code>）。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 存储器类型与三种编译存储模式（PPT S14–S16, S20–S21）</h3>
+        <p>变量定义完整语法：<code>[存储种类] 数据类型 [存储器类型] 变量名 [= 初值];</code>（例：<code>extern float xdata var4;</code>）。其中<b>存储器类型</b>决定了变量放在哪块内存、用什么指令访问：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:14%;">存储器类型</th>
+                <th style="width:30%;">物理存储区域</th>
+                <th style="width:26%;">寻址/访问方式</th>
+                <th style="width:30%;">访问速度与典型用途</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>data</code></td>
+                <td>片内 RAM 低 128B（<code>00H~7FH</code>）</td>
+                <td><b>直接寻址</b>（<code>MOV</code>）</td>
+                <td><b>速度最快！</b>放高频变量、局部计数器</td>
+              </tr>
+              <tr>
+                <td><code>idata</code></td>
+                <td>全部片内 RAM（256B，<code>00H~FFH</code>）</td>
+                <td><b>间接寻址</b>（<code>@R0/@R1</code>）</td>
+                <td>较快，高 128B 与 SFR 地址重叠所以只能间接寻址</td>
+              </tr>
+              <tr>
+                <td><code>bdata</code></td>
+                <td>传统片内位寻址区（<code>20H~2FH</code>，16B）</td>
+                <td><b>字节与位混合访问</b></td>
+                <td>既可整字节赋值，又可用 <code>sbit</code> 单独改某一位</td>
+              </tr>
+              <tr>
+                <td><code>ebdata</code></td>
+                <td>C251 扩展片内位寻址区（STC32G 扩至 <code>20H~7FH</code>）</td>
+                <td>C251 扩展位寻址</td>
+                <td>STC32G/MCS-251 专有扩展（共 96 字节可位寻址）</td>
+              </tr>
+              <tr>
+                <td><code>pdata</code></td>
+                <td>片外/扩展 RAM 分页区（每页 256B）</td>
+                <td>用 <code>@Ri</code> 间接访问</td>
+                <td>比 <code>xdata</code> 略快、代码更短（单字节页内偏移）</td>
+              </tr>
+              <tr>
+                <td><code>xdata</code></td>
+                <td>片外/扩展 RAM 全部 64KB 空间</td>
+                <td>用 <code>@DPTR</code> 间接访问（<code>MOVX</code>）</td>
+                <td>容量大，速度相对最慢；放大型数组、通信缓冲区</td>
+              </tr>
+              <tr>
+                <td><code>code</code></td>
+                <td>程序存储器 ROM / Flash（64KB）</td>
+                <td>查表指令（<code>MOVC</code>），<b>只读</b></td>
+                <td>存放<b>常量表</b>（数码管段码表、字库、查找表），省宝贵的 RAM！</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 三大编译存储模式（若定义变量未写存储器类型，由谁兜底？）</div>
+            <p>用预处理指令 <code>#pragma small</code> / <code>compact</code> / <code>large</code> 指定，<b>系统默认（隐含）为 <code>SMALL</code> 模式</b>：</p>
+            <ul>
+              <li><b><code>SMALL</code>（小模式，默认）</b>：未指明存储类型的变量默认放 <b><code>data</code> 区</b>（片内 RAM 低 128B），速度快、代码短；</li>
+              <li><b><code>COMPACT</code>（紧凑模式）</b>：默认放 <b><code>pdata</code> 区</b>（片外 RAM 低 256B 分页区）；</li>
+              <li><b><code>LARGE</code>（大模式）</b>：默认放 <b><code>xdata</code> 区</b>（片外/扩展 RAM 64KB 空间）。</li>
+            </ul>
+            <p style="font-size:0.88rem; color:#475569; margin-top:6px;">💡 <b>拓展补充（复习卷 Q68）</b>：Keil C251 还有一个与 <code>SMALL</code> 名称相近的 <b><code>XSMALL</code></b> 模式，它的默认存储区是 <b><code>near</code></b>（251 架构下的 64KB 近端 RAM），而 <code>SMALL</code> 仍是 <code>data</code>！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 作业 2 单选 6</span>
+            <p>在 <code>SMALL</code> 存储模式下，未指明存储器类型的变量默认存放在（　）。</p>
+            <p>A. <code>data</code> 区（片内 RAM 低 128B）<br>B. <code>xdata</code> 区<br>C. <code>pdata</code> 区<br>D. <code>code</code> 区</p>
+            <details>
+              <summary>点开核对官方答案</summary>
+              <div class="hw-ans"><b>答案：A</b>。牢记对应口诀：<b>小 data、紧 pdata、大 xdata</b>（若显式写了 <code>int xdata m1;</code> 则按显式指定的来，不受当前模式影响！）。</div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>③ C251 十三项扩展关键字速查总表（PPT S43）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">关键字</th>
+                <th style="width:24%;">类别</th>
+                <th style="width:58%;">一句话精准含义</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>bit</code> / <code>sbit</code></td><td>位类型声明</td><td><code>bit</code> 声明普通位标量（编译动态分配）；<code>sbit</code> 绑定固定可位寻址位单元</td></tr>
+              <tr><td><code>sfr</code> / <code>sfr16</code></td><td>寄存器声明</td><td>分别声明 8 位 / 16 位特殊功能寄存器，直接映射到硬件地址</td></tr>
+              <tr><td><code>data</code> / <code>idata</code></td><td>片内存储区</td><td><code>data</code>：直接寻址片内低 128B；<code>idata</code>：间接寻址全部片内 RAM</td></tr>
+              <tr><td><code>bdata</code> / <code>ebdata</code></td><td>片内位寻址区</td><td><code>bdata</code>（20H–2FH）及 C251 扩展位寻址区 <code>ebdata</code>，支持字节/位混访</td></tr>
+              <tr><td><code>pdata</code> / <code>xdata</code></td><td>扩展存储区</td><td><code>pdata</code>：分页低 256B 扩展 RAM；<code>xdata</code>：全部 64KB 扩展 RAM</td></tr>
+              <tr><td><code>code</code></td><td>程序存储区</td><td>只读程序存储器 Flash/ROM（放常量表格）</td></tr>
+              <tr><td><code>interrupt</code></td><td>函数修饰符</td><td>定义中断服务函数 <code>interrupt m</code>（$m=0\sim 31$）</td></tr>
+              <tr><td><code>using</code></td><td>函数修饰符</td><td>指定工作寄存器组 <code>using n</code>（$n=0\sim 3$）</td></tr>
+              <tr><td><code>reentrant</code></td><td>函数修饰符</td><td>声明可重入函数，解决递归/多任务并发调用冲突</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 4.3 -->
+      <section class="card" id="sec-4-3">
+        <h2>§ 4.3 位操作四大神技（置位 / 清零 / 翻转 / 判断） <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S50–S55</span></h2>
+
+        <p>为什么单片机 C 语言整天玩位操作？因为一个 8 位硬件寄存器（如 <code>P1M1</code>、<code>TMOD</code>、<code>ADC_CONTR</code>）的 8 个二进制位（<b>从右往左编号为 $D_0 \sim D_7$，也叫第 0 位～第 7 位</b>）往往分别控制着 8 个不同的硬件开关！如果你直接写 <code>REG = 0x01;</code>，就会把其他 7 个位全部抹成 0，把别人配好的外设全搞崩！因此必须用<b>位运算符 + 掩码（Mask）</b>做“外科手术式”的精准修改。</p>
+
+        <h3>① 位编号与掩码速算表（3 秒写出任意位的十六进制掩码！）</h3>
+        <p>第 $n$ 位（$D_n$，$n=0\sim 7$）单独为 $1$ 的掩码就是 <code>(1 &lt;&lt; n)</code>，即 $2^n$：</p>
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>位号 $D_n$</th>
+                <th>$D_7$（最高位）</th>
+                <th>$D_6$</th>
+                <th>$D_5$</th>
+                <th>$D_4$</th>
+                <th>$D_3$</th>
+                <th>$D_2$</th>
+                <th>$D_1$</th>
+                <th>$D_0$（最低位）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>表达式</b></td>
+                <td><code>1 &lt;&lt; 7</code></td>
+                <td><code>1 &lt;&lt; 6</code></td>
+                <td><code>1 &lt;&lt; 5</code></td>
+                <td><code>1 &lt;&lt; 4</code></td>
+                <td><code>1 &lt;&lt; 3</code></td>
+                <td><code>1 &lt;&lt; 2</code></td>
+                <td><code>1 &lt;&lt; 1</code></td>
+                <td><code>1 &lt;&lt; 0</code></td>
+              </tr>
+              <tr>
+                <td><b>置 1 / 翻转掩码</b></td>
+                <td><code>0x80</code></td>
+                <td><code>0x40</code></td>
+                <td><code>0x20</code></td>
+                <td><code>0x10</code></td>
+                <td><code>0x08</code></td>
+                <td><code>0x04</code></td>
+                <td><code>0x02</code></td>
+                <td><code>0x01</code></td>
+              </tr>
+              <tr>
+                <td><b>清 0 掩码（按位取反）</b></td>
+                <td><code>0x7F</code></td>
+                <td><code>0xBF</code></td>
+                <td><code>0xDF</code></td>
+                <td><code>0xEF</code></td>
+                <td><code>0xF7</code></td>
+                <td><code>0xFB</code></td>
+                <td><code>0xFD</code></td>
+                <td><code>0xFE</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.88rem; color:#475569;">💡 <b>多一位同时操作口诀</b>：把各位掩码<b>相加（或按位或）</b>即可！例如同时操作 $D_5$ 和 $D_2$：置 1 掩码 = <code>0x20 | 0x04 = 0x24</code>；清 0 掩码 = <code>~0x24 = 0xDB</code>（记住 <code>F - 2 = D</code>，<code>F - 4 = B</code>，秒算取反！）。</p>
+
+        <h3>② 位操作四大铁律（考场闭眼写，其余位绝对保持不变！）</h3>
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 置位 / 清零 / 翻转 / 判断 标准模板</div>
+            <div class="table-wrap" style="margin:6px 0 0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:18%;">操作目的</th>
+                    <th style="width:14%;">核心符号</th>
+                    <th style="width:36%;">通用写法（操作第 $n$ 位）</th>
+                    <th style="width:32%;">原理口诀 &amp; 实战示例</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><b>1. 置位（置 1）</b></td>
+                    <td><code>|</code> / <code>|=</code></td>
+                    <td><code>x |= (1 &lt;&lt; n);</code></td>
+                    <td><b>遇 1 必 1，遇 0 不变</b>。<br>如 $D_0$ 置 1：<code>s |= 0x01;</code></td>
+                  </tr>
+                  <tr>
+                    <td><b>2. 清零（清 0）</b></td>
+                    <td><code>&amp;</code> / <code>&amp;=</code> + <code>~</code></td>
+                    <td><code>x &amp;= ~(1 &lt;&lt; n);</code></td>
+                    <td><b>遇 0 必 0，遇 1 不变</b>。<br>如 $D_3$ 清 0：<code>s &amp;= 0xF7;</code>（即 <code>~0x08</code>）</td>
+                  </tr>
+                  <tr>
+                    <td><b>3. 翻转（取反）</b></td>
+                    <td><code>^</code> / <code>^=</code></td>
+                    <td><code>x ^= (1 &lt;&lt; n);</code></td>
+                    <td><b>与 1 异或翻转，与 0 不变</b>。<br>如 $D_5$ 翻转：<code>s ^= 0x20;</code></td>
+                  </tr>
+                  <tr>
+                    <td><b>4. 判断（测位）</b></td>
+                    <td><code>&amp;</code></td>
+                    <td><code>if ((x &amp; (1 &lt;&lt; n)) != 0)</code><br><code>while ((x &amp; 0x20) == 0);</code></td>
+                    <td><b>掩码扣出目标位，其余清 0</b>。<br>⚠️ 必须加括号！因为 <code>==</code> 优先级高于 <code>&amp;</code>！</td>
+                  </tr>
+                  <tr>
+                    <td><b>5. 修改位段</b></td>
+                    <td>先 <code>&amp;=</code> 再 <code>|=</code></td>
+                    <td><code>REG = (REG &amp; ~MASK) | val;</code></td>
+                    <td><b>先清旧位段，再或入新值</b>。<br>如切换 ADC 通道：<code>ADC_CONTR = 0x80 | (ch &amp; 0x0F);</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 作业 2 单选 7</span>
+            <p>要将变量 <code>s</code> 的最低位置 1、其余位保持不变，正确的操作是（　）。</p>
+            <p>A. <code>s = s | 0x01</code><br>B. <code>s = s &amp; 0x01</code><br>C. <code>s = s ^ 0x01</code><br>D. <code>s = 0x01</code></p>
+            <details>
+              <summary>点开核对官方答案</summary>
+              <div class="hw-ans"><b>答案：A</b>。<br>• B 会把高 7 位全清零，只保留最低位；<br>• C 是翻转最低位（原为 1 会变 0）；<br>• D 会把高 7 位直接覆盖成 0。</div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>③ 移位运算、自增减与「按位 vs 逻辑」三大高频陷阱（PPT S50–S55）</h3>
+        <div class="callout warn">
+          <div class="callout-title">⚠️ 考前必扫雷：这 4 个细节最容易丢冤枉分！</div>
+          <ol>
+            <li><b>按位运算（<code>&amp;</code>、<code>|</code>、<code>~</code>）vs 逻辑运算（<code>&amp;&amp;</code>、<code>||</code>、<code>!</code>）</b>（拓展卷 Q70 原题）：
+              <ul>
+                <li>逻辑运算只看“非零即真(1)、零即假(0)”，<b>结果永远只有 <code>0</code> 或 <code>1</code></b>！</li>
+                <li>设 <code>x = 0xA7</code>（<code>1010 0111B</code>）：
+                  <br>• <code>x &amp; 0xF0</code> = <b><code>0xA0</code></b>（按位保留高 4 位，低 4 位清 0）；
+                  <br>• <code>x &amp;&amp; 0xF0</code> = <b><code>1</code></b>（两边都非 0，逻辑与为真！）；
+                  <br>• <code>(x &amp; 0x04) == 0</code>：因 <code>0xA7 &amp; 0x04 = 0x04 != 0</code>，故整个判断表达式结果为 <b><code>0</code></b>（假）！
+                </li>
+                <li>PPT S51 例题：<code>a = 4, b = 5</code> 时，<code>!a</code> 为假(0)、<code>a || b</code> 为真(1)、<code>a &amp;&amp; b</code> 为真(1)、<code>!a &amp;&amp; b</code> 为假(0)（因为 <code>!</code> 优先级最高，高于算术和 <code>&amp;&amp;</code>）。</li>
+              </ul>
+            </li>
+            <li><b>普通移位 <code>&lt;&lt;</code> / <code>&gt;&gt;</code> 绝不是循环移位！</b>（PPT S54）：
+              <br>普通移位后<b>空位补 0，溢出位直接舍弃</b>（无符号数左移 1 位相当于 $\times 2$，右移 1 位相当于 $\div 2$ 取整）。
+              <br>例：<code>a = 0x15</code>（<code>0001 0101B</code>），则 <code>a &lt;&lt; 2 = 0x54</code>（<code>0101 0100B</code>），<code>a &gt;&gt; 2 = 0x05</code>（<code>0000 0101B</code>）。想做<b>循环移位</b>（流水灯常用）须调用 <code>&lt;intrins.h&gt;</code> 的 <code>_crol_()</code> / <code>_cror_()</code>！
+            </li>
+            <li><b>判断位必须给 <code>&amp;</code> 套括号</b>：在 C 语言中，比较运算符 <code>==</code>、<code>!=</code> 的优先级<b>高于</b>按位与 <code>&amp;</code>！如果写成 <code>while (ADC_CONTR &amp; 0x20 == 0)</code>，编译器会先算 <code>0x20 == 0</code>（得 0），再算 <code>ADC_CONTR &amp; 0</code>（恒为 0），直接跳过等待酿成大祸！正确写法：<b><code>while ((ADC_CONTR &amp; 0x20) == 0);</code></b>。</li>
+            <li><b>前缀 <code>++i</code> vs 后缀 <code>i++</code></b>（PPT S50）：<code>++i</code> 先加 1 再用值；<code>i++</code> 先用原值再加 1。例：原 <code>i = 5</code>，则 <code>j = ++i;</code> 后 <code>j=6, i=6</code>；<code>j = i++;</code> 后 <code>j=5, i=6</code>。且只能用于变量，<code>++(a+1)</code> 非法！</li>
+          </ol>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲：作业 2 程序题 3（位操作与 P1 口输出 · 10 分）</div>
+            <p><b>审题拆解（注意位号是从 D0 开始数的！）</b>：</p>
+            <ul>
+              <li>初值 <code>s = 0x00</code> = <code>0000 0000B</code>；</li>
+              <li><b>最低位（$D_0$）置 1</b>：用<b>按位或 <code>|</code></b>，掩码 <code>0x01</code>（<code>0000 0001B</code>）$\to$ <code>s = 0000 0001B = 0x01</code>；</li>
+              <li><b>第 3 位（$D_3$）清 0</b>：用<b>按位与 <code>&amp;</code></b>，掩码 <code>~0x08 = 0xF7</code>（<code>1111 0111B</code>）$\to$ <code>s = 0000 0001B = 0x01</code>；</li>
+              <li><b>第 5 位（$D_5$）取反</b>：用<b>按位异或 <code>^</code></b>，掩码 <code>0x20</code>（<code>0010 0000B</code>）$\to$ <code>s = 0010 0001B = 0x21</code>；</li>
+              <li>最终 <code>P1 = s;</code> 输出 <b><code>0x21</code></b>。</li>
+            </ul>
+            <pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>)
+{
+    <span class="tp">unsigned char</span> s = <span class="nm">0x00</span>;
+    s = s | <span class="nm">0x01</span>;    <span class="cm">// 按位或：D0 与 1 或必为 1，其余位与 0 或保持不变</span>
+    s = s &amp; <span class="nm">0xF7</span>;    <span class="cm">// 按位与：D3 与 0 与必为 0，其余位与 1 与保持不变</span>
+    s = s ^ <span class="nm">0x20</span>;    <span class="cm">// 按位异或：D5 与 1 异或翻转，其余位与 0 异或保持不变</span>
+    P1 = s;          <span class="cm">// 输出结果 0x21（0010 0001B）到 P1 口</span>
+    <span class="kw">while</span> (<span class="nm">1</span>);       <span class="cm">// 停在原地，防止程序跑飞</span>
+}</pre>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 作业 2 程序题 3</span>
+            <p>用 C251 编写程序：定义无符号字符型变量 <code>s</code>，初值为 <code>0x00</code>。用位操作实现：将 <code>s</code> 的最低位置 1、将第 3 位清 0、将第 5 位取反，其余位保持不变，最后将 <code>s</code> 从 <code>P1</code> 口输出。写出完整程序，并说明每一步所用位运算符及理由。（10 分）</p>
+            <details>
+              <summary>点开核对得分点</summary>
+              <div class="hw-ans">① 正确定义 <code>unsigned char s = 0x00;</code>；② 三个位操作运算符及掩码准确（<code>| 0x01</code>、<code>&amp; 0xF7</code>、<code>^ 0x20</code>，也可写 <code>~(1&lt;&lt;3)</code> 等价）；③ 写明各自理由（“与 1 或置 1、与 0 与清 0、与 1 异或翻转，其余位不变”）；④ <code>P1 = s;</code> 与 <code>while(1);</code>。</div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 4.4 -->
+      <section class="card" id="sec-4-4">
+        <h2>§ 4.4 寄存器访问方式与绝对地址访问 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S22–S31</span></h2>
+
+        <h3>① 特殊功能寄存器 <code>sfr</code> / <code>sfr16</code> 与位变量 <code>bit</code> / <code>sbit</code></h3>
+        <p>普通 SFR 位于地址 <b><code>0x80 ~ 0xFF</code></b>。平时我们写了 <code>#include "STC32G.h"</code>，头文件已经帮我们把所有寄存器和位全声明好了；但如果题目要求“假设未包含头文件，手动声明寄存器与控制位”（拓展卷 Q66），就必须会亲手写：</p>
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 <code>sfr</code> / <code>sfr16</code> / <code>sbit</code> 三种声明语法</div>
+            <pre class="code-box"><span class="cm">// 1. 定义 8 位和 16 位特殊功能寄存器（习惯用大写，右边必须是常量地址）</span>
+<span class="tp">sfr</span>   PSW  = <span class="nm">0xD0</span>;
+<span class="tp">sfr</span>   P1   = <span class="nm">0x90</span>;
+<span class="tp">sfr</span>   TCON = <span class="nm">0x88</span>;
+<span class="tp">sfr16</span> DPTR = <span class="nm">0x82</span>;   <span class="cm">// 低字节 0x82(DPL)，高字节 0x83(DPH)</span>
+
+<span class="cm">// 2. sbit 绑定特殊功能位 —— 两种等价写法！</span>
+<span class="tp">sbit</span>  CY   = <span class="nm">0xD7</span>;   <span class="cm">// 写法 A：绝对位地址（PSW 在 0xD0，D7 即 0xD0+7 = 0xD7）</span>
+<span class="tp">sbit</span>  Run0 = TCON^<span class="nm">4</span>; <span class="cm">// 写法 B：相对位地址（SFR 名 ^ 位号 0~7）——最推荐！</span>
+<span class="tp">sbit</span>  P1_0 = P1^<span class="nm">0</span>;   <span class="cm">// 绑定 P1.0 引脚，执行 P1_0 = 0; 只清零 P1.0 锁存位</span>
+
+<span class="cm">// 3. bdata 字节 + sbit 混合访问（同时支持整字节和按位修改！）</span>
+<span class="tp">unsigned char</span> <span class="kw">bdata</span> flags;   <span class="cm">// 放在 20H~2FH 可位寻址 RAM</span>
+<span class="tp">sbit</span>  flag0 = flags^<span class="nm">0</span>;       <span class="cm">// flags = 0x00; 整字节清零；flag0 = 1; 单位置 1</span></pre>
+            <p style="font-size:0.88rem; color:#475569;">⚠️ <b>注意符号区分</b>：在 <code>sbit</code> 定义语句中的 <code>^</code> 表示<b>“第几位”</b>（如 <code>TCON^4</code>），而在普通表达式语句中 <code>^</code> 表示<b>按位异或</b>！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 经典辨析 · <code>bit</code> 合法性（PPT S23）</span>
+            <p>判断下面 4 条 <code>bit</code> 定义哪些合法、哪些报错：</p>
+            <p><code>bit data a1;</code><br><code>bit bdata a2;</code><br><code>bit pdata a3;</code><br><code>bit xdata a4;</code></p>
+            <details>
+              <summary>点开核对结论</summary>
+              <div class="hw-ans">
+                ✅ <code>a1</code>、<code>a2</code> <b>合法</b>（位变量必须位于片内数据存储器的位寻址区）；<br>
+                ❌ <code>a3</code>、<code>a4</code> <b>错误！</b><code>pdata</code> 和 <code>xdata</code> 属于外部/扩展 RAM，<b>不支持位寻址</b>！
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <div class="callout danger">
+          <div class="callout-title">🔥 STC32G 专属核心坑：普通 SFR vs 扩展特殊功能寄存器 XSFR！</div>
+          <p>STC32G12K128 外设极多，传统 <code>80H~FFH</code> 的 128 个 SFR 根本装不下，所以多出来的寄存器（如 <code>ADCTIM</code>、<code>TM0PS</code>、<code>TM2PS</code>、<code>P0PU</code> 等）放在了 <b>XSFR（扩展特殊功能寄存器，映射到扩展区）</b>中。</p>
+          <ul>
+            <li><b>访问铁律</b>：读写任何 XSFR 之前，必须先把 <code>P_SW2</code> 寄存器的最高位 <code>D7</code>（即 <b><code>EAXFR</code></b>）置 1：
+              <br><code>P_SW2 |= 0x80;</code> 或 <code>EAXFR = 1;</code>（在作业 3 Q4 和作业 4 Q3 的初始化函数第一行都能看到它！）。</li>
+            <li><b>不可直接套用传统位寻址</b>：普通 SFR（且字节地址能被 8 整除，如 <code>0x80, 0x88, 0x90, 0x98, 0xD0</code>）支持 <code>sbit</code> 按位操作；而 XSFR 需按字节配合位掩码（<code>|=</code>、<code>&amp;=</code>）访问！</li>
+          </ul>
+        </div>
+
+        <h3>② C251 访问绝对地址的三种方法（PPT S28–S31 · 必考！）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">访问方法</th>
+                <th style="width:36%;">标准语法与头文件</th>
+                <th style="width:46%;">实战代码示例与考试要点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>法 1：预定义宏</b><br>（最常考填空）</td>
+                <td>需包含 <b><code>#include &lt;absacc.h&gt;</code></b><br>格式：<code>宏名[绝对地址]</code><br>• 字节：<code>CBYTE / DBYTE / PBYTE / XBYTE</code><br>• 字(2B)：<code>CWORD / DWORD / PWORD / XWORD</code></td>
+                <td>
+                  <code>var1 = XBYTE[0x0123];</code>（读 XDATA <code>0123H</code> 单字节）<br>
+                  <code>var2 = CWORD[0x0002];</code>（读 CODE 程序区双字节字）<br>
+                  ⚠️ <b>记忆法</b>：首字母 <b>C/D/P/X</b> 对应 <code>code/data/pdata/xdata</code>；后缀 <b>BYTE</b> 读 1 字节，<b>WORD</b> 读 2 字节；<b>只能以无符号数形式访问</b>！
+                </td>
+              </tr>
+              <tr>
+                <td><b>法 2：存储器型指针</b></td>
+                <td><code>数据类型 [目标区] * [指针自身区] 指针名;</code><br>例：<code>unsigned int xdata *dp2;</code></td>
+                <td>
+                  <code>dp2 = 0x1000; *dp2 = 0x1234;</code>（向 XDATA <code>1000H</code> 写字）<br>
+                  • <b>存储器型指针</b>：指明了指向哪个存储区（如 <code>char xdata *p</code>），占 1～2 字节，效率高；<br>
+                  • <b>通用/一般指针</b>：未指明目标存储区（如 <code>char *ptr = &amp;a;</code>），编译器须多花 1 字节记录存储区类型，指针本身默认在当前存储模式区（SMALL 下为 <code>data</code>）。
+                </td>
+              </tr>
+              <tr>
+                <td><b>法 3：<code>_at_</code> 关键字</b></td>
+                <td><code>[存储区] 数据类型 变量名 _at_ 地址常数;</code></td>
+                <td>
+                  <code>data unsigned char x1 _at_ 0x40;</code><br>
+                  <code>xdata unsigned int x2 _at_ 0x2000;</code><br>
+                  ⚠️ <b>限制</b>：用 <code>_at_</code> 定位的绝对变量<b>不能在定义时赋初值</b>，必须在函数体内再赋值（如 <code>x1 = 0xFF;</code>）！
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 4.5 -->
+      <section class="card" id="sec-4-5">
+        <h2>§ 4.5 <code>volatile</code> 关键字深度解析 <span class="sec-tag hot">🔥🔥🔥 必考简答与程序点 · 作业 4 原题</span></h2>
+
+        <h3>① 为什么没有 <code>volatile</code> 程序会“诡异死循环”？</h3>
+        <p>用大白话讲：C 编译器非常“聪明”，为了提速会做<b>寄存器缓存优化</b>。来看一段最经典的“定时器中断通知主程序采样”代码：</p>
+        <pre class="code-box"><span class="tp">unsigned char</span> sample_due = <span class="nm">0</span>;   <span class="cm">// ❌ 忘了加 volatile！</span>
+
+<span class="tp">void</span> <span class="fn">T0_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">1</span> {
+    sample_due = <span class="nm">1</span>;             <span class="cm">// 中断悄悄把内存里的 sample_due 改成了 1</span>
+}
+
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>) {
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="kw">while</span> (sample_due == <span class="nm">0</span>); <span class="cm">// 编译器心想：循环体里没人改 sample_due，只读一次存寄存器 R7 就行！</span>
+        sample_due = <span class="nm">0</span>;          <span class="cm">// 结果主程序永远盯着旧缓存 R7=0 死等，根本没去内存看新值！</span>
+        <span class="fn">DoSample</span>();
+    }
+}</pre>
+        <p>加上 <b><code>volatile</code></b>（字面意思：“易变的、随时可能被外部力量篡改的”）后，就等于给编译器下达死命令：<b>“禁止对此变量做缓存或删减优化！每次读写都必须老老实实地直接访问真实物理内存/硬件寄存器！”</b></p>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 必背：三大必须加 <code>volatile</code> 的场景 + 一大易错误区</div>
+            <p><b>一、必须使用 <code>volatile</code> 的三类变量</b>：</p>
+            <ol>
+              <li><b>中断服务程序（ISR）与主程序共享的全局变量/标志位</b>（如作业 4 的 <code>sample_due</code>、作业 3 的 <code>rx_data</code> / <code>rx_ready</code> / <code>tx_done</code>）；</li>
+              <li><b>映射到硬件外设的寄存器</b>（如状态标志位 <code>ADC_CONTR</code>、<code>RI</code>、<code>TI</code>、I/O 输入口，硬件随时会改变它们的值）；</li>
+              <li><b>多任务/多线程间共享的标志变量</b>（或软件空循环延时变量，防止整个 <code>for</code> 空循环被编译器优化删空）。</li>
+            </ol>
+            <p><b>二、超级易错判断坑（拓展卷 Q71）</b>：</p>
+            <p>⚠️ <code>volatile</code> <b>只能</b>防止编译器优化，<b>不能保证多步“读—改—写”操作的原子性（不可分割性）</b>！例如对 16 位变量 <code>count++</code>，在执行到一半时仍可能被中断打断，若需保护临界区，仍需临时关中断（<code>EA = 0; ... EA = 1;</code>）。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 作业 4 四(1)</span>
+            <p>T0 中断服务程序定期把全局变量 <code>sample_due</code> 置 1，主程序轮询该变量决定是否采样。写出变量声明，并解释为什么适合用 <code>volatile</code> 修饰。（4 分）</p>
+            <details>
+              <summary>点开核对官方标准答案</summary>
+              <div class="hw-ans">
+                <b>1. 变量声明</b>：<br><code>volatile unsigned char sample_due = 0;</code>（或 <code>volatile bit sample_due = 0;</code>）<br>
+                <b>2. 原因（满分关键词）</b>：<code>sample_due</code> 会在中断服务程序中被异步修改，而主程序循环体内部并未直接修改它；加 <code>volatile</code> 可告知编译器该变量随时可能被外部/中断改变，<b>禁止编译器将其缓存到寄存器或优化掉重复读取</b>，从而防止主程序反复使用中断前的旧值。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 4.6 -->
+      <section class="card" id="sec-4-6">
+        <h2>§ 4.6 函数、中断修饰符、本征库与软件延时 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S32–S49, S56–S59</span></h2>
+
+        <h3>① C251 函数的参数传递、存储模式与三大修饰符</h3>
+        <ul>
+          <li><b>参数与返回值传递</b>（PPT S33）：优先通过寄存器 <b><code>R11</code> 和 <code>R0～R7</code></b> 传递参数（不够时再通过固定存储区传递）；函数返回值通常用寄存器和位运算器（如 <code>CY</code>）传递。</li>
+          <li><b>函数存储模式</b>（PPT S34–S35）：在函数头后加 <code>small</code> / <code>compact</code> / <code>large</code>（隐含 <code>small</code>），决定该函数内部形参和未指明存储区的局部变量的默认存储区。如 <code>int func1(int x1, int y1) large</code> 中 <code>x1, y1, z1</code> 默认全在 <code>xdata</code>。</li>
+        </ul>
+
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 <code>interrupt m</code>、<code>using n</code>、<code>reentrant</code> 三大核心修饰符</div>
+            <p><b>1. 中断函数修饰符 <code>interrupt m</code>（必考！）</b></p>
+            <ul>
+              <li>$m$ 的取值范围为 <b><code>0 ~ 31</code></b>，编译器自动在绝对地址：
+                $$
+                \begin{aligned}
+                \text{中断向量入口偏移} &= 8m + 3 \\
+                &= \text{0003H} + 8 \times m
+                \end{aligned}
+                $$
+                处生成跳转向量，并在函数头尾自动压栈保护现场、结尾用 <b><code>RETI</code></b> 返回！
+              </li>
+              <li><b>前 5 个必背中断号</b>：
+                <br>• <code>m = 0</code>：外部中断 0（<code>INT0</code>，入口 <code>0003H</code>）
+                <br>• <code>m = 1</code>：定时器/计数器 0（<code>T0</code>，入口 <code>000BH</code>）
+                <br>• <code>m = 2</code>：外部中断 1（<code>INT1</code>，入口 <code>0013H</code>）
+                <br>• <code>m = 3</code>：定时器/计数器 1（<code>T1</code>，入口 <code>001BH</code>）
+                <br>• <code>m = 4</code>：串口 1 中断（<code>UART1</code>，入口 <code>0023H</code>）
+              </li>
+              <li><b>编写中断函数的六大铁律（PPT S39）</b>：
+                <br>① <b>不能进行参数传递</b>（括号写 <code>void</code> 或留空）；
+                <br>② <b>没有返回值</b>（返回类型必须为 <code>void</code>）；
+                <br>③ <b>任何情况下都不能由主程序直接调用</b>（因为硬件中断状态与 <code>RETI</code> 必须由硬件响应建立）；
+                <br>④ 若中断内调用了其他子函数，被调函数使用的寄存器组须与中断函数一致；
+                <br>⑤ 编译器自动生成入口保护与出口恢复代码；
+                <br>⑥ 在 $8m+3$ 处自动产生中断向量。
+              </li>
+            </ul>
+            <p><b>2. 工作寄存器组修饰符 <code>using n</code>（$n = 0 \sim 3$）</b></p>
+            <ul>
+              <li>指定函数使用第 $n$ 组工作寄存器（<code>R0~R7</code>），编译器自动在函数头尾插入 <code>PUSH PSW</code> / 改 <code>RS1,RS0</code> / <code>POP PSW</code>，实现“一键切组”，省去逐个压栈 <code>R0~R7</code> 的时间，在中断函数中最有用！</li>
+              <li>⚠️ <b>禁用规则</b>：<b><code>using n</code> 不能用于有返回值的函数</b>（切换寄存器组会破坏通过寄存器传回的返回值！）。</li>
+            </ul>
+            <p><b>3. 重入函数修饰符 <code>reentrant</code></b></p>
+            <ul>
+              <li>普通 C51/C251 函数把局部变量放在静态固定地址（不放堆栈），因此<b>默认不能递归调用</b>，也不能被主程序和中断同时重入调用！</li>
+              <li>加上 <code>reentrant</code> 后，编译器建立模拟堆栈存放局部数据，从而<b>解决函数递归调用/并发重入问题</b>。</li>
+              <li>⚠️ <b>铁律限制</b>：<b>重入函数不可对 <code>bit</code> 位变量进行操作</b>（其形参和自动局部变量均不能是 <code>bit</code> 类型！）。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 作业 2 单选 1 &amp; 填空 1/2/4/5</span>
+            <p><b>[单选 1]</b> 在 C251 中，定义中断服务函数时使用的关键字是（　）。<br>A. <code>reentrant</code>　B. <code>using</code>　C. <code>interrupt</code>　D. <code>volatile</code></p>
+            <p><b>[填空 1]</b> 中断服务函数不能进行（　）传递，也没有（　）。</p>
+            <p><b>[填空 2]</b> 函数带 <code>using n</code> 修饰符用于指定本函数使用的（　），<code>n</code> 的取值为（　）。</p>
+            <p><b>[填空 4]</b> 用 <code>interrupt m</code> 定义中断函数，<code>m</code> 取值为（　），其中 <code>m=0</code> 对应（　）中断。</p>
+            <p><b>[填空 5]</b> 用关键字（　）声明的函数称为重入函数，可解决函数（　）调用的问题。</p>
+            <details>
+              <summary>点开核对官方全套答案</summary>
+              <div class="hw-ans">
+                • 单选 1：<b>C（<code>interrupt</code>）</b><br>
+                • 填空 1：<b>参数</b>、<b>返回值</b><br>
+                • 填空 2：<b>工作寄存器组</b>、<b>0～3</b><br>
+                • 填空 4：<b>0～31</b>、<b>外部中断 0</b><br>
+                • 填空 5：<b><code>reentrant</code></b>、<b>递归</b>
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 本征函数（<code>&lt;intrins.h&gt;</code>）与非本征库函数（PPT S44–S49）</h3>
+        <p><b>核心区别</b>：<b>本征函数</b>（内部函数，共 9 个，头文件 <code>&lt;intrins.h&gt;</code>）<b>不走 <code>ACALL/LCALL</code> 函数调用</b>，编译时直接把对应的几条汇编指令内联插入当前行，速度极快、零调用开销！<b>非本征函数</b>（如 <code>math.h</code>、<code>string.h</code>、<code>stdio.h</code>、<code>stdlib.h</code>、<code>ctype.h</code>）则通过 <code>ACALL/LCALL</code> 调用。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%;">本征函数（<code>intrins.h</code>）</th>
+                <th style="width:36%;">功能说明</th>
+                <th style="width:40%;">实战常见场景</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>_crol_(a, n)</code><br><code>_cror_(a, n)</code></td>
+                <td>将 <code>unsigned char</code> 变量 <code>a</code> <b>循环左移 / 循环右移</b> <code>n</code> 位（类似 <code>_irol_/_iror_</code> 为 int，<code>_lrol_/_lror_</code> 为 long）</td>
+                <td>8 位流水灯经典写法：初值 <code>P1 = 0xFE;</code>（亮最低位），每轮 <code>P1 = _crol_(P1, 1);</code> 依次左移点亮！</td>
+              </tr>
+              <tr>
+                <td><code>_nop_()</code></td>
+                <td>插入一条汇编 <b><code>NOP</code> 空操作指令</b></td>
+                <td>极短硬件建立时间延时（如作业 4 启动 ADC 后插 4 个 <code>_nop_();</code> 等信号稳定）</td>
+              </tr>
+              <tr>
+                <td><code>_testbit_(x)</code></td>
+                <td>生成一条 <b><code>JBC</code> 指令</b>：测试位 <code>x</code>，若为 1 则<b>自动清 0 并返回 1</b>；否则返回 0</td>
+                <td><code>if (_testbit_(RI)) a = SBUF;</code>（一步原子完成“判 RI 为 1 + 清 RI”，比两步更安全！）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>③ 软件延时与 C251 嵌入汇编（PPT S56–S59）</h3>
+        <p>单片机里产生延时有两大类方式：① <b>定时器硬件定时</b>（第 8 章重点，精准且不卡死 CPU）；② <b>软件空循环延时</b>（简单但占用 CPU，且延时受系统频率、编译优化等级影响）。</p>
+        <div class="callout tip">
+          <div class="callout-title">📌 两种常见软件延时写法（都会读、都会写！）</div>
+          <p><b>写法 1：纯 C 嵌套循环延时（粗略延时，常用于按键消抖、LED 闪烁）</b></p>
+          <pre class="code-box"><span class="tp">void</span> <span class="fn">DelayMs</span>(<span class="tp">unsigned int</span> ms)
+{
+    <span class="tp">unsigned int</span> i, j;
+    <span class="kw">for</span> (i = <span class="nm">0</span>; i &lt; ms; i++) {
+        <span class="kw">for</span> (j = <span class="nm">0</span>; j &lt; <span class="nm">2000</span>; j++) {
+            <span class="fn">_nop_</span>();   <span class="cm">// 插入空操作，防止空循环被编译器直接优化删除！</span>
+        }
+    }
+}</pre>
+          <p><b>写法 2：C251 中嵌入汇编精确延时（PPT S57–S59 原例！）</b></p>
+          <p>当需要纳秒/微秒级精确控制指令周期时，用 <b><code>#pragma asm</code></b> 与 <b><code>#pragma endasm</code></b> 夹住汇编代码段（混合编程的另一种方式是独立 <code>.c</code> 与 <code>.asm</code> 文件混合链接）：</p>
+          <pre class="code-box"><span class="pp">#include</span> &lt;stc32g.h&gt;
+
+<span class="tp">void</span> <span class="fn">delay</span>(<span class="tp">void</span>);          <span class="cm">// 函数原型声明（先声明后调用）</span>
+
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>)
+{
+    P2 = <span class="nm">0xFF</span>;             <span class="cm">// P2 口输出全高电平</span>
+    <span class="fn">delay</span>();               <span class="cm">// 调用嵌入式汇编精确延时</span>
+    P2 = <span class="nm">0x00</span>;             <span class="cm">// 延时结束后 P2 口输出全低电平</span>
+    <span class="kw">while</span> (<span class="nm">1</span>);
+}
+
+<span class="tp">void</span> <span class="fn">delay</span>(<span class="tp">void</span>)
+{
+<span class="pp">#pragma asm</span>                <span class="cm">// 嵌入汇编起始指令</span>
+    MOV  R7, #10           <span class="cm">// 外层循环 10 次</span>
+DEL:MOV  R6, #20           <span class="cm">// 内层循环 20 次</span>
+    DJNZ R6, &#36;             <span class="cm">// R6 减 1 不为 0 则原地踏步，共执行 20 次</span>
+    DJNZ R7, DEL           <span class="cm">// R7 减 1 不为 0 则跳回 DEL，总内层次数 = 10 × 20 = 200 次</span>
+<span class="pp">#pragma endasm</span>             <span class="cm">// 嵌入汇编结束指令</span>
+}</pre>
+          <p style="font-size:0.88rem; color:#475569;">💡 <b>延时估算复习</b>：若采用传统 12T 架构、$12\text{ MHz}$ 晶振（机器周期 $1\ \mu\text{s}$），<code>DJNZ</code> 占 2 个机器周期，上面内层 <code>DJNZ R6, &#36;</code> 一轮约 $20 \times 2 = 40\ \mu\text{s}$，外层 10 轮总计约 $10 \times (1 + 40 + 2) + 1 = 431\ \mu\text{s}$；而在 STC32G 1T 模式下每条指令周期大幅缩短，需按手册时钟周期数或使用 STC-ISP 软件延时计算器生成！</p>
+        </div>
+      </section>
+
+      <!-- Section 4.7 -->
+      <section class="card" id="sec-4-7">
+        <h2>§ 4.7 经典程序阅读与填空实战 <span class="sec-tag hot">🔥🔥🔥 期末程序大题直通车</span></h2>
+        <p>下面精选 4 道紧扣 PPT 例题、作业 2/3/4 原题与复习拓展卷的经典 C251 程序题，逐行拆解考官挖空与给分逻辑：</p>
+
+        <!-- Case 1 -->
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 实战 1：外部中断 0 服务程序（作业 2 程序题 4 · 8 分）</div>
+            <p><b>解题思路</b>：LED 为<b>低电平点亮</b>，所以 8 个 LED 全亮对应 <code>P1 = 0x00;</code>（若为高电平点亮才是 <code>0xFF</code>，务必看清括号提示！）。外部中断 0 对应中断号 <b><code>0</code></b>。</p>
+            <pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+
+<span class="tp">void</span> <span class="fn">int0_isr</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">0</span>
+{
+    P1 = <span class="nm">0x00</span>;   <span class="cm">// 低电平点亮，P1 口 8 个 LED 全部点亮</span>
+}</pre>
+            <p><b>修饰符说明（必写才能拿满 8 分！）</b>：<code>interrupt 0</code> 指定该函数为<b>外部中断 0</b> 的中断服务函数（编译器自动在入口地址 <code>0003H</code> 处生成跳转向量，并在函数结尾生成 <code>RETI</code> 返回指令）。中断服务函数<b>无参数、无返回值</b>，且<b>不能由主程序直接调用</b>。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 作业 2 程序题 4</span>
+            <p>用 C251 编写外部中断 0 的中断服务函数：进入中断后使接在 <code>P1</code> 口的 8 个 LED 全部点亮（低电平点亮），随后返回。写出完整程序，并说明所用修饰符的含义。（8 分）</p>
+          </aside>
+        </div>
+
+        <!-- Case 2 -->
+        <div class="example-box">
+          <div class="example-header">✅ 实战 2：定时器中断分频计数与端口翻转阅读（PPT S41 + 拓展卷 Q143）</div>
+          <p><b>阅读下面两段高频代码，回答后面的问题</b>：</p>
+          <pre class="code-box"><span class="cm">/* 代码 A（PPT S41 原例）：T0 每 1ms 中断一次 */</span>
+<span class="kw">volatile</span> <span class="tp">unsigned int</span>  CNT1 = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">unsigned char</span> CNT2 = <span class="nm">0</span>;
+
+<span class="tp">void</span> <span class="fn">Timer0_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">1</span> <span class="kw">using</span> <span class="nm">2</span>
+{
+    <span class="kw">if</span> (++CNT1 == <span class="nm">1000</span>) {   <span class="cm">// 先加 1 再比较：累计满 1000 次 = 1 秒！</span>
+        CNT2++;             <span class="cm">// 秒计数加 1</span>
+        CNT1 = <span class="nm">0</span>;           <span class="cm">// 毫秒计数器清零，开启下一秒</span>
+    }
+}
+
+<span class="cm">/* 代码 B（拓展卷 Q143）：T0 每 2ms 中断一次，P2 初值 0xFF */</span>
+<span class="kw">if</span> (++count == <span class="nm">25</span>) { count = <span class="nm">0</span>; P2 ^= <span class="nm">0x24</span>; }</pre>
+          <p><b>精析</b>：</p>
+          <ul>
+            <li><b>代码 A</b>：<code>interrupt 1</code> 绑定 <b>T0 定时器中断</b>（向量入口 $8 \times 1 + 3 = 11 = \text{000BH}$）；<code>using 2</code> 指定使用<b>第 2 组工作寄存器</b>（<code>RS1=1, RS0=0</code>）；由于 <code>CNT1</code> 最大计数到 1000（$&gt;255$），必须定义为 <code>unsigned int</code>！</li>
+            <li><b>代码 B</b>：每 25 次中断触发一次，间隔 $25 \times 2\text{ ms} = \mathbf{50\text{ ms}}$；<code>P2 ^= 0x24</code> 翻转 $D_5$ 和 $D_2$ 两位：
+              <br>• 第 1 次操作：<code>0xFF ^ 0x24 = 0xDB</code>（<code>1111 1111 ^ 0010 0100 = 1101 1011</code>）；
+              <br>• 第 2 次操作：<code>0xDB ^ 0x24 = 0xFF</code>（同一位连续异或两次恢复原值！）。
+            </li>
+          </ul>
+        </div>
+
+        <!-- Case 3 -->
+        <div class="example-box">
+          <div class="example-header">✅ 实战 3：<code>volatile</code> 串口接收标志 + 位操作拼接 12 位结果（作业 3/4 + 拓展卷 Q138–142）</div>
+          <p>下面这段代码把本章的 <b><code>volatile</code>、<code>interrupt</code>、位与、左移、位或、类型强转</b>全串在了一起，期末程序填空极爱考！</p>
+          <pre class="code-box"><span class="cm">// 片段 1：中断与主程序通信标准范式</span>
+<span class="bl">volatile</span> <span class="tp">unsigned char</span> rx_data = <span class="nm">0</span>, rx_ready = <span class="nm">0</span>;
+
+<span class="tp">void</span> <span class="fn">UART1_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="bl">4</span>
+{
+    <span class="kw">if</span> (RI) {
+        RI = <span class="nm">0</span>;             <span class="cm">// 软件清除接收标志</span>
+        rx_data = SBUF;     <span class="cm">// 读出接收缓冲器</span>
+        rx_ready = <span class="nm">1</span>;       <span class="cm">// 通知主程序有新字节到达</span>
+    }
+    <span class="kw">if</span> (TI) { TI = <span class="nm">0</span>; }     <span class="cm">// 用两个独立 if，避免 RI、TI 同时置位漏处理</span>
+}
+
+<span class="cm">// 片段 2：12 位右对齐 ADC 高低字节拼接（拓展卷 Q138-139）</span>
+<span class="tp">unsigned int</span> raw;
+<span class="kw">while</span> ((ADC_CONTR &amp; <span class="nm">0x20</span>) == <span class="nm">0</span>);   <span class="cm">// 轮询等待 D5(ADC_FLAG) 变 1</span>
+raw = ((<span class="tp">unsigned int</span>)(ADC_RES &amp; <span class="nm">0x0F</span>) &lt;&lt; <span class="nm">8</span>) | ADC_RESL;</pre>
+          <p><b>看懂最后一行核心位运算</b>：设 <code>ADC_RES = 0x07</code>（高 4 位），<code>ADC_RESL = 0x50</code>（低 8 位）：</p>
+          <ol>
+            <li><code>ADC_RES &amp; 0x0F</code>：屏蔽高 4 位干扰，只留低 4 位 <code>0x07</code>；</li>
+            <li><b>强转 <code>(unsigned int)</code> 再 <code>&lt;&lt; 8</code></b>：⚠️ 若不强转成 16 位就直接对 8 位 <code>unsigned char</code> 左移 8 位，高位全被挤出变成 <code>0x00</code>！强转后左移 8 位得 <code>0x0700</code>；</li>
+            <li><code>| ADC_RESL</code>：把低 8 位 <code>0x50</code> 拼进去，最终 <code>raw = 0x0750</code>（十进制 $7\times 256 + 5\times 16 = \mathbf{1872}$）！</li>
+          </ol>
+        </div>
+
+        <!-- Case 4 -->
+        <div class="example-box">
+          <div class="example-header">✅ 实战 4：C251 累加求平均与防溢出（作业 4 三(4) · 8 分）</div>
+          <pre class="code-box"><span class="tp">unsigned char</span> <span class="fn">ADC_Mean4</span>(<span class="tp">unsigned char</span> ch)
+{
+    <span class="tp">unsigned char</span> i;
+    <span class="bl">unsigned int</span> sum = <span class="nm">0</span>;              <span class="cm">// ⚠️ 绝不能用 unsigned char！4×255 = 1020 &gt; 255</span>
+    <span class="kw">for</span> (i = <span class="nm">0</span>; i &lt; <span class="nm">4</span>; ++i) {
+        sum += <span class="fn">ADC_Read8</span>(ch);          <span class="cm">// 连续采样 4 次累加</span>
+    }
+    <span class="kw">return</span> (<span class="tp">unsigned char</span>)(sum / <span class="nm">4</span>);   <span class="cm">// 也等价于 (unsigned char)(sum &gt;&gt; 2)！</span>
+}</pre>
+          <p><b>亮点解析</b>：除以 $4$ 等价于无符号右移 2 位（<code>sum &gt;&gt; 2</code>），在单片机中移位比除法指令快得多！同时 <code>sum</code> 必须初始化为 <code>0</code>（局部变量默认在 RAM 中是随机垃圾值，不初始化就会把脏数据加进去！）。</p>
+        </div>
+      </section>
+
+      <!-- Section Lab: Interactive Bitwise Simulator -->
+      <section class="card" id="sec-lab">
+        <h2>🎛️ 交互实验：C251 8 位位操作 &amp; 掩码沙盒 <span class="sec-tag">零基础秒懂</span></h2>
+        <p style="font-size:0.9rem; color:#475569;">点击下方任意 <b>$D_7 \sim D_0$ 指示灯</b>可直接拨动某一位，或在输入框输入十六进制初值，一键演练 <b>置位 <code>|=</code>、清零 <code>&amp;=~</code>、翻转 <code>^=</code>、判断 <code>&amp;</code>、普通移位 <code>&lt;&lt; / &gt;&gt;</code> 与循环左移 <code>_crol_</code></b>，实时观察二进制变化与对应 C 语言表达式！</p>
+
+        <div class="viz-box">
+          <div class="viz-controls">
+            <label>
+              <span>当前变量 <code>s</code> = 0x</span>
+              <input type="text" id="bitHex" value="00" maxlength="2" style="width:54px;" />
+            </label>
+            <label>
+              <span>目标位 $D_n$：</span>
+              <select id="bitPos">
+                <option value="0" selected>D0 (0x01)</option>
+                <option value="1">D1 (0x02)</option>
+                <option value="2">D2 (0x04)</option>
+                <option value="3">D3 (0x08)</option>
+                <option value="4">D4 (0x10)</option>
+                <option value="5">D5 (0x20)</option>
+                <option value="6">D6 (0x40)</option>
+                <option value="7">D7 (0x80)</option>
+              </select>
+            </label>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="presetHW2()">一键复现作业 2 程序题 3</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setBitVal(0xA7, '载入拓展卷 Q70 初值 0xA7')">初值 0xA7</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setBitVal(0x00, '已清零为 0x00')">清零</button>
+          </div>
+
+          <div class="bit-leds" id="bitLeds"></div>
+
+          <div class="viz-controls" style="margin-top:10px; margin-bottom:6px;">
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="doBitOp('set')">置 1 ( |= )</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="doBitOp('clr')">清 0 ( &amp;= ~ )</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="doBitOp('tog')">翻转 ( ^= )</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="doBitOp('chk')">判断此位 ( &amp; )</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="doBitOp('shl')">左移 1 位 ( &lt;&lt; 1 )</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="doBitOp('shr')">右移 1 位 ( &gt;&gt; 1 )</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="doBitOp('crol')">循环左移 _crol_(s,1)</button>
+          </div>
+
+          <div class="lab-grid" id="bitOutput"></div>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第四章小模拟（5 题 · 选择 / 填空 / 简答 / 程序阅读与编写）<span class="sec-tag">输入 = 输出</span></h2>
+        <p style="color:#475569;">覆盖本章全部闭卷高频题型（单选、填空、简答、程序填空、完整程序编写），先在草稿纸上独立写完，再点开绿色折叠解析核对评分踩分点！</p>
+
+        <!-- Q1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>关于 Keil C251 数据类型、存储模式与关键字的说法中，<b>全部正确</b>的一项是（　）</div>
+          <ul class="options">
+            <li>A. C251 中 <code>unsigned int</code> 占 4 字节；<code>bit</code> 变量可以定义为 <code>bit xdata flag;</code></li>
+            <li>B. 在 <code>COMPACT</code> 模式下，未指明存储类型的变量默认在 <code>pdata</code> 区；<code>sbit</code> 必须绑定到可位寻址单元且地址不可改变</li>
+            <li>C. 用 <code>reentrant</code> 声明重入函数可以解决递归调用问题，其形参和局部变量均可以定义为 <code>bit</code> 类型</li>
+            <li>D. 为提高中断返回速度，带返回值的函数应当加上 <code>using 2</code> 修饰符以切换工作寄存器组</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与逐项排雷</summary>
+            <div class="answer-body">
+              <b>答案：B</b><br>
+              • <b>A 错两处</b>：C251 的 <code>unsigned int</code> 占 <b>2 字节</b>（0～65535），不是 4 字节；且 <code>bit</code> 只能放在片内位寻址区，<b>绝不能</b>放在 <code>pdata/xdata</code>。<br>
+              • <b>B 对</b>：三大存储模式口诀“小 <code>data</code>、紧 <code>pdata</code>、大 <code>xdata</code>”；<code>sbit</code> 绑定固定位地址，编译和运行期间都不可改变。<br>
+              • <b>C 错</b>：重入函数（<code>reentrant</code>）<b>不可对位变量进行操作</b>，其形参和自动局部变量均不能用 <code>bit</code> 类型！<br>
+              • <b>D 错</b>：<code>using n</code> 修饰符<b>不能用于有返回值的函数</b>（切换寄存器组会破坏通过寄存器返回的数值）。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空与运算 · 2</span>基础高频速填（每空独立）：</div>
+          <ol>
+            <li>已知 <code>unsigned char x = 0xB6;</code>，则表达式 <code>x &amp; 0x0F</code> 的值为 <code>0x</code><u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>，逻辑表达式 <code>x &amp;&amp; 0x0F</code> 的值为 <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>，判断表达式 <code>(x &amp; 0x20) == 0</code> 的值为 <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>；</li>
+            <li>要读取扩展 RAM 绝对地址 <code>0x0240</code> 处的单字节无符号数据，应包含头文件 <code>&lt;</code><u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u><code>&gt;</code>，并使用宏表达式 <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>；</li>
+            <li>已知 <code>sfr TCON = 0x88;</code>，若要将 <code>TCON</code> 的第 6 位（$D_6$）定义为位变量 <code>TR1</code>，可写 <code>sbit TR1 =</code> <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>（写相对位地址或绝对位地址均可）；</li>
+            <li>若某中断服务函数声明为 <code>void Ext1_ISR(void) interrupt 2 using 3</code>，则其对应的中断源为 <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>，中断向量入口偏移地址为 <code>0x</code><u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>，使用的工作寄存器组由 <code>PSW</code> 中的 <code>RS1, RS0 =</code> <u>&nbsp;&nbsp;&nbsp;&nbsp;</u> 选中。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) <b><code>06</code></b>；<b><code>1</code></b>；<b><code>0</code></b>。<br>
+              解析：<code>0xB6 = 1011 0110B</code>。按位与 <code>0x0F</code> 保留低 4 位得 <code>0x06</code>；两边均非 0 故逻辑与 <code>&amp;&amp;</code> 结果为 <code>1</code>；其 $D_5 = 1$，故 <code>0xB6 &amp; 0x20 = 0x20 != 0</code>，所以 <code>== 0</code> 判断为假，值为 <code>0</code>。<br>
+              (2) <b><code>absacc.h</code></b>；<b><code>XBYTE[0x0240]</code></b>。<br>
+              (3) <b><code>TCON^6</code></b>（或绝对位地址 <b><code>0x8E</code></b>，因为 $0\text{x}88 + 6 = 0\text{x}8\text{E}$）。<br>
+              (4) <b>外部中断 1（INT1）</b>；<b><code>0013</code></b>（$8 \times 2 + 3 = 19 = \text{0013H}$）；<b><code>11</code></b>（第 3 组对应二进制 <code>11</code>）。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答与判断分析 · 3</span>请结合嵌入式 C251 机制简答下面两个高频问题：<br>(1) 在什么情况下变量必须用 <code>volatile</code> 修饰？如果不加会产生什么后果？加上 <code>volatile</code> 后是否就能保证 16 位全局变量自增 <code>cnt++</code> 的原子性？<br>(2) 简述在 STC32G 上访问普通 <code>SFR</code> 与访问扩展特殊功能寄存器 <code>XSFR</code>（如 <code>ADCTIM</code>）时的主要区别。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看标准满分要点</summary>
+            <div class="answer-body">
+              <b>(1) <code>volatile</code> 要点</b>：<br>
+              • <b>使用场景</b>：中断服务程序与主程序共享的全局变量/标志位、映射硬件状态的外设寄存器、多任务共享变量。<br>
+              • <b>不加的后果</b>：编译器在优化时可能认为主循环未修改该变量，从而把变量缓存在 CPU 寄存器中重复使用旧值（甚至优化掉判断循环），导致主程序无法感知中断或硬件写入的新值，造成程序死等或逻辑失效。<br>
+              • <b>原子性判断</b>：<b>不能！</b><code>volatile</code> 只禁止编译器优化、强制每次访问真实内存，不能防止“读—加1—写回”多条指令在半途被中断打断；保护多字节临界操作仍需临时关闭总中断（<code>EA = 0; ... EA = 1;</code>）。<br><br>
+              <b>(2) SFR vs XSFR 区别</b>：<br>
+              • 普通 <code>SFR</code> 位于 <code>80H~FFH</code>，可直接按寄存器名读写，且地址能被 8 整除的 SFR 支持 <code>sbit</code> 按位寻址；<br>
+              • <code>XSFR</code> 是片内扩展特殊功能寄存器，访问前<b>必须先将 <code>P_SW2</code> 的最高位 <code>EAXFR</code> 置 1</b>（<code>P_SW2 |= 0x80;</code>），且不能直接套用传统 <code>sbit</code> 位寻址规则，通常按字节结合位掩码操作。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">程序阅读与填空 · 4</span>下面是一段基于 STC32G12K128 的定时翻转与串口状态通知程序。已知定时器 T0 每 <code>5 ms</code> 触发一次中断，<code>P2</code> 口初值为 <code>0xFF</code>（低电平点亮 LED），每满 <code>100 ms</code> 翻转一次 <code>P2.4</code> 和 <code>P2.1</code>，并置位通知标志 <code>flag_100ms</code> 让主程序处理。请补全程序中的 5 处空缺 <code>①～⑤</code>，并回答文末两问。
+          <pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+
+<span class="bl">  ①  </span> <span class="tp">unsigned char</span> flag_100ms = <span class="nm">0</span>;   <span class="cm">// 主程序与中断共享标志</span>
+<span class="tp">unsigned char</span> tick = <span class="nm">0</span>;
+
+<span class="tp">void</span> <span class="fn">Timer0_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="bl">  ②  </span>
+{
+    <span class="kw">if</span> (++tick == <span class="bl">  ③  </span>) {             <span class="cm">// 累计满 100ms</span>
+        tick = <span class="nm">0</span>;
+        P2 <span class="bl">  ④  </span> <span class="nm">0x12</span>;                 <span class="cm">// 同时翻转 P2.4 与 P2.1，其余位不变</span>
+        flag_100ms = <span class="nm">1</span>;
+    }
+}
+
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>)
+{
+    P2 = <span class="nm">0xFF</span>;
+    <span class="cm">/* 假设此处已完成 T0 的 5ms 定时与中断初始化 */</span>
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="kw">if</span> (<span class="bl">  ⑤  </span>) {                   <span class="cm">// 检测到 100ms 到达</span>
+            flag_100ms = <span class="nm">0</span>;
+            <span class="cm">/* 执行一次周期任务 */</span>
+        }
+    }
+}</pre>
+          <p style="margin-top:8px;"><b>附加问</b>：(a) 第一次执行 <code>P2</code> 翻转操作后，<code>P2</code> 的十六进制值是多少？(b) 如果某同学把 <code>P2</code> 操作错写成 <code>P2 = 0x12;</code>，会产生什么错误效果？</p>
+          </div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与逐空精解</summary>
+            <div class="answer-body">
+              <b>填空答案</b>：<br>
+              • ① <b><code>volatile</code></b>（主程序轮询、中断改写，防编译器优化缓存旧值）；<br>
+              • ② <b><code>1</code></b>（定时器 T0 对应 C251 中断号 1）；<br>
+              • ③ <b><code>20</code></b>（$100\text{ ms} \div 5\text{ ms} = 20$ 次）；<br>
+              • ④ <b><code>^=</code></b>（按位异或赋值，<code>0x12 = 0001 0010B</code> 恰好对应 $D_4$ 和 $D_1$ 两位！）；<br>
+              • ⑤ <b><code>flag_100ms</code></b>（或 <code>flag_100ms == 1</code> / <code>flag_100ms != 0</code>）。<br><br>
+              <b>附加问答案</b>：<br>
+              • (a) <code>0xFF ^ 0x12 = 0xED</code>（<code>1111 1111 ^ 0001 0010 = 1110 1101B</code>，即仅 <code>P2.4</code> 和 <code>P2.1</code> 变为低电平点亮）；<br>
+              • (b) 若错写为 <code>P2 = 0x12;</code>，属于<b>整字节直接覆盖赋值</b>：不仅不能实现电平翻转，而且把 <code>P2.4</code>、<code>P2.1</code> 强行置高（灭），反而把其余 6 个位全部强行清零（点亮），彻底破坏了其他 6 个引脚的原有状态！
+            </div>
+          </details>
+        </div>
+
+        <!-- Q5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">程序编写题 · 5</span>请用 C251 编写完整单片机程序，实现如下功能：<br>
+          1. 定义无符号字符型变量 <code>ctrl</code>，初值为 <code>0x5A</code>；<br>
+          2. 用位操作依次完成（每步其余位均保持不变）：① 将 <code>ctrl</code> 的第 7 位（$D_7$）和第 2 位（$D_2$）<b>置 1</b>；② 将第 4 位（$D_4$）和第 1 位（$D_1$）<b>清 0</b>；③ 将第 6 位（$D_6$）<b>翻转</b>；④ 判断 <code>ctrl</code> 的第 3 位（$D_3$）是否为 1：若为 1，则将 <code>ctrl</code> 输出到 <code>P1</code> 口；否则将 <code>ctrl</code> 按位取反后输出到 <code>P1</code> 口。<br>
+          3. 要求：写出完整可编译的 C251 程序，并在注释中推算每一步执行后 <code>ctrl</code> 的十六进制值及最终 <code>P1</code> 输出值。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看标准满分代码与逐步推算</summary>
+            <div class="answer-body">
+              <b>先在草稿纸上逐步验算（二进制绝不出错！）</b>：
+              <div class="table-wrap" style="margin:8px 0;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:36%;">步骤与掩码</th>
+                      <th style="width:64%;">二进制推算与结果</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><b>初值</b></td>
+                      <td><code>0x5A</code> = <code>0101 1010B</code></td>
+                    </tr>
+                    <tr>
+                      <td><b>① $D_7,D_2$ 置 1</b><br>（<code>|= 0x84</code>）</td>
+                      <td><code>0101 1010 | 1000 0100</code><br>= <code>1101 1110B</code> = <b><code>0xDE</code></b></td>
+                    </tr>
+                    <tr>
+                      <td><b>② $D_4,D_1$ 清 0</b><br>（<code>&amp;= ~0x12</code> 即 <code>0xED</code>）</td>
+                      <td><code>1101 1110 &amp; 1110 1101</code><br>= <code>1100 1100B</code> = <b><code>0xCC</code></b></td>
+                    </tr>
+                    <tr>
+                      <td><b>③ $D_6$ 翻转</b><br>（<code>^= 0x40</code>）</td>
+                      <td><code>1100 1100 ^ 0100 0000</code><br>= <code>1000 1100B</code> = <b><code>0x8C</code></b></td>
+                    </tr>
+                    <tr>
+                      <td><b>④ 判断 $D_3$</b><br>（<code>ctrl &amp; 0x08</code>）</td>
+                      <td><code>0x8C &amp; 0x08 = 0x08 != 0</code>（为真）<br>故直接输出：<b><code>P1 = 0x8C</code></b></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <b>标准满分代码</b>：
+              <pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>)
+{
+    <span class="tp">unsigned char</span> ctrl = <span class="nm">0x5A</span>;   <span class="cm">// 初值 0101 1010B (0x5A)</span>
+
+    ctrl |= <span class="nm">0x84</span>;                <span class="cm">// ① D7(0x80) 与 D2(0x04) 置 1 → 0xDE</span>
+    ctrl &amp;= <span class="nm">0xED</span>;                <span class="cm">// ② D4(0x10) 与 D1(0x02) 清 0 (~0x12=0xED) → 0xCC</span>
+    ctrl ^= <span class="nm">0x40</span>;                <span class="cm">// ③ D6(0x40) 翻转 → 0x8C</span>
+
+    <span class="kw">if</span> ((ctrl &amp; <span class="nm">0x08</span>) != <span class="nm">0</span>) {    <span class="cm">// ④ 判断 D3(0x08) 是否为 1（必须加括号！）</span>
+        P1 = ctrl;               <span class="cm">// 0x8C &amp; 0x08 = 0x08 != 0，走此分支，P1 = 0x8C</span>
+    } <span class="kw">else</span> {
+        P1 = ~ctrl;
+    }
+
+    <span class="kw">while</span> (<span class="nm">1</span>);                   <span class="cm">// 停机循环</span>
+}</pre>
+              <b>评分踩分点</b>：① 掩码计算正确（<code>0x84</code>、<code>~0x12</code>/<code>0xED</code>、<code>0x40</code>、<code>0x08</code>，写成 <code>(1&lt;&lt;7)|(1&lt;&lt;2)</code> 同样满分）；② <code>if ((ctrl &amp; 0x08) != 0)</code> 括号不能漏；③ 区分按位取反 <code>~ctrl</code> 与逻辑非 <code>!ctrl</code>；④ 含头文件与 <code>while(1);</code>；⑤ 最终推算 <code>P1 = 0x8C</code> 准确。
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第03章.html">← 上一章：第 3 章 指令集与汇编</a>
+          <a class="nav-pill" href="./单片机_第05章.html">下一章：第 5 章 时钟、复位和电源管理 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">单片机第四章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./单片机_第03章.html" style="flex:1; justify-content:center;">← 上一章</a>
+      <a class="nav-pill" href="./单片机_第05章.html" style="flex:1; justify-content:center;">下一章 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《单片机与接口技术》第四章（单片机 C 语言程序设计）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️⚠️💡]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = '我在看' + CHAPTER_PREFIX + '的【' + secTitle + '】，帮我用大白话串一下这节最核心的逻辑和必背考点。';
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        if (el.closest('#sec-lab')) return;
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。'
+          : '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，不太理解这里的语法/概念，帮我用大白话讲透。';
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = '帮我讲解' + CHAPTER_PREFIX + '【' + bText + '】的思路和标准答题要点：' + shortQ;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn('帮我讲讲' + CHAPTER_PREFIX + '小模拟第 ' + (idx + 1) + ' 题的思路和易错点：' + shortQ, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    // Interactive Bitwise Lab
+    let curByte = 0x00;
+
+    function toHex2(n) {
+      return '0x' + (n & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+    }
+    function toBin8(n) {
+      const b = (n & 0xFF).toString(2).padStart(8, '0');
+      return b.slice(0, 4) + ' ' + b.slice(4) + 'B';
+    }
+
+    function renderBitLab(exprText, detailText, cls) {
+      document.getElementById('bitHex').value = (curByte & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+      const leds = document.getElementById('bitLeds');
+      let html = '';
+      for (let i = 7; i >= 0; i--) {
+        const bit = (curByte >> i) & 1;
+        const mask = toHex2(1 << i);
+        html += '<div class="bit-cell ' + (bit ? 'on' : '') + '" onclick="toggleSingleBit(' + i + ')" title="点击翻转 D' + i + '">'
+          + '<div class="b-idx">D' + i + '</div>'
+          + '<div class="b-val">' + bit + '</div>'
+          + '<div class="b-mask">' + mask + '</div>'
+          + '</div>';
+      }
+      leds.innerHTML = html;
+
+      const cards = [
+        { label: '执行的 C251 语句', val: exprText, cls: cls || 'ok' },
+        { label: '当前十六进制 / 十进制', val: toHex2(curByte) + '（无符号 ' + curByte + '）', cls: 'ok' },
+        { label: '当前 8 位二进制', val: toBin8(curByte), cls: '' },
+        { label: '运算说明', val: detailText, cls: cls || '' }
+      ];
+      document.getElementById('bitOutput').innerHTML = cards.map(c =>
+        '<div class="lab-cell"><div class="lab-cell-label">' + c.label + '</div><div class="lab-cell-val ' + (c.cls || '') + '">' + c.val + '</div></div>'
+      ).join('');
+    }
+
+    function setBitVal(val, msg) {
+      curByte = val & 0xFF;
+      renderBitLab('s = ' + toHex2(curByte) + ';', msg || '已更新初值', 'ok');
+    }
+
+    function toggleSingleBit(n) {
+      const mask = 1 << n;
+      curByte = (curByte ^ mask) & 0xFF;
+      renderBitLab('s ^= ' + toHex2(mask) + ';', '手动翻转 D' + n + '，其余 7 位保持不变', 'ok');
+    }
+
+    function presetHW2() {
+      let s = 0x00;
+      s = s | 0x01;
+      s = s & 0xF7;
+      s = s ^ 0x20;
+      curByte = s;
+      renderBitLab('s = ((0x00 | 0x01) & 0xF7) ^ 0x20;', 'D0 置 1 → D3 清 0 → D5 翻转，最终 P1 输出 0x21！', 'ok');
+    }
+
+    function doBitOp(op) {
+      const n = parseInt(document.getElementById('bitPos').value, 10);
+      const mask = 1 << n;
+      const invMask = (~mask) & 0xFF;
+      if (op === 'set') {
+        curByte = (curByte | mask) & 0xFF;
+        renderBitLab('s |= ' + toHex2(mask) + ';  // 1 << ' + n, 'D' + n + ' 强制置 1，其余位不变', 'ok');
+      } else if (op === 'clr') {
+        curByte = (curByte & invMask) & 0xFF;
+        renderBitLab('s &= ' + toHex2(invMask) + ';  // ~(1 << ' + n + ')', 'D' + n + ' 强制清 0，其余位不变', 'ok');
+      } else if (op === 'tog') {
+        curByte = (curByte ^ mask) & 0xFF;
+        renderBitLab('s ^= ' + toHex2(mask) + ';  // 1 << ' + n, 'D' + n + ' 按位翻转，其余位不变', 'ok');
+      } else if (op === 'chk') {
+        const res = curByte & mask;
+        const isOne = res !== 0;
+        renderBitLab('(s & ' + toHex2(mask) + ') != 0', '按位与结果为 ' + toHex2(res) + ' → D' + n + ' 当前为 ' + (isOne ? '1（真）' : '0（假）') + '，s 本身未被修改', isOne ? 'ok' : 'err');
+      } else if (op === 'shl') {
+        const drop = (curByte >> 7) & 1;
+        curByte = (curByte << 1) & 0xFF;
+        renderBitLab('s = s << 1;', '普通左移：D7(' + drop + ') 溢出丢弃，D0 补 0', 'ok');
+      } else if (op === 'shr') {
+        const drop = curByte & 1;
+        curByte = (curByte >> 1) & 0xFF;
+        renderBitLab('s = s >> 1;', '普通右移：D0(' + drop + ') 溢出丢弃，D7 补 0', 'ok');
+      } else if (op === 'crol') {
+        const wrap = (curByte >> 7) & 1;
+        curByte = ((curByte << 1) & 0xFF) | wrap;
+        renderBitLab('s = _crol_(s, 1);', '循环左移（intrins.h）：D7(' + wrap + ') 绕回补入 D0！', 'ok');
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      renderBitLab('unsigned char s = 0x00;', '点击上方灯珠或按钮演练 C251 位操作', 'ok');
+
+      document.getElementById('bitHex').addEventListener('change', function() {
+        const raw = this.value.trim();
+        if (/^[0-9a-fA-F]{1,2}$/.test(raw)) {
+          setBitVal(parseInt(raw, 16), '已手动载入十六进制初值');
+        } else {
+          renderBitLab('输入错误', '请输入 1~2 位十六进制数（00 ~ FF）', 'err');
+        }
+      });
+
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
