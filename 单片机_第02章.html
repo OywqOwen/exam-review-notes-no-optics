@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单片机与接口技术 · 第二章 单片机的内核 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-pill.muted {
+      color: var(--muted);
+      background: #f8fafc;
+      border-color: var(--border);
+      pointer-events: none;
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.calc-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 8px 0;
+      color: #0f172a;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Diagram SVG Wrapper */
+    .svg-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      background: #fcfdff;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .svg-box svg {
+      width: 100%;
+      max-width: 780px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .svg-caption {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Interactive Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 14px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .viz-controls input[type="number"],
+    .viz-controls input[type="text"],
+    .viz-controls select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .lab-cell-val {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-all;
+    }
+    .lab-cell-val.err { color: var(--danger); }
+    .lab-cell-val.ok { color: #0f766e; }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box,
+    .hw-grid > .table-wrap {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow fix */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站目录</a>
+        <a class="home-link" href="./单片机_第01章.html" style="color:#475569;">← 上一章：第 1 章 绪论与基础</a>
+        <a class="home-link" href="./单片机_第03章.html" style="color:#0d9488;">下一章：第 3 章 指令集与汇编 →</a>
+      </div>
+      <div class="brand">《单片机与接口技术》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-12 09:00</div>
+      <div class="toc-title">第二章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考情与本章权重地图</a></li>
+        <li><a href="#sec-2-1">§2.1 8051 内核与 CPU 寄存器 🔥</a></li>
+        <li><a href="#sec-2-2">§2.2 8051 存储器与堆栈机制 🔥</a></li>
+        <li><a href="#sec-2-3">§2.3 STC32G 内核、流水线与寄存器文件 🔥</a></li>
+        <li><a href="#sec-2-4">§2.4 24 位存储映射与 XSFR 🔥</a></li>
+        <li><a href="#sec-2-5">§2.5 总线、引脚复用与工作模式 🔥</a></li>
+        <li><a href="#sec-compare">§2.6 8051 vs STC32G 终极对比表</a></li>
+        <li><a href="#sec-lab">🎛️ 交互验算器：地址/PSW/堆栈</a></li>
+        <li><a href="#sec-quiz">📝 第二章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>复习建议</b>：本章是全书硬件核心！把 <b>PSW 标志位、堆栈初值 07H、STC32G 寄存器文件（40 字节）、24 位分段地址、EDATA/XDATA/XSFR 区别</b>五座大山吃透，作业 1 几乎全卷送分！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第01章.html">← 上一章：第 1 章 绪论与基础</a>
+          <a class="nav-pill" href="./单片机_第03章.html">下一章：第 3 章 指令集与汇编 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（刘旭东）</span>
+          <span>📄 对应课件：第 2 章 单片机的内核 (44 页) + 作业 1–4 对应原题与答案</span>
+        </div>
+        <h1>第二章：单片机的内核</h1>
+        <p>面向零基础与期末冲刺：从经典 8051 内核平滑过渡到课程实战平台 <b>STC32G12K128（32 位 MCS-251 内核）</b>，彻底讲清 CPU 运算/控制部件、PSW 标志位、片内 RAM 与堆栈生长、40 字节寄存器文件、1T 流水线与 DMA/MDU32、24 位统一地址映射（CODE/ECODE/EDATA/XDATA/XSFR）、片内外总线、引脚分时复用与低功耗工作模式！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 考情定位与本章考点权重地图 <span class="sec-tag">先分轻重</span></h2>
+
+        <div class="callout warn">
+          <div class="callout-title">📢 为什么第 2 章是《单片机》最值钱的一章？</div>
+          <ul>
+            <li><b>作业命中率极高</b>：<b>作业 1 几乎 90% 的题目都落在本章</b>（单选 Q1–Q8、Q10，填空 Q1–Q6，简答 Q1–Q2，程序分析大题），此外 <b>作业 2</b>（工作寄存器组、SMALL 模式 DATA 区、PCON 空闲/掉电模式）以及 <b>作业 3/4</b>（访问 XSFR 前必写 <code>EAXFR = 1</code> / <code>P_SW2 |= 0x80</code>）都直接调用本章硬件知识！</li>
+            <li><b>双线学习法</b>：考试既考传统 <b>MCS-51（8051）</b>经典架构（PSW、低 128B RAM、SP=07H、16 位片外总线），又重点考课程所用的 <b>STC32G12K128（32 位 MCS-251 内核）</b>升级点（24 位分段寻址 16 MB、40 字节寄存器文件、EDATA/XDATA、XSFR、DMA/MDU32）。复习时务必「对比记忆」，绝不混淆！</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">考点权重</th>
+                <th style="width:29%;">知识模块（PPT 页码）</th>
+                <th style="width:28%;">作业 1–4 命中情况</th>
+                <th style="width:28%;">冲刺得分策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>2.1 8051 CPU、ACC/B、PSW 与 4 组工作寄存器</b>（S5–S9, S17）</td>
+                <td>作业 1 单选 Q1、Q4、Q5；填空 Q1、Q3、Q5；程序分析大题；作业 2 填空 Q2</td>
+                <td>背熟 PSW 每一位（CY/AC/OV/P/RS1/RS0），练熟 <code>ADD</code> 算四标志位与寄存器组地址换算</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>2.2 8051 存储器分区、直接/间接寻址与堆栈 SP</b>（S10–S16）</td>
+                <td>作业 1 单选 Q2、Q6、Q8；填空 Q6；简答 Q2；作业 2 单选 Q6</td>
+                <td>背死 <code>SP=07H</code> 原理、向上生长（先加后压/先弹后减）与 <code>MOV SP, #30H</code> 标准简答</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>2.3 STC32G 32 位内核、1T 流水线、DMA/MDU32 与寄存器文件</b>（S18–S31）</td>
+                <td>作业 1 单选 Q3；填空 Q2；简答 Q1</td>
+                <td>记清 40 字节 RF 访问权限 + 4 个专用映射（R10=B, R11=A, DR56=DPX, DR60=SPX）</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>2.4 24 位分段地址、EDATA/XDATA、位寻址扩展与 XSFR</b>（S32–S41）</td>
+                <td>作业 1 单选 Q7、Q10；填空 Q4；作业 3/4 <code>EAXFR=1</code></td>
+                <td>牢记 5 大段号（<code>FF/FE/7E/01/00</code>）、EDATA(MOV) vs XDATA(MOVX)、中断入口 <code>FF:0003H+8m</code></td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥 高频</b></td>
+                <td><b>2.5 片内外总线、引脚复用与 PCON 工作模式</b>（S21–S24, S42–S44）</td>
+                <td>作业 2 单选 Q9；填空 Q6（掉电/空闲模式）</td>
+                <td>分清 8051 片外三总线（P0/P2/P3）与 STC32G 60 引脚复用，背熟空闲 vs 掉电区别</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 2.1 -->
+      <section class="card" id="sec-2-1">
+        <h2>§ 2.1 传统 8051 内核架构与 CPU 寄存器 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S5–S9, S17</span></h2>
+
+        <h3>① 8051 总体结构与 CPU 组成</h3>
+        <p>传统 <b>8051 单片机</b>在一块硅片上集成了 <b>4 个核心子系统</b>：<b>CPU（中央处理器）</b>、<b>存储器</b>（片内 ROM + RAM）、<b>片上外设</b>（并行 I/O 口、串口 UART、中断系统、定时/计数器）和<b>时钟电路</b>。</p>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">🔑 CPU = 运算部件 + 控制部件（零基础拆解）</div>
+            <ul>
+              <li><b>1. 运算部件（负责“算”）</b>：以 8 位 <b>ALU（算术逻辑运算单元）</b>为核心，配套 <b>累加器 ACC</b>、<b>寄存器 B</b>、<b>暂存器</b> 和 <b>标志寄存器 PSW</b>。
+                <ul>
+                  <li><b>ALU</b>：8 位运算器，可完成算术、逻辑、数据传送、程序转移，且自带<b>1 位布尔（位）处理器</b>，这是单片机极适合工业控制的原因之一。</li>
+                  <li><b>累加器 ACC（简写 A，地址 <code>E0H</code>）</b>：8 位，CPU 里最忙的“工作台”——传统 8051 的加减乘除、逻辑运算、片外存取几乎都必须经过它！</li>
+                  <li><b>辅助寄存器 B（地址 <code>F0H</code>）</b>：8 位，专职辅助 A 做乘除法（<code>MUL AB</code> 乘积高 8 位放 B、低 8 位放 A；<code>DIV AB</code> 商放 A、余数放 B），不做乘除时可当普通暂存寄存器。</li>
+                  <li><b>标志寄存器 PSW（地址 <code>D0H</code>）</b>：8 位，自动记录每条运算指令执行后的状态（有没有进位？有没有溢出？1 的个数是奇是偶？），同时保存当前选用哪一组工作寄存器。</li>
+                </ul>
+              </li>
+              <li><b>2. 控制部件（负责“指挥”）</b>：包括<b>定时与控制电路</b>、<b>指令寄存器 IR</b>、<b>指令译码器 ID</b>、<b>程序计数器 PC</b>、<b>PC 增量器</b>、<b>堆栈指针 SP</b>、<b>数据指针 DPTR</b> 以及信息传送控制部件。
+                <ul>
+                  <li><b>PC（程序计数器，16 位）</b>：永远指向<b>下一条要执行的指令地址</b>，寻址 64 KB 程序存储器。⚠️ <b>PC 不是 SFR，没有字节地址，不能用 <code>MOV</code> 直接赋值</b>（只能靠跳转/调用/中断/复位改变）。</li>
+                  <li><b>SP（堆栈指针，8 位，地址 <code>81H</code>）</b>：指向片内 RAM 的堆栈栈顶，复位初值 <code>07H</code>。</li>
+                  <li><b>DPTR（数据指针，16 位）</b>：由高 8 位 <code>DPH(83H)</code> 和低 8 位 <code>DPL(82H)</code> 拼成，专门用来指向 64 KB 片外数据存储器（<code>MOVX</code>）或程序存储器查表（<code>MOVC</code>）。</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 单选 Q1 &amp; 填空 Q1</span>
+              <p><b>单选 Q1</b>：单片机的核心部件是（　）。<br>A. 运算器和存储器　B. CPU 和外设　C. 运算器和控制器　D. CPU 和时钟电路</p>
+              <p><b>填空 Q1</b>：8051 单片机的 CPU 由______和______两部分组成。</p>
+              <details>
+                <summary>👀 点开核对官方答案</summary>
+                <div class="hw-ans"><b>单选 Q1：C</b>；<b>填空 Q1：运算器，控制器</b>。运算器和控制器共同构成 CPU，是单片机的绝对核心。</div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 单选 Q5</span>
+              <p>8051 单片机中，执行加法、减法等算术运算时，必须通过哪个寄存器？（　）<br>A. R0　B. B　C. ACC（累加器）　D. DPTR</p>
+              <details>
+                <summary>👀 点开核对官方答案</summary>
+                <div class="hw-ans"><b>答案：C</b>。累加器 A（ACC）是 8051 算术/逻辑运算的核心操作数和结果寄存器。</div>
+              </details>
+            </aside>
+          </div>
+        </div>
+
+        <h3>② 程序状态字寄存器 PSW（地址 <code>D0H</code>，可位寻址）🔥🔥🔥</h3>
+        <p>PSW（Program Status Word）是期末<b>选择、判断、填空、程序分析大题 100% 必考</b>的寄存器！8 位中包含 <b>4 位状态标志</b>（<code>CY、AC、OV、P</code>）、<b>2 位控制标志</b>（<code>RS1、RS0</code>）和 <b>1 位用户标志</b>（<code>F0</code>）。</p>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>位号</th>
+                <th>D7 (PSW.7)</th>
+                <th>D6 (PSW.6)</th>
+                <th>D5 (PSW.5)</th>
+                <th>D4 (PSW.4)</th>
+                <th>D3 (PSW.3)</th>
+                <th>D2 (PSW.2)</th>
+                <th>D1 (PSW.1)</th>
+                <th>D0 (PSW.0)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>位名称</b></td>
+                <td><b>CY (C)</b></td>
+                <td><b>AC</b></td>
+                <td><b>F0</b></td>
+                <td><b>RS1</b></td>
+                <td><b>RS0</b></td>
+                <td><b>OV</b></td>
+                <td><b>— (保留)</b></td>
+                <td><b>P</b></td>
+              </tr>
+              <tr>
+                <td><b>位地址</b></td>
+                <td><code>D7H</code></td>
+                <td><code>D6H</code></td>
+                <td><code>D5H</code></td>
+                <td><code>D4H</code></td>
+                <td><code>D3H</code></td>
+                <td><code>D2H</code></td>
+                <td><code>D1H</code></td>
+                <td><code>D0H</code></td>
+              </tr>
+              <tr>
+                <td><b>性质</b></td>
+                <td>状态标志</td>
+                <td>状态标志</td>
+                <td>用户标志</td>
+                <td>控制标志</td>
+                <td>控制标志</td>
+                <td>状态标志</td>
+                <td>保留位</td>
+                <td>状态标志</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 PSW 六大核心位判定口诀（死记不丢分）</div>
+            <ol>
+              <li><b><code>CY</code>（<code>C</code>，PSW.7）进位/借位标志</b>：加减法最高位 $D_7$ 产生进位或借位时 <code>CY=1</code>，否则为 <code>0</code>。判断<b>无符号数加减溢出</b>就看它！同时它还是布尔位运算的“位累加器”。</li>
+              <li><b><code>AC</code>（PSW.6）辅助进位/半进位标志</b>：低 4 位向高 4 位（即 $D_3 \to D_4$）有进位或借位时 <code>AC=1</code>，专用于 BCD 码十进制调整（<code>DA A</code>）。</li>
+              <li><b><code>OV</code>（PSW.2）有符号溢出标志</b>：判断<b>带符号补码加减是否超出 $[-128, +127]$</b>！
+                <ul>
+                  <li><b>直觉秒杀法</b>：<b>正+正=负</b> 或 <b>负+负=正</b> $\implies \mathbf{OV = 1}$；两数异号相加绝不会溢出 $\implies \mathbf{OV = 0}$！</li>
+                  <li><b>硬件异或法</b>（$C_7$ 为 $D_7$ 进位，$C_6$ 为 $D_6$ 向 $D_7$ 进位）：
+                    $$OV = C_7 \oplus C_6$$
+                  </li>
+                  <li><b>乘除法特例</b>：<code>MUL AB</code> 积 $&gt;255$（即 <code>B != 0</code>）时 <code>OV=1</code>；<code>DIV AB</code> 除数 <code>B=0</code> 时 <code>OV=1</code>。</li>
+                </ul>
+              </li>
+              <li><b><code>P</code>（PSW.0）偶校验（奇偶）标志</b>：由硬件实时统计<b>累加器 A</b> 中二进制 <code>1</code> 的个数：
+                $$
+                P = \begin{cases}
+                  1, & \text{A 中 }1\text{ 为奇数个} \\
+                  0, & \text{A 中 }1\text{ 为偶数个}
+                \end{cases}
+                $$
+                <span style="font-size:0.88rem; color:#475569;">记忆口诀：<b>“奇 1 偶 0”</b>（这样 A 里的 1 加上 P 里的 1，总数永远凑成偶数，叫偶校验）。</span>
+              </li>
+              <li><b><code>RS1, RS0</code>（PSW.4, PSW.3）工作寄存器组选择位</b>：决定当前指令里的 <code>R0~R7</code> 实际映射到片内 RAM 的哪 8 个字节！</li>
+              <li><b><code>F0</code>（PSW.5）用户标志位</b>：留给程序员自己随意置 1、清 0 和查询的普通标志位。</li>
+            </ol>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 单选 Q4 &amp; 填空 Q5</span>
+              <p><b>单选 Q4</b>：PSW 中，溢出标志位是（　）。<br>A. CY　B. AC　C. OV　D. P</p>
+              <p><b>填空 Q5</b>：当 <code>ADD A, R0</code> 运算后，若累加器 A 中结果有偶数个 1，则 P 标志位 = ______。</p>
+              <details>
+                <summary>👀 点开核对官方答案</summary>
+                <div class="hw-ans"><b>单选 Q4：C（OV）</b>；<b>填空 Q5：0</b>（A 中有偶数个 1 时，P = 0）。</div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 填空 Q3 &amp; 作业 2 · 填空 Q2</span>
+              <p><b>作业 1 填空 Q3</b>：8051 有 4 组工作寄存器，通过______寄存器的______两位切换。</p>
+              <p><b>作业 2 填空 Q2</b>：C251 中，函数定义时带 <code>using n</code> 修饰符，用于指定本函数使用的______，<code>n</code> 的取值为______。</p>
+              <details>
+                <summary>👀 点开核对官方答案</summary>
+                <div class="hw-ans"><b>作业 1 Q3</b>：<b>PSW（程序状态字）</b>，<b>RS1、RS0</b>。<br><b>作业 2 Q2</b>：<b>工作寄存器组</b>，<b>0～3</b>（中断函数用不同组可省去压栈保护现场！）。</div>
+              </details>
+            </aside>
+          </div>
+        </div>
+
+        <h3>③ 4 组工作寄存器切换对照表（PPT S8）</h3>
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>RS1 (PSW.4)</th>
+                <th>RS0 (PSW.3)</th>
+                <th>当前工作寄存器组</th>
+                <th>片内 RAM 字节地址范围</th>
+                <th>例：<code>R2</code> 实际字节地址</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>0</code></td>
+                <td><code>0</code></td>
+                <td><b>第 0 组</b>（复位默认）</td>
+                <td><code>00H ~ 07H</code></td>
+                <td><code>02H</code></td>
+              </tr>
+              <tr>
+                <td><code>0</code></td>
+                <td><code>1</code></td>
+                <td><b>第 1 组</b></td>
+                <td><code>08H ~ 0FH</code></td>
+                <td><code>0AH</code></td>
+              </tr>
+              <tr>
+                <td><code>1</code></td>
+                <td><code>0</code></td>
+                <td><b>第 2 组</b></td>
+                <td><code>10H ~ 17H</code></td>
+                <td><code>12H</code></td>
+              </tr>
+              <tr>
+                <td><code>1</code></td>
+                <td><code>1</code></td>
+                <td><b>第 3 组</b></td>
+                <td><code>18H ~ 1FH</code></td>
+                <td><code>1AH</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.9rem; color:#475569;">⚡ <b>地址秒算公式</b>：第 $g$ 组（$g \in \{0,1,2,3\}$）中的寄存器 $R_k$（$k \in \{0\sim 7\}$），对应的片内 RAM 字节地址为 $\text{Addr} = 8g + k$（再转十六进制）。如第 3 组 <code>R2</code>：$8\times 3 + 2 = 26 = \text{1AH}$！</p>
+
+        <!-- Homework 1 Big Analysis Problem -->
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲：加法运算与 PSW 四大标志位判定（作业 1 程序分析大题）</div>
+            <p><b>已知</b>：执行前 <code>A = 5CH</code>，<code>CY = 0</code>，执行指令 <code>ADD A, #9BH</code>。</p>
+            <p><b>(1) 十六进制与二进制加法过程</b>：</p>
+            <p>先拆成 8 位二进制：<code>5CH = 0101 1100B</code>，<code>9BH = 1001 1011B</code>。</p>
+            $$
+            \begin{aligned}
+            &\text{低 4 位：} \text{CH}(12) + \text{BH}(11) = 23 \\
+            &\qquad\quad = 16 + 7 \implies \text{结果 } 7\text{H},\ C_3 = 1 \\
+            &\text{高 4 位：} 5 + 9 + C_3(1) = 15 \\
+            &\qquad\quad = \text{FH} \implies \text{结果 }\text{FH},\ C_7 = 0
+            \end{aligned}
+            $$
+            <pre class="calc-box">    0101 1100B   (5CH = +92，符号位为0，正数)
+  + 1001 1011B   (9BH = -101，符号位为1，负数)
+  ------------
+    1111 0111B   (F7H = -9)
+  进位检查：C3 = 1 (低4位向高4位进1)，C6 = 0，C7 = 0</pre>
+            <p><b>(2) 执行后 A 的值</b>：$\mathbf{A = \text{F7H}}$（即 <code>1111 0111B</code>）。</p>
+            <p><b>(3) 标志位判断与依据</b>：</p>
+            <ul>
+              <li><b><code>CY = 0</code></b>：最高位 $D_7$ 相加（$0+1+0=1$）无进位，即 $C_7 = 0$（无符号和 $92+155=247 \le 255$ 未溢出）。</li>
+              <li><b><code>OV = 0</code></b>：<code>5CH</code>（正数）与 <code>9BH</code>（负数）<b>异号相加，绝不会溢出</b>；用硬件公式验证：$OV = C_7 \oplus C_6 = 0 \oplus 0 = 0$。</li>
+              <li><b>补充核对</b>：<code>AC = 1</code>（$C_3 = 1$）；<code>P = 1</code>（<code>F7H = 1111 0111B</code> 中共有 <b>7 个 1</b>，为奇数，故 <code>P = 1</code>）。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 1 · 四、程序分析题（20 分）</span>
+            <p>已知执行前：<code>A = 5CH</code>，<code>CY = 0</code>。<br>执行指令：<code>ADD A, #9BH</code></p>
+            <p>要求：<br>（1）写出十六进制加法运算过程（8 分）<br>（2）计算执行后 A 的值（4 分）<br>（3）判断 CY 和 OV 标志位的值，并简要说明判断依据（8 分）</p>
+          </aside>
+        </div>
+
+        <h3>④ 传统 8051 常用特殊功能寄存器（SFR）速查表（PPT S17）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">功能分类</th>
+                <th style="width:52%;">常用 SFR 名称与字节地址</th>
+                <th style="width:30%;">传统 8051 可否位寻址？</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>CPU 专用</b></td>
+                <td><code>ACC(E0H)</code>、<code>B(F0H)</code>、<code>PSW(D0H)</code>、<code>SP(81H)</code>、<code>DPL(82H)</code>、<code>DPH(83H)</code></td>
+                <td><code>ACC / B / PSW</code> 可（末位 0）；<code>SP / DPL / DPH</code> 不可</td>
+              </tr>
+              <tr>
+                <td><b>并行 I/O 口</b></td>
+                <td><code>P0(80H)</code>、<code>P1(90H)</code>、<code>P2(A0H)</code>、<code>P3(B0H)</code></td>
+                <td><b>全部可位寻址</b>（地址末位均为 0）</td>
+              </tr>
+              <tr>
+                <td><b>串口与电源</b></td>
+                <td><code>SCON(98H)</code>、<code>SBUF(99H)</code>、<code>PCON(87H)</code></td>
+                <td>仅 <code>SCON</code> 可（末位 8）；<code>SBUF / PCON</code> 不可</td>
+              </tr>
+              <tr>
+                <td><b>定时/计数器</b></td>
+                <td><code>TCON(88H)</code>、<code>TMOD(89H)</code>、<code>TL0(8AH)</code>、<code>TL1(8BH)</code>、<code>TH0(8CH)</code>、<code>TH1(8DH)</code></td>
+                <td>仅 <code>TCON</code> 可（末位 8）；其余 5 个均不可</td>
+              </tr>
+              <tr>
+                <td><b>中断系统</b></td>
+                <td><code>IE(A8H)</code>、<code>IP(B8H)</code></td>
+                <td><b>全部可位寻址</b>（地址末位均为 8）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout tip">
+          <div class="callout-title">💡 传统 8051 SFR 位寻址“一眼识破”法则</div>
+          <p>在传统 8051 中，只有<b>字节地址能被 8 整除</b>（即十六进制末位为 <b><code>0H</code> 或 <code>8H</code></b>）的 SFR 才支持位寻址！比如 <code>TCON(88H)</code> 可位寻址，而 <code>TMOD(89H)</code>、<code>PCON(87H)</code> 不能位寻址，修改它们必须整字节赋值或做按位与/或运算。<i>（注：后面学到 STC32G 的 MCS-251 扩展指令时，<code>80H~FFH</code> 整个普通 SFR 区都已扩展为可位寻址！）</i></p>
+        </div>
+      </section>
+
+      <!-- Section 2.2 -->
+      <section class="card" id="sec-2-2">
+        <h2>§ 2.2 传统 8051 存储器结构与堆栈机制 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S10–S16</span></h2>
+
+        <h3>① 哈佛结构：程序存储器（ROM）vs 数据存储器（RAM）</h3>
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 为什么 8051 要用「哈佛结构」？</div>
+            <ul>
+              <li><b>程序存储器（ROM / Flash）</b>：存放编译好的机器指令代码以及固定常数、查表数据（掉电不丢失）。读取常数表专用指令是 <b><code>MOVC</code></b>（如 <code>MOVC A, @A+DPTR</code>）。</li>
+              <li><b>数据存储器（RAM）</b>：存放程序运行期间的变量、缓冲和堆栈数据（掉电丢失）。访问片内 RAM 用 <b><code>MOV</code></b>，访问片外扩展 RAM 用 <b><code>MOVX</code></b>（如 <code>MOVX A, @DPTR</code>）。</li>
+              <li><b>核心特征</b>：8051 采用<b>哈佛结构</b>，程序存储器与数据存储器<b>物理和逻辑上严格分开、独立编址</b>，通过不同控制信号和指令区分，互不干扰。</li>
+            </ul>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 单选 Q2 &amp; Q6</span>
+              <p><b>单选 Q2</b>：8051 单片机采用的存储器结构是（　）。<br>A. 普林斯顿结构　B. 哈佛结构　C. 冯·诺依曼结构　D. 以上都不是</p>
+              <p><b>单选 Q6</b>：指令 <code>MOVX A, @DPTR</code> 访问的存储空间是（　）。<br>A. 片内 EDATA　B. 程序存储器　C. XDATA（扩展数据 RAM）　D. 寄存器区</p>
+              <details>
+                <summary>👀 点开核对官方答案</summary>
+                <div class="hw-ans"><b>Q2：B（哈佛结构）</b>；<b>Q6：C（XDATA 扩展数据 RAM）</b>。</div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 填空 Q6</span>
+              <p>指令 <code>MOVC A, @A+DPTR</code> 访问的是__________存储器。</p>
+              <details>
+                <summary>👀 点开核对官方答案</summary>
+                <div class="hw-ans"><b>答案：程序存储器（ROM 或 Flash）</b>。助记：MOV<b>C</b> 里的 <b>C = Code（代码区）</b>；MOV<b>X</b> 里的 <b>X = eXternal（扩展数据区）</b>。</div>
+              </details>
+            </aside>
+          </div>
+        </div>
+
+        <h3>② 传统 8051 片内数据存储器 4 大分区全景图（PPT S11–S14）</h3>
+        <div class="svg-box">
+          <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="8051 片内数据存储器地址分区图">
+            <rect x="0" y="0" width="760" height="320" rx="10" fill="#ffffff"/>
+            <text x="380" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">传统 8051（8052 兼容）片内数据存储器与 SFR 空间布局（00H ~ FFH）</text>
+
+            <!-- High 128B: 80H-FFH split into two columns -->
+            <rect x="75" y="42" width="280" height="72" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="215" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">高 128B 片内 RAM（80H ~ FFH）</text>
+            <text x="215" y="85" text-anchor="middle" font-size="11.5" fill="#7f1d1d">⚠️ 只能寄存器间接寻址（@R0 / @R1）</text>
+            <text x="215" y="102" text-anchor="middle" font-size="11" fill="#991b1b">例：R0=92H 时，MOV A, @R0 读这里</text>
+
+            <rect x="385" y="42" width="300" height="72" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+            <text x="535" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">特殊功能寄存器 SFR（80H ~ FFH）</text>
+            <text x="535" y="85" text-anchor="middle" font-size="11.5" fill="#78350f">⚠️ 只能直接寻址（写地址或寄存器名）</text>
+            <text x="535" y="102" text-anchor="middle" font-size="11" fill="#92400e">例：MOV A, 92H 访问 SFR 地址区</text>
+
+            <text x="370" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">地址重叠</text>
+            <text x="370" y="96" text-anchor="middle" font-size="10.5" fill="#64748b">靠寻址区分</text>
+
+            <!-- Divider line 7FH / 80H -->
+            <line x1="55" y1="126" x2="705" y2="126" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4"/>
+            <text x="36" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">80H</text>
+            <text x="724" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">低128B</text>
+
+            <!-- 30H-7FH General RAM -->
+            <rect x="75" y="136" width="610" height="50" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="380" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">③ 一般 RAM 区 / 用户 RAM（30H ~ 7FH，共 80 字节）</text>
+            <text x="380" y="176" text-anchor="middle" font-size="11.5" fill="#1e40af">既可直接寻址也可间接寻址；通常在此开辟堆栈区（如 MOV SP, #30H 起）</text>
+
+            <!-- 20H-2FH Bit-addressable RAM -->
+            <rect x="75" y="194" width="610" height="48" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+            <text x="380" y="215" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">② 位寻址区（20H ~ 2FH，16 字节 = 128 位，位地址 00H ~ 7FH）</text>
+            <text x="380" y="233" text-anchor="middle" font-size="11.5" fill="#115e59">既可按字节读写，也可按单个位读写（如 SETB 00H 置位 20H.0）</text>
+
+            <!-- 00H-1FH Register Banks -->
+            <rect x="75" y="250" width="610" height="56" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+            <text x="380" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">① 工作寄存器组区（00H ~ 1FH，32 字节 = 4 组 × 8 个 R0~R7）</text>
+            <rect x="87" y="278" width="140" height="22" rx="4" fill="#dbeafe" stroke="#3b82f6"/>
+            <text x="157" y="293" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">组0: 00H~07H</text>
+            <rect x="235" y="278" width="140" height="22" rx="4" fill="#e0e7ff" stroke="#6366f1"/>
+            <text x="305" y="293" text-anchor="middle" font-size="11" font-weight="700" fill="#312e81">组1: 08H~0FH</text>
+            <rect x="383" y="278" width="140" height="22" rx="4" fill="#dcfce7" stroke="#16a34a"/>
+            <text x="453" y="293" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">组2: 10H~17H</text>
+            <rect x="531" y="278" width="142" height="22" rx="4" fill="#fef3c7" stroke="#d97706"/>
+            <text x="602" y="293" text-anchor="middle" font-size="11" font-weight="700" fill="#78350f">组3: 18H~1FH</text>
+
+            <!-- Left address ticks -->
+            <text x="68" y="54" text-anchor="end" font-size="10.5" fill="#64748b">FFH</text>
+            <text x="68" y="112" text-anchor="end" font-size="10.5" fill="#64748b">80H</text>
+            <text x="68" y="150" text-anchor="end" font-size="10.5" fill="#64748b">7FH</text>
+            <text x="68" y="182" text-anchor="end" font-size="10.5" fill="#64748b">30H</text>
+            <text x="68" y="208" text-anchor="end" font-size="10.5" fill="#64748b">2FH</text>
+            <text x="68" y="238" text-anchor="end" font-size="10.5" fill="#64748b">20H</text>
+            <text x="68" y="264" text-anchor="end" font-size="10.5" fill="#64748b">1FH</text>
+            <text x="68" y="302" text-anchor="end" font-size="10.5" fill="#64748b">00H</text>
+          </svg>
+          <div class="svg-caption">图 2-1：传统 8051 片内 RAM 低 128B（00H–7FH）与高 128B / SFR（80H–FFH）寻址结构图</div>
+        </div>
+
+        <div class="callout danger">
+          <div class="callout-title">⚠️ 超级高频陷阱：高 128B RAM 与 SFR 地址都是 <code>80H~FFH</code>，怎么区分？</div>
+          <ul>
+            <li><b>低 128B（<code>00H~7FH</code>）</b>：既支持直接寻址（如 <code>MOV A, 42H</code>），也支持寄存器间接寻址（如 <code>R0=42H</code> 时的 <code>MOV A, @R0</code>），两者访问的是<b>同一个字节单元</b>！C51/C251 在 <code>SMALL</code> 模式下未指明存储类型的普通变量默认就存放在这里（<code>data</code> 区，对应作业 2 单选 Q6）。</li>
+            <li><b>高 128B（<code>80H~FFH</code>）</b>：物理上是两块不同的存储器，靠<b>寻址方式</b>硬性区分！
+              <ul>
+                <li><b>直接寻址</b>（如 <code>MOV A, 92H</code>）$\implies$ 访问 <b>SFR 区</b>；</li>
+                <li><b>寄存器间接寻址</b>（如 <code>R0 = 92H</code>，<code>MOV A, @R0</code>）$\implies$ 访问 <b>高 128B 片内 RAM</b>！</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 传统位寻址区（<code>20H~2FH</code>）字节地址 ↔ 位地址换算（PPT S13）</div>
+          <p><code>20H~2FH</code> 共 16 个字节，每字节 8 位，共 $16\times 8 = 128$ 位，位地址依次编号为 <code>00H~7FH</code>（如 <code>20H</code> 的 D0~D7 对应位地址 <code>00H~07H</code>，<code>2FH</code> 的 D0~D7 对应 <code>78H~7FH</code>）：</p>
+          $$
+          \begin{aligned}
+          \text{位地址} &= (\text{字节地址} - \text{20H}) \times 8 + \text{位号 } b \\
+          \text{字节地址} &= \text{20H} + \lfloor \text{位地址} / 8 \rfloor \\
+          \text{位号 } b &= \text{位地址} \bmod 8
+          \end{aligned}
+          $$
+          <p style="font-size:0.9rem;"><b>快例</b>：位地址 <code>2AH</code>（十进制 42）在哪里？$42 \div 8 = 5$ 余 $2$，所以是 <code>20H + 5 = 25H</code> 单元的 <code>D2</code> 位！</p>
+        </div>
+
+        <h3>③ 堆栈区、向上生长与 <code>SP = 07H</code> 必考大题（PPT S14–S16）🔥🔥🔥</h3>
+        <p>堆栈（Stack）是片内 RAM 中专门开辟的一块临时存储区，遵循<b>“先入后出、后入先出”（FILO / LIFO）</b>原则，主要用于<b>子程序调用/中断发生时自动保存断点 PC</b>，以及程序员手工 <code>PUSH / POP</code> 保护现场寄存器。堆栈由<b>堆栈指针 SP</b> 永远指向<b>当前栈顶</b>。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">对比维度</th>
+                <th style="width:41%;">向上生长型堆栈（✅ 8051 / STC32G 采用！）</th>
+                <th style="width:41%;">向下生长型堆栈（如 x86 / ARM 常用）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>地址增长方向</b></td>
+                <td>栈底在低地址，压栈时栈顶向<b>高地址</b>移动</td>
+                <td>栈底在高地址，压栈时栈顶向<b>低地址</b>移动</td>
+              </tr>
+              <tr>
+                <td><b>入栈（PUSH）操作</b></td>
+                <td><b>先加后压</b>：先 <code>SP ← SP + 1</code>，再把数据写入 <code>(SP)</code></td>
+                <td><b>先减后压</b>：先 <code>SP ← SP - 1</code>，再把数据写入 <code>(SP)</code></td>
+              </tr>
+              <tr>
+                <td><b>出栈（POP）操作</b></td>
+                <td><b>先弹后减</b>：先读出 <code>(SP)</code> 数据，再 <code>SP ← SP - 1</code></td>
+                <td><b>先弹后加</b>：先读出 <code>(SP)</code> 数据，再 <code>SP ← SP + 1</code></td>
+              </tr>
+              <tr>
+                <td><b>实例演示</b></td>
+                <td>初始 <code>SP=6FH</code>，依次压入 <code>3AH、91H</code>：<code>70H←3AH</code>，<code>71H←91H</code>，最终 <code>SP=71H</code>；首次出栈弹出 <code>91H</code>，<code>SP</code> 回退到 <code>70H</code></td>
+                <td>初始 <code>SP=6FH</code>，依次压入两字节则写入 <code>6EH</code>、<code>6DH</code>，<code>SP</code> 减小为 <code>6DH</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 满分简答精讲：为什么复位后 <code>SP=07H</code>，实际编程常写 <code>MOV SP, #30H</code>？（作业 1 简答 Q2）</div>
+            <ol>
+              <li><b>复位初值与首次写入位置</b>：8051 单片机采用<b>向上生长型堆栈</b>，复位后硬件自动将堆栈指针置为 <b><code>SP = 07H</code></b>。因为入栈是“<b>先加 1、后写入</b>”，所以第一次压栈写入的实际地址是 <b><code>08H</code></b>（即堆栈从 <code>08H</code> 开始）。</li>
+              <li><b>不改 SP 的严重后果</b>：片内 RAM 的 <code>08H~1FH</code> 是<b>第 1~3 组工作寄存器区</b>（<code>08H</code> 恰好是第 1 组的 <code>R0</code>），<code>20H~2FH</code> 是<b>传统位寻址区</b>。如果程序切换使用了第 1~3 组工作寄存器或使用了位寻址变量，一旦发生压栈、子程序调用或中断，数据就会<b>直接覆盖冲毁寄存器和位变量</b>，导致程序崩溃！</li>
+              <li><b>执行 <code>MOV SP, #30H</code> 的作用</b>：将栈底重新设在 <code>30H</code> 后，首次压栈时 <code>SP</code> 先加 1 变成 <code>31H</code>，首个字节写入 <b><code>31H</code></b>（位于一般用户 RAM 区 <code>30H~7FH</code> 内），完美避开了工作寄存器组区（<code>00H~1FH</code>）和传统位寻址区（<code>20H~2FH</code>）！</li>
+            </ol>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 单选 Q8</span>
+              <p>8051 单片机复位后，SP 的初值为（　）。<br>A. 00H　B. 07H　C. 30H　D. FFH</p>
+              <details>
+                <summary>👀 点开核对官方答案</summary>
+                <div class="hw-ans"><b>答案：B（07H）</b>。首次压栈写入 <code>08H</code>。</div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 简答 Q2（10 分）</span>
+              <p>为什么 8051 复位后 <code>SP=07H</code>，但实际编程时通常要执行 <code>MOV SP, #30H</code>？</p>
+              <details>
+                <summary>👀 核对官方参考答案要点</summary>
+                <div class="hw-ans">8051 复位后，第一次压栈写入 <code>08H</code>，可能覆盖第 1 组工作寄存器。执行 <code>MOV SP, #30H</code> 后，压栈时 SP 先加 1，首个字节写入 <code>31H</code>，避开了工作寄存器区和传统位寻址区。</div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 2 · 单选 Q6</span>
+              <p>在 <code>SMALL</code> 存储模式下，未指明存储器类型的变量默认存放在（　）。<br>A. data 区（片内 RAM 低 128B）　B. xdata 区　C. pdata 区　D. code 区</p>
+              <details>
+                <summary>👀 点开核对官方答案</summary>
+                <div class="hw-ans"><b>答案：A（data 区）</b>。访问速度最快、指令最紧凑。</div>
+              </details>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2.3 -->
+      <section class="card" id="sec-2-3">
+        <h2>§ 2.3 STC32G（MCS-251）32 位内核、流水线与寄存器文件 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S18–S31</span></h2>
+
+        <h3>① 从 8051 到 STC32G（MCS-251 ISA）的跨越与流水线加速</h3>
+        <p>传统 8051 虽然经典，但只有 8 位 ALU、64 KB 寻址且速度慢。1996 年 Intel 推出了 8/16/32 位兼容的 <b>MCS-251 ISA</b>；我们课程使用的 <b>STC32G 系列（如 STC32G12K128）</b>正是基于 <b>MCS-251 指令集架构</b>，并对其 CPU 内部微架构做了深度增强的<b>32 位 8051 内核单片机</b>！</p>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">🚀 STC32G 内核五大硬核升级（含 1T 流水线、DMA、MDU32）</div>
+            <ol>
+              <li><b>32 位宽数据通路与运算</b>：原生支持 <b>1 位、8 位、16 位、32 位</b>算术/逻辑指令，可直接对两个 32 位双字（如 <code>DR0, DR4</code>）做加减法，同时向下兼容传统 MCS-51 指令集。</li>
+              <li><b>1T 单时钟架构 + 指令流水线（速度提升约 70 倍！）</b>：
+                <ul>
+                  <li>传统 8051 为 <b>12T 架构</b>（1 个机器周期 = 12 个时钟周期），取指、译码、执行串行排队，单条指令动辄 12~48 个时钟周期；</li>
+                  <li>STC32G 采用<b>单时钟周期（1T）流水线内核</b>，通过让<b>“下一条指令的取指”与“当前指令的译码/执行”在时间上重叠并行</b>，配合精简单周期执行通路，使同频下整体速度比传统 8051 <b>快约 70 倍</b>！<i>（注：即使在 1T 流水线内核上，不同复杂度的指令耗费的时钟周期数仍可能不同，例如分支跳转会刷新流水线。）</i></li>
+                </ul>
+              </li>
+              <li><b>24 位寻址能力（16 MB 线性理论空间）</b>：片内 24 位地址总线 + 8/16/32 位数据总线，片上集成最大 <b>128 KB Flash（程序 + EEPROM）</b> 和 <b>12 KB SRAM（4 KB EDATA + 8 KB XDATA）</b>，还支持外扩 64 KB 数据存储器。</li>
+              <li><b>新增硬件加速协处理器 <code>MDU32</code></b>：专用 32 位硬件乘法/除法单元（Multiply &amp; Divide Unit），大幅加速 32 位无符号/有符号乘除运算，无需软件循环模拟。</li>
+              <li><b>新增 <code>DMA</code> 直接存储器访问控制单元 &amp; <code>PIU</code> 外设接口单元</b>：
+                <ul>
+                  <li><b>PIU（Peripheral Interface Unit）</b>：挂接在片内总线上的外设桥梁，连接 T0~T4 定时器、P0~P7 并行口、UART、RTC 等外设；</li>
+                  <li><b>DMA 控制器</b>：直接把 <b>HSSPI、USART、UART、ADC、I²C、LCM</b> 等外设与<b>片内 RAM</b> 连通，实现<b>不占用 CPU 的外设 ↔ RAM 直接高速搬运</b>，显著释放 CPU 算力！</li>
+                </ul>
+              </li>
+            </ol>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 单选 Q3 &amp; 填空 Q2</span>
+              <p><b>单选 Q3</b>：STC32G 单片机采用的内核是（　）。<br>A. 8 位 8051 内核　B. 16 位 251 内核　C. 32 位 8051 内核（MCS-251 ISA）　D. ARM Cortex-M 内核</p>
+              <p><b>填空 Q2</b>：STC32G（251 内核）相比传统 8051，是______位内核，采用单时钟（1T）架构，速度约快 70 倍。</p>
+              <details>
+                <summary>👀 点开核对官方答案</summary>
+                <div class="hw-ans"><b>单选 Q3：C</b>；<b>填空 Q2：32</b>。</div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 简答 Q1（10 分）</span>
+              <p>简述 STC32G（MCS-251 内核）相比传统 8051 的三个主要改进（从位宽、速度、存储器扩展等方面回答）。</p>
+              <details>
+                <summary>👀 核对官方参考答案要点</summary>
+                <div class="hw-ans">① <b>位宽</b>：升级为 32 位内核（支持 8/16/32 位运算及 MDU32 硬件乘除）；<br>② <b>速度</b>：采用 1T 单时钟流水线架构，速度比传统 12T 8051 快约 70 倍；<br>③ <b>存储器与外设扩展</b>：24 位地址总线（理论寻址 16 MB），片内扩大至 128 KB Flash + 12 KB SRAM（4 KB EDATA + 8 KB XDATA），并增加 XSFR 与 DMA 控制器。</div>
+              </details>
+            </aside>
+          </div>
+        </div>
+
+        <h3>② STC32G 寄存器文件（Register File, RF）详解（PPT S25–S31）🔥🔥🔥</h3>
+        <p>STC32G 内部通用寄存器大幅扩容，统一组织为<b>寄存器文件（RF）</b>：共有 <b>40 个字节位置</b>，可按 <b>字节（8 位，<code>R</code>）</b>、<b>字（16 位，<code>WR</code>，占 2 字节）</b> 和 <b>双字（32 位，<code>DR</code>，占 4 字节）</b> 叠加访问！</p>
+
+        <div class="callout warn">
+          <div class="callout-title">🔑 寄存器文件三大铁律（选择/填空/判断高频必考！）</div>
+          <ol>
+            <li><b>命名规则（以最低编号字节命名）</b>：
+              <ul>
+                <li><code>R4</code> = 字节 4（8 位）；</li>
+                <li><code>WR4</code> = <code>R4 + R5</code>（16 位字寄存器，偶编号）；</li>
+                <li><code>DR4</code> = <code>R4 + R5 + R6 + R7</code>（32 位双字寄存器，4 的倍数编号）。</li>
+                <li>⚠️ <b>注意重叠共用</b>：修改 <code>WR8</code> 会直接改变 <code>R8、R9</code> 以及 <code>DR8</code> 的高半部分，因为它们是同一块物理寄存器的不同位宽“窗口”！</li>
+              </ul>
+            </li>
+            <li><b>三段不同访问权限（合计 $16 + 16 + 8 = 40$ 字节，中间 32~55 号空缺）</b>：
+              <ul>
+                <li><b><code>R0 ~ R15</code>（16 字节）</b>：<b>字节（R）、字（WR）、双字（DR）三种都能访问</b>！其中 <code>R0~R7</code> 与 8051 的 <code>R0~R7</code> 完全兼容，<code>R8~R15</code> 为扩展（MCS-251 中 <code>R1~R15</code> 均可直接作数据移动与算术主寄存器，不再非要挤累加器 A！）。</li>
+                <li><b><code>R16 ~ R31</code>（16 字节）</b>：<b>只能按字（<code>WR16~WR30</code>）或双字（<code>DR16~DR28</code>）访问</b>，不能按 8 位字节单独访问！</li>
+                <li><b><code>R56 ~ R63</code>（8 字节）</b>：<b>只能按双字（<code>DR56、DR60</code>）访问</b>（其低字节已映射为专用 SFR）。</li>
+              </ul>
+            </li>
+            <li><b>4 个专用寄存器映射（闭眼也要背出来！）</b>：
+              <ul>
+                <li><b><code>R10</code></b> $\leftrightarrow$ 8051 的<b>寄存器 B</b>；</li>
+                <li><b><code>R11</code></b> $\leftrightarrow$ 8051 的<b>累加器 ACC（A）</b>；</li>
+                <li><b><code>DR56</code></b> $\leftrightarrow$ <b>扩展数据指针 <code>DPX</code></b>（32 位，低 3 字节 <code>DPXL(R57)</code>、<code>DPH(R58)</code>、<code>DPL(R59)</code> 均可作为 SFR 访问）；</li>
+                <li><b><code>DR60</code></b> $\leftrightarrow$ <b>扩展堆栈指针 <code>SPX</code></b>（32 位，其中 <code>R62 = SPH</code>、<code>R63 = SP</code> 均可作为 SFR 访问，共同给出 <code>00:</code> 段内的 16 位栈顶偏移量）。</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th style="width:16%;">双字 (32 位)</th>
+                <th style="width:20%;">字 (16 位)</th>
+                <th style="width:24%;">字节位置 (8 位)</th>
+                <th style="width:18%;">允许访问粒度</th>
+                <th style="width:22%;">专用别名 / 备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>DR0</code></td>
+                <td><code>WR0</code> / <code>WR2</code></td>
+                <td><code>R0, R1, R2, R3</code></td>
+                <td>字节 / 字 / 双字</td>
+                <td rowspan="2" style="vertical-align:middle;">与 8051 <code>R0~R7</code> 完全相同（受 RS1/RS0 切换）</td>
+              </tr>
+              <tr>
+                <td><code>DR4</code></td>
+                <td><code>WR4</code> / <code>WR6</code></td>
+                <td><code>R4, R5, R6, R7</code></td>
+                <td>字节 / 字 / 双字</td>
+              </tr>
+              <tr>
+                <td><code>DR8</code></td>
+                <td><code>WR8</code> / <code>WR10</code></td>
+                <td><code>R8, R9, R10, R11</code></td>
+                <td>字节 / 字 / 双字</td>
+                <td><b><code>R10 = B</code>，<code>R11 = ACC (A)</code></b></td>
+              </tr>
+              <tr>
+                <td><code>DR12</code></td>
+                <td><code>WR12</code> / <code>WR14</code></td>
+                <td><code>R12, R13, R14, R15</code></td>
+                <td>字节 / 字 / 双字</td>
+                <td>通用扩展寄存器</td>
+              </tr>
+              <tr>
+                <td><code>DR16 ~ DR28</code></td>
+                <td><code>WR16 ~ WR30</code></td>
+                <td><code>(R16 ~ R31)</code></td>
+                <td><b>仅字 / 双字</b></td>
+                <td>共 16 字节，不可按字节寻址</td>
+              </tr>
+              <tr style="background:#fffbeb;">
+                <td><b><code>DR56 (DPX)</code></b></td>
+                <td>—</td>
+                <td><code>R56(保留), R57(DPXL),</code><br><code>R58(DPH), R59(DPL)</code></td>
+                <td><b>仅双字</b><br>(低3字节可作SFR)</td>
+                <td><b>扩展数据指针 DPX</b><br><code>DPXL</code>=段号，<code>DPH:DPL</code>=DPTR</td>
+              </tr>
+              <tr style="background:#fef2f2;">
+                <td><b><code>DR60 (SPX)</code></b></td>
+                <td>—</td>
+                <td><code>R60, R61,</code><br><code>R62(SPH), R63(SP)</code></td>
+                <td><b>仅双字</b><br>(SPH/SP可作SFR)</td>
+                <td><b>扩展堆栈指针 SPX</b><br>⚠️ <b>严禁当通用寄存器用！</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 快例：看懂 <code>DPX (DR56)</code> 和 <code>SPX (DR60)</code> 怎么配对地址</div>
+          <ul>
+            <li><b>例 1（DPX 拆分）</b>：若要通过 <code>DPX</code> 访问 24 位有效地址 <code>01:12B4H</code>，则 3 个 SFR 字节依次为：<b><code>DPXL = 01H</code></b>（段号，在 R57）、<b><code>DPH = 12H</code></b>（高 8 位偏移，在 R58）、<b><code>DPL = B4H</code></b>（低 8 位偏移，在 R59）。同时在 MCS-251 中，任意 <code>WR</code> 或 <code>DR</code> 寄存器都可以充当数据指针！</li>
+            <li><b>例 2（SPX 扩展堆栈）</b>：传统 8051 的 <code>SP</code> 只有 8 位，堆栈被卡死在低 256B 内；STC32G 用 <code>SPH(R62)</code> 和 <code>SP(R63)</code> 拼成 16 位栈顶偏移量，把堆栈扩展到整个 <code>00:</code> 段（片内 4 KB EDATA 空间），彻底解决 C 语言嵌套调用“爆栈”问题！</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 2.4 -->
+      <section class="card" id="sec-2-4">
+        <h2>§ 2.4 STC32G 存储器映射与 24 位统一地址空间 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S32–S41</span></h2>
+
+        <h3>① 24 位分段寻址格式与“统一地址表”概念</h3>
+        <p>STC32G 片内具有 <b>24 根地址线</b>，按字节寻址的最大理论空间为：</p>
+        $$
+        \begin{aligned}
+        2^{24}\text{ B} &= 2^4 \times 2^{20}\text{ B} = 16\text{ MB} \\
+        \text{24 位地址} &= [\text{高 8 位段号}] : [\text{低 16 位偏移}]
+        \end{aligned}
+        $$
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>高 8 位：段号 / 页号</th>
+                <th>低 16 位：段内偏移量</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>xxxx xxxx</code>（决定所处存储区域，如 <code>FF: / 01: / 00:</code>）</td>
+                <td><code>yyyy yyyy yyyy yyyy</code>（<code>0000H~FFFFH</code>，每段 64 KB）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><b>段大小</b>：同一段内偏移量从 <code>0000H</code> 到 <code>FFFFH</code>，共有 $2^{16} = \mathbf{65536\text{ 字节（64 KB）}}$。</li>
+          <li><b>段号的意义</b>：<code>FF:1200H</code> 与 <code>01:1200H</code> 偏移量相同，但段号不同，完整 24 位地址完全不同——前者在 <b>CODE（Flash 常量表）</b>，后者在 <b>XDATA（片内扩展 RAM）</b>！</li>
+          <li><b>物理独立 vs 逻辑统一</b>：STC32G 把程序（Flash）、数据（EDATA/XDATA）和扩展外设寄存器（XSFR）全部映射到同一张 <b>24 位统一地址表</b>中；但物理上 Flash 和 RAM 仍是不同存储介质（断电后 RAM 数据丢失、Flash 程序保留）。</li>
+          <li><b>重要硬件限制（易错判断！）</b>：STC32G <b>没有引出外部程序存储器总线</b>，因此<b>不能</b>外扩程序存储器（所有程序代码都在片上 128 KB Flash 中）；但保留了扩展 64 KB 外部数据存储器的能力。</li>
+        </ul>
+
+        <h3>② STC32G 24 位存储空间完整地图（SVG 图解 + 必背总表）</h3>
+        <div class="svg-box">
+          <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STC32G12K128 24位地址空间映射图">
+            <rect x="0" y="0" width="760" height="340" rx="10" fill="#ffffff"/>
+            <text x="380" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">STC32G12K128 24 位地址空间映射（16 MB 理论空间 · 5 大核心段）</text>
+
+            <!-- FF Segment: CODE -->
+            <rect x="135" y="42" width="490" height="46" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="125" y="60" text-anchor="end" font-size="11" font-weight="700" fill="#1d4ed8">FF:FFFFH</text>
+            <text x="125" y="82" text-anchor="end" font-size="11" font-weight="700" fill="#1d4ed8">FF:0000H</text>
+            <text x="380" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">CODE 区（64 KB 基本程序存储器 · 兼容 8051）</text>
+            <text x="380" y="80" text-anchor="middle" font-size="11" fill="#1e40af">复位入口 FF:0000H · 中断向量表 FF:0003H 起 · MOVC 查表</text>
+            <text x="635" y="70" font-size="11" font-weight="700" fill="#1d4ed8">片上 Flash</text>
+
+            <!-- FE Segment: ECODE -->
+            <rect x="135" y="96" width="490" height="44" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="125" y="113" text-anchor="end" font-size="11" font-weight="700" fill="#1e40af">FE:FFFFH</text>
+            <text x="125" y="133" text-anchor="end" font-size="11" font-weight="700" fill="#1e40af">FE:0000H</text>
+            <text x="380" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">ECODE 区（64 KB 扩展程序存储器）</text>
+            <text x="380" y="132" text-anchor="middle" font-size="11" fill="#1e40af">与 CODE 合计 128 KB 片上 Flash（含模拟 EEPROM）</text>
+            <text x="635" y="122" font-size="11" font-weight="700" fill="#1e40af">片上 Flash</text>
+
+            <!-- 7E Segment: XSFR -->
+            <rect x="135" y="152" width="490" height="48" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+            <text x="125" y="170" text-anchor="end" font-size="11" font-weight="700" fill="#b45309">7E:FFFFH</text>
+            <text x="125" y="192" text-anchor="end" font-size="11" font-weight="700" fill="#b45309">7E:0000H</text>
+            <text x="380" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">XSFR 区（扩展特殊功能寄存器区）</text>
+            <text x="380" y="191" text-anchor="middle" font-size="11" fill="#78350f">⚠️ 访问前必须置位 P_SW2.7 (EAXFR = 1)！如 ADCTIM、PWM、DMA 寄存器</text>
+            <text x="635" y="180" font-size="11" font-weight="700" fill="#b45309">扩展外设</text>
+
+            <!-- 01 Segment: XDATA -->
+            <rect x="135" y="212" width="490" height="50" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="125" y="231" text-anchor="end" font-size="11" font-weight="700" fill="#0f766e">01:1FFFH</text>
+            <text x="125" y="253" text-anchor="end" font-size="11" font-weight="700" fill="#0f766e">01:0000H</text>
+            <text x="380" y="233" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">XDATA 区（片内扩展 RAM · 实际 8 KB，理论 64KB~8MB）</text>
+            <text x="380" y="252" text-anchor="middle" font-size="11" fill="#115e59">用 MOVX 指令访问（C251 关键字 xdata），适合大数组与 DMA 缓冲</text>
+            <text x="635" y="241" font-size="11" font-weight="700" fill="#0f766e">8 KB RAM</text>
+
+            <!-- 00 Segment: EDATA -->
+            <rect x="135" y="272" width="490" height="54" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="125" y="291" text-anchor="end" font-size="11" font-weight="700" fill="#b91c1c">00:0FFFH</text>
+            <text x="125" y="315" text-anchor="end" font-size="11" font-weight="700" fill="#b91c1c">00:0000H</text>
+            <text x="380" y="292" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">EDATA 区（片内基本 RAM · 实际 4 KB，理论 64 KB）</text>
+            <text x="380" y="310" text-anchor="middle" font-size="11" fill="#7f1d1d">用 MOV 指令访问（高速）· 堆栈默认在此 · 低 256B 兼容 8051 DATA/IDATA</text>
+            <text x="635" y="302" font-size="11" font-weight="700" fill="#b91c1c">4 KB RAM</text>
+          </svg>
+          <div class="svg-caption">图 2-2：STC32G12K128 24 位地址空间映射（12K RAM = 4 KB EDATA + 8 KB XDATA；128K Flash = 64 KB CODE + 64 KB ECODE）</div>
+        </div>
+
+        <div class="hw-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:16%;">区域名</th>
+                  <th style="width:24%;">24 位地址范围</th>
+                  <th style="width:16%;">实际容量</th>
+                  <th style="width:20%;">访问指令 / 方式</th>
+                  <th style="width:24%;">核心特点与考点</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>CODE</b></td>
+                  <td><code>FF:0000H~FF:FFFFH</code></td>
+                  <td>64 KB</td>
+                  <td>取指 / <code>MOVC</code></td>
+                  <td>基本程序区，兼容 8051；复位与中断向量在此</td>
+                </tr>
+                <tr>
+                  <td><b>ECODE</b></td>
+                  <td><code>FE:0000H~FE:FFFFH</code></td>
+                  <td>64 KB</td>
+                  <td>取指 / 扩展读</td>
+                  <td>扩展程序区，与 CODE 共 128 KB Flash</td>
+                </tr>
+                <tr>
+                  <td><b>XSFR</b></td>
+                  <td><code>7E:0000H~7E:FFFFH</code></td>
+                  <td>映射段</td>
+                  <td>需先 <b><code>EAXFR=1</code></b></td>
+                  <td>扩展特殊功能寄存器（ADCTIM/PWM/DMA 等）</td>
+                </tr>
+                <tr>
+                  <td><b>XDATA</b></td>
+                  <td><code>01:0000H~01:1FFFH</code></td>
+                  <td><b>8 KB</b></td>
+                  <td><b><code>MOVX</code></b></td>
+                  <td>片内扩展 RAM，理论深度 64KB~8MB</td>
+                </tr>
+                <tr>
+                  <td><b>EDATA</b></td>
+                  <td><code>00:0000H~00:0FFFH</code></td>
+                  <td><b>4 KB</b></td>
+                  <td><b><code>MOV</code></b></td>
+                  <td>片内基本 RAM，速度快；堆栈默认区；低 256B 兼容 8051</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 单选 Q7 &amp; 填空 Q4</span>
+              <p><b>单选 Q7</b>：STC32G 中，EDATA 和 XDATA 的区别是（　）。<br>A. EDATA 在片外，XDATA 在片内<br>B. EDATA 用 MOV 访问，XDATA 用 MOVX 访问<br>C. EDATA 是程序存储器，XDATA 是数据存储器<br>D. EDATA 比 XDATA 速度慢</p>
+              <p><b>填空 Q4</b>：STC32G 片内 RAM 分为两部分：______（用 MOV 访问）和______（用 MOVX 访问）。</p>
+              <details>
+                <summary>👀 点开核对官方答案</summary>
+                <div class="hw-ans"><b>单选 Q7：B</b>（两者都在<b>片内</b>！EDATA 4KB 用 <code>MOV</code>，速度更快；XDATA 8KB 用 <code>MOVX</code>）。<br><b>填空 Q4：EDATA，XDATA</b>。</div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 1 · 单选 Q10 &amp; 作业 3/4 实战</span>
+              <p><b>单选 Q10</b>：STC32G 中，XSFR 的含义是（　）。<br>A. 片外扩展 RAM　B. 扩展特殊功能寄存器　C. 程序存储器扩展　D. 堆栈指针扩展</p>
+              <p><b>实战关联（作业 3/4）</b>：配置串口/ADC 的 <code>ADCTIM</code>、<code>P_SW1</code> 等扩展寄存器前，初始化首句必写 <code>EAXFR = 1;</code>（或 <code>P_SW2 |= 0x80;</code>）。</p>
+              <details>
+                <summary>👀 点开核对官方答案</summary>
+                <div class="hw-ans"><b>单选 Q10：B（扩展特殊功能寄存器）</b>。位于 <code>7E:0000H~7E:FFFFH</code>，开启 <code>P_SW2.7 (EAXFR=1)</code> 后方可读写。</div>
+              </details>
+            </aside>
+          </div>
+        </div>
+
+        <h3>③ 复位与中断向量入口地址对照（PPT S36）</h3>
+        <p>STC32G 复位后，24 位程序计数器 <code>PC = FF:0000H</code>，从 <code>FF</code> 段偏移 <code>0000H</code> 取第一条指令。中断向量表与传统 8051 的偏移量完全一致（每项相隔 <b>8 字节</b>，公式：<code>FF:(0003H + 8 × 中断号)</code>）：</p>
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>入口类型</th>
+                <th>C251 中断号</th>
+                <th>STC32G 24 位入口地址</th>
+                <th>传统 8051 16 位入口地址</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>复位入口（Reset）</b></td>
+                <td>—</td>
+                <td><b><code>FF:0000H</code></b></td>
+                <td><code>0000H</code></td>
+              </tr>
+              <tr>
+                <td>外部中断 0（INT0）</td>
+                <td><code>0</code></td>
+                <td><code>FF:0003H</code></td>
+                <td><code>0003H</code></td>
+              </tr>
+              <tr>
+                <td>定时器 0（TIMER0）</td>
+                <td><code>1</code></td>
+                <td><code>FF:000BH</code></td>
+                <td><code>000BH</code></td>
+              </tr>
+              <tr>
+                <td>外部中断 1（INT1）</td>
+                <td><code>2</code></td>
+                <td><code>FF:0013H</code></td>
+                <td><code>0013H</code></td>
+              </tr>
+              <tr>
+                <td>定时器 1（TIMER1）</td>
+                <td><code>3</code></td>
+                <td><code>FF:001BH</code></td>
+                <td><code>001BH</code></td>
+              </tr>
+              <tr>
+                <td>串口 1（UART1）</td>
+                <td><code>4</code></td>
+                <td><code>FF:0023H</code></td>
+                <td><code>0023H</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>④ 可位寻址空间与 XSFR 的两大关键升级（PPT S40–S41）</h3>
+        <div class="callout tip">
+          <div class="callout-title">📌 易错细节：STC32G 的位寻址区比传统 8051 大得多！</div>
+          <ul>
+            <li><b>DATA 位寻址区扩容 6 倍</b>：传统 8051 只有 <code>20H~2FH</code>（16 字节）；STC32G 扩展为 <b><code>20H~7FH</code>（共 96 字节）</b>，每个字节既可按字节读写，也可按单个位操作（C251 对应扩展位寻址关键字 <code>ebdata</code>）。</li>
+            <li><b>普通 SFR 全面支持位寻址</b>：STC32G 在 MCS-251 扩展指令下，<b><code>80H~FFH</code> 共 128 字节普通 SFR 均可按位寻址</b>（不再局限于地址能被 8 整除的 SFR）。</li>
+            <li><b>⚠️ XSFR 不能套用普通 SFR 位寻址规则</b>：位于 <code>7E:0000H~7E:FFFFH</code> 的 XSFR（如 <code>ADCTIM</code>、<code>PWM</code> 寄存器等）在访问前必须令 <code>P_SW2</code> 的 D7 位 <b><code>EAXFR = 1</code></b>，且普通 SFR 的位寻址规则不能直接套用到整个 XSFR 区。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 2.5 -->
+      <section class="card" id="sec-2-5">
+        <h2>§ 2.5 总线结构、引脚分时复用与内核工作模式 <span class="sec-tag">高频考点 · PPT S21–S24, S42–S44</span></h2>
+
+        <h3>① 片内总线（STC32G）vs 片外三总线（传统 8051）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">总线类型</th>
+                <th style="width:41%;">STC32G 片内总线结构（PPT S21–S24）</th>
+                <th style="width:41%;">传统 8051 片外总线结构（仅 8051，PPT S44）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>地址总线 AB</b></td>
+                <td><b>24 位</b>片内地址总线（寻址 16 MB，高 8 位段号 + 低 16 位段内偏移）</td>
+                <td><b>16 位（<code>A15~A0</code>）</b>，寻址 64 KB：<b><code>P0</code> 口输出低 8 位</b>（需外部锁存器），<b><code>P2</code> 口输出高 8 位</b></td>
+              </tr>
+              <tr>
+                <td><b>数据总线 DB</b></td>
+                <td><b>8 / 16 / 32 位</b>片内数据总线，连接 Flash、EDATA/XDATA、PIU、DMA、MDU32</td>
+                <td><b>8 位（<code>D7~D0</code>）</b>，直接由 <b><code>P0</code> 口</b>分时复用提供</td>
+              </tr>
+              <tr>
+                <td><b>控制总线 CB</b></td>
+                <td>片内读写、时钟、中断、DMA 握手与外设选择信号</td>
+                <td>由处于复用功能状态的 GPIO 口（如 <b><code>P3</code></b> 口 <code>RD/WR</code> 及 <code>ALE/PSEN</code> 等）提供</td>
+              </tr>
+              <tr>
+                <td><b>扩展能力</b></td>
+                <td><b>无外部程序总线</b>（不可外扩 ROM），可外扩 64 KB 外部数据存储器</td>
+                <td>可同时对片外 64 KB 程序存储器和 64 KB 数据存储器寻址</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② STC32G 引脚分布与 GPIO 分时复用（PPT S42–S43）</h3>
+        <ul>
+          <li><b>LQFP64 封装结构</b>：共 64 个引脚 = <b>4 个专用电源/参考引脚</b>（<code>VCC/AVCC</code>、<code>UCAP</code>、<code>GND/AGND/VREF-</code>、<code>VREF+</code>）+ 最多 <b>60 个通用 I/O 端口引脚</b>（<code>P0 ~ P7</code> 共 8 组并行口）。</li>
+          <li><b>什么是引脚分时复用？</b>芯片外设极多（4 路串口、15 路 ADC、5 个定时器、PWM、SPI、I²C、外部中断等），若每个功能都独享引脚会导致封装极大、成本飙升。通过内部多路开关配置（如 <code>P_SW1 / P_SW2</code>），<b>同一个物理引脚在不同时段/不同项目中可切换承担不同功能</b>（例如 <code>P0</code> 口既可做普通 8 位数字 I/O，又可复用为 <code>ADC8~ADC15</code>、SPI/串口/PWM 引脚），这就是<b>分时复用技术</b>！</li>
+          <li><b>复位默认状态小贴士</b>：STC32G 复位后，仅 <code>P3.0、P3.1</code> 默认为准双向口（方便串口下载），其余普通 I/O 口默认处于<b>高阻输入</b>状态，使用前需配置 <code>PnM1 / PnM0</code>。</li>
+        </ul>
+
+        <h3>③ 内核工作模式：正常 / 空闲（Idle） / 掉电（Power-Down）🔥🔥</h3>
+        <p>为满足电池供电与嵌入式低功耗需求，8051 与 STC32G 内核均支持三种工作模式，由电源控制寄存器 <b><code>PCON</code>（SFR 地址 <code>87H</code>，不可位寻址）</b>的低两位控制：<b><code>D0 = IDL</code></b>（空闲控制位）、<b><code>D1 = PD</code></b>（掉电控制位）。<i>（注：若同时置 1，掉电模式优先。）</i></p>
+
+        <div class="hw-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:16%;">工作模式</th>
+                  <th style="width:18%;">进入方式 (PCON)</th>
+                  <th style="width:16%;">主时钟状态</th>
+                  <th style="width:24%;">CPU 与外设状态</th>
+                  <th style="width:26%;">唤醒方式</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>正常运行模式</b></td>
+                  <td><code>PD=0, IDL=0</code></td>
+                  <td>正常振荡</td>
+                  <td>CPU 与所有已使能外设全速工作</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td><b>空闲模式<br>(Idle)</b></td>
+                  <td><b><code>IDL = 1</code></b><br>（<code>PCON |= 0x01</code>）</td>
+                  <td><b>继续振荡</b></td>
+                  <td><b>CPU 停止运行</b>；但<b>定时器、串口、中断、ADC 等外设继续工作</b>；RAM/SFR 保持</td>
+                  <td><b>任意允许的中断</b>（含定时器溢出中断）或硬件复位</td>
+                </tr>
+                <tr>
+                  <td><b>掉电模式<br>(Power-Down)</b></td>
+                  <td><b><code>PD = 1</code></b><br>（<code>PCON |= 0x02</code>）</td>
+                  <td><b>主时钟停振！</b></td>
+                  <td><b>CPU 及依赖主时钟的定时器、ADC、常规串口全部停止</b>；功耗极低（$\mu\text{A}$ 级）；RAM/SFR 数据保持</td>
+                  <td><b>外部中断（如 INT0~INT4）</b>、专用掉电唤醒定时器或硬件复位</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 2 · 单选 Q9 &amp; 填空 Q6</span>
+            <p><b>单选 Q9</b>：STC32G 单片机进入掉电模式后，下列模块中仍然工作的是（　）。<br>A. CPU　B. 定时器　C. 外部中断　D. ADC</p>
+            <p><b>填空 Q6</b>：STC32G 电源控制寄存器 PCON 中，<code>PD</code> 位置 1 时单片机进入______模式，<code>IDL</code> 位置 1 时进入______模式。</p>
+            <details>
+              <summary>👀 点开核对官方答案</summary>
+              <div class="hw-ans"><b>单选 Q9：C（外部中断）</b>。掉电模式下主时钟停振，CPU、定时器和 ADC 均停止工作，但允许的外部中断仍可检测引脚跳变并唤醒芯片！<br><b>填空 Q6：掉电，空闲</b>。</div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 2.6: Ultimate Comparison Table -->
+      <section class="card" id="sec-compare">
+        <h2>§ 2.6 终极速记总表：传统 8051 vs STC32G（MCS-251） <span class="sec-tag hot">考前 3 分钟必看</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">核心维度</th>
+                <th style="width:40%;">传统 MCS-51（8051）</th>
+                <th style="width:42%;">STC32G12K128（32 位 MCS-251 内核）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>CPU 位宽与架构</b></td>
+                <td>8 位 CPU，12T 非流水线</td>
+                <td><b>32 位 CPU，1T 单时钟流水线</b>（同频快约 <b>70 倍</b>）</td>
+              </tr>
+              <tr>
+                <td><b>指令集与算术</b></td>
+                <td>MCS-51 指令集，主要 8 位运算，依赖累加器 A</td>
+                <td>兼容 MCS-51 + 扩展 <b>MCS-251</b>（1/8/16/32 位），内置 <b>MDU32</b> 硬件乘除，<code>R1~R15</code> 均可直接运算</td>
+              </tr>
+              <tr>
+                <td><b>地址总线与空间</b></td>
+                <td>16 位地址总线，程序/数据各独立 64 KB（哈佛结构）</td>
+                <td><b>24 位片内地址总线（理论 16 MB）</b>，映射到统一 24 位分段地址表（<code>段号:偏移</code>）</td>
+              </tr>
+              <tr>
+                <td><b>程序存储器</b></td>
+                <td>片内 4 KB ROM，可外扩至 64 KB；复位入口 <code>0000H</code></td>
+                <td><b>片内 128 KB Flash</b>（<code>FF:</code> CODE 64K + <code>FE:</code> ECODE 64K，含模拟 EEPROM）；<b>无外部程序总线</b>；复位入口 <b><code>FF:0000H</code></b></td>
+              </tr>
+              <tr>
+                <td><b>片内数据 RAM</b></td>
+                <td>128 B（8052 为 256 B），<code>MOV</code> 访问；外扩 64 KB 用 <code>MOVX</code></td>
+                <td><b>片内共 12 KB</b>：<b>4 KB EDATA</b>（<code>00:0000~0FFFH</code>，<code>MOV</code>）+ <b>8 KB XDATA</b>（<code>01:0000~1FFFH</code>，<code>MOVX</code>）；另可外扩 64 KB</td>
+              </tr>
+              <tr>
+                <td><b>寄存器组织</b></td>
+                <td>4 组 × 8 个 <code>R0~R7</code> + 单独的 <code>A、B、DPTR、SP</code></td>
+                <td><b>40 字节寄存器文件 RF</b>（<code>R0~R15</code> 8/16/32 位；<code>R16~R31</code> 16/32 位；<code>R56~R63</code> 32 位）；<code>R10=B, R11=A, DR56=DPX, DR60=SPX</code></td>
+              </tr>
+              <tr>
+                <td><b>数据指针</b></td>
+                <td>16 位 <code>DPTR (DPH:DPL)</code>，几乎唯一数据指针</td>
+                <td>32 位 <b><code>DPX (DR56)</code></b>（低 3 字节 <code>DPXL:DPH:DPL</code>），且<b>任意 WR/DR 均可作数据指针</b></td>
+              </tr>
+              <tr>
+                <td><b>堆栈指针</b></td>
+                <td>8 位 <code>SP</code>，复位初值 <code>07H</code>，向上生长，限于低 256 B</td>
+                <td>32 位 <b><code>SPX (DR60)</code></b>，由 <code>SPH(R62):SP(R63)</code> 给出 16 位偏移量，可扩展至整个 <code>00:</code> 段 EDATA</td>
+              </tr>
+              <tr>
+                <td><b>可位寻址区</b></td>
+                <td>DATA：<code>20H~2FH</code>（16 B）；SFR：仅地址末位 <code>0H/8H</code></td>
+                <td>DATA：<b><code>20H~7FH</code>（96 B）</b>；普通 SFR：<b><code>80H~FFH</code> 全 128 B 均可位寻址</b></td>
+              </tr>
+              <tr>
+                <td><b>外设寄存器与 DMA</b></td>
+                <td>仅普通 SFR（<code>80H~FFH</code>），无 DMA</td>
+                <td>普通 SFR + <b>XSFR（<code>7E:0000~FFFFH</code>，需 <code>EAXFR=1</code>）</b>；集成 <b>DMA 控制器</b> 与 <b>PIU</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section Lab: Interactive Tool -->
+      <section class="card" id="sec-lab">
+        <h2>🎛️ 交互验算器：工作寄存器组 / 位地址 / ADD 标志位 <span class="sec-tag">现算现核</span></h2>
+        <p style="font-size:0.9rem; color:#475569;">输入参数，立刻验证 <b>RS1/RS0 寄存器地址</b>、<b>位寻址区换算</b> 以及 <b>8 位 <code>ADD A, #imm</code> 的 <code>CY / OV / AC / P</code> 四大标志位</b>（已预置作业 1 大题 <code>5CH + 9BH</code>！）。</p>
+
+        <div class="viz-box">
+          <div class="callout-title" style="color:#0f766e;">① 8 位加法 <code>ADD A, #imm</code> 与 PSW 标志位验算器</div>
+          <div class="viz-controls">
+            <label>A (Hex): <input type="text" id="hexA" value="5C" maxlength="2" style="width:68px; text-transform:uppercase;" /></label>
+            <label>#imm (Hex): <input type="text" id="hexB" value="9B" maxlength="2" style="width:68px; text-transform:uppercase;" /></label>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setAddPreset('5C','9B')">作业1原题 (5C+9B)</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setAddPreset('6E','19')">正溢出 (6E+19)</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setAddPreset('90','85')">负溢出+进位 (90+85)</button>
+          </div>
+          <div class="lab-grid" id="addOutput"></div>
+        </div>
+
+        <div class="viz-box">
+          <div class="callout-title" style="color:#1d4ed8;">② 工作寄存器组 &amp; 位寻址区速查</div>
+          <div class="viz-controls">
+            <label>RS1:
+              <select id="selRS1"><option value="0">0</option><option value="1" selected>1</option></select>
+            </label>
+            <label>RS0:
+              <select id="selRS0"><option value="0">0</option><option value="1" selected>1</option></select>
+            </label>
+            <label>寄存器:
+              <select id="selRk">
+                <option value="0">R0</option><option value="1">R1</option><option value="2" selected>R2</option><option value="3">R3</option>
+                <option value="4">R4</option><option value="5">R5</option><option value="6">R6</option><option value="7">R7</option>
+              </select>
+            </label>
+            <label>位寻址字节 (20H~2FH):
+              <input type="text" id="bitByte" value="25" maxlength="2" style="width:62px; text-transform:uppercase;" />
+            </label>
+            <label>位号 D0~D7:
+              <select id="bitPos">
+                <option value="0">D0</option><option value="1">D1</option><option value="2" selected>D2</option><option value="3">D3</option>
+                <option value="4">D4</option><option value="5">D5</option><option value="6">D6</option><option value="7">D7</option>
+              </select>
+            </label>
+          </div>
+          <div class="lab-grid" id="addrOutput"></div>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第二章小模拟（5 题 · 贴合期末选择/判断/简答/分析题型）<span class="sec-tag">输入 = 输出</span></h2>
+        <p style="color:#475569;">先自己在草稿纸上独立作答，再点开每道题底部的绿色折叠解析逐项核对！</p>
+
+        <!-- Q1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>关于 STC32G12K128 存储器与寄存器文件的说法，下列<b>错误</b>的是（　）</div>
+          <ul class="options">
+            <li>A. STC32G 片内地址总线为 24 位，理论可寻址 16 MB 空间，但芯片未引出外部程序存储器总线</li>
+            <li>B. 片内 RAM 共 12 KB，分为 4 KB 的 EDATA（用 <code>MOV</code> 访问）和 8 KB 的 XDATA（用 <code>MOVX</code> 访问）</li>
+            <li>C. 寄存器文件共有 40 个字节位置，其中 <code>R16~R31</code> 只能以字（WR）或双字（DR）访问，不能按字节访问</li>
+            <li>D. 在 STC32G 中，<code>DR60</code> 是扩展堆栈指针 SPX，当堆栈未满时可临时将 <code>DR60</code> 当作 32 位通用寄存器存放计算变量</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：D</b><br>
+              • <b>D 错</b>：课件（PPT S31）明确强调“<b>为保留堆栈，绝对不能将 <code>DR60 (SPX)</code> 用作通用寄存器</b>”，一旦改写 <code>DR60</code> 就会破坏栈顶指针，导致子程序返回或中断返回直接跑飞！<br>
+              • A、B、C 均完全正确：<code>16 MB = 2^24 B</code> 且无外部程序总线；12 KB RAM = 4 KB EDATA + 8 KB XDATA；寄存器文件 40 字节中，<code>R0~R15</code> 支持 8/16/32 位，<code>R16~R31</code> 仅支持 16/32 位，<code>R56~R63</code> 仅支持 32 位。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 2</span>在 8051 兼容寻址方式下，已知 <code>R0 = 88H</code>，以下两条指令 <code>MOV A, 88H</code> 和 <code>MOV A, @R0</code> 的访问对象分别是（　）</div>
+          <ul class="options">
+            <li>A. 两者都访问高 128B 片内 RAM 的 88H 单元</li>
+            <li>B. 前者访问特殊功能寄存器 SFR（TCON），后者访问高 128B 片内 RAM 的 88H 单元</li>
+            <li>C. 前者访问高 128B 片内 RAM 的 88H 单元，后者访问特殊功能寄存器 SFR（TCON）</li>
+            <li>D. 两者都访问片外扩展 RAM XDATA 的 88H 单元</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：B</b><br>
+              • <code>80H~FFH</code> 地址段在物理上由<b>高 128B 片内 RAM</b> 和 <b>SFR</b> 重叠共享：<br>
+              　① <b>直接寻址</b>（<code>MOV A, 88H</code>）专门访问 <b>SFR</b>（<code>88H</code> 正是定时器控制寄存器 <code>TCON</code>）；<br>
+              　② <b>寄存器间接寻址</b>（<code>MOV A, @R0</code>）专门访问 <b>高 128B 片内 RAM</b>。<br>
+              • 对比记忆：若地址在 <code>00H~7FH</code>（如 <code>R0=42H</code>），则直接寻址与间接寻址访问的是<b>同一个字节</b>；访问 XDATA 则必须使用 <code>MOVX</code>。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">判断 + 填空 · 3</span>完成以下 4 个高频核心小题：
+            <ol style="margin-top:6px;">
+              <li><b>[判断]</b> STC32G 进入<b>掉电模式</b>（<code>PCON.1 = PD = 1</code>）后，主时钟停振，定时器 0 仍然可以按原定时周期产生溢出中断把 CPU 唤醒。（　）</li>
+              <li><b>[填空]</b> 在 STC32G 寄存器文件中，<code>R10</code> 对应传统 8051 的寄存器 <u>&emsp;&emsp;&emsp;</u>，<code>R11</code> 对应 <u>&emsp;&emsp;&emsp;</u>；当 <code>DR56 (DPX)</code> 指向 24 位地址 <code>01:3A7FH</code> 时，<code>DPXL</code>、<code>DPH</code>、<code>DPL</code> 的值依次为 <u>&emsp;&emsp;</u>H、<u>&emsp;&emsp;</u>H、<u>&emsp;&emsp;</u>H。</li>
+              <li><b>[填空]</b> STC32G 复位后程序计数器 PC 的初值为 <u>&emsp;&emsp;&emsp;&emsp;</u>；访问 <code>7E:0000H~7E:FFFFH</code> 段的 XSFR（如 <code>ADCTIM</code>）前，必须将 <code>P_SW2</code> 中的 <u>&emsp;&emsp;&emsp;</u> 位置 1。</li>
+              <li><b>[填空]</b> 堆栈初始位于 EDATA 区且 <code>SPH = 00H, SP = 5FH</code>，连续向堆栈压入字节 <code>24H</code> 和 <code>8DH</code> 后，当前栈顶偏移量 <code>SPH:SP</code> = <u>&emsp;&emsp;&emsp;</u>H，若此时执行一次单字节 <code>POP</code>，弹出的数据为 <u>&emsp;&emsp;</u>H。</li>
+            </ol>
+          </div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>(1) 错误（×）</b>：进入<b>掉电模式</b>后主时钟停振，依赖主时钟的定时器 0 随之停止，无法定时唤醒（需靠外部中断或专用掉电唤醒定时器）；只有<b>空闲模式</b>（<code>IDL = 1</code>）下主时钟继续振荡，定时器 0 才可定时唤醒 CPU。<br>
+              <b>(2) <code>B</code>、<code>ACC</code>（或 <code>A</code>）；<code>01</code>H、<code>3A</code>H、<code>7F</code>H</b>（<code>DPXL</code> 存高 8 位段号，<code>DPH:DPL</code> 存低 16 位段内偏移）。<br>
+              <b>(3) <code>FF:0000H</code>；<code>EAXFR</code></b>（即 <code>P_SW2 |= 0x80;</code>）。<br>
+              <b>(4) <code>0061</code>H；<code>8D</code>H</b>（向上生长“先加后压”：<code>24H</code> 写入 <code>0060H</code>，<code>8DH</code> 写入 <code>0061H</code>，故 <code>SPH:SP = 0061H</code>；依据后进先出 LIFO 原则，首次弹出栈顶 <code>8DH</code>，随后指针减 1 回到 <code>0060H</code>）。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答 · 4</span>请简述以下两个必考内核问题：<br>(1) 8051 单片机复位后堆栈指针 <code>SP</code> 的初值是多少？为什么实际编程时通常要在程序开头重新设置 <code>SP</code>（例如 <code>MOV SP, #30H</code>）？<br>(2) STC32G12K128 相比传统 8051 在内核架构与存储/外设方面有哪些核心改进（至少答出 4 点）？</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看标准满分要点</summary>
+            <div class="answer-body">
+              <b>(1) 堆栈指针 SP 初值与重设原因</b>：<br>
+              • 8051 复位后 <b><code>SP = 07H</code></b>。因为 8051 采用<b>向上生长型堆栈</b>（入栈时先 <code>SP+1</code> 再写数据），所以第一次压栈会写入 <b><code>08H</code></b> 单元。<br>
+              • 而 <code>08H~1FH</code> 是<b>第 1~3 组工作寄存器区</b>（<code>08H</code> 即第 1 组 <code>R0</code>），<code>20H~2FH</code> 是<b>传统位寻址区</b>；若不调整 <code>SP</code>，压栈、调用子程序或响应中断时会覆盖工作寄存器和位变量。<br>
+              • 执行 <code>MOV SP, #30H</code> 后，首次压栈写入 <b><code>31H</code></b>（一般用户 RAM 区 <code>30H~7FH</code>），从而安全避开工作寄存器区和位寻址区。<br><br>
+              <b>(2) STC32G 相比传统 8051 的核心改进（答出任意 4 点即满分）</b>：<br>
+              ① <b>位宽升级</b>：采用基于 MCS-251 ISA 的 <b>32 位内核</b>，支持 1/8/16/32 位运算，并集成 <b>MDU32</b> 专用 32 位硬件乘除法单元；<br>
+              ② <b>速度飞跃</b>：采用 <b>1T 单时钟流水线架构</b>，相同主频下执行速度比传统 12T 8051 快约 <b>70 倍</b>；<br>
+              ③ <b>寻址与存储扩容</b>：24 位地址总线（理论寻址 <b>16 MB</b>），片内集成 <b>128 KB Flash</b>（CODE + ECODE）与 <b>12 KB SRAM</b>（4 KB EDATA + 8 KB XDATA）；<br>
+              ④ <b>寄存器与位寻址扩展</b>：引入 <b>40 字节寄存器文件</b>（含 <code>DPX/SPX</code>），DATA 位寻址区扩至 <code>20H~7FH</code>（96 B），普通 SFR 全部可位寻址；<br>
+              ⑤ <b>外设与搬运增强</b>：新增 <b>XSFR（<code>7E:</code> 段）</b>扩展外设空间及 <b>DMA 控制器</b>，支持外设与片内 RAM 直接高速传输，释放 CPU。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">综合计算与分析 · 5</span>完成下面两道与 PSW、工作寄存器组及地址换算直接相关的综合题：<br>(1) 若设定 <code>PSW = 18H</code>（十六进制），当前选中第几组工作寄存器？此时寄存器 <code>R5</code> 对应的片内 RAM 字节地址是多少（用十六进制表示）？<br>(2) 若执行前 <code>A = 76H</code>、<code>CY = 1</code>，执行指令 <code>ADD A, #4CH</code> 后，写出运算过程、累加器 <code>A</code> 的结果，并分别判定 <code>CY</code>、<code>AC</code>、<code>OV</code>、<code>P</code> 四个标志位的值及依据。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整分步解答</summary>
+            <div class="answer-body">
+              <b>(1) 由 <code>PSW = 18H</code> 求寄存器组与 <code>R5</code> 地址</b>：<br>
+              将 <code>18H</code> 展开为 8 位二进制：<code>18H = 0001 1000B</code>。<br>
+              读取 <code>PSW.4 (RS1) = 1</code>、<code>PSW.3 (RS0) = 1</code> $\implies$ 选中 <b>第 3 组工作寄存器</b>（地址范围 <code>18H ~ 1FH</code>）。<br>
+              计算 <code>R5</code> 地址：
+              $$
+              \begin{aligned}
+              \text{Addr}(R_5) &= 8 \times 3 + 5 \\
+                               &= 29 = \mathbf{1\text{DH}}
+              \end{aligned}
+              $$
+              <b>(2) 计算 <code>ADD A, #4CH</code> 与 PSW 四标志位</b>：<br>
+              ⚠️ <b>注意防坑</b>：<code>ADD</code> 指令<b>不带进位加法</b>，执行前 <code>CY = 1</code> <b>不参与相加</b>！<br>
+              展开为二进制：<code>76H = 0111 0110B</code>（$+118$），<code>4CH = 0100 1100B</code>（$+76$）。
+              $$
+              \begin{aligned}
+              \text{低 4 位：} &\ 6 + \text{CH}(12) = 18 \\
+                              &= 16 + 2 \implies 2\text{H},\ C_3 = 1 \\
+              \text{高 4 位：} &\ 7 + 4 + C_3(1) = 12 \\
+                              &= \text{CH} \implies \text{CH},\ C_7 = 0
+              \end{aligned}
+              $$
+              逐位核对高 4 位：<code>0111 + 0100 + 1 = 1100</code>，可见 $D_6$ 位（$1+1+0=10_2$）向 $D_7$ 位产生进位 <b>$C_6 = 1$</b>，$D_7$ 位（$0+0+1=1$）无进位 <b>$C_7 = 0$</b>。<br>
+              • <b>结果</b>：$\mathbf{A = \text{C2H}}$（<code>1100 0010B</code>）。<br>
+              • <b><code>CY = 0</code></b>：最高位 $D_7$ 无进位（$C_7 = 0$；无符号和 $118 + 76 = 194 \le 255$）。<br>
+              • <b><code>AC = 1</code></b>：低 4 位向高 4 位产生半进位（$C_3 = 1$）。<br>
+              • <b><code>OV = 1</code></b>：<b>两正数（<code>+118</code> 与 <code>+76</code>）相加得负数（<code>C2H</code>，最高位为 1）</b>，超出 8 位补码上限 $+127$，发生有符号溢出！亦可用 $OV = C_7 \oplus C_6 = 0 \oplus 1 = 1$ 验证。<br>
+              • <b><code>P = 1</code></b>：<code>C2H = 1100 0010B</code> 中共有 <b>3 个 <code>1</code></b>（奇数个），由“奇 1 偶 0”得 <code>P = 1</code>。
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第01章.html">← 上一章：第 1 章 绪论与基础</a>
+          <a class="nav-pill" href="./单片机_第03章.html">下一章：第 3 章 指令集与汇编 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">单片机第二章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./单片机_第01章.html" style="flex:1; justify-content:center;">← 上一章</a>
+      <a class="nav-pill" href="./单片机_第03章.html" style="flex:1; justify-content:center;">下一章 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《单片机与接口技术》第二章（单片机的内核）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️📢⚠️💡🔑🚀🔧]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      // 1. Section H2
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = `我在看${CHAPTER_PREFIX}的【${secTitle}】，帮我用大白话串一下这节最核心的逻辑和必背考点。`;
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      // 2. Callout titles & Example headers
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        if (el.closest('#sec-lab')) return;
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。`
+          : `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，不太理解这里的架构/寄存器/概念，帮我用大白话讲透。`;
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      // 3. Homework cards
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = `帮我讲解${CHAPTER_PREFIX}【${bText}】的思路和标准答题要点：${shortQ}`;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      // 4. Quiz items
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn(`帮我讲讲${CHAPTER_PREFIX}小模拟第 ${idx + 1} 题的思路和易错点：${shortQ}`, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    // Interactive Labs
+    function fmt8(n) {
+      const b = (n & 0xFF).toString(2).padStart(8, '0');
+      return b.slice(0, 4) + ' ' + b.slice(4);
+    }
+    function toHex2(n) {
+      return (n & 0xFF).toString(16).toUpperCase().padStart(2, '0') + 'H';
+    }
+    function toSigned8(n) {
+      const v = n & 0xFF;
+      return v >= 128 ? v - 256 : v;
+    }
+
+    function setAddPreset(a, b) {
+      document.getElementById('hexA').value = a;
+      document.getElementById('hexB').value = b;
+      updateAddLab();
+    }
+
+    function updateAddLab() {
+      const rawA = document.getElementById('hexA').value.trim();
+      const rawB = document.getElementById('hexB').value.trim();
+      const out = document.getElementById('addOutput');
+      if (!/^[0-9a-fA-F]{1,2}$/.test(rawA) || !/^[0-9a-fA-F]{1,2}$/.test(rawB)) {
+        out.innerHTML = '<div class="lab-cell"><div class="lab-cell-label">输入错误</div><div class="lab-cell-val err">请输入 1~2 位十六进制数（00 ~ FF）</div></div>';
+        return;
+      }
+      const a = parseInt(rawA, 16);
+      const b = parseInt(rawB, 16);
+      const sum = a + b;
+      const res = sum & 0xFF;
+      const cy = sum > 0xFF ? 1 : 0;
+      const ac = ((a & 0x0F) + (b & 0x0F)) > 0x0F ? 1 : 0;
+      const c6 = ((a & 0x7F) + (b & 0x7F)) > 0x7F ? 1 : 0;
+      const ov = cy ^ c6;
+      const ones = res.toString(2).split('').filter(x => x === '1').length;
+      const p = ones % 2;
+
+      const cards = [
+        { label: `结果 A（${toHex2(a)} + ${toHex2(b)}）`, val: `${toHex2(res)} (${fmt8(res)}B)`, cls: 'ok' },
+        { label: '无符号 / 有符号十进制解释', val: `无符号: ${a}+${b}=${sum} | 有符号: (${toSigned8(a)})+(${toSigned8(b)})=${toSigned8(a)+toSigned8(b)} → 截断为 ${toSigned8(res)}` },
+        { label: 'CY（无符号进位 C7）', val: `CY = ${cy} (${cy ? '无符号溢出' : '无进位'})`, cls: cy ? 'err' : 'ok' },
+        { label: 'OV（有符号溢出 C7⊕C6）', val: `OV = ${ov} (C7=${cy}, C6=${c6} · ${ov ? '有符号溢出！' : '未溢出'})`, cls: ov ? 'err' : 'ok' },
+        { label: 'AC（低4位半进位 C3）', val: `AC = ${ac}` },
+        { label: 'P（偶校验标志 · 奇1偶0）', val: `P = ${p}（结果含 ${ones} 个 1）` }
+      ];
+      out.innerHTML = cards.map(c =>
+        `<div class="lab-cell"><div class="lab-cell-label">${c.label}</div><div class="lab-cell-val ${c.cls || ''}">${c.val}</div></div>`
+      ).join('');
+    }
+
+    function updateAddrLab() {
+      const rs1 = parseInt(document.getElementById('selRS1').value, 10);
+      const rs0 = parseInt(document.getElementById('selRS0').value, 10);
+      const rk = parseInt(document.getElementById('selRk').value, 10);
+      const group = (rs1 << 1) | rs0;
+      const base = group * 8;
+      const rAddr = base + rk;
+
+      const bRaw = document.getElementById('bitByte').value.trim();
+      const bPos = parseInt(document.getElementById('bitPos').value, 10);
+      const out = document.getElementById('addrOutput');
+
+      let bitCard;
+      if (!/^[0-9a-fA-F]{1,2}$/.test(bRaw)) {
+        bitCard = { label: '传统位寻址区换算', val: '请输入 20 ~ 2F 的十六进制字节地址', cls: 'err' };
+      } else {
+        const bVal = parseInt(bRaw, 16);
+        if (bVal < 0x20 || bVal > 0x2F) {
+          bitCard = { label: '传统位寻址区换算 (20H~2FH)', val: `${toHex2(bVal)} 不在传统位寻址区 20H~2FH 内`, cls: 'err' };
+        } else {
+          const bitAddr = (bVal - 0x20) * 8 + bPos;
+          bitCard = { label: `${toHex2(bVal)}.${bPos} 对应位地址`, val: `${toHex2(bitAddr)}（十进制 ${bitAddr}）`, cls: 'ok' };
+        }
+      }
+
+      const cards = [
+        { label: `RS1=${rs1}, RS0=${rs0} 选中寄存器组`, val: `第 ${group} 组（${toHex2(base)} ~ ${toHex2(base + 7)}）`, cls: 'ok' },
+        { label: `当前 R${rk} 的片内 RAM 字节地址`, val: `${toHex2(rAddr)}（计算：8×${group}+${rk}=${rAddr}）`, cls: 'ok' },
+        bitCard
+      ];
+      out.innerHTML = cards.map(c =>
+        `<div class="lab-cell"><div class="lab-cell-label">${c.label}</div><div class="lab-cell-val ${c.cls || ''}">${c.val}</div></div>`
+      ).join('');
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      updateAddLab();
+      updateAddrLab();
+      document.getElementById('hexA').addEventListener('input', updateAddLab);
+      document.getElementById('hexB').addEventListener('input', updateAddLab);
+      ['selRS1', 'selRS0', 'selRk', 'bitByte', 'bitPos'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateAddrLab);
+        document.getElementById(id).addEventListener('change', updateAddrLab);
+      });
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
