@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单片机与接口技术 · 第五章 时钟、复位和电源管理 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+    h4 {
+      margin: 14px 0 8px;
+      font-size: 0.98rem;
+      color: #0f766e;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.89em;
+    }
+    pre.code-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    pre.code-box .cm { color: #94a3b8; }
+    pre.code-box .kw { color: #38bdf8; font-weight: 600; }
+    pre.code-box .tp { color: #c084fc; font-weight: 600; }
+    pre.code-box .pp { color: #fb923c; font-weight: 600; }
+    pre.code-box .nm { color: #4ade80; }
+    pre.code-box .fn { color: #fbbf24; font-weight: 600; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+    }
+
+    /* Diagram card */
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fcfdff;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .diagram-caption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 16px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .viz-controls input[type="number"],
+    .viz-controls select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      width: 90px;
+    }
+    .viz-controls select { width: auto; }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .lab-cell-val {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .lab-cell-val.ok { color: #047857; }
+    .lab-cell-val.warn { color: #b45309; }
+    .lab-cell-val.err { color: #dc2626; }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box,
+    .hw-grid > .table-wrap {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow safety */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      max-width: 100%;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      pre.code-box { font-size: 0.8rem; padding: 10px 12px; }
+      .katex { font-size: 0.95em; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站目录</a>
+        <a class="home-link" href="./单片机_第04章.html" style="color:#475569;">← 上一章：第 4 章 C 语言程序设计</a>
+        <a class="home-link" href="./单片机_第06章.html" style="color:#0d9488;">下一章：第 6 章 GPIO 接口 →</a>
+      </div>
+      <div class="brand">《单片机与接口技术》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-12 09:00</div>
+      <div class="toc-title">第五章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考情与本章权重地图</a></li>
+        <li><a href="#sec-5-1">§5.1 时钟/机器/指令周期计算 🔥</a></li>
+        <li><a href="#sec-5-2">§5.2 时钟源与三级时钟树配置 🔥</a></li>
+        <li><a href="#sec-5-3">§5.3 复位电路、复位源与看门狗 🔥</a></li>
+        <li><a href="#sec-5-4">§5.4 电源管理、低功耗与唤醒 🔥</a></li>
+        <li><a href="#sec-lab">🎛️ 交互实验：时钟与功耗计算器</a></li>
+        <li><a href="#sec-quiz">📝 第五章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>冲刺口诀</b>：本章篇幅精炼、性价比极高！牢记<b>三条主线</b>：① <b>1T vs 12T + 四大时钟源 + CLKDIV 分频</b>；② <b>五种硬件复位 vs 软件复位 + 看门狗“喂狗”</b>；③ <b><code>PCON</code> 中 <code>IDL(D0)</code> 空闲 vs <code>PD(D1)</code> 掉电及各自唤醒方式</b>！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第04章.html">← 上一章：第 4 章 C 语言程序设计</a>
+          <a class="nav-pill" href="./单片机_第06章.html">下一章：第 6 章 GPIO 接口 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（STC32G12K128）</span>
+          <span>📄 对应课件：第 5 章 时钟、复位和电源管理 (24 页) + 作业 2 / 作业 4 原题与参考答案 + 拓展复习卷</span>
+        </div>
+        <h1>第五章：单片机的时钟、复位和电源管理</h1>
+        <p>吃透单片机的“心脏（时钟树）”、“重启开关（硬件/软件复位与看门狗）”与“省电档位（低速/空闲/掉电）”。全章知识点按闭卷选择、判断、填空、简答与计算题型精讲，作业 2 &amp; 作业 4 全部对应原题已并排嵌入，文末附 5 道高仿真小模拟！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 考情与本章权重地图 <span class="sec-tag">先分轻重</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">权重</th>
+                <th style="width:27%;">核心模块（对应 PPT 页码）</th>
+                <th style="width:28%;">作业 &amp; 复习卷命中</th>
+                <th style="width:30%;">闭卷提分策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考大头</b></td>
+                <td><b>5.1 时钟/机器/指令周期计算</b>（S5–S6）</td>
+                <td>作业 1 填空 2、拓展卷 Q74–Q75、后续定时器/串口计算地基</td>
+                <td>秒算 $T_{\text{clk}}=1/f$，分清传统 12T 与 STC32G 1T，记住“同一内核不同指令周期仍可不同”</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考大头</b></td>
+                <td><b>5.2 时钟源与三级时钟树</b>（S7–S12）</td>
+                <td>拓展卷 Q76–Q78、作业 3/4 系统时钟与外设分频</td>
+                <td>背熟 4 大系统时钟源、3 个片内 IRC、PLL 输入范围（8–16 MHz）、<code>SYSCLK = MCLK / CLKDIV</code> 及最高 36 MHz</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考大头</b></td>
+                <td><b>5.3 复位电路、复位源与看门狗</b>（S13–S20）</td>
+                <td><b>作业 2 单选 10、简答 1</b>；拓展卷 Q79–Q81</td>
+                <td>必背 5 种硬件复位 + 软件复位差异（时钟寄存器不变、不重读硬件选项）；必背看门狗原理与 <code>WDT_CONTR</code> 喂狗代码</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考大头</b></td>
+                <td><b>5.4 电源管理与低功耗唤醒</b>（S21–S24）</td>
+                <td><b>作业 2 单选 9、填空 6；作业 4 四(3)</b>；拓展卷 Q82–Q83、Q151</td>
+                <td>死记 <code>PCON</code> 的 <code>PD(D1)</code> 与 <code>IDL(D0)</code>、空闲 vs 掉电模块存活与唤醒方式，会算占空比平均电流</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 5.1 -->
+      <section class="card" id="sec-5-1">
+        <h2>§ 5.1 时钟周期、机器周期与指令周期 <span class="sec-tag hot">🔥🔥🔥 必考计算 · PPT S5–S6</span></h2>
+
+        <h3>① 零基础通俗理解三个周期</h3>
+        <p>单片机内部有成千上万个晶体管和触发器，必须靠统一的“节拍器”同步工作，否则数据就会打架。这套节拍从细到粗分为三级：</p>
+        <ul>
+          <li><b>时钟周期（振荡周期 $T_{\text{osc}}$ / $T_{\text{clk}}$）</b>：单片机内部时钟电路产生（或外部晶振送入）的脉冲周期，是<b>最小的时间单位</b>，等于系统时钟频率 $f_{\text{osc}}$ 的倒数。就像乐队指挥每挥动一下手腕的时间。</li>
+          <li><b>机器周期（CPU 周期 $T_M$）</b>：单片机完成一个<b>基本操作</b>（如取一次指令字节、读/写一次片内 RAM）所需的时间。传统 8051 需要 12 个时钟周期才能干完一个基本动作（<b>12T</b>），而现代 <b>STC32G（MCS-251 内核）只需 1 个时钟周期（1T）</b>。</li>
+          <li><b>指令周期（$T_I$）</b>：CPU 从程序存储器<b>取出一条完整指令并执行完毕</b>所需的总时间。不同指令复杂度不同（比如简单传送 vs 乘除法/跳转），因此一条指令通常包含 <b>1 个或多个机器周期</b>。</li>
+        </ul>
+
+        <h3>② 四类典型单片机架构对比（对应 PPT S6 时序图）</h3>
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>单片机类型</th>
+                <th>机器周期架构</th>
+                <th>1 个机器周期包含时钟数</th>
+                <th>若主频均为 $12\text{ MHz}$，机器周期 $T_M$</th>
+                <th>速度对比（同主频）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>传统 8051</b></td>
+                <td><b>12T</b></td>
+                <td>$12$ 个时钟周期</td>
+                <td>$12 \times \frac{1}{12\text{ MHz}} = 1\ \mu\text{s}$</td>
+                <td>基准（1×）</td>
+              </tr>
+              <tr>
+                <td><b>先进（增强）51</b></td>
+                <td><b>6T</b></td>
+                <td>$6$ 个时钟周期</td>
+                <td>$6 \times \frac{1}{12\text{ MHz}} = 0.5\ \mu\text{s}$</td>
+                <td>2×</td>
+              </tr>
+              <tr>
+                <td><b>PIC 单片机</b></td>
+                <td><b>4T</b></td>
+                <td>$4$ 个时钟周期</td>
+                <td>$4 \times \frac{1}{12\text{ MHz}} = 0.333\ \mu\text{s}$</td>
+                <td>3×</td>
+              </tr>
+              <tr>
+                <td><b>STC32G（MCS-251）</b></td>
+                <td><b>1T</b></td>
+                <td><b>$1$ 个时钟周期</b></td>
+                <td>$1 \times \frac{1}{12\text{ MHz}} \approx 83.33\text{ ns}$</td>
+                <td><b>12×</b>（配合更高主频与 32 位指令综合快约 70 倍）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 三大周期核心计算公式与单位换算</div>
+          $$
+          \begin{aligned}
+          T_{\text{clk}} &= \frac{1}{f_{\text{SYSCLK}}} \\[4pt]
+          T_{M} &= k \cdot T_{\text{clk}} = \frac{k}{f_{\text{SYSCLK}}} \\[4pt]
+          T_{I} &= N \cdot T_{M}
+          \end{aligned}
+          $$
+          <div class="table-wrap" style="margin:8px 0 4px;">
+            <table>
+              <tbody>
+                <tr>
+                  <td><b>系数说明</b></td>
+                  <td>传统 8051 取 $k=12$（12T）；STC32G 取 $k=1$（1T）；$N \ge 1$ 为该条指令占用的机器周期数</td>
+                </tr>
+                <tr>
+                  <td><b>速算换算</b></td>
+                  <td>$f$ 用 $\text{MHz}$ 时，$T_{\text{clk}} = \dfrac{1}{f}\ \mu\text{s} = \dfrac{1000}{f}\text{ ns}$；记住 $1\text{ s}=10^3\text{ ms}=10^6\ \mu\text{s}=10^9\text{ ns}$</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="callout danger">
+          <div class="callout-title">⚠️ 闭卷判断题高频坑：1T 内核 ≠ 所有指令都在 1 个时钟周期内完成！</div>
+          <p><b>辨析</b>：1T 表示“<b>1 个机器周期 = 1 个时钟周期</b>”，但不同指令的功能复杂度不同（如单字节寄存器传送 vs 访存/跳转/乘除法），执行时消耗的机器周期数 $N$ 仍可能为 $1, 2, 3, 4\dots$ 个。因此，<b>同一内核上不同指令的执行时间仍可能不同</b>！（拓展卷 Q74 直接考过这句！）</p>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲：时钟周期、机器周期与指令耗时计算</div>
+            <p><b>题目</b>：① 若 STC32G 系统时钟 $f_{\text{SYSCLK}} = 36\text{ MHz}$，求其时钟周期与机器周期；② 若改为 $24\text{ MHz}$，某条指令耗费 3 个时钟周期，求该指令的执行时间。</p>
+            <p><b>解</b>：</p>
+            <p>① $36\text{ MHz}$ 下（STC32G 为 1T 内核，$k=1$）：</p>
+            $$
+            \begin{aligned}
+            T_{\text{clk}} &= \frac{1}{36\times 10^6\text{ Hz}} \\
+            &\approx 2.778\times 10^{-8}\text{ s} \\
+            &\approx 27.78\text{ ns}
+            \end{aligned}
+            $$
+            <p>因 1T 架构，机器周期 $T_M = T_{\text{clk}} \approx \mathbf{27.78\text{ ns}}$。</p>
+            <p>② $24\text{ MHz}$ 下，先算单个时钟周期，再乘以 3：</p>
+            $$
+            \begin{aligned}
+            T_{\text{clk}} &= \frac{1000}{24}\text{ ns} \approx 41.67\text{ ns} \\[4pt]
+            T_{I} &= 3 \times \frac{1000}{24}\text{ ns} \\[4pt]
+            &= \frac{1000}{8}\text{ ns} = \mathbf{125\text{ ns}}
+            \end{aligned}
+            $$
+            <p style="font-size:0.86rem; color:#475569;">💡 技巧：计算 $T_I$ 时尽量先保留分数 $3 \times \frac{1000}{24} = 125\text{ ns}$，避免先四舍五入 $41.67\times 3 = 125.01\text{ ns}$ 产生舍入误差！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 拓展复习卷 · Q74 &amp; Q75</span>
+            <p><b>Q74</b>：传统 12T 8051 在 12 MHz 下，机器周期为 ____ $\mu$s。若每个机器周期只需一个时钟周期，则属于 ____ 内核。同一内核上的不同指令，执行时间仍可能 ____。</p>
+            <p><b>Q75</b>：24 MHz 时钟的周期约为 ____ ns。若一条指令恰好耗费 3 个时钟周期，其执行时间为 ____ ns。</p>
+            <details>
+              <summary>点开核对标准答案</summary>
+              <div class="hw-ans">
+                <b>Q74</b>：1；1T；不同。<br>
+                <b>Q75</b>：41.67；125。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 5.2 -->
+      <section class="card" id="sec-5-2">
+        <h2>§ 5.2 STC32G 时钟源与三级时钟树配置 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S7–S12</span></h2>
+
+        <h3>① 四大系统时钟源与三大片内 IRC（必背分类）</h3>
+        <p>STC32G 系列单片机的系统时钟控制器负责为 CPU 和全部外设提供节拍。系统时钟 <code>SYSCLK</code> 共有 <b>4 类时钟源</b> 可选，且用户可通过程序分别使能或关闭各时钟源以节省功耗：</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">4 大时钟源</th>
+                <th style="width:20%;">细分模块 / 符号</th>
+                <th style="width:16%;">使能控制位</th>
+                <th style="width:22%;">频率范围与特点</th>
+                <th style="width:24%;">典型工程用途</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td rowspan="2"><b>1. 内部高精度 IRC</b></td>
+                <td><b>HIRC</b>（4 频段内部高速 IRC）</td>
+                <td><code>ENHIRC</code></td>
+                <td>4 频段（6M / 10M / 27M / 44M），由 <code>IRCBAND.SEL</code> 选择；免焊外部晶振即可高精度启动</td>
+                <td><b>一般用作 CPU 系统时钟源</b>（常用 11.0592M / 24M / 30M）</td>
+              </tr>
+              <tr>
+                <td><b>IRC48M</b>（片内 48 MHz IRC）</td>
+                <td><code>ENIRC48M</code></td>
+                <td>固定 48 MHz 高速内部 RC 时钟</td>
+                <td><b>一般用作 USB 专用时钟源</b>（也可选作 MCLK）</td>
+              </tr>
+              <tr>
+                <td><b>2. 内部低速 32K IRC</b></td>
+                <td><b>IRC32K</b></td>
+                <td><code>ENIRC32K</code></td>
+                <td>约 32 kHz，<b>误差较大</b>，但功耗极低</td>
+                <td><b>一般用作掉电唤醒定时器 / RTC 低功耗时钟源</b></td>
+              </tr>
+              <tr>
+                <td rowspan="2"><b>3. 外部晶振</b></td>
+                <td><b>XOSC</b>（外部高速晶振）</td>
+                <td><code>ENXOSC</code></td>
+                <td>$4\text{–}36\text{ MHz}$，频率精度高、温漂极小</td>
+                <td>高精度串口通信、精密计时、也可作 PLL 输入源</td>
+              </tr>
+              <tr>
+                <td><b>X32K</b>（外部 32.768 kHz 晶振）</td>
+                <td><code>ENX32K</code></td>
+                <td>32.768 kHz 低速精密晶振</td>
+                <td>高精度 <b>RTC（实时时钟）</b>时钟源</td>
+              </tr>
+              <tr>
+                <td><b>4. 内部 PLL 锁相环</b></td>
+                <td><b>PLLCLK / (PLLCLK/2)</b></td>
+                <td><code>USBCLK.ENCKM</code></td>
+                <td>反馈倍频输出 <b>96 MHz 或 144 MHz</b>（输入须在 $8\text{–}16\text{ MHz}$）</td>
+                <td><b>高速 PWM（HSPWM）、高速 SPI（HSSPI）</b>；2 分频（48 MHz）可供 USB；分频后亦可供 CPU</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 区分两个常考数字：“4 个系统时钟源” vs “3 个片内独立 IRC 模块”</div>
+          <ul>
+            <li><b>系统时钟 4 大时钟源</b>：① 内部高精度 IRC（HIRC、IRC48M）；② 内部 32 kHz IRC（IRC32K）；③ 外部晶振（高速 XOSC、低速 X32K）；④ 内部 PLL（锁相环）输出时钟。</li>
+            <li><b>片内集成的 3 个独立 IRC 模块</b>：① 4 频段的 <b>HIRC</b>（一般作 CPU 时钟源）；② <b>IRC32K</b>（一般作掉电唤醒定时器时钟源）；③ <b>IRC48M</b>（一般作 USB 专用时钟源）。</li>
+          </ul>
+        </div>
+
+        <h3>② 外部高速晶振输入电路（对应 PPT S9）</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STC32G外部高速晶振电路">
+            <rect x="0" y="0" width="760" height="220" rx="10" fill="#ffffff"/>
+            <!-- MCU Box -->
+            <rect x="470" y="30" width="230" height="160" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+            <text x="585" y="106" text-anchor="middle" font-size="20" font-weight="700" fill="#1e3a8a">STC32G MCU</text>
+            <text x="585" y="132" text-anchor="middle" font-size="13" fill="#475569">内部反相放大器 + ENXOSC</text>
+            <!-- Wires to Pins -->
+            <line x1="280" y1="68" x2="470" y2="68" stroke="#0f172a" stroke-width="2.2"/>
+            <line x1="280" y1="152" x2="470" y2="152" stroke="#0f172a" stroke-width="2.2"/>
+            <text x="380" y="58" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">P1.6 / XTALO</text>
+            <text x="380" y="142" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">P1.7 / XTALI</text>
+            <!-- Crystal -->
+            <line x1="280" y1="68" x2="280" y2="96" stroke="#0f172a" stroke-width="2.2"/>
+            <line x1="280" y1="124" x2="280" y2="152" stroke="#0f172a" stroke-width="2.2"/>
+            <line x1="262" y1="96" x2="298" y2="96" stroke="#0f172a" stroke-width="2.5"/>
+            <rect x="264" y="103" width="32" height="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+            <line x1="262" y1="124" x2="298" y2="124" stroke="#0f172a" stroke-width="2.5"/>
+            <text x="310" y="114" font-size="14" font-weight="700" fill="#0f766e">4 ~ 36 MHz 晶振</text>
+            <!-- Nodes -->
+            <circle cx="280" cy="68" r="4" fill="#0f172a"/>
+            <circle cx="280" cy="152" r="4" fill="#0f172a"/>
+            <!-- C1 -->
+            <line x1="280" y1="68" x2="205" y2="68" stroke="#0f172a" stroke-width="2.2"/>
+            <line x1="205" y1="52" x2="205" y2="84" stroke="#2563eb" stroke-width="3"/>
+            <line x1="193" y1="52" x2="193" y2="84" stroke="#2563eb" stroke-width="3"/>
+            <line x1="193" y1="68" x2="125" y2="68" stroke="#0f172a" stroke-width="2.2"/>
+            <text x="199" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">C1 (20~47 pF)</text>
+            <!-- C2 -->
+            <line x1="280" y1="152" x2="205" y2="152" stroke="#0f172a" stroke-width="2.2"/>
+            <line x1="205" y1="136" x2="205" y2="168" stroke="#2563eb" stroke-width="3"/>
+            <line x1="193" y1="136" x2="193" y2="168" stroke="#2563eb" stroke-width="3"/>
+            <line x1="193" y1="152" x2="125" y2="152" stroke="#0f172a" stroke-width="2.2"/>
+            <text x="199" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">C2 (20~47 pF)</text>
+            <!-- Ground rail -->
+            <line x1="125" y1="68" x2="125" y2="184" stroke="#0f172a" stroke-width="2.2"/>
+            <circle cx="125" cy="152" r="4" fill="#0f172a"/>
+            <line x1="103" y1="184" x2="147" y2="184" stroke="#0f172a" stroke-width="2.4"/>
+            <line x1="111" y1="192" x2="139" y2="192" stroke="#0f172a" stroke-width="2"/>
+            <line x1="119" y1="200" x2="131" y2="200" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="90" y="196" text-anchor="end" font-size="12" fill="#64748b">GND</text>
+          </svg>
+          <div class="diagram-caption">图 5-1 STC32G 外部高速晶振输入电路：晶振跨接 P1.6/XTALO 与 P1.7/XTALI，匹配电容 C1/C2 取 20~47 pF 接地（帮助起振并微调稳定频率）</div>
+        </div>
+
+        <h3>③ 三级时钟树全链路拆解（对应 PPT S7、S10、S11）</h3>
+        <p>PPT 第 7 页的时钟树图看起来线很多，其实按<b>“第一级找源头 → 第二级选源/倍频得主时钟 MCLK → 第三级分频喂给 CPU 和外设”</b>三段拆开，1 分钟就能彻底看懂：</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STC32G三级时钟树简明框图">
+            <rect x="0" y="0" width="820" height="330" rx="10" fill="#ffffff"/>
+            <!-- Stage backgrounds -->
+            <rect x="10" y="12" width="185" height="306" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-dasharray="5,4"/>
+            <text x="102" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">第一级：时钟源</text>
+            <rect x="205" y="12" width="320" height="306" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-dasharray="5,4"/>
+            <text x="365" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">第二级：多路选择与 PLL 倍频</text>
+            <rect x="535" y="12" width="275" height="306" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-dasharray="5,4"/>
+            <text x="672" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">第三级：分频与外设分配</text>
+
+            <!-- Stage 1 blocks -->
+            <rect x="24" y="48" width="156" height="42" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="102" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">HIRC (6/10/27/44M)</text>
+            <text x="102" y="83" text-anchor="middle" font-size="10.5" fill="#475569">IRCBAND.SEL · ENHIRC</text>
+
+            <rect x="24" y="102" width="156" height="36" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="102" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">外部高速晶振 XOSC</text>
+
+            <rect x="24" y="150" width="156" height="36" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="102" y="173" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">外部32K晶振 X32K</text>
+
+            <rect x="24" y="198" width="156" height="36" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="102" y="221" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">内部32KHz IRC32K</text>
+
+            <rect x="24" y="246" width="156" height="36" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="102" y="269" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">内部48M IRC48M</text>
+
+            <!-- Stage 2 blocks -->
+            <rect x="218" y="68" width="76" height="122" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="256" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">mux2</text>
+            <text x="256" y="132" text-anchor="middle" font-size="10" fill="#475569">MCKSEL</text>
+            <text x="256" y="148" text-anchor="middle" font-size="9.5" fill="#64748b">00:HIRC</text>
+            <text x="256" y="161" text-anchor="middle" font-size="9.5" fill="#64748b">01:XOSC</text>
+            <text x="256" y="174" text-anchor="middle" font-size="9.5" fill="#64748b">10/11:32K</text>
+
+            <rect x="312" y="88" width="112" height="72" rx="7" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8"/>
+            <text x="368" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">PCKI → PLL</text>
+            <text x="368" y="126" text-anchor="middle" font-size="10.5" fill="#1e40af">输入 8~16M(12M)</text>
+            <text x="368" y="142" text-anchor="middle" font-size="10.5" fill="#0f766e">CKMS: 96M/144M</text>
+
+            <rect x="442" y="68" width="72" height="122" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="478" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">mux5</text>
+            <text x="478" y="122" text-anchor="middle" font-size="9.5" fill="#475569">MCK2SEL</text>
+            <text x="478" y="138" text-anchor="middle" font-size="9.5" fill="#64748b">00:PLLCKI</text>
+            <text x="478" y="151" text-anchor="middle" font-size="9.5" fill="#64748b">01:PLL</text>
+            <text x="478" y="164" text-anchor="middle" font-size="9.5" fill="#64748b">10:PLL/2</text>
+            <text x="478" y="177" text-anchor="middle" font-size="9.5" fill="#64748b">11:IRC48M</text>
+
+            <rect x="235" y="216" width="130" height="36" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+            <text x="300" y="239" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">mux3(RTCCKS) → RTC</text>
+
+            <!-- Arrows Stage 1 to 2 -->
+            <line x1="180" y1="69" x2="218" y2="85" stroke="#0f172a" stroke-width="1.5"/>
+            <line x1="180" y1="120" x2="218" y2="120" stroke="#0f172a" stroke-width="1.5"/>
+            <line x1="180" y1="168" x2="218" y2="152" stroke="#0f172a" stroke-width="1.5"/>
+            <line x1="180" y1="216" x2="218" y2="178" stroke="#0f172a" stroke-width="1.5"/>
+            <line x1="180" y1="216" x2="235" y2="234" stroke="#64748b" stroke-width="1.3" stroke-dasharray="3,2"/>
+            <line x1="294" y1="124" x2="312" y2="124" stroke="#1d4ed8" stroke-width="1.8"/>
+            <line x1="294" y1="78" x2="442" y2="78" stroke="#1d4ed8" stroke-width="1.5"/>
+            <line x1="424" y1="124" x2="442" y2="124" stroke="#1d4ed8" stroke-width="1.8"/>
+            <path d="M 180 264 L 478 264 L 478 190" fill="none" stroke="#0d9488" stroke-width="1.5"/>
+
+            <!-- Stage 3 blocks -->
+            <rect x="556" y="54" width="96" height="44" rx="7" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+            <text x="604" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">CLKDIV</text>
+            <text x="604" y="90" text-anchor="middle" font-size="10" fill="#475569">主时钟分频</text>
+
+            <rect x="676" y="48" width="124" height="56" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+            <text x="738" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">SYSCLK (≤36M)</text>
+            <text x="738" y="88" text-anchor="middle" font-size="10.5" fill="#451a03">CPU / IAP / 外设</text>
+
+            <rect x="556" y="120" width="244" height="42" rx="7" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+            <text x="678" y="139" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">MCLKODIV → P5.4 / P1.6</text>
+            <text x="678" y="155" text-anchor="middle" font-size="10" fill="#64748b">系统时钟对外分频输出（MCLKOCR.MCLKO_S）</text>
+
+            <rect x="556" y="178" width="244" height="46" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+            <text x="678" y="198" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">USBCLK (48 MHz)</text>
+            <text x="678" y="214" text-anchor="middle" font-size="10" fill="#475569">来源：IRC48M / (PLLCLK/2) / SYSCLK</text>
+
+            <rect x="556" y="240" width="244" height="50" rx="7" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+            <text x="678" y="261" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">HSIOCK → HSCLKDIV → HSCLK</text>
+            <text x="678" y="278" text-anchor="middle" font-size="10" fill="#475569">来源：MCLK 或 PLLCLK → 高速 PWM / SPI</text>
+
+            <!-- MCLK to Stage 3 -->
+            <line x1="514" y1="120" x2="538" y2="120" stroke="#b45309" stroke-width="2.2"/>
+            <line x1="538" y1="76" x2="538" y2="265" stroke="#b45309" stroke-width="2"/>
+            <line x1="538" y1="76" x2="556" y2="76" stroke="#b45309" stroke-width="2"/>
+            <line x1="538" y1="265" x2="556" y2="265" stroke="#dc2626" stroke-width="1.8"/>
+            <line x1="652" y1="76" x2="676" y2="76" stroke="#d97706" stroke-width="2"/>
+            <text x="530" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">MCLK</text>
+          </svg>
+          <div class="diagram-caption">图 5-2 STC32G 三级时钟树精简架构（严格对应 PPT S7、S10、S11 寄存器路径）</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%;">目标时钟分支</th>
+                <th style="width:36%;">可选时钟来源（PPT S10）</th>
+                <th style="width:40%;">分频/倍频关系与考点说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>主时钟 <code>MCLK</code></b><br>（经 <code>CLKDIV</code> → <code>SYSCLK</code>）</td>
+                <td>① 内部 IRC（HIRC / IRC32K / IRC48M）<br>② 外部晶振（XOSC / X32K）<br>③ 内部 PLL（PLLCLK 或 PLLCLK/2）</td>
+                <td>由 <code>CLKSEL.MCKSEL[1:0]</code> 与 <code>MCK2SEL[1:0]</code> 两级选出 <code>MCLK</code>；<br>再经分频器 <code>CLKDIV</code> 得到系统时钟：<br>$\text{SYSCLK} = \dfrac{\text{MCLK}}{\text{CLKDIV}}$（注意：<b>STC32G12K128 的 SYSCLK 最高 36 MHz</b>！）</td>
+              </tr>
+              <tr>
+                <td><b>高速外设时钟 <code>HSIOCK</code></b><br>（经 <code>HSCLKDIV</code> → <code>HSCLK</code>）</td>
+                <td>① 主时钟 <code>MCLK</code><br>② 内部 PLL 时钟 <code>PLLCLK</code>（96M / 144M）</td>
+                <td>由 <code>CLKSEL.HSIOCK</code> 选择，经 <code>HSCLKDIV</code> 分频后得到 <code>HSCLK</code>，专供 <b>HSPWM（高速 PWM）</b> 和 <b>HSSPI（高速 SPI）</b>。</td>
+              </tr>
+              <tr>
+                <td><b>USB 时钟 <code>USBCLK</code></b>（固定要求 48 MHz）</td>
+                <td>① 内部 <code>IRC48M</code><br>② <code>PLLCLK / 2</code>（96M/2 = 48M）<br>③ 系统时钟 <code>SYSCLK</code></td>
+                <td>由 <code>IRCBAND.USBCKS</code> 与 <code>USBCKS2</code> 共同选择，保证 USB 模块获得精准 48 MHz 时钟。</td>
+              </tr>
+              <tr>
+                <td><b>RTC 时钟</b></td>
+                <td>① 外部 <code>X32K</code>（0）<br>② 内部 <code>IRC32K</code>（1）</td>
+                <td>由 <code>RTCCFG.RTCCKS</code> 选择，用于实时时钟计时。</td>
+              </tr>
+              <tr>
+                <td><b>时钟对外输出</b></td>
+                <td><code>SYSCLK</code> 经 <code>MCLKODIV</code> 分频</td>
+                <td>由 <code>MCLKOCR.MCLKO_S</code> 选择从 <code>P5.4</code>（0）或 <code>P1.6</code>（1）引脚输出，方便示波器实测主频。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>④ PLL（锁相环）配置约束与 STC-ISP 实用频率（PPT S11–S12）</h3>
+        <div class="hw-grid">
+          <div class="callout warn">
+            <div class="callout-title">🔥 PLL 锁相环与工作频率 3 大必记硬约束</div>
+            <ol>
+              <li><b>PLL 输入频率范围约束</b>：为使 PLL 正常锁频到 <b>96 MHz</b> 或 <b>144 MHz</b>（由 <code>CLKSEL.CKMS</code> 选 0/1），经 <code>USBCLK.PCKI[1:0]</code>（/1、/2、/4、/8）预分频后的输入频率要求约 <b>$8\text{–}16\text{ MHz}$（标准 12 MHz）</b>。</li>
+              <li><b>PLL 实际可用源</b>：尽管 <code>MCKSEL[1:0]</code> 编码有 4 项（<code>00</code>=HIRC、<code>01</code>=XOSC、<code>10</code>=X32K、<code>11</code>=IRC32K），但因 32 kHz 远低于 8 MHz，<b>实际送给 PLL 的时钟源只能由内部高速 IRC（HIRC）或外部高速晶振（XOSC）产生</b>！</li>
+              <li><b>芯片最高主频上限</b>：虽然 PLL 能输出 144 MHz，但 <b>STC32G12K128 的系统时钟 <code>SYSCLK</code> 最高可达 36 MHz</b>。在 <b>STC-ISP</b> 下载软件的“硬件选项”中可手动设定内部 IRC 频率，常规实验多选 <b>24 MHz 或 30 MHz</b>（做 UART 串口通信时常选 <b>11.0592 MHz 或 22.1184 MHz</b> 以实现 0 误差波特率）。</li>
+            </ol>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 拓展复习卷 · Q76–Q78</span>
+            <p><b>Q76</b>：未焊外部晶振时，仍可用片内高精度 RC 振荡器 ____ 启动。低速 RC 常记为 ____，片内 48 MHz 常记为 ____。</p>
+            <p><b>Q77</b>：除高频内部 IRC 外，主时钟还可选低速内部 IRC、外部晶振或内部 ____ 的输出，其英文缩写为 ____。</p>
+            <p><b>Q78</b>：主时钟取 36 MHz，<code>CLKDIV</code> 实际分频系数取 3，则 <code>SYSCLK</code> 为 ____ MHz。供电电压不变，降低系统频率通常能 ____ 动态功耗。</p>
+            <details>
+              <summary>点开核对标准答案</summary>
+              <div class="hw-ans">
+                <b>Q76</b>：HIRC；IRC32K；IRC48M。<br>
+                <b>Q77</b>：锁相环；PLL。<br>
+                <b>Q78</b>：12（$36/3=12\text{ MHz}$）；降低。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 5.3 -->
+      <section class="card" id="sec-5-3">
+        <h2>§ 5.3 复位电路、复位源与看门狗机制 <span class="sec-tag hot">🔥🔥🔥 必考简答与单选 · PPT S13–S20</span></h2>
+
+        <h3>① 硬件复位 vs 软件复位（核心区别必背！）</h3>
+        <p>复位（Reset）的目的是让单片机摆脱死机、跑飞或上电混乱状态，把内部寄存器、程序计数器 PC 恢复到确定的初始值，重新从头执行程序。STC32G 将复位分为<b>硬件复位</b>与<b>软件复位</b>两大类：</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">对比维度</th>
+                <th style="width:41%;">硬件复位（Hardware Reset）</th>
+                <th style="width:41%;">软件复位（Software Reset）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>触发方式</b></td>
+                <td>上电/掉电复位、复位引脚（P5.4）复位、专用复位电路（MAX810）复位、内部低压检测复位、看门狗溢出复位</td>
+                <td>程序通过软件写<b>复位触发寄存器</b>（如 <code>IAP_CONTR</code>）主动触发</td>
+              </tr>
+              <tr>
+                <td><b>寄存器复位范围</b></td>
+                <td><b>所有寄存器</b>的值全部复位到初始值</td>
+                <td><b>除与时钟相关的寄存器保持原值外</b>，其余所有寄存器复位到初始值</td>
+              </tr>
+              <tr>
+                <td><b>硬件选项重读</b></td>
+                <td>系统<b>会重新读取</b>所有的硬件选项</td>
+                <td>系统<b>不会重新读取</b>所有的硬件选项</td>
+              </tr>
+              <tr>
+                <td><b>上电等待延时</b></td>
+                <td>按硬件选项设置的上电等待时间进行等待</td>
+                <td>无需重新经历完整硬件上电等待流程</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 五种硬件复位源逐一精讲（PPT S14–S19）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:19%;">硬件复位源</th>
+                <th style="width:27%;">触发条件 / 门限 / 延时</th>
+                <th style="width:28%;">STC-ISP 配置要点</th>
+                <th style="width:26%;">考场易错点与排查</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>1. 掉电/上电复位（POR）</b></td>
+                <td>当 $V_{CC}$ 低于门限（3.3 V 供电时为 <b>1.8 V</b>）时全片复位；回升高于门限后<b>延迟 32768 个时钟</b>结束复位</td>
+                <td>芯片内置上电必有机制；结束后单片机先从<b>系统 ISP 监控区</b>启动（检查是否需要下载程序）</td>
+                <td>记住两个精确数字：3.3 V 供电对应门限 <b>1.8 V</b>，延时 <b>32768 个时钟</b></td>
+              </tr>
+              <tr>
+                <td><b>2. 复位引脚复位（P5.4）</b></td>
+                <td>外部向 <b>P5.4（RST）</b> 施加<b>一定宽度的低电平脉冲</b>触发复位</td>
+                <td>出厂默认作普通 I/O；在 STC-ISP 中<b>不勾选</b>“复位脚用作 I/O 口”才作专用 RST（也可写 SFR 配置）</td>
+                <td>⚠️ 按复位键没反应先查两件事：① P5.4 是否已设为 RST 而非普通 I/O；② <b>低电平</b>脉冲宽度是否足够（拓展卷 Q80）</td>
+              </tr>
+              <tr>
+                <td><b>3. 专用复位电路（内部 MAX810）</b></td>
+                <td>内部集成 <b>MAX810</b> 专用复位电路，掉电/上电复位后产生约 <b>180 ms</b> 较长复位延时</td>
+                <td>勾选 STC-ISP 硬件选项“<b>上电复位使用较长延时</b>”即启用</td>
+                <td>适合电源爬升较慢或外部晶振起振较慢的系统，无需外接昂贵复位芯片</td>
+              </tr>
+              <tr>
+                <td><b>4. 内部低压检测复位（LVD）</b></td>
+                <td>提供比 POR 更可靠的门限：<b>2.0 V / 2.4 V / 2.7 V / 3.0 V</b> 四档可选，$V_{CC}$ 跌破门限立即复位</td>
+                <td>勾选“<b>允许低压复位（禁止低压中断）</b>”并选择对应电压档位</td>
+                <td>防止电池电量不足或电网波动导致单片机在欠压下乱跑写坏 Flash/EEPROM</td>
+              </tr>
+              <tr>
+                <td><b>5. 看门狗溢出复位（WDT）</b></td>
+                <td>内部独立看门狗定时器（掉电唤醒专用定时器）计数溢出即触发硬件复位</td>
+                <td>可在代码中写 <code>WDT_CONTR</code> 启动，或在 STC-ISP 勾选“上电复位时由硬件自动启动看门狗”</td>
+                <td>正常循环必须定期软件清零计数器（<b>“喂狗”</b>）；程序跑飞漏喂狗 → 溢出自救复位！</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="P5.4低电平有效外部按键复位电路示意图">
+            <rect x="0" y="0" width="760" height="210" rx="10" fill="#ffffff"/>
+            <!-- VCC -->
+            <line x1="170" y1="30" x2="230" y2="30" stroke="#dc2626" stroke-width="2.5"/>
+            <text x="200" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626">VCC (3.3V / 5V)</text>
+            <!-- Pull-up resistor -->
+            <line x1="200" y1="30" x2="200" y2="52" stroke="#0f172a" stroke-width="2"/>
+            <rect x="188" y="52" width="24" height="44" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="176" y="79" text-anchor="end" font-size="12.5" font-weight="700" fill="#92400e">R 上拉 (10 kΩ)</text>
+            <line x1="200" y1="96" x2="200" y2="118" stroke="#0f172a" stroke-width="2"/>
+            <!-- Junction node -->
+            <circle cx="200" cy="118" r="4.5" fill="#0f172a"/>
+            <!-- To MCU P5.4 -->
+            <line x1="200" y1="118" x2="450" y2="118" stroke="#2563eb" stroke-width="2.4"/>
+            <text x="335" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">P5.4 / RST（低电平有效）</text>
+            <!-- MCU Box -->
+            <rect x="450" y="52" width="260" height="122" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+            <text x="580" y="104" text-anchor="middle" font-size="18" font-weight="700" fill="#1e3a8a">STC32G12K128</text>
+            <text x="580" y="128" text-anchor="middle" font-size="12" fill="#475569">需取消勾选“复位脚用作I/O口”</text>
+            <text x="580" y="148" text-anchor="middle" font-size="11.5" fill="#0f766e">平时高电平；按下按键变低电平复位</text>
+            <!-- Capacitor to GND -->
+            <line x1="200" y1="118" x2="200" y2="142" stroke="#0f172a" stroke-width="2"/>
+            <line x1="184" y1="142" x2="216" y2="142" stroke="#0d9488" stroke-width="2.8"/>
+            <line x1="184" y1="152" x2="216" y2="152" stroke="#0d9488" stroke-width="2.8"/>
+            <line x1="200" y1="152" x2="200" y2="180" stroke="#0f172a" stroke-width="2"/>
+            <text x="176" y="152" text-anchor="end" font-size="12" font-weight="700" fill="#0f766e">C 滤波/延时</text>
+            <!-- Key parallel to C -->
+            <line x1="200" y1="118" x2="290" y2="118" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="290" cy="118" r="3.5" fill="#0f172a"/>
+            <line x1="290" y1="118" x2="290" y2="136" stroke="#0f172a" stroke-width="2"/>
+            <line x1="290" y1="136" x2="275" y2="160" stroke="#dc2626" stroke-width="2.5"/>
+            <line x1="290" y1="162" x2="290" y2="180" stroke="#0f172a" stroke-width="2"/>
+            <text x="304" y="154" font-size="12.5" font-weight="700" fill="#dc2626">复位按键 KEY</text>
+            <!-- GND -->
+            <line x1="200" y1="180" x2="290" y2="180" stroke="#0f172a" stroke-width="2"/>
+            <line x1="245" y1="180" x2="245" y2="190" stroke="#0f172a" stroke-width="2"/>
+            <line x1="227" y1="190" x2="263" y2="190" stroke="#0f172a" stroke-width="2.4"/>
+            <line x1="234" y1="196" x2="256" y2="196" stroke="#0f172a" stroke-width="2"/>
+            <line x1="241" y1="202" x2="249" y2="202" stroke="#0f172a" stroke-width="1.8"/>
+          </svg>
+          <div class="diagram-caption">图 5-3 STC32G 低电平有效复位按键参考电路（注意：传统 8051 RST 为高电平有效，而 STC32G 的 P5.4/RST 为<b>低电平有效</b>！）</div>
+        </div>
+
+        <h3>③ 看门狗（WDT）代码逐行精讲（对应 PPT S19）</h3>
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 课件原程序：开启看门狗与循环喂狗（PPT S19）</div>
+            <pre class="code-box"><span class="pp">#include "STC32G.H"</span>
+<span class="kw">sbit</span> LED = P1^<span class="nm">0</span>;
+
+<span class="tp">void</span> <span class="fn">Delay</span>(<span class="tp">void</span>)
+{
+    <span class="tp">unsigned int</span> i, j;
+    <span class="kw">for</span>(i = <span class="nm">0</span>; i &lt; <span class="nm">100</span>; i++)
+        <span class="kw">for</span>(j = <span class="nm">0</span>; j &lt; <span class="nm">100</span>; j++);
+}
+
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>)
+{
+    WDT_CONTR = <span class="nm">0x20</span>;       <span class="cm">// D5(EN_WDT)=1：开启看门狗定时器</span>
+    <span class="kw">while</span>(<span class="nm">1</span>)
+    {
+        LED = ~LED;         <span class="cm">// LED 状态翻转</span>
+        <span class="fn">Delay</span>();
+        WDT_CONTR |= <span class="nm">0x10</span>;  <span class="cm">// D4(CLR_WDT)=1：喂狗（清零看门狗计数器）</span>
+    }
+}</pre>
+            <ul>
+              <li><code>WDT_CONTR = 0x20</code>（二进制 <code>0010 0000B</code>）：把 D5（<code>EN_WDT</code>）置 1，启动看门狗计数（分频位 <code>PS[2:0]</code> 为 <code>000</code>）。</li>
+              <li><code>WDT_CONTR |= 0x10</code>（二进制 <code>0001 0000B</code>）：把 D4（<code>CLR_WDT</code>）置 1，硬件立即把看门狗计数器清 0 并自动复位该位，即为<b>“喂狗”</b>；用 <code>|=</code> 而不是直接 <code>=</code> 是为了保留 D5（使能位）及其他配置位不被清掉！</li>
+              <li><b>为何能防跑飞？</b> 若程序正常循环，每次执行到 <code>WDT_CONTR |= 0x10</code> 就会清零计数器，永远不会溢出；一旦受干扰跑飞进入死循环、执行不到喂狗语句，计数器持续累加直至溢出，硬件立即发出复位信号令系统重启恢复！</li>
+            </ul>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 2 · 单选题 10</span>
+              <p>看门狗复位机制中，“喂狗”操作的实质是（　）。</p>
+              <p>A. 使看门狗计数器溢出<br>B. 将看门狗计数器清零，防止溢出复位<br>C. 关闭看门狗功能<br>D. 触发一次软件复位</p>
+              <details>
+                <summary>点开核对官方参考答案</summary>
+                <div class="hw-ans"><b>答案：B</b>。“喂狗”即定期通过软件将看门狗计数器清零（<code>WDT_CONTR |= 0x10</code>），防止其计满溢出而触发系统复位。</div>
+              </details>
+            </aside>
+
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 2 · 简答题 1（8 分原题）</span>
+              <p>STC32G 单片机有哪几种复位方式？简述看门狗复位的工作原理以及“喂狗”的作用。</p>
+              <details>
+                <summary>点开核对官方参考答案与踩分点</summary>
+                <div class="hw-ans">
+                  <b>1. 复位方式（分两类写全拿满分）</b>：<br>
+                  • <b>硬件复位</b>：包括上电复位、复位引脚（P5.4）复位、专用复位电路（如 MAX810）复位、低压检测复位和看门狗复位。<br>
+                  • <b>软件复位</b>：由程序写复位触发寄存器实现，时钟相关寄存器保留原值（且不重读全部硬件选项）。<br>
+                  <b>2. 看门狗原理与“喂狗”作用</b>：<br>
+                  • 程序正常运行时，定期通过软件清零看门狗计数器（即“喂狗”），防止计数器溢出；<br>
+                  • 若系统受干扰导致程序跑飞，未能及时清零，计数器溢出后便自动触发系统复位，从而恢复系统正常运行。
+                </div>
+              </details>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5.4 -->
+      <section class="card" id="sec-5-4">
+        <h2>§ 5.4 电源管理、低功耗模式与唤醒方式 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S21–S24</span></h2>
+
+        <h3>① 电源控制寄存器 <code>PCON</code> 位定义（必背！）</h3>
+        <p>STC32G 提供<b>低速模式、空闲模式（IDLE）和掉电模式（PD / 停机模式）</b>三种降低功耗的运行模式，其中空闲模式和掉电模式由特殊功能寄存器 <code>PCON</code> 的最低两位控制：</p>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>寄存器</th>
+                <th>D7</th>
+                <th>D6</th>
+                <th>D5</th>
+                <th>D4</th>
+                <th>D3</th>
+                <th>D2</th>
+                <th>D1</th>
+                <th>D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b><code>PCON</code></b>（地址 87H）</td>
+                <td>SMOD<br><span style="font-size:0.76rem;color:#64748b;">(串口倍速)</span></td>
+                <td>SMOD0</td>
+                <td>LVDF</td>
+                <td>POF</td>
+                <td>GF1</td>
+                <td>GF0</td>
+                <td style="background:#fef2f2;color:#dc2626;font-weight:700;">PD<br>（掉电）</td>
+                <td style="background:#eff6ff;color:#1d4ed8;font-weight:700;">IDL<br>（空闲）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 <code>PD</code> 与 <code>IDL</code> 的 C251 写法与硬件清零特性</div>
+            <ul>
+              <li><b><code>IDL</code>（PCON.0，掩码 <code>0x01</code>）</b>：置 1 进入<b>空闲模式</b>，唤醒后由<b>硬件自动清零</b>。安全写法：<code>PCON |= 0x01;</code>（保留其他位，不破坏 <code>SMOD</code> 等位，拓展卷 Q151 原题！）。</li>
+              <li><b><code>PD</code>（PCON.1，掩码 <code>0x02</code>）</b>：置 1 进入<b>掉电（停机）模式</b>，唤醒后由<b>硬件自动清零</b>。安全写法：<code>PCON |= 0x02;</code>（实际工程常在后方加几条 <code>_nop_();</code> 缓冲）。</li>
+              <li><b>注意</b>：<code>PCON</code> 字节地址为 <code>87H</code>，不能被 8 整除，因此在传统 8051/C51 规范中<b>不可位寻址</b>，必须使用字节位运算 <code>|=</code> 来操作！</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 2 · 填空题 6 &amp; 拓展卷 Q151</span>
+            <p><b>作业 2 填空 6</b>：STC32G 电源控制寄存器 PCON 中，PD 位置 1 时单片机进入（　）模式，IDL 位置 1 时进入（　）模式。</p>
+            <p><b>拓展卷 Q151</b>：进入空闲模式，保留其他位并置 D0，可执行 <code>PCON |= 0x____;</code>。</p>
+            <details>
+              <summary>点开核对官方参考答案</summary>
+              <div class="hw-ans">
+                <b>作业 2 填空 6</b>：<b>掉电</b>；<b>空闲</b>。<br>
+                <b>拓展卷 Q151</b>：<code>01</code>（即 <code>PCON |= 0x01;</code>）。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 三大低功耗模式全方位大对比表（期末必背！）</h3>
+        <div class="hw-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:17%;">对比维度</th>
+                  <th style="width:25%;">低速模式</th>
+                  <th style="width:29%;">空闲模式（IDLE）</th>
+                  <th style="width:29%;">掉电 / 停机模式（PD）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>进入方式</b></td>
+                  <td>设置时钟子系统分频寄存器（如 <code>CLKDIV</code>）降低系统频率</td>
+                  <td>将 <code>PCON.0</code>（<code>IDL</code>）置 1：<br><code>PCON |= 0x01;</code></td>
+                  <td>将 <code>PCON.1</code>（<code>PD</code>）置 1：<br><code>PCON |= 0x02;</code></td>
+                </tr>
+                <tr>
+                  <td><b>主时钟状态</b></td>
+                  <td>继续振荡（仅分频变慢）</td>
+                  <td><b>继续振荡</b>（仅切断送往 CPU 的时钟）</td>
+                  <td><b>停止振荡</b></td>
+                </tr>
+                <tr>
+                  <td><b>CPU 状态</b></td>
+                  <td>正常降速运行</td>
+                  <td><b>暂停运行</b>（无时钟）</td>
+                  <td><b>停止运行</b></td>
+                </tr>
+                <tr>
+                  <td><b>外设工作情况</b></td>
+                  <td>全部正常降速工作</td>
+                  <td><b>外部中断、内部低压检测、定时器、串口、ADC 等仍正常工作</b></td>
+                  <td>CPU、看门狗、定时器、串口、ADC 等<b>全部停止</b>；<b>外部中断继续工作</b></td>
+                </tr>
+                <tr>
+                  <td><b>数据与 I/O 保持</b></td>
+                  <td>正常运行</td>
+                  <td>RAM、SP、PC、PSW、A 等寄存器及 I/O 逻辑状态<b>全部保持原值</b></td>
+                  <td>所有端口（I/O）、片内 RAM 及 SFR <b>维持进入前一时刻状态不变</b></td>
+                </tr>
+                <tr>
+                  <td><b>唤醒方式</b></td>
+                  <td>无需唤醒（直接改小分频恢复全速）</td>
+                  <td><b>任何一个允许的中断</b>（或硬件复位）均可唤醒</td>
+                  <td><b>仅部分特定引脚中断（如允许的外部中断）</b>、掉电唤醒专用定时器或硬件复位唤醒</td>
+                </tr>
+                <tr>
+                  <td><b>唤醒后去向</b></td>
+                  <td>连续执行</td>
+                  <td>先响应唤醒中断（若开启），中断返回后<b>继续执行进入空闲语句的下一条指令</b></td>
+                  <td>硬件清零 <code>PD</code>，时钟起振稳定后响应唤醒中断并返回继续执行（或复位重启）</td>
+                </tr>
+                <tr>
+                  <td><b>省电程度</b></td>
+                  <td>★☆☆（降低动态功耗）</td>
+                  <td>★★☆（中等省电，兼顾定时/外设）</td>
+                  <td>★★★（<b>最省电</b>，微安级待机）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 2 · 单选题 9</span>
+              <p>STC32G 单片机进入掉电模式后，下列模块中仍然工作的是（　）。</p>
+              <p>A. CPU<br>B. 定时器<br>C. 外部中断<br>D. ADC</p>
+              <details>
+                <summary>点开核对官方参考答案</summary>
+                <div class="hw-ans"><b>答案：C</b>。掉电模式下主时钟停振，CPU、看门狗、普通定时器、串口、ADC 均停止工作，但仍可由允许的<b>外部中断</b>唤醒。</div>
+              </details>
+            </aside>
+
+            <aside class="hw-card">
+              <span class="hw-badge">📄 拓展复习卷 · Q82 &amp; Q83</span>
+              <p><b>Q82</b>：PCON 的 D0 是 ____，D1 是 ____。仅置 D0 后 CPU 暂停，而已启用的定时器可继续计时，此时处于 ____ 模式。</p>
+              <p><b>Q83</b>：希望靠定时器溢出中断定时唤醒 CPU，应在空闲与掉电之间选择 ____。因为进入掉电后，主时钟 ____，依赖它的定时器无法继续按原节拍计时。</p>
+              <details>
+                <summary>点开核对标准答案</summary>
+                <div class="hw-ans">
+                  <b>Q82</b>：IDL；PD；空闲。<br>
+                  <b>Q83</b>：空闲；停振。
+                </div>
+              </details>
+            </aside>
+          </div>
+        </div>
+
+        <h3>③ 低功耗定量计算：占空比平均电流与省电百分比（作业 4 压轴考点！）</h3>
+        <p>实际电池供电的物联网/传感器节点几乎都采用<b>“短暂唤醒全速干活 + 大部分时间休眠”</b>的间歇工作策略。设一个周期 $T$ 内，活跃工作时间为 $t_{\text{on}}$（电流 $I_{\text{on}}$），休眠时间为 $t_{\text{sleep}} = T - t_{\text{on}}$（电流 $I_{\text{sleep}}$），则平均电流和节能降幅公式如下：</p>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 间歇工作平均电流与节能降幅公式</div>
+          $$
+          \begin{aligned}
+          I_{\text{avg}} &= \frac{I_{\text{on}} \cdot t_{\text{on}} + I_{\text{sleep}} \cdot t_{\text{sleep}}}{T} \\[6pt]
+          \eta_{\text{节能}} &= \frac{I_{\text{原}} - I_{\text{avg}}}{I_{\text{原}}} \times 100\%
+          \end{aligned}
+          $$
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲：占空比低功耗节能计算（作业 4 · 四(3)）</div>
+            <p><b>解</b>：已知周期 $T = 100\text{ ms}$，工作时间 $t_{\text{on}} = 5\text{ ms}$（$I_{\text{on}} = 8\text{ mA}$），其余休眠时间 $t_{\text{sleep}} = 100 - 5 = 95\text{ ms}$（$I_{\text{sleep}} = 0.4\text{ mA}$）。</p>
+            <p><b>第一步：求平均电流 $I_{\text{avg}}$</b></p>
+            $$
+            \begin{aligned}
+            I_{\text{avg}} &= \frac{8 \times 5 + 0.4 \times 95}{100}\text{ mA} \\[4pt]
+            &= \frac{40 + 38}{100}\text{ mA} = \mathbf{0.78\text{ mA}}
+            \end{aligned}
+            $$
+            <p><b>第二步：与 $2\text{ mA}$ 持续轮询对比，求降低百分比</b></p>
+            $$
+            \begin{aligned}
+            \eta &= \frac{2 - 0.78}{2} \times 100\% \\[4pt]
+            &= \frac{1.22}{2} \times 100\% = \mathbf{61\%}
+            \end{aligned}
+            $$
+            <p style="font-size:0.86rem; color:#475569;">💡 物理直觉：哪怕唤醒瞬时电流高达 8 mA（是持续轮询 2 mA 的 4 倍），只要 95% 的时间待在低功耗模式，总平均功耗仍大幅下降 61%，电池续航可延长至原来的 $2 / 0.78 \approx 2.56$ 倍！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 4 · 四(3) 综合复习原题</span>
+            <p>某测量节点在每 100 ms 中工作 5 ms，工作电流为 8 mA；其余时间电流为 0.4 mA。求平均电流，并与 2 mA 持续轮询相比，计算平均电流降低的百分比。（4 分）</p>
+            <details>
+              <summary>点开核对官方参考答案</summary>
+              <div class="hw-ans">
+                平均电流 $(8 \times 5 + 0.4 \times 95)/100 = \mathbf{0.78\text{ mA}}$；<br>
+                降幅 $(2 - 0.78)/2 = \mathbf{61\%}$。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Interactive Lab -->
+      <section class="card" id="sec-lab">
+        <h2>🎛️ 交互实验：时钟树周期 &amp; 低功耗占空比计算器 <span class="sec-tag">边调边记</span></h2>
+
+        <h3>实验 A：时钟分频与机器/指令周期验算</h3>
+        <div class="viz-box">
+          <div class="viz-controls">
+            <label>主时钟 MCLK (MHz):
+              <input type="number" id="inMclk" value="36" min="0.032" max="144" step="0.5" />
+            </label>
+            <label>CLKDIV 分频系数:
+              <input type="number" id="inDiv" value="3" min="1" max="255" step="1" />
+            </label>
+            <label>内核模式:
+              <select id="inArch">
+                <option value="1" selected>STC32G (1T)</option>
+                <option value="4">PIC (4T)</option>
+                <option value="6">增强 51 (6T)</option>
+                <option value="12">传统 8051 (12T)</option>
+              </select>
+            </label>
+            <label>指令耗费机器周期 N:
+              <input type="number" id="inN" value="3" min="1" max="100" step="1" />
+            </label>
+          </div>
+          <div class="viz-controls">
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="presetClk(12,1,12,1)">传统 51 · 12MHz</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="presetClk(24,1,1,3)">拓展卷 Q75 (24MHz, 3T)</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="presetClk(36,3,1,1)">拓展卷 Q78 (36MHz / 3)</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="presetClk(96,2,1,1)">超频警告测试 (48MHz)</button>
+          </div>
+          <div class="lab-grid" id="clkOut"></div>
+        </div>
+
+        <h3>实验 B：间歇低功耗平均电流与省电幅度验算</h3>
+        <div class="viz-box">
+          <div class="viz-controls">
+            <label>总周期 T (ms):
+              <input type="number" id="inT" value="100" min="1" step="1" />
+            </label>
+            <label>工作时长 t_on (ms):
+              <input type="number" id="inTon" value="5" min="0" step="0.5" />
+            </label>
+            <label>工作电流 I_on (mA):
+              <input type="number" id="inIon" value="8" min="0" step="0.1" />
+            </label>
+            <label>休眠电流 I_slp (mA):
+              <input type="number" id="inIslp" value="0.4" min="0" step="0.05" />
+            </label>
+            <label>对比基准 I_base (mA):
+              <input type="number" id="inIbase" value="2" min="0.01" step="0.1" />
+            </label>
+          </div>
+          <div class="viz-controls">
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="presetPwr(100,5,8,0.4,2)">一键代入作业 4 四(3)</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="presetPwr(1000,10,12,0.01,3)">掉电微安休眠场景</button>
+          </div>
+          <div class="lab-grid" id="pwrOut"></div>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第五章小模拟（5 题 · 贴合闭卷与作业真题型）<span class="sec-tag">输入 = 输出</span></h2>
+        <p style="color:#475569;">先合上讲义独立作答，再点开每道题下方的绿色折叠栏核对标准步骤与评分踩分点！</p>
+
+        <!-- Q1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>关于 STC32G12K128 的时钟系统与复位机制，下列叙述中<b>正确</b>的是（　）。</div>
+          <ul class="options">
+            <li>A. STC32G 属于 1T 单片机，因此任何一条机器指令都严格只需要 1 个时钟周期就能执行完毕</li>
+            <li>B. STC32G 内部 PLL 可输出 144 MHz，因此可将该 144 MHz 时钟不分频直接作为 CPU 的系统时钟 SYSCLK</li>
+            <li>C. 执行软件复位后，与时钟相关的寄存器保持原值不变，且系统不会重新读取所有的硬件选项</li>
+            <li>D. 出厂默认状态下，P5.4 引脚直接作为高电平有效的专用复位引脚 RST 使用</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • <b>A 错</b>：1T 表示 1 个机器周期 = 1 个时钟周期，但一条指令可能包含多个机器周期，不同指令执行时间仍可能不同。<br>
+              • <b>B 错</b>：STC32G12K128 的系统时钟 <code>SYSCLK</code> <b>最高为 36 MHz</b>（144 MHz PLL 可供 HSPWM/HSSPI 等高速外设，不能不分频直供 CPU）。<br>
+              • <b>C 对</b>：完全符合软件复位的两大核心特征（时钟寄存器保留原值 + 不重读硬件选项）。<br>
+              • <b>D 错</b>：两处错误——① 出厂默认 P5.4 为<b>普通 I/O 口</b>；② 启用为 RST 后是<b>低电平脉冲有效</b>，不是高电平！
+            </div>
+          </details>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">判断与填空 · 2</span>基础高频速填（每空 1 考点）：</div>
+          <ol>
+            <li>STC32G 片内集成的 3 个独立 IRC 模块分别是：用于 CPU 的 4 频段 $\underline{\hspace{2.2cm}}$、用于掉电唤醒定时器的 $\underline{\hspace{2.2cm}}$，以及用于 USB 专用的 $\underline{\hspace{2.2cm}}$；</li>
+            <li>为了使片内 PLL 正常锁频到 96 MHz 或 144 MHz，要求送入 PLL 的时钟频率范围约为 $\underline{\hspace{2.4cm}}$，实际只能由内部高速 IRC 或 $\underline{\hspace{2.4cm}}$ 提供；</li>
+            <li>当 STC32G 采用 3.3 V 供电时，上电/掉电复位（POR）门限电压为 $\underline{\hspace{1.8cm}}$ V，电压恢复高于门限后需延时 $\underline{\hspace{2cm}}$ 个时钟才结束复位；若在 STC-ISP 中启用了内部 <b>MAX810</b> 专用复位电路，则产生约 $\underline{\hspace{1.8cm}}$ ms 的较长延时；</li>
+            <li>某项目需要让单片机休眠以省电，同时每 50 ms 由定时器 T0 溢出中断自动唤醒采样一次，在空闲模式和掉电模式之间应选择 $\underline{\hspace{2cm}}$ 模式，进入该模式的规范 C251 语句为 $\underline{\hspace{2.8cm}}$。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) <b>HIRC</b>；<b>IRC32K</b>；<b>IRC48M</b>。<br>
+              (2) <b>$8\text{–}16\text{ MHz}$</b>（标准 12 MHz）；<b>外部高速晶振（XOSC）</b>。<br>
+              (3) <b>1.8</b>；<b>32768</b>；<b>180</b>。<br>
+              (4) <b>空闲（IDLE）</b>；<b><code>PCON |= 0x01;</code></b>（解析：掉电模式下主时钟停振，T0 无法继续计时，只有空闲模式主时钟不停振、T0 照常计时并能中断唤醒；操作 <code>PCON</code> 用 <code>|= 0x01</code> 避免破坏 <code>SMOD</code> 等其他位）。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 3</span>时钟树分频与指令执行时间对比计算：<br>
+            (1) 某 STC32G12K128 系统选用内部 PLL 经 2 分频输出 48 MHz 作为主时钟 <code>MCLK</code>，随后经过 <code>CLKDIV</code>（实际分频系数为 2）生成系统时钟 <code>SYSCLK</code>。求 <code>SYSCLK</code> 频率、时钟周期 $T_{\text{clk}}$ 及机器周期 $T_M$，并判断该 <code>SYSCLK</code> 是否超出芯片最高工作频率限制。<br>
+            (2) 在上述 <code>SYSCLK</code> 下，若一段延时子程序共消耗 600 个机器周期，求该延时子程序的执行时间（单位：$\mu\text{s}$）；若同样的 600 个机器周期放在采用 12 MHz 晶振的传统 12T 8051 上执行，耗时是多少？
+          </div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>(1) 系统时钟与周期计算</b>：
+              $$
+              \begin{aligned}
+              f_{\text{SYSCLK}} &= \frac{\text{MCLK}}{\text{CLKDIV}} \\[4pt]
+              &= \frac{48\text{ MHz}}{2} = \mathbf{24\text{ MHz}} \\[6pt]
+              T_{\text{clk}} &= \frac{1}{24\times 10^6\text{ Hz}} \approx \mathbf{41.67\text{ ns}}
+              \end{aligned}
+              $$
+              因 STC32G 为 1T 架构，机器周期 $T_M = T_{\text{clk}} \approx \mathbf{41.67\text{ ns}}$。<br>
+              因 STC32G12K128 最高支持 $36\text{ MHz}$，$24\text{ MHz} \le 36\text{ MHz}$，故<b>未超出</b>最高工作频率限制。<br><br>
+              <b>(2) 延时耗时对比</b>：<br>
+              • STC32G（24 MHz, 1T）：
+              $$
+              \begin{aligned}
+              t_{\text{STC32G}} &= 600 \times \frac{1}{24\text{ MHz}} \\
+              &= \frac{600}{24}\ \mu\text{s} = \mathbf{25\ \mu\text{s}}
+              \end{aligned}
+              $$
+              • 传统 8051（12 MHz, 12T）：单个机器周期 $T_{M,51} = \dfrac{12}{12\text{ MHz}} = 1\ \mu\text{s}$，因此：
+              $$
+              t_{51} = 600 \times 1\ \mu\text{s} = \mathbf{600\ \mu\text{s}}
+              $$
+              可见在相同机器周期数下，STC32G（24 MHz, 1T）比传统 8051（12 MHz, 12T）快了 $600 / 25 = 24$ 倍！
+            </div>
+          </details>
+        </div>
+
+        <!-- Q4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答 · 4</span>比较 STC32G 单片机<b>硬件复位</b>与<b>软件复位</b>的异同；并结合工业控制场景，说明按下接在 P5.4 引脚的复位按钮却无法复位时应如何排查，以及为什么高可靠性系统常同时启用看门狗与低压复位（LVD）？</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与踩分点</summary>
+            <div class="answer-body">
+              <b>1. 硬件复位 vs 软件复位对比</b>：<br>
+              • <b>硬件复位</b>（含上电复位、P5.4 引脚复位、MAX810 专用电路复位、低压检测复位、看门狗溢出复位）：<b>所有寄存器</b>均复位到初始值，系统<b>重新读取所有硬件选项</b>，并执行设定的上电等待延时。<br>
+              • <b>软件复位</b>（程序写复位触发寄存器）：<b>除与时钟相关的寄存器保持原值外</b>，其余寄存器复位到初始值；<b>不会重新读取所有硬件选项</b>。<br><br>
+              <b>2. P5.4 复位按键失效排查要点</b>：<br>
+              ① 检查在 STC-ISP 硬件选项中是否误勾选了“复位脚用作 I/O 口”（出厂默认 P5.4 为普通 I/O，必须取消勾选或经 SFR 配置为 RST）；<br>
+              ② 检查按键按下时是否能在 P5.4 引脚产生足够宽度的<b>低电平</b>脉冲（注意不是高电平）。<br><br>
+              <b>3. 同时启用看门狗（WDT）与低压复位（LVD）的工程意义</b>：<br>
+              • <b>看门狗</b>防“软件死机/强电磁干扰跑飞”：程序正常循环定期喂狗（清零计数器），一旦跑飞未能及时喂狗，计数器溢出自动复位恢复；<br>
+              • <b>低压复位（2.0/2.4/2.7/3.0 V 可选）</b>防“电源欠压异常”：在供电跌落但尚未低至 1.8 V 上电复位门限的危险区间内，及时强制复位，避免 CPU 逻辑紊乱或误改写存储数据。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">综合应用与程序分析 · 5</span>阅读下面基于 STC32G 的简化监控程序，并回答问题：
+            <pre class="code-box"><span class="pp">#include "STC32G.H"</span>
+<span class="kw">void</span> <span class="fn">Sample_And_Send</span>(<span class="tp">void</span>);  <span class="cm">// 每次耗时 20 ms，此时整机电流 10 mA</span>
+
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>)
+{
+    WDT_CONTR = <span class="nm">0x20</span>;        <span class="cm">// ①</span>
+    EX0 = <span class="nm">1</span>;                 <span class="cm">// 允许外部中断 0</span>
+    EA  = <span class="nm">1</span>;                 <span class="cm">// 开总中断</span>
+    <span class="kw">while</span>(<span class="nm">1</span>)
+    {
+        <span class="fn">Sample_And_Send</span>();
+        WDT_CONTR |= <span class="nm">0x10</span>;   <span class="cm">// ②</span>
+        PCON |= <span class="nm">0x02</span>;        <span class="cm">// ③</span>
+    }
+}</pre>
+            (1) 分别说明语句 ①、②、③ 的功能；执行语句 ③ 后，看门狗与外部中断 0 分别处于什么工作状态？<br>
+            (2) 当外部按键触发外部中断 0 唤醒单片机后，<code>PCON</code> 中对应控制位需要由软件手动清零吗？唤醒后程序最终将回到哪里继续执行？<br>
+            (3) 若外部中断每隔 $500\text{ ms}$ 定期唤醒该节点一次，每次工作 $20\text{ ms}$（电流 $10\text{ mA}$），其余时间处于掉电模式（整机静态电流 $0.2\text{ mA}$）。求该节点的平均电流，并与 $2.5\text{ mA}$ 持续工作方案相比，计算平均电流降低的百分比。
+          </div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整参考答案与踩分点</summary>
+            <div class="answer-body">
+              <b>(1) 语句功能与模块状态</b>：<br>
+              • 语句 ① <code>WDT_CONTR = 0x20;</code>：使能（开启）内部看门狗定时器；<br>
+              • 语句 ② <code>WDT_CONTR |= 0x10;</code>：<b>喂狗</b>操作，将看门狗计数器清零，防止其溢出复位；<br>
+              • 语句 ③ <code>PCON |= 0x02;</code>：将 <code>PCON.1</code>（<code>PD</code> 位）置 1，使单片机进入<b>掉电（停机）模式</b>。<br>
+              • 进入掉电模式后，主时钟停振：<b>看门狗停止工作</b>（不会在掉电期间误复位），<b>外部中断 0 继续工作</b>并可随时响应外部事件唤醒芯片。<br><br>
+              <b>(2) 唤醒后行为</b>：<br>
+              • <b>不需要</b>软件手动清零！<code>PD</code> 位在单片机被唤醒后由<b>硬件自动清零</b>；<br>
+              • 唤醒后先执行外部中断 0 服务程序，返回后继续执行 <code>PCON |= 0x02;</code> 之后的下一条语句（即回到 <code>while(1)</code> 下一轮循环再次调用 <code>Sample_And_Send()</code>）。<br><br>
+              <b>(3) 平均电流与节能降幅计算</b>：<br>
+              总周期 $T = 500\text{ ms}$，工作时间 $t_{\text{on}} = 20\text{ ms}$，休眠时间 $t_{\text{sleep}} = 500 - 20 = 480\text{ ms}$：
+              $$
+              \begin{aligned}
+              I_{\text{avg}} &= \frac{10 \times 20 + 0.2 \times 480}{500}\text{ mA} \\[4pt]
+              &= \frac{200 + 96}{500}\text{ mA} \\[4pt]
+              &= \frac{296}{500}\text{ mA} = \mathbf{0.592\text{ mA}}
+              \end{aligned}
+              $$
+              与 $2.5\text{ mA}$ 持续工作相比，平均电流降低百分比为：
+              $$
+              \begin{aligned}
+              \eta &= \frac{2.5 - 0.592}{2.5} \times 100\% \\[4pt]
+              &= \frac{1.908}{2.5} \times 100\% = \mathbf{76.32\%}
+              \end{aligned}
+              $$
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第04章.html">← 上一章：第 4 章 C 语言程序设计</a>
+          <a class="nav-pill" href="./单片机_第06章.html">下一章：第 6 章 GPIO 接口 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">单片机第五章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./单片机_第04章.html" style="flex:1; justify-content:center;">← 上一章</a>
+      <a class="nav-pill" href="./单片机_第06章.html" style="flex:1; justify-content:center;">下一章 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《单片机与接口技术》第五章（时钟、复位和电源管理）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️⚠️]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = '我在看' + CHAPTER_PREFIX + '的【' + secTitle + '】，帮我用大白话串一下这节最核心的逻辑和必背考点。';
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。'
+          : '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，不太理解这里的公式/概念，帮我用大白话讲透。';
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = '帮我讲解' + CHAPTER_PREFIX + '【' + bText + '】的思路和标准答题要点：' + shortQ;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn('帮我讲讲' + CHAPTER_PREFIX + '小模拟第 ' + (idx + 1) + ' 题的思路和易错点：' + shortQ, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    // Lab A: Clock & Cycle Calculator
+    function fmtTimeNs(ns) {
+      if (ns >= 1e6) return (ns / 1e6).toFixed(3) + ' ms';
+      if (ns >= 1e3) return (ns / 1e3).toFixed(3) + ' μs';
+      return ns.toFixed(2) + ' ns';
+    }
+
+    function calcClock() {
+      const mclk = Math.max(0.001, parseFloat(document.getElementById('inMclk').value) || 24);
+      const div = Math.max(1, parseInt(document.getElementById('inDiv').value, 10) || 1);
+      const k = parseInt(document.getElementById('inArch').value, 10) || 1;
+      const n = Math.max(1, parseInt(document.getElementById('inN').value, 10) || 1);
+
+      const sysclk = mclk / div;
+      const tClkNs = 1000 / sysclk;
+      const tMachNs = k * tClkNs;
+      const tInstNs = n * tMachNs;
+
+      const overLimit = (k === 1 && sysclk > 36.0001);
+      const cards = [
+        { label: '系统时钟 SYSCLK = MCLK / CLKDIV', val: sysclk.toFixed(3).replace(/\.?0+$/, '') + ' MHz', cls: overLimit ? 'err' : 'ok' },
+        { label: '时钟周期 T_clk = 1 / SYSCLK', val: fmtTimeNs(tClkNs), cls: '' },
+        { label: '机器周期 T_M (' + k + 'T)', val: fmtTimeNs(tMachNs), cls: 'ok' },
+        { label: n + ' 个机器周期指令耗时 T_I', val: fmtTimeNs(tInstNs), cls: '' },
+        { label: 'STC32G12K128 频率校验 (≤36 MHz)', val: overLimit ? '⚠️ 超出 36 MHz 上限！请增大 CLKDIV' : '✓ 处于安全工作频率范围内', cls: overLimit ? 'err' : 'ok' }
+      ];
+      document.getElementById('clkOut').innerHTML = cards.map(c =>
+        '<div class="lab-cell"><div class="lab-cell-label">' + c.label + '</div><div class="lab-cell-val ' + c.cls + '">' + c.val + '</div></div>'
+      ).join('');
+    }
+
+    function presetClk(mclk, div, arch, n) {
+      document.getElementById('inMclk').value = mclk;
+      document.getElementById('inDiv').value = div;
+      document.getElementById('inArch').value = String(arch);
+      document.getElementById('inN').value = n;
+      calcClock();
+    }
+
+    // Lab B: Duty-Cycle Low-Power Calculator
+    function calcPower() {
+      const T = Math.max(0.01, parseFloat(document.getElementById('inT').value) || 100);
+      let ton = Math.max(0, parseFloat(document.getElementById('inTon').value) || 0);
+      if (ton > T) ton = T;
+      const tslp = T - ton;
+      const ion = Math.max(0, parseFloat(document.getElementById('inIon').value) || 0);
+      const islp = Math.max(0, parseFloat(document.getElementById('inIslp').value) || 0);
+      const ibase = Math.max(0.001, parseFloat(document.getElementById('inIbase').value) || 2);
+
+      const iavg = (ion * ton + islp * tslp) / T;
+      const savePct = ((ibase - iavg) / ibase) * 100;
+      const dutyPct = (ton / T) * 100;
+
+      const cards = [
+        { label: '活跃占空比 / 休眠时长', val: dutyPct.toFixed(1) + '% / 休眠 ' + tslp.toFixed(1).replace(/\.0$/, '') + ' ms', cls: '' },
+        { label: '平均电流 I_avg', val: iavg.toFixed(4).replace(/\.?0+$/, '') + ' mA', cls: 'ok' },
+        { label: '对比基准 ' + ibase + ' mA 降幅', val: (savePct >= 0 ? '降低 ' : '升高 ') + Math.abs(savePct).toFixed(2).replace(/\.?0+$/, '') + '%', cls: savePct >= 0 ? 'ok' : 'err' },
+        { label: '同等电池续航倍率', val: (ibase / Math.max(1e-6, iavg)).toFixed(2) + ' 倍', cls: 'warn' }
+      ];
+      document.getElementById('pwrOut').innerHTML = cards.map(c =>
+        '<div class="lab-cell"><div class="lab-cell-label">' + c.label + '</div><div class="lab-cell-val ' + c.cls + '">' + c.val + '</div></div>'
+      ).join('');
+    }
+
+    function presetPwr(T, ton, ion, islp, ibase) {
+      document.getElementById('inT').value = T;
+      document.getElementById('inTon').value = ton;
+      document.getElementById('inIon').value = ion;
+      document.getElementById('inIslp').value = islp;
+      document.getElementById('inIbase').value = ibase;
+      calcPower();
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      calcClock();
+      calcPower();
+
+      ['inMclk', 'inDiv', 'inArch', 'inN'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcClock);
+        document.getElementById(id).addEventListener('change', calcClock);
+      });
+      ['inT', 'inTon', 'inIon', 'inIslp', 'inIbase'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcPower);
+        document.getElementById(id).addEventListener('change', calcPower);
+      });
+
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
