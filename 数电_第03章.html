@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字电子技术基础 · 第三章 门电路 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* SVG Diagram Container */
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #ffffff;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* Interactive Lab Box */
+    .lab-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 16px 0;
+    }
+    .lab-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .lab-tab {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lab-tab.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .lab-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+    .lab-field label {
+      font-weight: 600;
+      color: #334155;
+    }
+    .lab-field input, .lab-field select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: var(--text);
+      width: 100%;
+    }
+    .lab-presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .lab-cell-val {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .lab-cell-val.ok { color: #15803d; }
+    .lab-cell-val.err { color: #dc2626; }
+    .lab-cell-val.warn { color: #b45309; }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow fix */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      margin: 0.65em 0;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      .katex { font-size: 0.94em; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站目录</a>
+        <a class="home-link" href="./数电_第02章.html" style="color:#475569;">← 上一章：第 2 章 逻辑代数</a>
+        <a class="home-link" href="./数电_第04章.html" style="color:#0d9488;">下一章：第 4 章 组合逻辑 →</a>
+      </div>
+      <div class="brand">《数字电子技术基础》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-06 09:00</div>
+      <div class="toc-title">第三章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考情与本章权重地图</a></li>
+        <li><a href="#sec-3-1">§3.1 半导体开关器件基础</a></li>
+        <li><a href="#sec-3-2">§3.2 CMOS 门电路与核心参数 🔥</a></li>
+        <li><a href="#sec-3-3">§3.3 TTL 门电路与肖特基改进 🔥</a></li>
+        <li><a href="#sec-3-4">§3.4 CMOS vs TTL 对比与混用 🔥</a></li>
+        <li><a href="#sec-3-5">§3.5 OD/OC、传输门与三态门 🔥</a></li>
+        <li><a href="#sec-3-6">§3.6 多余输入端与使用规范 🔥</a></li>
+        <li><a href="#sec-lab">🎛️ 参数与上拉电阻验算器</a></li>
+        <li><a href="#sec-quiz">📝 第三章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>复习建议</b>：本章核心重在「外部逻辑功能 + 外部电气特性 + 三种特殊门（OD/OC、TG、TSL）+ 多余输入端处理」，内部微电子工艺不用死背！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./数电_第02章.html">← 上一章：第 2 章 逻辑代数</a>
+          <a class="nav-pill" href="./数电_第04章.html">下一章：第 4 章 组合逻辑 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（数字电子技术基础）</span>
+          <span>📄 对应课件：第 3 章 PPT (154 页) + 阎石第 5 版作业（必做 6 题 + 选做 3 题）</span>
+        </div>
+        <h1>第三章：门电路（CMOS / TTL / 特殊门与接口）</h1>
+        <p>面向零基础与考前冲刺：彻底讲透 CMOS 与 TTL 门电路基本结构、电压传输特性、传输延迟、动态功耗、噪声容限、扇出系数、OD/OC 门与线与上拉电阻、传输门（TG）、三态门（TSL）总线应用、CMOS/TTL 互连混用以及多余输入端处理；所有阎石第 5 版标注作业原题与分步详解已并排嵌入！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 考情定位与本章考点权重地图 <span class="sec-tag">先分轻重</span></h2>
+
+        <div class="callout warn">
+          <div class="callout-title">📢 期末复习 PPT 官方重点与考情定位</div>
+          <ul>
+            <li><b>直接分值与渗透地位</b>：第三章在参考样卷中直接占约 <b>3 分</b>（填空 2.5 分 + 简答 0.5 分），但它的概念直接渗透到第 4、5、6、7、10 章大题：如 <b>TTL 悬空等效为 1</b>（时序电路读图必用）、<b>三态门输出控制</b>（ROM/总线必考）、<b>CMOS 传输门</b>（边沿触发器结构）、<b>门延迟 $t_{pd}$</b>（组合电路竞争-冒险成因）、<b>OC 门</b>（555 定时器放电端）。</li>
+            <li><b>期末复习课件点名重点</b>：<b>传输门（TG）、三态门（TSL）、OD/OC 门（线与与上拉电阻）、门电路使用注意事项（多余输入端处理与接口匹配）</b>。</li>
+            <li><b>学习铁律（PPT S1 &amp; S145 反复强调）</b>：重点掌握 CMOS 和 TTL 的<b>外部特性</b>（逻辑功能 + 电气参数）；内部晶体管结构是为了理解外特性，不要陷入半导体物理细节死记硬背！</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">考点权重</th>
+                <th style="width:28%;">核心模块</th>
+                <th style="width:27%;">阎石第 5 版作业命中</th>
+                <th style="width:30%;">冲刺拿分策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>OD/OC 门、线与与上拉电阻</b></td>
+                <td>必做 <b>3.8(a)、3.29</b>；选做 <b>3.10</b></td>
+                <td>背熟 3 大用途、推拉门禁并联原因、$R_{L(\min)}\sim R_{L(\max)}$ 计算</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>三态门（TSL）与总线应用</b></td>
+                <td>必做 <b>3.8(b)、3.29</b></td>
+                <td>分清使能端高/低电平有效、高阻态本质、总线分时规则</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>多余输入端处理 &amp; 混用接口</b></td>
+                <td>必做 <b>3.3</b> + 期末复习专页</td>
+                <td>牢记 <b>CMOS 禁悬空，TTL 悬空等效 1</b>；分清 TTL↔CMOS 谁缺电平谁缺电流</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥 高频</b></td>
+                <td><b>CMOS/TTL 参数（噪声容限/延迟/功耗/扇出）</b></td>
+                <td>必做 <b>3.4</b> + 课堂 Quiz</td>
+                <td>记住 4 组公式，特别注意扇出取 $\min(N_H, N_L)$、动态功耗 $\propto f V_{DD}^2$</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥 高频</b></td>
+                <td><b>CMOS/TTL 基本结构与逻辑读图</b></td>
+                <td>必做 <b>3.2、3.13(a)(c)</b></td>
+                <td>会看 PMOS/NMOS 串并联判逻辑、会看 TTL 多发射极/倒相/推拉/OC 结构</td>
+              </tr>
+              <tr>
+                <td><b>⭐ 基础</b></td>
+                <td>二极管/三极管开关特性、CMOS 传输门</td>
+                <td>选做 <b>3.11、3.12</b></td>
+                <td>掌握三极管饱和判据 $i_B &gt; I_{CS}/\beta$、传输门 $C=1$ 双向导通</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 3.1 -->
+      <section class="card" id="sec-3-1">
+        <h2>§3.1 概述与半导体开关器件基础 <span class="sec-tag">PPT S1–S38 &amp; S96–S101</span></h2>
+
+        <h3>① 逻辑电平与正负逻辑</h3>
+        <ul>
+          <li><b>高低电平是范围而非单点</b>：数字电路中用较高电压区间表示高电平（H），较低电压区间表示低电平（L），中间是禁止/不确定区。</li>
+          <li><b>正逻辑 vs 负逻辑</b>：<b>正逻辑</b>规定高电平为 <code>1</code>、低电平为 <code>0</code>（默认采用）；<b>负逻辑</b>规定高电平为 <code>0</code>、低电平为 <code>1</code>。同一个物理电路，正逻辑下的与门在负逻辑下变成或门。</li>
+          <li><b>理想开关 vs 半导体电子开关</b>：理想开关静态满足断开 $R_{\text{OFF}}=\infty, I_{\text{OFF}}=0$、闭合 $R_{\text{ON}}=0, U_{\text{ON}}=0$，动态满足 $t_{\text{on}}=t_{\text{off}}=0$。半导体二极管、三极管（BJT）、MOS 管静态不如机械开关，但动态开关速度高达每秒数千万至数十亿次。</li>
+        </ul>
+
+        <h3>② 二极管、MOS 管与三极管的开关特性速览</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">器件</th>
+                <th style="width:28%;">导通条件与等效</th>
+                <th style="width:25%;">截止条件与等效</th>
+                <th style="width:32%;">动态延迟核心成因（常考概念）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>半导体二极管</b><br>（硅管）</td>
+                <td>正向偏置：$u_D \ge 0.7\text{ V}$<br>压降 $V_{D(\text{ON})}\approx 0.7\text{ V}$（锗管 $0.3\text{ V}$），内阻几至几十 $\Omega$</td>
+                <td>$u_D &lt; V_T = 0.5\text{ V}$ 或反偏<br>近似开路，反向电流 nA 级</td>
+                <td><b>反向恢复时间 $t_{re}$</b>（导通变截止比截止变导通慢得多）：PN 结中<b>存储电荷</b>消散需要时间（通常 $\le 5\text{ ns}$），频率过高会失去单向导电性。</td>
+              </tr>
+              <tr>
+                <td><b>增强型 NMOS</b><br>（高电平导通）</td>
+                <td>$v_{GS} &gt; V_{GS(\text{th})}$（开启电压 $V_{TN}&gt;0$）<br>形成 N 型反型层沟道，$R_{DS}\le 10\ \Omega$</td>
+                <td>$v_{GS} &lt; V_{GS(\text{th})}$<br>漏源间相当于背靠背 PN 结，$R_{DS}\ge 10^6\ \Omega$</td>
+                <td>栅极氧化层极薄、输入电阻 $&gt;10^{10}\ \Omega$（压控器件，无少子存储效应）；延迟主要来自<b>寄生电容与负载电容 $C_L$ 的充放电</b>。</td>
+              </tr>
+              <tr>
+                <td><b>增强型 PMOS</b><br>（低电平导通）</td>
+                <td>$v_{GS} &lt; V_{GS(\text{th})}$（$V_{TP}&lt;0$，即 $|v_{GS}|&gt;|V_{TP}|$）<br>空穴导电，$R_{DS}$ 很小</td>
+                <td>$v_{GS} &gt; V_{GS(\text{th})}$<br>近似开路</td>
+                <td>同上；注意源极 S 接高电位 $V_{DD}$，故栅极接低电平 <code>0</code> 时 $v_{GS}=-V_{DD}$ 导通，接高电平 <code>1</code> 时 $v_{GS}=0$ 截止。</td>
+              </tr>
+              <tr>
+                <td><b>双极型三极管</b><br>（NPN BJT）</td>
+                <td><b>深度饱和</b>：发射结正偏 + 集电结正偏<br>$V_{BES}\approx 0.7\text{ V}$，$V_{CES}\approx 0.2\sim 0.3\text{ V}$<br>判据：$i_B &gt; I_{BS} = \dfrac{I_{CS}}{\beta}$</td>
+                <td>发射结反偏或 $v_{BE}&lt;V_{\text{ON}}$（约 $0.5\text{ V}$）<br>$i_B\approx 0,\ i_C\approx 0$</td>
+                <td>开通 $t_{\text{on}}=t_d+t_r$；关断 $t_{\text{off}}=t_s+t_f$。<br><b>存储时间 $t_s$ 最长，且饱和越深 $t_s$ 越长</b>，故 $t_{\text{off}} &gt; t_{\text{on}}$（肖特基抗饱和就是为了砍掉 $t_s$！）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 二极管与门 / 或门的三大缺点（填空/简答送分）</div>
+          <p>用分立二极管和电阻可构成简单与门（$Y=AB$，低电平优先拉低）与或门（$Y=A+B$，高电平优先拉高），但它有致命缺点：<b>① 电平有偏移</b>（每级都有 $0.7\text{ V}$ 导通压降，多级级联逻辑会出错）；<b>② 带负载能力差</b>（输出接负载电阻会严重分压影响输出电平）；<b>③ 只能用于集成电路内部（如 74LS 输入级），不能直接驱动外部负载</b>。</p>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲：三极管开关饱和判据与悬空分析（选做 3.11 &amp; 3.12）</div>
+            <p><b>核心分析步骤（通用模板）</b>：</p>
+            <ol>
+              <li><b>求临界饱和电流</b>：$I_{CS} = \dfrac{V_{CC} - V_{CES}}{R_C}$，$I_{BS} = \dfrac{I_{CS}}{\beta}$；</li>
+              <li><b>算实际基极电流 $i_B$</b>：若 $v_I$ 使发射结反偏或 $v_{BE}&lt;0.5\text{ V}$，则三极管<b>截止</b>，输出 $v_O = V_{CC}$；若发射结正偏，由基极回路算出 $i_B$，比较 $i_B$ 与 $I_{BS}$：
+                <br>• 若 $i_B \ge I_{BS}$ $\implies$ <b>饱和导通</b>，$v_O = V_{CES} \approx 0.2\sim 0.3\text{ V}$；
+                <br>• 若 $0 &lt; i_B &lt; I_{BS}$ $\implies$ 处于<b>放大区</b>，$i_C = \beta i_B$，$v_O = V_{CC} - i_C R_C$。
+              </li>
+            </ol>
+            <p><b>作业 3.11 实战验算</b>（$V_{CC}=5\text{ V}, V_{BB}=-5\text{ V}, R_C=1\text{ k}\Omega, R_1=4.7\text{ k}\Omega, R_2=10\text{ k}\Omega, \beta=30$）：</p>
+            <p>• 当 $v_I = 0\text{ V}$ 时：设管子截止，基极分压 $v_B = \dfrac{R_1}{R_1+R_2}V_{BB} = \dfrac{4.7}{14.7}(-5) \approx -1.6\text{ V} &lt; 0.5\text{ V}$，确为<b>截止</b>，$v_O = V_{CC} = \mathbf{5\text{ V}}$。</p>
+            <p>• 当 $v_I = 5\text{ V}$ 时：发射结正偏，$v_B \approx 0.7\text{ V}$：</p>
+            $$\begin{aligned}
+            i_B &= \frac{v_I - 0.7}{R_1} - \frac{0.7 - V_{BB}}{R_2} \\
+                &= \frac{5 - 0.7}{4.7} - \frac{0.7 - (-5)}{10} \\
+                &= 0.915 - 0.57 = 0.345\text{ mA}
+            \end{aligned}$$
+            $$\begin{aligned}
+            I_{CS} &= \frac{5 - 0.2}{1\text{ k}\Omega} = 4.8\text{ mA} \\
+            I_{BS} &= \frac{I_{CS}}{\beta} = \frac{4.8}{30} = 0.16\text{ mA}
+            \end{aligned}$$
+            <p>因 $i_B = 0.345\text{ mA} &gt; I_{BS} = 0.16\text{ mA}$，三极管可靠<b>饱和导通</b>，$v_O = V_{CES} \approx \mathbf{0.2\sim 0.3\text{ V}}$！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 3.2 / 3.11 / 3.12</span>
+            <p><b>3.2（必做）</b>：已知输入 $A, B$ 波形，画出与非门 $Y_1=\overline{AB}$、或非门 $Y_2=\overline{A+B}$、异或门 $Y_3=A\oplus B$ 的输出波形。</p>
+            <p><b>3.11（选做）</b>：硅 NPN 开关电路中，$V_{CC}=5\text{ V}, V_{BB}=-5\text{ V}, R_C=1\text{ k}\Omega, R_1=4.7\text{ k}\Omega, R_2=10\text{ k}\Omega, \beta=30$。当 $v_I=0\text{ V}$ 和 $5\text{ V}$ 时，检查三极管是否可靠截止和饱和，求 $v_O$。</p>
+            <p><b>3.12（选做）</b>：若输入改为 $R_1=5\text{ k}\Omega$ 接输入 $v_I$、$R_2=15\text{ k}\Omega$ 接地、$R_C=2\text{ k}\Omega$、$\beta=40$，求 $v_I=0\text{ V}$、$5\text{ V}$ 及悬空时的 $v_O$。</p>
+            <details>
+              <summary>点开核对 3.2 口诀与 3.12 快解</summary>
+              <div class="hw-ans">
+                <b>3.2 画波形铁律</b>：按输入边沿划竖线分区间：① 与非门“有 0 出 1，全 1 出 0”；② 或非门“有 1 出 0，全 0 出 1”；③ 异或门“相同出 0，相异出 1”。<br>
+                <b>3.12 快解</b>：① $v_I=0\text{ V}$ 或悬空时，$v_{BE}=0 &lt; 0.5\text{ V}$，管截止，$v_O=5\text{ V}$；② $v_I=5\text{ V}$ 时，$i_B=\frac{5-0.7}{5}-\frac{0.7}{15}=0.86-0.047=0.813\text{ mA}$，$I_{BS}=\frac{5-0.2}{2\times 40}=0.06\text{ mA}$，$i_B \gg I_{BS}$，深度饱和，$v_O\approx 0.2\sim 0.3\text{ V}$。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 3.2 -->
+      <section class="card" id="sec-3-2">
+        <h2>§3.2 CMOS 门电路结构、工作特性与核心参数 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S23–S66</span></h2>
+
+        <h3>① CMOS 反相器与基本逻辑门构建规律</h3>
+        <p><b>CMOS（Complementary MOS，互补对称 MOS）</b>把增强型 <b>PMOS（上拉网络，接 $V_{DD}$）</b> 与增强型 <b>NMOS（下拉网络，接地 $V_{SS}$）</b> 成对组合，二者工作状态严格互补：</p>
+        <ul>
+          <li><b>CMOS 反相器（最基本单元）</b>：输入 $v_I = 0\text{ V}$ 时，上管 PMOS 导通（$|v_{GS1}|=V_{DD}&gt;|V_{TP}|$）、下管 NMOS 截止 $\implies v_O = V_{DD}$（逻辑 1）；输入 $v_I = V_{DD}$ 时，PMOS 截止、NMOS 导通 $\implies v_O = 0\text{ V}$（逻辑 0）。</li>
+          <li><b>静态功耗极小的原因</b>：任何稳定逻辑状态下，总是一管导通、另一管截止，电源到地之间没有直流通路，静态漏电流仅 <b>nA（纳安）级</b>！</li>
+        </ul>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 CMOS 门电路结构读图口诀（见图秒写逻辑式！）</div>
+          <ul>
+            <li><b>与非门（$Y=\overline{AB}$）</b>：<b>2 个 NMOS 串联</b>（只有 $A=B=1$ 才同时导通把输出拉低到 0），<b>2 个 PMOS 并联</b>（只要有 0 就把输出拉高到 1）。</li>
+            <li><b>或非门（$Y=\overline{A+B}$）</b>：<b>2 个 NMOS 并联</b>（只要有 1 就拉低到 0），<b>2 个 PMOS 串联</b>（只有 $A=B=0$ 才同时导通拉高到 1）。</li>
+            <li><b>万能复合门读图法</b>：直接看<b>下拉 NMOS 网络</b>——<b>串联写相乘（与），并联写相加（或），最后整体取反！</b>（上拉 PMOS 必与下拉呈串并互换对偶关系）。</li>
+            <li><b>为什么 CMOS 门不能做太多输入端？（PPT S58–S60）</b>：① 输出电阻随输入组合变化（如与非门全 1 时为串联 $R_{1\text{ON}}+R_{3\text{ON}}$，全 0 时为并联）；② 串联驱动管越多，输出低电平 $V_{OL}$ 越高；③ 电压传输特性曲线随输入状态发生漂移。<b>解决措施</b>：在输入端和输出端增设标准反相器作为<b>缓冲级（Buffer）</b>，使输出电阻、高低电平及传输特性不受输入端状态影响且转折区更陡！</li>
+          </ul>
+        </div>
+
+        <h3>② 电压传输特性、电流传输特性与输入/输出静态特性</h3>
+        <ul>
+          <li><b>电压传输特性三段（PPT S42）</b>：
+            <br>• <b>AB 段（$v_I &lt; V_{GS(\text{th})N}$）</b>：PMOS 导通、NMOS 截止，$v_O = V_{OH} = V_{DD}$；
+            <br>• <b>BC 段（转折区，$V_{GS(\text{th})N} &lt; v_I &lt; V_{DD}-|V_{GS(\text{th})P}|$）</b>：<b>PMOS 与 NMOS 同时导通！</b>电流传输特性在转折区中点出现<b>尖峰电流 $i_{D(\max)}$</b>。若两管参数对称，阈值电压（开门/转换中点）$V_{TH} \approx \mathbf{0.5 V_{DD}}$。<b>⚠️ 警告：绝对避免让 CMOS 长期工作在转折区（如输入悬空），否则大功耗会烧毁芯片！</b>
+            <br>• <b>CD 段（$v_I &gt; V_{DD}-|V_{GS(\text{th})P}|$）</b>：PMOS 截止、NMOS 导通，$v_O = V_{OL} = 0\text{ V}$。
+          </li>
+          <li><b>输入特性与静电保护电路（PPT S46）</b>：MOS 管栅极绝缘层 $\text{SiO}_2$ 极薄、输入电阻极高，极易被静电击穿。因此 CMOS 输入端内部都内置了<b>钳位保护二极管</b>（上接 $V_{DD}$、下接 $V_{SS}$），把输入电压钳位在 $V_{SS}-V_{DF}$ 至 $V_{DD}+V_{DF}$ 之间。</li>
+          <li><b>输出特性（灌电流 vs 拉电流）</b>：
+            <br>• 输出低电平时，电流从外部负载<b>灌入</b>下管 NMOS 漏极入地，称<b>灌电流 $I_{OL}$</b>；$I_{OL}$ 越大，$V_{OL}$ 越高；
+            <br>• 输出高电平时，电流从 $V_{DD}$ 经上管 PMOS <b>拉出</b>送往外部负载，称<b>拉电流 $I_{OH}$</b>（通常以流出为负值）；$|I_{OH}|$ 越大，$V_{OH}$ 越低。
+          </li>
+        </ul>
+
+        <h3>③ 四大核心电气参数公式（必考计算！）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 噪声容限、传输延迟、动态功耗与扇出系数</div>
+          <p><b>1. 直流输入噪声容限（抗干扰能力）</b>：保证输出逻辑不变时，允许输入信号叠加的最大噪声幅度。</p>
+          $$\begin{aligned}
+          V_{NH} &= V_{OH(\min)} - V_{IH(\min)} \\
+          V_{NL} &= V_{IL(\max)} - V_{OL(\max)}
+          \end{aligned}$$
+          <p>对典型 CMOS（$V_{OH(\min)}\approx V_{DD}-0.1\text{ V}$，$V_{OL(\max)}\approx 0.1\text{ V}$，$V_{IH(\min)}=0.7 V_{DD}$，$V_{IL(\max)}=0.3 V_{DD}$）：</p>
+          $$V_{NH} \approx V_{NL} \approx 0.3 V_{DD}$$
+          <p style="font-size:0.88rem; color:#475569;">👉 <b>重要结论</b>：① <b>提高电源电压 $V_{DD}$ 可直接提高 CMOS 噪声容限</b>；② 对窄脉冲噪声的<b>交流噪声容限 $V_{NA}$ 远大于直流噪声容限</b>（电容滤波效应，脉冲越窄越难翻转）。</p>
+
+          <p><b>2. 平均传输延迟时间 $t_{pd}$</b>（表征门电路开关速度）：</p>
+          $$t_{pd} = \frac{t_{pHL} + t_{pLH}}{2}$$
+          <p style="font-size:0.88rem; color:#475569;">其中 $t_{pHL}$ 为输出由高变低（取 50% 幅度点）延迟，$t_{pLH}$ 为输出由低变高延迟。主要受<b>负载电容 $C_L$ 充放电</b>与管子导通电阻 $R_{\text{ON}}$ 影响（74HC 约 $10\text{ ns}$，74AHC 约 $5\text{ ns}$）；提高 $V_{DD}$ 使 $R_{\text{ON}}$ 减小，$t_{pd}$ 缩短。</p>
+
+          <p><b>3. CMOS 动态功耗 $P_D$（高频必考！）</b>：由状态翻转时的<b>瞬态导通功耗 $P_T$</b> 和<b>负载电容充放电功耗 $P_C$</b> 两部分组成：</p>
+          $$\begin{aligned}
+          P_T &= C_{PD} V_{DD}^2 f \\
+          P_C &= C_L V_{DD}^2 f \\
+          P_D &= P_T + P_C = (C_{PD} + C_L) V_{DD}^2 f
+          \end{aligned}$$
+          <p style="font-size:0.88rem; color:#475569;">其中 $C_{PD}$ 为器件手册给出的等效功耗电容，$C_L$ 为负载电容，$f=1/T$ 为信号翻转重复频率。<b>低频时 CMOS 几乎不耗电，高频时功耗随 $f$ 线性飙升、随 $V_{DD}^2$ 剧增</b>（这就是现代 CPU 降压节能的物理根源！）。</p>
+
+          <p><b>4. 扇出系数 $N$（带同类门负载的能力）</b>：必须同时满足高、低电平不超标，故<b>取两者中的较小值</b>！</p>
+          $$\begin{aligned}
+          N_H &= \left|\frac{I_{OH(\max)}}{I_{IH(\max)}}\right|,\quad N_L = \left|\frac{I_{OL(\max)}}{I_{IL(\max)}}\right| \\
+          N &= \min(N_H,\ N_L)
+          \end{aligned}$$
+          <p style="font-size:0.88rem; color:#475569;">👉 低频时 CMOS 输入漏电流极小（$\mu\text{A}$ 级），扇出系数可达 <b>50 以上</b>；但<b>工作频率越高，并联输入电容总和越大，充电延迟越严重，实际允许扇出系数会显著下降</b>！</p>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲：传输延迟对波形的影响（必做作业 3.4）</div>
+            <p><b>电路分析</b>：输入 $A$ 串联经过两级反相器（产生等效信号 $A'$，逻辑上 $A'=A$，但时间上滞后 $2t_{pd}$），再与 $B$ 一起送入 2 输入与非门，经延迟 $t_{pd}$ 输出 $Y = \overline{A' \cdot B}$。</p>
+            <p><b>(1) 忽略传输延迟（$t_{pd}=0$）</b>：直接按 $Y_0 = \overline{AB}$ 画波形（只要 $A,B$ 同时为 1 时输出 0，其余输出 1）。</p>
+            <p><b>(2) 考虑每个门延迟 $t_{pd}$</b>（两步稳拿满分法！）：</p>
+            <ol>
+              <li><b>第一步</b>：把 $A$ 波形整体向右平移 $2t_{pd}$ 得到中间波形 $A'$；</li>
+              <li><b>第二步</b>：将 $A'$ 与 $B$ 逐段做“与非”运算 $\overline{A'B}$，再把结果整体向右平移 $t_{pd}$ 即为最终输出 $Y$！</li>
+            </ol>
+            <div class="diagram-box">
+              <svg viewBox="0 0 640 225" width="100%" style="max-width:640px; display:block; margin:0 auto;" aria-label="传输延迟波形示意">
+                <defs>
+                  <pattern id="grid34" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <rect x="65" y="10" width="550" height="195" fill="url(#grid34)" stroke="#cbd5e1"/>
+                <g font-family="sans-serif" font-size="12" fill="#334155" font-weight="700">
+                  <text x="12" y="36">A</text>
+                  <text x="12" y="76">A'(+2t)</text>
+                  <text x="12" y="116">B</text>
+                  <text x="12" y="156">Y(无延迟)</text>
+                  <text x="12" y="196">Y(含延迟)</text>
+                </g>
+                <!-- A: 0->1 at 145, 1->0 at 305 -->
+                <polyline points="65,42 145,42 145,20 305,20 305,42 615,42" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+                <!-- A': shifted right by 40px (=2tpd) -> 185 to 345 -->
+                <polyline points="65,82 185,82 185,60 345,60 345,82 615,82" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="5,3"/>
+                <!-- B: 1 at 305 to 465 (complementary overlap demo) -->
+                <polyline points="65,122 305,122 305,100 465,100 465,122 615,122" fill="none" stroke="#d97706" stroke-width="2.5"/>
+                <!-- Y no delay: A and B never simultaneously 1 -> stays 1 -->
+                <polyline points="65,140 615,140" fill="none" stroke="#64748b" stroke-width="2.5"/>
+                <!-- Y with delay: A' and B overlap on [305, 345], shifted by +20px (tpd) -> dip on [325, 365] -->
+                <polyline points="65,180 325,180 325,202 365,202 365,180 615,180" fill="none" stroke="#dc2626" stroke-width="2.8"/>
+                <rect x="325" y="176" width="40" height="30" fill="rgba(220,38,38,0.12)" stroke="#dc2626" stroke-dasharray="3,2"/>
+                <text x="372" y="198" font-family="sans-serif" font-size="11" fill="#dc2626" font-weight="700">延迟导致重叠负尖峰 (宽 2tpd)!</text>
+              </svg>
+              <div class="diagram-caption">图 3-1：因路径延迟不等（$A$ 经两级反相器多滞后 $2t_{pd}$），当 $A$ 下降沿与 $B$ 上升沿对齐时，无延迟本应恒为高电平，含延迟却在输出端出现宽度为 $2t_{pd}$ 的负尖峰脉冲（这就是第 4 章「竞争-冒险」的物理本质！）。</div>
+            </div>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 3.4（必做）</span>
+            <p>图 P3.4 电路中，$A$ 经过两个串联反相器后与 $B$ 共同接到 2 输入与非门，输出 $Y$。试画出在下列两种情况下的输出电压波形：</p>
+            <p>(1) 忽略所有门电路的传输延迟时间；</p>
+            <p>(2) 考虑每个门电路都有传输延迟时间 $t_{pd}$。</p>
+            <details>
+              <summary>点开核对画图验算技巧</summary>
+              <div class="hw-ans">做此类波形题最怕“跳步心算”出错！务必在草稿纸上单独画出一行中间变量 $A'(t)=A(t-2t_{pd})$，再让 $A'$ 与 $B$ 对齐求 $\overline{A'B}$，最后把所得波形统一右移 $t_{pd}$ 得到 $Y(t)$，保证一格不差！</div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 3.3 -->
+      <section class="card" id="sec-3-3">
+        <h2>§3.3 TTL 门电路结构、工作特性与肖特基改进 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S96–S135</span></h2>
+
+        <h3>① 典型 TTL 与非门的三级电路结构</h3>
+        <p><b>TTL（Transistor-Transistor Logic，晶体管-晶体管逻辑）</b>以双极型三极管为基本开关器件（标准供电 $V_{CC}=+5\text{ V}$），经典结构由三级组成：</p>
+        <ol>
+          <li><b>输入级（多发射极 NPN 管 $T_1$ + 电阻 $R_1$）</b>：实现输入的“与”逻辑。
+            <br>• <b>只要任一输入为低电平（$0.3\text{ V}$）</b>：对应发射结正偏导通，$V_{B1}$ 被钳位在 $0.3 + 0.7 = \mathbf{1.0\text{ V}}$，不足以使后级 $T_2, T_5$ 导通（需 $2.1\text{ V}$），故 $T_2, T_5$ 截止，上管 $T_4$ 导通输出高电平（<b>有 0 出 1</b>）。
+            <br>• <b>当输入全为高电平（$3.4\text{ V}$）</b>：所有发射结反偏、集电结正偏，$T_1$ 工作在<b>倒置放大状态</b>，电流经 $R_1$ 和 $T_1$ 集电结流入 $T_2$ 基极，使 $T_2, T_5$ 饱和导通，$V_{B1}$ 被钳位在 $0.7\times 3 = \mathbf{2.1\text{ V}}$，同时 $T_4$ 截止，输出低电平（<b>全 1 出 0</b>）。
+          </li>
+          <li><b>中间倒相级（$T_2$）</b>：集电极和发射极输出一对相位相反的电压，分别驱动推拉输出级的上管 $T_4$ 和下管 $T_5$。</li>
+          <li><b>推拉式（图腾柱）输出级（$T_4, D_3, T_5$）</b>：稳态时 $T_4$ 和 $T_5$ 总是一导通一截止（$D_3$ 用以抬高 $T_4$ 导通门槛，保证 $T_5$ 饱和时 $T_4$ 可靠截止）。无论输出高电平还是低电平，输出阻抗都很小，带载能力强、开关快。</li>
+        </ol>
+
+        <h3>② TTL 电压传输特性、输入/输出特性与扇出计数陷阱</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 TTL 关键电平、噪声容限与扇出计数核心规则</div>
+          <p><b>1. 电压传输特性四区</b>：<b>截止区</b>（$v_I \le V_{\text{OFF}}$，关门电平 $V_{\text{OFF}} \ge 0.8\text{ V}$）$\to$ <b>线性区</b>（$0.7\sim 1.3\text{ V}$，$T_2$ 放大、$T_5$ 仍截止）$\to$ <b>转折区</b>（阈值电压 $V_{TH}\approx \mathbf{1.4\text{ V}}$，$T_5$ 开始导通，输出急降）$\to$ <b>饱和区</b>（$v_I \ge V_{\text{ON}}$，开门电平 $V_{\text{ON}} \le 1.8\text{ V}$，$T_5$ 饱和）。</p>
+          <p><b>2. 标准 TTL 典型电平与直流噪声容限</b>（$V_{OH(\min)}=2.4\text{ V}$ 典型 $3.4\text{ V}$；$V_{OL(\max)}=0.4\text{ V}$ 典型 $0.3\text{ V}$；$V_{IH(\min)}=2.0\text{ V}$；$V_{IL(\max)}=0.8\text{ V}$）：</p>
+          $$\begin{aligned}
+          V_{NH} &= V_{OH(\min)} - V_{IH(\min)} = 2.4 - 2.0 = 0.4\text{ V} \\
+          V_{NL} &= V_{IL(\max)} - V_{OL(\max)} = 0.8 - 0.4 = 0.4\text{ V}
+          \end{aligned}$$
+          <p><b>3. 输入电流特点（流向极关键！）</b>：</p>
+          <ul>
+            <li><b>低电平输入短路电流 $I_{IS}$（$I_{IL}$）</b>：$v_I=0\text{ V}$ 时，电流从 $V_{CC}$ 经 $R_1$ 和 $T_1$ 发射结<b>从输入端流出</b>（记为负值），$I_{IS} = -\dfrac{V_{CC}-V_{BE1}}{R_1} \approx -1.1\sim -1.4\text{ mA}$。</li>
+            <li><b>高电平输入电流 $I_{IH}$</b>：$T_1$ 处于倒置工作，$\beta_{\text{反}}\approx 0.01$ 极小，故流入输入端的电流 $I_{IH}=\beta_{\text{反}}I_{B2}\approx 10\sim 40\ \mu\text{A}$。</li>
+          </ul>
+          <p><b>4. ⚠️ 超级易错陷阱：并联输入端个数 $m$ 与 $m'$ 的区分（PPT S120/S123/S125）</b>：</p>
+          <div class="table-wrap" style="margin:6px 0 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>负载门类型（多输入端并联接入同一驱动源）</th>
+                  <th>高电平计数 $m$</th>
+                  <th>低电平计数 $m'$</th>
+                  <th>物理原因</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>TTL 与非门</b>（多发射极共用 1 个 $R_1$）</td>
+                  <td>等于并联<b>输入端个数</b></td>
+                  <td>等于<b>门数</b>（不变！）</td>
+                  <td>低电平时总电流由唯一的 $R_1$ 决定，并联几个发射极只是分流，总流出电流不变！</td>
+                </tr>
+                <tr>
+                  <td><b>TTL 或非门</b>（各输入端独立 $R_1, R_1'$）</td>
+                  <td>等于并联<b>输入端个数</b></td>
+                  <td>等于并联<b>输入端个数</b></td>
+                  <td>每个输入端都有独立的上拉电阻，并联几个就翻几倍电流！</td>
+                </tr>
+                <tr>
+                  <td><b>CMOS 门电路</b>（栅极彼此绝缘）</td>
+                  <td>等于并联<b>输入端个数</b></td>
+                  <td>等于并联<b>输入端个数</b></td>
+                  <td>每个 MOS 管栅极漏电流独立存在，故恒有 $m = m'$。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>③ 肖特基 TTL 系列（抗饱和提速原理）</h3>
+        <p>普通 74 系列 TTL 速度慢的主要原因是三极管进入深度饱和，导致关断时<b>存储时间 $t_s$ 很长</b>。<b>肖特基三极管（SBD 抗饱和管）</b>在三极管基极（B）和集电极（C）之间并联一只<b>肖特基势垒二极管</b>（正向导通压降仅 $0.3\sim 0.4\text{ V}$，低于硅 PN 结 $0.7\text{ V}$）：</p>
+        <ul>
+          <li>当管子即将进入饱和、$V_{BC}$ 刚升至 $0.3\text{ V}$ 时，肖特基二极管率先导通，把多余的基极电流直接分流至集电极，将 $V_{CE}$ 钳位在 $0.7 - 0.3 = \mathbf{0.4\text{ V}}$（浅饱和状态），大幅减少基区存储电荷，几乎消除存储时间 $t_s$！</li>
+          <li><b>主流系列速记</b>：<code>74LS</code>（低功耗肖特基，速度与 74 相当，功耗降为 1/5）；<code>74S</code>（高速肖特基，最快但功耗大）；<code>74AS</code>（改进高速）；<code>74ALS</code>（改进低功耗肖特基，<b>延迟-功耗积最小</b>，综合性能最佳）。</li>
+        </ul>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲：TTL 内部电路读图写逻辑式（必做作业 3.13(a) &amp; (c)）</div>
+            <p><b>(a) 图分析（双发射极输入 + 两级倒相 + 推拉输出）</b>：</p>
+            <ul>
+              <li>输入级为双发射极 NPN 管 $T_1$（接 $A, B$），实现“与”逻辑（$AB$）；</li>
+              <li>中间 $T_2, T_3$ 构成<b>第一级倒相</b>：
+                <br>• 当 $AB=0$（有 0）时，$T_1$ 发射结导通 $\to T_2, T_3$ 均截止 $\to V_{CC}$ 经电阻与二极管驱动后级 $T_4$ 饱和 $\to$ 下推拉管 $T_6$ 导通、上管 $T_5$ 截止 $\implies \mathbf{Y = 0}$；
+                <br>• 当 $AB=1$（全 1）时，$T_1$ 倒置导通 $\to T_2, T_3$ 饱和 $\to T_3$ 将 $T_4$ 基极拉低使 $T_4$ 截止 $\to T_6$ 截止、$T_5$ 导通 $\implies \mathbf{Y = 1}$。
+              </li>
+              <li><b>结论</b>：比 TTL 与非门多了一级倒相，故逻辑功能为 <b>2 输入与门：$Y = AB$</b>。</li>
+            </ul>
+            <p><b>(c) 图分析（74LS 肖特基二极管输入 + 双管并联倒相 + OC 输出）</b>：</p>
+            <ul>
+              <li>最左侧四个输入端 $A, B, C, D$ 均配有对地负压保护钳位二极管，分为两组 74LS 肖特基二极管“与”输入级：
+                <br>• 上组（$A, B$ 接阴极、阳极共接 $R_1$）：仅当 $A=B=1$ 时，串联二极管导通驱动上倒相管 $T_1$ 导通；
+                <br>• 下组（$C, D$ 接阴极、阳极共接 $R_2$）：仅当 $C=D=1$ 时，串联二极管导通驱动下倒相管 $T_2$ 导通。
+              </li>
+              <li>$T_1$ 与 $T_2$ 集电极并联、发射极并联共同驱动末级 <b>OC 肖特基管 $T_3$</b>（集电极经外接上拉电阻 $R_L$ 接 $V'_{CC}$）：
+                <br>• 只要 $AB=1$ <b>或</b> $CD=1$ $\implies T_1$ 或 $T_2$ 导通 $\implies T_3$ 饱和导通 $\implies \mathbf{Y = 0}$；
+                <br>• 只有 $AB=0$ <b>且</b> $CD=0$ $\implies T_1, T_2$ 均截止 $\implies T_3$ 截止 $\implies \mathbf{Y = 1}$。
+              </li>
+              <li><b>结论</b>：为 <b>OC 输出 2-2 输入与或非门</b>：</li>
+            </ul>
+            $$Y = \overline{AB + CD}$$
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 3.13(a)(c)（必做）</span>
+            <p>分析图 P3.13(a) 和 (c) 所示各 TTL 电路的逻辑功能，写出输出 $Y$ 的逻辑函数表达式。</p>
+            <details>
+              <summary>点开核对标准答案与速记窍门</summary>
+              <div class="hw-ans">
+                • <b>(a)</b> $Y = AB$（2 输入与门，看清中间比普通与非门多了一级 $T_2, T_3$ 倒相即可秒判！）；<br>
+                • <b>(c)</b> $Y = \overline{AB+CD}$（肖特基 OC 输出与或非门，记住 74LS 特征：两组阴极朝左的肖特基二极管 = 两个“与”组，两倒相管并联 = “或”，OC 末级反相 = “非”！）。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 3.4 -->
+      <section class="card" id="sec-3-4">
+        <h2>§3.4 CMOS vs TTL 核心特性大对比与混用接口 <span class="sec-tag hot">🔥🔥🔥 必考对比 · PPT S88 &amp; S136–S147</span></h2>
+
+        <h3>① CMOS 与 TTL 电气特性全景对比表（背熟这张表横扫填空选择！）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">对比维度</th>
+                <th style="width:41%;">CMOS 门电路（以 74HC / 4000 为代表）</th>
+                <th style="width:41%;">TTL 门电路（以 74 / 74LS 为代表）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>电源电压</b></td>
+                <td><b>范围极宽</b>（4000 系列 $3\sim 18\text{ V}$；74HC $2\sim 6\text{ V}$）</td>
+                <td><b>严格固定 $+5\text{ V}\pm 5\%$</b>（$4.75\sim 5.25\text{ V}$）</td>
+              </tr>
+              <tr>
+                <td><b>典型输出电平</b></td>
+                <td>逻辑摆幅大：$V_{OH}\approx V_{DD}$，$V_{OL}\approx 0\text{ V}$</td>
+                <td>逻辑摆幅较小：$V_{OH}\approx 3.4\text{ V}$（$\ge 2.4\text{ V}$），$V_{OL}\approx 0.3\text{ V}$（$\le 0.4\text{ V}$）</td>
+              </tr>
+              <tr>
+                <td><b>阈值电平 $V_{TH}$</b></td>
+                <td>$\approx 0.5 V_{DD}$（$5\text{ V}$ 时约 $2.5\text{ V}$）</td>
+                <td>标准 74 约 $1.4\text{ V}$（74LS 约 $1.0\sim 1.2\text{ V}$）</td>
+              </tr>
+              <tr>
+                <td><b>噪声容限</b></td>
+                <td><b>极强</b>：$V_{NH}\approx V_{NL}\approx 0.3 V_{DD}$（$5\text{ V}$ 时约 $1.5\text{ V}$）</td>
+                <td>较弱：$V_{NH}=V_{NL}=0.4\text{ V}$（74LS 约 $0.3\sim 0.7\text{ V}$）</td>
+              </tr>
+              <tr>
+                <td><b>功耗特点</b></td>
+                <td><b>静态微功耗（nW 级）</b>；动态功耗 $P_D=(C_{PD}+C_L)V_{DD}^2 f$ 随频率上升</td>
+                <td>静态功耗较大（74 约 $10\text{ mW}$/门，74LS 约 $2\text{ mW}$/门），对频率依赖较小</td>
+              </tr>
+              <tr>
+                <td><b>传输延迟 $t_{pd}$</b></td>
+                <td>4000 系列慢（几十至上百 ns）；74HC 约 $10\text{ ns}$；74AHC 约 $5\text{ ns}$</td>
+                <td>74 / 74LS 约 $9\sim 9.5\text{ ns}$；74ALS 约 $4\text{ ns}$；74AS 快至 $1.7\text{ ns}$</td>
+              </tr>
+              <tr>
+                <td><b>输入阻抗/电流</b></td>
+                <td>极高（$&gt;10^{10}\ \Omega$），输入漏电流仅 $\pm 1\ \mu\text{A}$</td>
+                <td>较低；$I_{IL}\approx -0.4\sim -1.6\text{ mA}$（流出），$I_{IH}\approx 20\sim 40\ \mu\text{A}$</td>
+              </tr>
+              <tr>
+                <td><b>扇出系数 $N$</b></td>
+                <td>低频可达 <b>50 以上</b>（高频因电容负载下降）</td>
+                <td>同类门一般为 <b>10～20</b>（如 74LS $I_{OL}=8\text{ mA}, I_{IL}=-0.4\text{ mA}\Rightarrow N_L=20$）</td>
+              </tr>
+              <tr>
+                <td><b>多余输入端</b></td>
+                <td><b>绝对不能悬空！</b>（易静电击穿或进入转折区烧管）</td>
+                <td>一般不悬空，但<b>允许悬空，悬空等效逻辑 1</b></td>
+              </tr>
+              <tr>
+                <td><b>代表系列命名</b></td>
+                <td><code>74HC</code>（高速）、<code>74HCT</code>（TTL 兼容）、<code>74VHC</code>（甚高速）</td>
+                <td><code>74LS</code>（低功耗肖特基）、<code>74S</code>、<code>74AS</code>、<code>74ALS</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② CMOS 与 TTL 混用接口匹配（必会简答/填空！）</h3>
+        <p>两类芯片互连必须同时满足两个条件：<b>① 电平匹配</b>（驱动门 $V_{OH(\min)} \ge$ 负载门 $V_{IH(\min)}$ 且 $V_{OL(\max)} \le V_{IL(\max)}$）；<b>② 电流匹配</b>（驱动门拉/灌电流能力足够）。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">连接方向</th>
+                <th style="width:27%;">电平匹配检查</th>
+                <th style="width:23%;">电流匹配检查</th>
+                <th style="width:32%;">工程解决方案（得分关键词）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>TTL 驱动 CMOS</b><br>（缺高电平！）</td>
+                <td><b>❌ 不匹配！</b><br>TTL：$V_{OH(\min)}=2.4\text{ V}$<br>CMOS：$V_{IH(\min)}=3.5\text{ V}$（$5\text{ V}$ 供电）<br>$2.4\text{ V} &lt; 3.5\text{ V}$ 无法可靠判 1！</td>
+                <td><b>✅ 完全满足</b><br>CMOS 输入电流近乎为 0（$\mu\text{A}$ 级）</td>
+                <td>① 电源同为 $5\text{ V}$ 时，在 TTL 输出端<b>外接上拉电阻 $R_P$</b> 将 $V_{OH}$ 拉升至 $\approx 5\text{ V}$；<br>② 选用 <b>74HCT / 74VHCT</b>（兼容 TTL 输入电平）；<br>③ 电源不同时采用 <b>OC 门</b>或专用电平转换芯片（如 CC40109）。</td>
+              </tr>
+              <tr>
+                <td><b>CMOS 驱动 TTL</b><br>（4000 缺灌电流！）</td>
+                <td><b>✅ 完全满足</b><br>CMOS：$V_{OH}\approx 5\text{ V}, V_{OL}\approx 0\text{ V}$<br>TTL：$V_{IH}\ge 2.0\text{ V}, V_{IL}\le 0.8\text{ V}$</td>
+                <td><b>⚠️ 看系列！</b><br>4000 系列 $I_{OL(\max)}=0.4\text{ mA} &lt;$ TTL $I_{IS}\approx 1.4\text{ mA}$（<b>❌ 不足</b>）<br>74HC 系列 $I_{OL(\max)}=4\text{ mA}$（<b>✅ 可直驱</b>）</td>
+                <td>① 选用 <b>CMOS 缓冲器</b>（如 CC4009，驱动电流可达 $4\text{ mA}$）；<br>② 直接改用高速 <b>54HC / 74HC</b> 系列产品驱动 TTL（尤其是驱动 74LS 时 $I_{IL}$ 仅 $0.4\text{ mA}$，轻松带 10 个）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 3.5 -->
+      <section class="card" id="sec-3-5">
+        <h2>§3.5 三大特殊门电路：OD/OC 门、传输门（TG）与三态门（TSL） <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S67–S87 &amp; S125–S132</span></h2>
+
+        <div class="callout danger">
+          <div class="callout-title">🚨 核心追问：为什么普通互补 CMOS 门或推拉式 TTL 门的输出端绝对不能直接并联？</div>
+          <p>当两个普通门电路的输出端直接短接、且某个时刻出现<b>一个输出高电平（上管导通）、另一个输出低电平（下管导通）</b>时，电源 $V_{DD}/V_{CC}$ 会经上管和另一个门的下管直接接地，形成<b>极低电阻的直流通路</b>！瞬间产生极大短路电流，不仅导致输出逻辑完全不确定，还会直接<b>烧毁芯片</b>！为解决多路共享总线与线与连接，工程上发明了 <b>OD/OC 门</b> 与 <b>三态门</b>。</p>
+        </div>
+
+        <h3>① 漏极开路门（OD 门）与集电极开路门（OC 门）</h3>
+        <ul>
+          <li><b>结构本质</b>：去掉推拉/互补输出级的<b>上拉管</b>，只保留下拉开关管（CMOS 为漏极开路 NMOS 管；TTL 为集电极开路 NPN 管），逻辑符号输出端内标有带下划线的菱形。</li>
+          <li><b>工作前提</b>：<b>必须外接上拉电阻 $R_L$ 和直流电源（$V_{DD}$ 或 $V'_{CC}$）</b>才能输出高电平！</li>
+          <li><b>三大核心用途（简答必背！）</b>：
+            <br>1. <b>实现“线与”逻辑</b>：把多个 OD/OC 门输出端直接连在一起共用一个 $R_L$，只要任一门输出低电平，总输出就被拉低为 0，故 $Y = Y_1 \cdot Y_2 \cdots Y_n$；
+            <br>2. <b>实现电平转换</b>：外接上拉电源 $V'_{DD}$ 可与门电路内部电源 $V_{DD}$ 不同（例如用 $5\text{ V}$ 芯片驱动 $12\text{ V}$ 或 $3.3\text{ V}$ 系统）；
+            <br>3. <b>驱动大电流/高压负载</b>：如直接驱动 LED 指示灯、继电器线圈、步进电机等执行机构。
+          </li>
+        </ul>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 OD / OC 门外接上拉电阻 $R_L$ 允许范围公式（必会计算！）</div>
+          <p>设 $n$ 个 OD/OC 门线与并联，驱动后级 $m$（高电平计数）/ $m'$（低电平计数）个负载门输入端：</p>
+          <p><b>1. 求最大值 $R_{L(\max)}$</b>（最坏高电平：<b>全部 $n$ 个驱动门截止</b>，漏电流 $n I_{OH(\max)}$ 与负载拉电流 $m I_{IH(\max)}$ 全走 $R_L$，要求 $v_O \ge V_{OH(\min)}$）：</p>
+          $$R_{L(\max)} = \frac{V_{DD} - V_{OH(\min)}}{n I_{OH(\max)} + m I_{IH(\max)}}$$
+          <p><b>2. 求最小值 $R_{L(\min)}$</b>（最坏低电平：<b>仅 1 个驱动门导通</b>，它必须独自吸收来自 $R_L$ 的电流及后级负载流出的低电平电流 $m'|I_{IL(\max)}|$，要求灌电流不超过 $I_{OL(\max)}$ 且 $v_O \le V_{OL(\max)}$）：</p>
+          $$R_{L(\min)} = \frac{V_{DD} - V_{OL(\max)}}{I_{OL(\max)} - m' |I_{IL(\max)}|}$$
+          <p style="font-size:0.88rem; color:#475569;">⚠️ <b>符号避坑</b>：手册中流出负载的 $I_{IL(\max)}$ 常标为负值（如 $-1\ \mu\text{A}$ 或 $-0.4\text{ mA}$），上式已取绝对值并用减号（总允许灌电流先扣掉负载灌进来的电流，剩下才给 $R_L$ 用！）。<br>
+          👉 <b>$R_L$ 对动态性能的权衡</b>：$R_L$ 越<b>小</b>，对负载电容 $C_L$ 充电越快（上升沿陡、开关快），但静态导通功耗大且灌电流易超标；$R_L$ 越<b>大</b>，功耗越低，但充电时间常数 $\tau=R_L C_L$ 增大，开关变慢、高电平易跌落。</p>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲：OD 门线与逻辑与 $R_L$ 计算（选做作业 3.10）</div>
+            <p><b>(1) 写线与逻辑函数式</b>：4 个 2 输入 OD 与非门（74HC03）输出并联线与，运用摩根定律化简：</p>
+            $$\begin{aligned}
+            Y &= \overline{A_1 A_2}\cdot\overline{B_1 B_2}\cdot\overline{C_1 C_2}\cdot\overline{D_1 D_2} \\
+              &= \overline{A_1 A_2 + B_1 B_2 + C_1 C_2 + D_1 D_2}
+            \end{aligned}$$
+            <p><b>(2) 数清驱动门数 $n$ 与负载输入端数 $m, m'$</b>：</p>
+            <ul>
+              <li>驱动门 $G_1\sim G_4$ 共 <b>$n = 4$</b> 个；</li>
+              <li>负载端：2 个 4 输入与非门 74HC20（每个的 4 个输入端全并联接至 $v_O$，共 $4+4=8$ 端）+ 2 个反相器 74HC04（共 $1+1=2$ 端）。因全为 CMOS 门，栅极彼此绝缘，故 <b>$m = m' = 8 + 2 = 10$</b>！</li>
+            </ul>
+            <p><b>(3) 代入公式计算 $R_{L(\max)}$ 与 $R_{L(\min)}$</b>（$V_{DD}=5\text{ V}, V_{OH(\min)}=4.4\text{ V}, V_{OL(\max)}=0.33\text{ V}, I_{OH(\max)}=5\ \mu\text{A}, I_{OL(\max)}=5.2\text{ mA}, |I_{IH}|=|I_{IL}|=1\ \mu\text{A}$）：</p>
+            $$\begin{aligned}
+            R_{L(\max)} &= \frac{5 - 4.4}{4\times 5\ \mu\text{A} + 10\times 1\ \mu\text{A}} \\
+                        &= \frac{0.6\text{ V}}{30\ \mu\text{A}} = 20\text{ k}\Omega
+            \end{aligned}$$
+            $$\begin{aligned}
+            R_{L(\min)} &= \frac{5 - 0.33}{5.2\text{ mA} - 10\times 0.001\text{ mA}} \\
+                        &= \frac{4.67\text{ V}}{5.19\text{ mA}} \approx 0.90\text{ k}\Omega
+            \end{aligned}$$
+            <p><b>结论</b>：外接上拉电阻允许取值范围为 $\mathbf{0.90\text{ k}\Omega \le R_L \le 20\text{ k}\Omega}$。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 3.10（选做重点）</span>
+            <p>图 P3.10 中 $G_1\sim G_4$ 是 OD 输出与非门 74HC03，接成线与结构，驱动 2 个 4 输入端并联的 74HC20 和 2 个 74HC04。已知 $V_{DD}=5\text{ V}$，$I_{OH(\max)}=5\ \mu\text{A}$，$I_{OL(\max)}=5.2\text{ mA}$，负载门 $|I_{IH(\max)}|=|I_{IL(\max)}|=1\ \mu\text{A}$。若要求 $V_{OH}\ge 4.4\text{ V}$，$V_{OL}\le 0.33\text{ V}$，试写出 $Y$ 的逻辑式并求 $R_L$ 允许范围。</p>
+            <p style="font-size:0.82rem; color:#92400e;">👉 可直接到文末 <a href="#sec-lab" style="color:#b45309;font-weight:600;">交互验算器</a> 点「载入作业 3.10」验证！</p>
+          </aside>
+        </div>
+
+        <h3>② CMOS 传输门（TG, Transmission Gate）</h3>
+        <ul>
+          <li><b>结构特点</b>：由一只增强型 NMOS 和一只增强型 PMOS <b>源漏极完全对称并联</b>构成，输入与输出可互换（双向对称）；控制端由一对互补信号 $C$（接 NMOS 栅极）和 $\overline{C}$（接 PMOS 栅极）控制；衬底 $B_N$ 接最低电位 $V_{SS}$、$B_P$ 接最高电位 $V_{DD}$。</li>
+          <li><b>工作原理（设 $V_{DD}=5\text{ V}, V_{TN}=|V_{TP}|=2\text{ V}$）</b>：
+            <br>• <b>关断（$C=0, \overline{C}=1$）</b>：对任意 $v_I\in[0, 5\text{ V}]$，总有 $v_{GSN}\le 0 &lt; V_{TN}$ 且 $v_{GSP}\ge 0 &gt; V_{TP}$，两管全截止 $\implies$ 输入输出完全断开；
+            <br>• <b>导通（$C=1, \overline{C}=0$）</b>：
+              <br>&nbsp;&nbsp;– 当 $v_I\in[0, 3\text{ V}]$：NMOS 导通（$v_{GSN}=5-v_I\ge 2\text{ V}$）；
+              <br>&nbsp;&nbsp;– 当 $v_I\in[2\text{ V}, 5\text{ V}]$：PMOS 导通（$|v_{GSP}|=v_I\ge 2\text{ V}$）；
+              <br>&nbsp;&nbsp;– 当 $v_I\in[2\text{ V}, 3\text{ V}]$：两管同时导通！
+              <br>&nbsp;&nbsp;$\implies$ 全量程 $0\sim V_{DD}$ 均至少有一管导通，导通电阻小且平坦，实现<b>无阈值损失的双向信号传输（$v_O = v_I$）</b>！
+          </li>
+          <li><b>主要用途</b>：① <b>双向模拟开关</b>（传输连续模拟电压，如单刀双掷开关、CC4066）；② 与 CMOS 反相器组合构成<b>异或门、数据选择器、锁存器与边沿触发器</b>（第 5 章必考！）。</li>
+        </ul>
+
+        <h3>③ 三态输出门（TSL, Tri-State Logic）与总线应用</h3>
+        <ul>
+          <li><b>输出三种状态</b>：<b>高电平（1）</b>、<b>低电平（0）</b>、<b>高阻态（Z）</b>。高阻态又称悬浮态/禁止态，此时推拉输出级的<b>上下两管同时截止</b>，输出端等效开路（$R_O\to\infty$，输出电流 $=0$，波形图中常用中间水平虚线或标 <code>Z</code>/<code>XX</code> 表示）。</li>
+          <li><b>逻辑符号识别（切勿看反！）</b>：门内部带有<b>倒三角形 $\nabla$</b> 标志。
+            <br>• 控制端标 <code>EN</code> 且<b>无小圆圈</b> $\implies$ <b>高电平有效</b>（$EN=1$ 正常工作，$EN=0$ 高阻态）；
+            <br>• 控制端标 <code>EN'</code>/<code>\overline{EN}</code> 且<b>带小圆圈</b> $\implies$ <b>低电平有效</b>（$\overline{EN}=0$ 正常工作，$\overline{EN}=1$ 高阻态）。
+          </li>
+          <li><b>两大总线核心应用（必考！）</b>：
+            <br>1. <b>多路数据分时单向传输总线</b>：把多个三态门输出并联挂在同一根数据总线上，<b>严格要求任何时刻最多只有 1 个门使能有效，其余必须全部处于高阻态</b>（控制信号 $EN_1, EN_2,\dots,EN_n$ 轮流有效），即可用一根总线分时传送多路信号；
+            <br>2. <b>单线双向数据传输（收发器）</b>：把两个方向相反的三态门首尾反并联，用同一控制信号 $E$ 和 $\overline{E}$ 控制：当 $E=1$ 时发送门通、接收门高阻（向总线发数据）；当 $E=0$ 时发送门高阻、接收门通（从总线读数据）。
+          </li>
+        </ul>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲：OD 线与 &amp; 三态反相器波形分析（必做作业 3.8）</div>
+            <p><b>图 (a) 电路</b>：两个 2 输入 OD 与非门（分别输入 $A,B$ 和 $C,D$）输出线与接 $R_L$ 至 $V_{DD}$：</p>
+            $$Y_1 = \overline{AB}\cdot\overline{CD} = \overline{AB + CD}$$
+            <p>👉 <b>判别铁律</b>：只要 $A,B$ 同为 1 <b>或</b> $C,D$ 同为 1，输出就拉低为 <code>0</code>；其余时刻输出 <code>1</code>。</p>
+            <p><b>图 (b) 电路</b>：3 输入与门（输入 $A,B,C$）输出接<b>高电平使能（控制端 $D$ 无圆圈）的三态反相器</b>：</p>
+            $$\begin{cases}
+            Y_2 = \overline{ABC}, & D = 1\text{（使能工作）} \\
+            Y_2 = \text{Z（高阻态）}, & D = 0\text{（输出悬浮）}
+            \end{cases}$$
+            <div class="diagram-box">
+              <svg viewBox="0 0 640 245" width="100%" style="max-width:640px; display:block; margin:0 auto;" aria-label="作业3.8输出波形">
+                <!-- 8 time intervals: x from 60 to 620 (width=560, 1 unit = 70px) -->
+                <g stroke="#e2e8f0" stroke-width="1">
+                  <line x1="60" y1="10" x2="60" y2="230"/><line x1="130" y1="10" x2="130" y2="230"/>
+                  <line x1="200" y1="10" x2="200" y2="230"/><line x1="270" y1="10" x2="270" y2="230"/>
+                  <line x1="340" y1="10" x2="340" y2="230"/><line x1="410" y1="10" x2="410" y2="230"/>
+                  <line x1="480" y1="10" x2="480" y2="230"/><line x1="550" y1="10" x2="550" y2="230"/>
+                  <line x1="620" y1="10" x2="620" y2="230"/>
+                </g>
+                <g font-family="sans-serif" font-size="12" fill="#334155" font-weight="700">
+                  <text x="16" y="30">A</text>
+                  <text x="16" y="64">B</text>
+                  <text x="16" y="98">C</text>
+                  <text x="16" y="132">D(EN)</text>
+                  <text x="16" y="172" fill="#2563eb">Y₁(OD)</text>
+                  <text x="16" y="216" fill="#dc2626">Y₂(TSL)</text>
+                </g>
+                <!-- A: 0,1,0,1,0,1,0,1 -->
+                <polyline points="60,34 130,34 130,16 200,16 200,34 270,34 270,16 340,16 340,34 410,34 410,16 480,16 480,34 550,34 550,16 620,16" fill="none" stroke="#475569" stroke-width="2"/>
+                <!-- B: 1 until 1.5 (165), 0 until 4.5 (375), 1 until 7.5 (585), 0 after -->
+                <polyline points="60,50 165,50 165,68 375,68 375,50 585,50 585,68 620,68" fill="none" stroke="#475569" stroke-width="2"/>
+                <!-- C: 0(0-2), 1(2-4), 0(4-6), 1(6-8) -->
+                <polyline points="60,102 200,102 200,84 340,84 340,102 480,102 480,84 620,84" fill="none" stroke="#475569" stroke-width="2"/>
+                <!-- D: 1(0-1), 0(1-3), 1(3-5), 0(5-7), 1(7-8) -->
+                <polyline points="60,118 130,118 130,136 270,136 270,118 410,118 410,136 550,136 550,118 620,118" fill="none" stroke="#0d9488" stroke-width="2.2"/>
+                <!-- Y1 = NOT(AB + CD): low at [1,1.5]=(130-165), [3,4]=(270-340), [5,6]=(410-480), [7,8]=(550-620) -->
+                <polyline points="60,156 130,156 130,176 165,176 165,156 270,156 270,176 340,176 340,156 410,156 410,176 480,176 480,156 550,156 550,176 620,176" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+                <!-- Y2: D=1 at [0,1](60-130)->1; D=0 at [1,3](130-270)->Z; D=1 at [3,5](270-410)->1; D=0 at [5,7](410-550)->Z; D=1 at [7,7.5](550-585)->0, [7.5,8](585-620)->1 -->
+                <line x1="60" y1="200" x2="130" y2="200" stroke="#dc2626" stroke-width="2.6"/>
+                <line x1="130" y1="210" x2="270" y2="210" stroke="#94a3b8" stroke-width="2.4" stroke-dasharray="6,4"/>
+                <text x="182" y="226" font-family="sans-serif" font-size="11" fill="#64748b" font-weight="700">高阻态 Z</text>
+                <line x1="270" y1="200" x2="410" y2="200" stroke="#dc2626" stroke-width="2.6"/>
+                <line x1="410" y1="210" x2="550" y2="210" stroke="#94a3b8" stroke-width="2.4" stroke-dasharray="6,4"/>
+                <text x="462" y="226" font-family="sans-serif" font-size="11" fill="#64748b" font-weight="700">高阻态 Z</text>
+                <polyline points="550,220 585,220 585,200 620,200" fill="none" stroke="#dc2626" stroke-width="2.6"/>
+              </svg>
+              <div class="diagram-caption">图 3-2：必做作业 3.8 精确分段波形图——重点看 $Y_2$ 在 $D=0$ 区间为高阻态（虚线标 Z），在最后一段 $D=1$ 且 $A=B=C=1$ 时才出现窄低电平！</div>
+            </div>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 3.8 &amp; 3.29（必做）</span>
+            <p><b>3.8</b>：画出图 P3.8(a) OD 线与电路和 (b) 三态反相器电路在给定输入 $A,B,C,D$ 下的输出波形。</p>
+            <p><b>3.29</b>：试说明下列 6 种门电路中哪些可以将输出端并联使用（输入状态不一定相同）：(1) 推拉式 TTL；(2) TTL OC 门；(3) TTL 三态门；(4) 互补输出 CMOS；(5) CMOS OD 门；(6) CMOS 三态门。</p>
+            <details>
+              <summary>点开核对 3.29 标准答案</summary>
+              <div class="hw-ans">
+                • <b>❌ 绝对不能并联</b>：(1) 推拉式 TTL、(4) 互补输出 CMOS（输出一高一低会直接短路烧毁！）；<br>
+                • <b>✅ 可以直接并联（线与）</b>：(2) TTL OC 门、(5) CMOS OD 门（须共接外部上拉电阻 $R_L$）；<br>
+                • <b>✅ 可以分时并联（总线）</b>：(3) TTL 三态门、(6) CMOS 三态门（<b>前提：任意时刻至多只能有 1 个门使能工作，其余必须处于高阻态</b>）。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">三种特殊门总结</th>
+                <th style="width:28%;">结构与状态标志</th>
+                <th style="width:54%;">核心用途（PPT S87 期末必背！）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>OD / OC 门</b></td>
+                <td>开漏/开集输出（无上拉管，须外接 $R_L$）</td>
+                <td>① 实现<b>线与</b>；② <b>电平转换</b>；③ <b>驱动执行机构</b>（LED/继电器）</td>
+              </tr>
+              <tr>
+                <td><b>CMOS 传输门 (TG)</b></td>
+                <td>PMOS+NMOS 对称并联，互补控制 $C, \overline{C}$</td>
+                <td><b>双向模拟开关</b>（传输连续模拟电压），及构成异或门/触发器</td>
+              </tr>
+              <tr>
+                <td><b>三态门 (TSL)</b></td>
+                <td>高电平、低电平、<b>高阻态 (Z)</b>；符号带 $\nabla$</td>
+                <td><b>总线开关</b>：分时向总线送数据，或反并联实现双向收发</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 3.6 -->
+      <section class="card" id="sec-3-6">
+        <h2>§3.6 多余输入端处理与门电路使用规范 <span class="sec-tag hot">🔥🔥🔥 必考送分 · PPT S88–S92 &amp; S135</span></h2>
+
+        <p>实际电路设计中经常用多输入门芯片（如 4 输入与非门只用 2 个端），<b>多余输入端的处理是期末填空、简答和改错题的最高频送分点</b>，务必分清 CMOS 与 TTL 的根本差异！</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">门电路类型</th>
+                <th style="width:24%;">能否悬空？</th>
+                <th style="width:29%;">与门 / 与非门处理</th>
+                <th style="width:29%;">或门 / 或非门处理</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>CMOS 门电路</b></td>
+                <td><b>❌ 绝对禁止悬空！</b><br>（高阻抗易感应静电击穿栅氧层，或停在转折区产生大电流烧管、逻辑紊乱）</td>
+                <td>① <b>接高电平 $V_{DD}$</b>（逻辑 1，推荐经 $1\sim 10\text{ k}\Omega$ 上拉电阻）；<br>② <b>与使用中的输入端并联</b>（会增大输入电容，高速场合慎用）。</td>
+                <td>① <b>接低电平 $V_{SS}$ / 地</b>（逻辑 0，可经下拉电阻）；<br>② <b>与使用中的输入端并联</b>。</td>
+              </tr>
+              <tr>
+                <td><b>TTL 门电路</b></td>
+                <td><b>⚠️ 一般不悬空，但允许悬空；悬空等效接高电平（逻辑 1）！</b><br>（易受电磁干扰，工程仍建议规范处理）</td>
+                <td>① 经 $1\sim 10\text{ k}\Omega$ 限流电阻<b>接 $V_{CC}$</b>（不宜直连防过压击穿发射结）；<br>② 与有效输入端并联（低电平电流不翻倍）；<br>③ 必要时可悬空（等效 1）。</td>
+                <td>① <b>直接接地（逻辑 0）</b>或经下拉电阻接地；<br>② 与有效输入端并联（注意低电平电流按端数翻倍）；<br>③ <b>❌ 严禁悬空！</b>（悬空=1 会锁死输出！）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 用基本门改造反相器 &amp; 工程抗干扰规范</div>
+            <ul>
+              <li><b>如何把与非门、或非门、异或门当作反相器（$Y=\overline{A}$）使用？</b>
+                <br>• <b>与非门</b>：多余端接 <code>1</code>（$\overline{A\cdot 1}=\overline{A}$），或所有输入端<b>并联</b>（$\overline{A\cdot A}=\overline{A}$）；
+                <br>• <b>或非门</b>：多余端接 <code>0</code>（$\overline{A+0}=\overline{A}$），或所有输入端<b>并联</b>（$\overline{A+A}=\overline{A}$）；
+                <br>• <b>异或门</b>：一端接信号 $A$，另一端<b>必须接高电平 <code>1</code></b>（$A\oplus 1 = \overline{A}$）！⚠️ 注意：接 <code>0</code> 得到同相缓冲器（$A\oplus 0=A$），并联则恒输出 <code>0</code>（$A\oplus A=0$），千万别填错！
+              </li>
+              <li><b>CMOS 静电防护</b>：接触 CMOS 的烙铁/仪表须可靠接地；储运须用防静电金属屏蔽包装。</li>
+              <li><b>电源去耦规范</b>：每块电路板电源线上并接 <b>几十 $\mu\text{F}$ 低频去耦电容</b> + <b>$0.01\sim 0.047\ \mu\text{F}$ 高频去耦电容</b>，滤除 TTL/CMOS 开关瞬间尖峰电流在电源线上造成的噪声干扰。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 3.3（必做）</span>
+            <p>试说明能否将与非门、或非门、异或门当作反相器使用？如果可以，各输入端应如何连接？</p>
+            <details>
+              <summary>点开核对得分关键词</summary>
+              <div class="hw-ans">
+                <b>全都可以！</b><br>
+                1. 与非门：多余端接 1 或全部并联；<br>
+                2. 或非门：多余端接 0 或全部并联；<br>
+                3. 异或门：一端接 1，另一端作输入（<b>不能并联！</b>）。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section Interactive Lab -->
+      <section class="card" id="sec-lab">
+        <h2>🎛️ 交互验算器：噪声容限 / 扇出 / 动态功耗 &amp; OD/OC 上拉电阻 <span class="sec-tag">动手验算</span></h2>
+        <p style="font-size:0.9rem; color:#475569;">切换下方两个实验室，调参直观感受 CMOS/TTL 性能差异，并一键验算作业 3.10 的上拉电阻范围！</p>
+
+        <div class="lab-box">
+          <div class="lab-tabs">
+            <button type="button" class="lab-tab active" id="tabBtnRL" onclick="switchLab('rl')">🔧 模式 1：OD/OC 上拉电阻 $R_L$ 计算器</button>
+            <button type="button" class="lab-tab" id="tabBtnGate" onclick="switchLab('gate')">⚡ 模式 2：噪声容限 / 扇出 / 动态功耗</button>
+          </div>
+
+          <!-- Lab 1: Pull-up Resistor RL -->
+          <div id="panelRL">
+            <div class="lab-presets">
+              <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetRL('hw310')">📄 一键载入：作业 3.10 (74HC03)</button>
+              <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetRL('ttlOC')">🔌 预设：TTL 74LS03 OC 门线与</button>
+              <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetRL('quiz5')">📝 预设：小模拟第 5 题</button>
+            </div>
+            <div class="lab-controls">
+              <div class="lab-field"><label>电源 $V_{DD}$ (V)</label><input type="number" step="0.1" id="rlVdd" value="5.0" /></div>
+              <div class="lab-field"><label>$V_{OH(\min)}$ (V)</label><input type="number" step="0.1" id="rlVoh" value="4.4" /></div>
+              <div class="lab-field"><label>$V_{OL(\max)}$ (V)</label><input type="number" step="0.01" id="rlVol" value="0.33" /></div>
+              <div class="lab-field"><label>线与驱动门数 $n$</label><input type="number" step="1" min="1" id="rlN" value="4" /></div>
+              <div class="lab-field"><label>高电平负载数 $m$</label><input type="number" step="1" min="0" id="rlM" value="10" /></div>
+              <div class="lab-field"><label>低电平负载数 $m'$</label><input type="number" step="1" min="0" id="rlMp" value="10" /></div>
+              <div class="lab-field"><label>$I_{OH(\max)}$ ($\mu$A)</label><input type="number" step="1" id="rlIoh" value="5" /></div>
+              <div class="lab-field"><label>$I_{IH(\max)}$ ($\mu$A)</label><input type="number" step="1" id="rlIih" value="1" /></div>
+              <div class="lab-field"><label>$I_{OL(\max)}$ (mA)</label><input type="number" step="0.1" id="rlIol" value="5.2" /></div>
+              <div class="lab-field"><label>$|I_{IL(\max)}|$ (mA)</label><input type="number" step="0.001" id="rlIil" value="0.001" /></div>
+            </div>
+            <div class="lab-grid" id="rlOut"></div>
+          </div>
+
+          <!-- Lab 2: Gate Params -->
+          <div id="panelGate" style="display:none;">
+            <div class="lab-presets">
+              <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetGate('hc5')">74HC CMOS (5V)</button>
+              <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetGate('hc33')">74HC CMOS (3.3V)</button>
+              <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetGate('ls5')">74LS TTL (5V)</button>
+              <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetGate('std74')">标准 74 TTL (5V)</button>
+            </div>
+            <div class="lab-controls">
+              <div class="lab-field"><label>$V_{OH(\min)}$ (V)</label><input type="number" step="0.1" id="gVoh" value="4.9" /></div>
+              <div class="lab-field"><label>$V_{IH(\min)}$ (V)</label><input type="number" step="0.1" id="gVih" value="3.5" /></div>
+              <div class="lab-field"><label>$V_{IL(\max)}$ (V)</label><input type="number" step="0.1" id="gVil" value="1.5" /></div>
+              <div class="lab-field"><label>$V_{OL(\max)}$ (V)</label><input type="number" step="0.05" id="gVol" value="0.1" /></div>
+              <div class="lab-field"><label>$|I_{OH(\max)}|$ (mA)</label><input type="number" step="0.1" id="gIoh" value="4.0" /></div>
+              <div class="lab-field"><label>$|I_{IH(\max)}|$ ($\mu$A)</label><input type="number" step="1" id="gIih" value="1" /></div>
+              <div class="lab-field"><label>$I_{OL(\max)}$ (mA)</label><input type="number" step="0.1" id="gIol" value="4.0" /></div>
+              <div class="lab-field"><label>$|I_{IL(\max)}|$ (mA)</label><input type="number" step="0.001" id="gIil" value="0.001" /></div>
+              <div class="lab-field"><label>CMOS $V_{DD}$ (V)</label><input type="number" step="0.1" id="gVdd" value="5.0" /></div>
+              <div class="lab-field"><label>$C_{PD}+C_L$ (pF)</label><input type="number" step="5" id="gCap" value="50" /></div>
+              <div class="lab-field"><label>翻转频率 $f$ (MHz)</label><input type="number" step="1" id="gFreq" value="10" /></div>
+            </div>
+            <div class="lab-grid" id="gateOut"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第三章小模拟（5 题 · 贴合作业与期末考法） <span class="sec-tag">输入 = 输出</span></h2>
+        <p style="color:#475569;">先合上讲义在草稿纸上独立做一遍，做完再点开下方绿色折叠栏逐项核对解析！</p>
+
+        <!-- Q1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>下列关于 CMOS 与 TTL 集成门电路的说法中，<b>正确</b>的是（　）</div>
+          <ul class="options">
+            <li>A. CMOS 门电路多余不用的输入端可以直接悬空，悬空时等效为逻辑高电平 1</li>
+            <li>B. 将标准 TTL 与非门直接驱动同为 $+5\text{ V}$ 供电的 74HC 系列 CMOS 门时，不需要采取任何措施即可满足电平匹配</li>
+            <li>C. 74LS 系列 TTL 门电路在三极管基极与集电极间并联肖特基二极管，目的是防止深饱和、大幅缩短存储时间 $t_s$</li>
+            <li>D. CMOS 门电路静态功耗与动态功耗都极小，在任何工作频率下功耗都远低于 TTL 门电路</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • <b>A 错</b>：<b>CMOS 门多余输入端绝对禁止悬空</b>（极易感应静电击穿栅氧层或停在转折区烧管）；“悬空等效为逻辑 1”是 <b>TTL 门</b>的特性。<br>
+              • <b>B 错</b>：TTL 的 $V_{OH(\min)}=2.4\text{ V}$ 小于 $5\text{ V}$ CMOS（74HC）的 $V_{IH(\min)}=3.5\text{ V}$，存在<b>高电平不匹配</b>，须外接上拉电阻或改用 74HCT。<br>
+              • <b>C 对</b>：肖特基二极管正向压降仅 $0.3\sim 0.4\text{ V}$，将三极管钳位在浅饱和区，有效砍掉存储时间 $t_s$。<br>
+              • <b>D 错</b>：CMOS 动态功耗 $P_D=(C_{PD}+C_L)V_{DD}^2 f$ 与频率 $f$ 成正比，<b>极高频工作时 CMOS 功耗反而可能超过 TTL</b>！
+            </div>
+          </details>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 · 2</span>高频核心考点速填：</div>
+          <ol>
+            <li>将 2 输入异或门当作反相器使用时，多余的那个输入端必须接逻辑 $\underline{\hspace{2cm}}$；</li>
+            <li>某门电路标称参数为 $V_{OH(\min)}=2.7\text{ V}$、$V_{OL(\max)}=0.5\text{ V}$、$V_{IH(\min)}=2.0\text{ V}$、$V_{IL(\max)}=0.8\text{ V}$，则其高电平噪声容限 $V_{NH}=\underline{\hspace{1.8cm}}\text{ V}$，低电平噪声容限 $V_{NL}=\underline{\hspace{1.8cm}}\text{ V}$；</li>
+            <li>三态门输出除了高电平和低电平外，第三态是 $\underline{\hspace{2cm}}$，此时输出端对地等效电阻趋近于 $\underline{\hspace{1.5cm}}$；</li>
+            <li>若将 TTL 门电路的多余输入端用于 <b>或非门</b>，该多余端应接 $\underline{\hspace{2cm}}$（填“高电平/悬空”或“低电平/接地”）。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) <b><code>1</code>（高电平）</b>（因为 $A\oplus 1 = \overline{A}$；接 0 为同相缓冲器，并联恒为 0）；<br>
+              (2) <b>$0.7\text{ V}$</b>；<b>$0.3\text{ V}$</b>（$V_{NH}=2.7-2.0=0.7\text{ V}$，$V_{NL}=0.8-0.5=0.3\text{ V}$）；<br>
+              (3) <b>高阻态（悬浮态/Z 态）</b>；<b>无穷大（$\infty$）</b>；<br>
+              (4) <b>低电平 / 接地</b>（TTL 或非门若悬空等效接 1，会使输出被永久锁死为 0！）。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答 · 3</span>请简述：为什么普通推拉式 TTL 门或互补输出 CMOS 门不能把输出端直接并联？OD/OC 门与三态门都能把输出端连在同一根公共导线上，请对比说明二者实现的功能及各自的使用前提条件。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案要点</summary>
+            <div class="answer-body">
+              1. <b>普通门禁止并联的原因</b>：当并联的两个门输出一高（上管导通）、一低（下管导通）时，电源经导通的上管和下管直接对地形成低阻直流通路，产生极大短路电流烧毁器件，且输出逻辑不定。<br>
+              2. <b>OD/OC 门的功能与条件</b>：
+                <br>• 功能：实现多路输出的<b>“线与”逻辑</b>（$Y=Y_1\cdot Y_2\cdots Y_n$）、电平转换及大电流负载驱动；
+                <br>• 前提条件：<b>必须外接阻值合适的公共上拉电阻 $R_L$ 至电源</b>（输入状态可任意组合，允许同时有多个门输出低电平）。<br>
+              3. <b>三态门（TSL）的功能与条件</b>：
+                <br>• 功能：实现多路信号<b>分时共享数据总线</b>或<b>双向总线收发</b>；
+                <br>• 前提条件：<b>任意时刻最多只能有 1 个三态门处于使能工作状态，其余所有并联门必须处于高阻态（Z）</b>，严禁两个门同时使能输出不同电平。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 4（动态功耗 &amp; 扇出系数）</span><br>(1) 某 74HC CMOS 反相器供电电压 $V_{DD}=5\text{ V}$，内部等效功耗电容 $C_{PD}=20\text{ pF}$，外接负载电容 $C_L=30\text{ pF}$。当输入方波频率 $f=10\text{ MHz}$ 时，求该反相器的动态功耗 $P_D$（静态功耗忽略不计）；<br>(2) 某 TTL 与非门标称参数为：$I_{OH(\max)}=-0.4\text{ mA}$，$I_{OL(\max)}=16\text{ mA}$，$I_{IH(\max)}=40\ \mu\text{A}$，$I_{IL(\max)}=-1.6\text{ mA}$。求该门驱动同类与非门（每门仅接 1 个输入端）时的扇出系数 $N$。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>(1) CMOS 动态功耗计算</b>：注意单位换算 $1\text{ pF}=10^{-12}\text{ F}$，$1\text{ MHz}=10^6\text{ Hz}$：
+              $$\begin{aligned}
+              P_D &= (C_{PD} + C_L) V_{DD}^2 f \\
+                  &= (20 + 30)\times 10^{-12} \times 5^2 \times 10\times 10^6 \\
+                  &= 50\times 10^{-12} \times 25 \times 10^7 \\
+                  &= 1.25\times 10^{-2}\text{ W} = \mathbf{12.5\text{ mW}}
+              \end{aligned}$$
+              <b>(2) TTL 扇出系数计算</b>：分别算高电平扇出 $N_H$ 与低电平扇出 $N_L$，取较小值：
+              $$\begin{aligned}
+              N_H &= \left|\frac{I_{OH(\max)}}{I_{IH(\max)}}\right| = \frac{0.4\text{ mA}}{0.04\text{ mA}} = 10 \\
+              N_L &= \left|\frac{I_{OL(\max)}}{I_{IL(\max)}}\right| = \frac{16\text{ mA}}{1.6\text{ mA}} = 10 \\
+              N   &= \min(N_H,\ N_L) = \mathbf{10}
+              \end{aligned}$$
+              ⚠️ <b>避坑提示</b>：若某题算出 $N_H=20, N_L=10$，必须填较小的 $10$（若是小数须<b>向下取整</b>）！
+            </div>
+          </details>
+        </div>
+
+        <!-- Q5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">综合计算 · 5（OD 门线与与上拉电阻设计）</span>用 3 个 2 输入 CMOS OD 与非门（输入分别为 $A_1,A_2$；$B_1,B_2$；$C_1,C_2$）输出端并联接成线与结构，经外接上拉电阻 $R_L$ 接至 $V_{DD}=5\text{ V}$，后级共驱动 6 个同类 CMOS 门输入端。已知每个 OD 门 $I_{OH(\max)}=10\ \mu\text{A}$，$I_{OL(\max)}=6\text{ mA}$，负载门 $|I_{IH(\max)}|=|I_{IL(\max)}|=2\ \mu\text{A}$；要求 $V_{OH}\ge 4.5\text{ V}$，$V_{OL}\le 0.4\text{ V}$。<br>(1) 写出线与输出 $Y$ 的最简逻辑表达式；<br>(2) 计算上拉电阻 $R_L$ 允许的取值范围；<br>(3) 简述若 $R_L$ 选得远小于 $R_{L(\min)}$ 或远大于 $R_{L(\max)}$ 会分别引发什么问题。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>(1) 线与逻辑式</b>：
+              $$\begin{aligned}
+              Y &= \overline{A_1 A_2}\cdot\overline{B_1 B_2}\cdot\overline{C_1 C_2} \\
+                &= \overline{A_1 A_2 + B_1 B_2 + C_1 C_2}
+              \end{aligned}$$
+              <b>(2) 计算 $R_L$ 允许范围</b>（驱动门 $n=3$，CMOS 负载输入端 $m=m'=6$）：
+              $$\begin{aligned}
+              R_{L(\max)} &= \frac{V_{DD} - V_{OH(\min)}}{n I_{OH(\max)} + m I_{IH(\max)}} \\
+                          &= \frac{5 - 4.5}{3\times 10\ \mu\text{A} + 6\times 2\ \mu\text{A}} \\
+                          &= \frac{0.5\text{ V}}{42\ \mu\text{A}} \approx \mathbf{11.9\text{ k}\Omega}
+              \end{aligned}$$
+              $$\begin{aligned}
+              R_{L(\min)} &= \frac{V_{DD} - V_{OL(\max)}}{I_{OL(\max)} - m'|I_{IL(\max)}|} \\
+                          &= \frac{5 - 0.4}{6\text{ mA} - 6\times 0.002\text{ mA}} \\
+                          &= \frac{4.6\text{ V}}{5.988\text{ mA}} \approx \mathbf{0.768\text{ k}\Omega}
+              \end{aligned}$$
+              故允许范围为 $\mathbf{0.77\text{ k}\Omega \le R_L \le 11.9\text{ k}\Omega}$。<br><br>
+              <b>(3) 越界后果</b>：<br>
+              • 若 $R_L &lt; R_{L(\min)}$：当只有 1 个 OD 门导通时，灌电流超过 $I_{OL(\max)}$，导致输出低电平抬升超过 $V_{OL(\max)}$（逻辑出错）、功耗大增甚至烧毁下拉 MOS 管；<br>
+              • 若 $R_L &gt; R_{L(\max)}$：当 3 个门全截止时，漏电流在 $R_L$ 上压降过大导致高电平跌破 $V_{OH(\min)}$，且负载电容充电时间常数 $R_L C_L$ 过大，上升沿严重变缓、开关速度大幅下降。
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./index.html">← 返回讲义总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./数电_第02章.html">← 上一章：第 2 章 逻辑代数基础</a>
+          <a class="nav-pill" href="./数电_第04章.html">下一章：第 4 章 组合逻辑电路 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">数电第三章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./数电_第02章.html" style="flex:1; justify-content:center;">← 上一章：第 2 章</a>
+      <a class="nav-pill" href="./数电_第04章.html" style="flex:1; justify-content:center;">下一章：第 4 章 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《数字电子技术基础》第三章（门电路）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️📢⚠️🚨⚡🔧🔌]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = `我在看${CHAPTER_PREFIX}的【${secTitle}】，帮我用大白话串一下这节最核心的逻辑和必背考点。`;
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        if (el.closest('#sec-lab')) return;
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。`
+          : `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，不太理解这里的公式/概念，帮我用大白话讲透。`;
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = `帮我讲解${CHAPTER_PREFIX}【${bText}】的思路和标准答题要点：${shortQ}`;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn(`帮我讲讲${CHAPTER_PREFIX}小模拟第 ${idx + 1} 题的思路和易错点：${shortQ}`, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    // Interactive Lab Logic
+    function switchLab(mode) {
+      document.getElementById('panelRL').style.display = mode === 'rl' ? 'block' : 'none';
+      document.getElementById('panelGate').style.display = mode === 'gate' ? 'block' : 'none';
+      document.getElementById('tabBtnRL').classList.toggle('active', mode === 'rl');
+      document.getElementById('tabBtnGate').classList.toggle('active', mode === 'gate');
+    }
+
+    function calcRL() {
+      const vdd = parseFloat(document.getElementById('rlVdd').value);
+      const voh = parseFloat(document.getElementById('rlVoh').value);
+      const vol = parseFloat(document.getElementById('rlVol').value);
+      const n = parseInt(document.getElementById('rlN').value, 10);
+      const m = parseInt(document.getElementById('rlM').value, 10);
+      const mp = parseInt(document.getElementById('rlMp').value, 10);
+      const ioh_uA = parseFloat(document.getElementById('rlIoh').value);
+      const iih_uA = parseFloat(document.getElementById('rlIih').value);
+      const iol_mA = parseFloat(document.getElementById('rlIol').value);
+      const iil_mA = parseFloat(document.getElementById('rlIil').value);
+
+      const out = document.getElementById('rlOut');
+      const denomMax_uA = n * ioh_uA + m * iih_uA;
+      const denomMin_mA = iol_mA - mp * iil_mA;
+
+      let rlMaxText = '无效参数', rlMinText = '无效参数', rangeText = '无法构成有效区间', statusCls = 'err';
+      let rlMax = NaN, rlMin = NaN;
+      if (denomMax_uA > 0 && vdd > voh) {
+        rlMax = ((vdd - voh) / (denomMax_uA * 1e-6)) / 1000; // kOhm
+        rlMaxText = rlMax.toFixed(2) + ' kΩ';
+      }
+      if (denomMin_mA > 0 && vdd > vol) {
+        rlMin = ((vdd - vol) / denomMin_mA); // V / mA = kOhm
+        rlMinText = rlMin.toFixed(3) + ' kΩ (' + (rlMin * 1000).toFixed(0) + ' Ω)';
+      }
+      if (!isNaN(rlMin) && !isNaN(rlMax)) {
+        if (rlMin <= rlMax) {
+          rangeText = `${rlMin.toFixed(2)} kΩ ≤ RL ≤ ${rlMax.toFixed(2)} kΩ`;
+          statusCls = 'ok';
+        } else {
+          rangeText = `⚠️ 无解！RL(min)=${rlMin.toFixed(2)}kΩ > RL(max)=${rlMax.toFixed(2)}kΩ（负载过重）`;
+          statusCls = 'err';
+        }
+      }
+      const rec = (!isNaN(rlMin) && !isNaN(rlMax) && rlMin <= rlMax)
+        ? `工程推荐折中值：≈ ${Math.sqrt(rlMin * rlMax).toFixed(2)} kΩ（兼顾上升沿速度与功耗）`
+        : '请减少负载数或更换更大灌电流驱动门';
+
+      const cards = [
+        { label: '高电平最坏漏电流总和 (n·IOH + m·IIH)', val: `${denomMax_uA.toFixed(1)} μA` },
+        { label: '上拉电阻上限 RL(max)', val: rlMaxText },
+        { label: '单门导通剩余允许电流 (IOL - m\'·|IIL|)', val: `${denomMin_mA.toFixed(3)} mA`, cls: denomMin_mA > 0 ? '' : 'err' },
+        { label: '上拉电阻下限 RL(min)', val: rlMinText },
+        { label: 'RL 允许取值范围', val: rangeText, cls: statusCls },
+        { label: '动态权衡建议', val: rec, cls: statusCls === 'ok' ? 'warn' : 'err' }
+      ];
+      out.innerHTML = cards.map(c =>
+        `<div class="lab-cell"><div class="lab-cell-label">${c.label}</div><div class="lab-cell-val ${c.cls || ''}">${c.val}</div></div>`
+      ).join('');
+    }
+
+    function presetRL(name) {
+      const p = {
+        hw310: [5.0, 4.4, 0.33, 4, 10, 10, 5, 1, 5.2, 0.001],
+        ttlOC: [5.0, 2.7, 0.5, 3, 4, 2, 100, 20, 8.0, 0.4],
+        quiz5: [5.0, 4.5, 0.4, 3, 6, 6, 10, 2, 6.0, 0.002]
+      }[name];
+      if (!p) return;
+      const ids = ['rlVdd','rlVoh','rlVol','rlN','rlM','rlMp','rlIoh','rlIih','rlIol','rlIil'];
+      ids.forEach((id, i) => document.getElementById(id).value = p[i]);
+      calcRL();
+    }
+
+    function calcGate() {
+      const voh = parseFloat(document.getElementById('gVoh').value);
+      const vih = parseFloat(document.getElementById('gVih').value);
+      const vil = parseFloat(document.getElementById('gVil').value);
+      const vol = parseFloat(document.getElementById('gVol').value);
+      const ioh = parseFloat(document.getElementById('gIoh').value);
+      const iih = parseFloat(document.getElementById('gIih').value);
+      const iol = parseFloat(document.getElementById('gIol').value);
+      const iil = parseFloat(document.getElementById('gIil').value);
+      const vdd = parseFloat(document.getElementById('gVdd').value);
+      const cap = parseFloat(document.getElementById('gCap').value);
+      const freq = parseFloat(document.getElementById('gFreq').value);
+
+      const vnh = voh - vih;
+      const vnl = vil - vol;
+      const nh = iih > 0 ? Math.floor((ioh * 1000) / iih) : 0;
+      const nl = iil > 0 ? Math.floor(iol / iil) : 0;
+      const fanout = Math.min(nh, nl);
+      const pd_mW = (cap * 1e-12) * vdd * vdd * (freq * 1e6) * 1000;
+
+      const cards = [
+        { label: '高电平噪声容限 VNH = VOHmin - VIHmin', val: `${vnh.toFixed(2)} V`, cls: vnh >= 0.4 ? 'ok' : 'warn' },
+        { label: '低电平噪声容限 VNL = VILmax - VOLmax', val: `${vnl.toFixed(2)} V`, cls: vnl >= 0.4 ? 'ok' : 'warn' },
+        { label: '高 / 低电平理论扇出 (NH / NL)', val: `NH = ${nh}，NL = ${nl}` },
+        { label: '最终扇出系数 N = min(NH, NL)', val: `N = ${fanout} 个同类输入端`, cls: fanout >= 10 ? 'ok' : 'warn' },
+        { label: 'CMOS 动态功耗 PD = (CPD+CL)·VDD²·f', val: `${pd_mW.toFixed(2)} mW` },
+        { label: '抗干扰与速度简评', val: vnh >= 1.0 ? '高抗干扰（典型 CMOS 特性）' : '中等抗干扰（典型 TTL 特性）' }
+      ];
+      document.getElementById('gateOut').innerHTML = cards.map(c =>
+        `<div class="lab-cell"><div class="lab-cell-label">${c.label}</div><div class="lab-cell-val ${c.cls || ''}">${c.val}</div></div>`
+      ).join('');
+    }
+
+    function presetGate(name) {
+      const p = {
+        hc5:  [4.9, 3.5, 1.5, 0.1, 4.0, 1, 4.0, 0.001, 5.0, 50, 10],
+        hc33: [3.2, 2.3, 1.0, 0.1, 4.0, 1, 4.0, 0.001, 3.3, 50, 10],
+        ls5:  [2.7, 2.0, 0.8, 0.5, 0.4, 20, 8.0, 0.4, 5.0, 30, 10],
+        std74:[2.4, 2.0, 0.8, 0.4, 0.4, 40, 16.0, 1.6, 5.0, 30, 10]
+      }[name];
+      if (!p) return;
+      const ids = ['gVoh','gVih','gVil','gVol','gIoh','gIih','gIol','gIil','gVdd','gCap','gFreq'];
+      ids.forEach((id, i) => document.getElementById(id).value = p[i]);
+      calcGate();
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      calcRL();
+      calcGate();
+      ['rlVdd','rlVoh','rlVol','rlN','rlM','rlMp','rlIoh','rlIih','rlIol','rlIil'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcRL);
+      });
+      ['gVoh','gVih','gVil','gVol','gIoh','gIih','gIol','gIil','gVdd','gCap','gFreq'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcGate);
+      });
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
