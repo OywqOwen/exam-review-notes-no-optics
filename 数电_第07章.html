@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字电子技术基础 · 第七章 半导体存储器 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 238px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.86rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.92;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.93;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-tbl th, table.center-tbl td {
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* SVG Diagram Boxes */
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 14px 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .diagram-caption {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Interactive Calculator Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 16px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .viz-controls select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.86rem;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .calc-stat {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .calc-stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .calc-stat-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .calc-detail {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow fix */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      margin: 0.6em 0;
+      max-width: 100%;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 76vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      .katex { font-size: 0.92em; }
+      th, td { padding: 6px 8px; font-size: 0.84rem; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站目录</a>
+        <a class="home-link" href="./数电_第06章.html" style="color:#475569;">← 上一章：第 6 章 时序逻辑</a>
+        <a class="home-link" href="./数电_第10章.html" style="color:#0d9488;">下一章：第 10 章 脉冲产生与整形 →</a>
+      </div>
+      <div class="brand">《数字电子技术基础》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-06 09:00</div>
+      <div class="toc-title">第七章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考情与本章权重地图</a></li>
+        <li><a href="#sec-7-1">§7.1 概述、结构与容量计算 🔥</a></li>
+        <li><a href="#sec-7-2">§7.2 只读存储器 ROM 全家族 🔥</a></li>
+        <li><a href="#sec-7-3">§7.3 随机存储器 RAM（SRAM/DRAM）🔥</a></li>
+        <li><a href="#sec-7-4">§7.4 存储器容量扩展（位/字/同时）🔥</a></li>
+        <li><a href="#sec-lab">🎛️ 交互扩展规划器</a></li>
+        <li><a href="#sec-7-5">§7.5 用 ROM 实现组合逻辑函数 🔥</a></li>
+        <li><a href="#sec-quiz">📝 第七章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>冲刺拿分心法</b>：本章在期末简答题占比极高！记牢「ROM 5 兄弟 vs RAM 2 兄弟」的本质区别、背熟容量/地址线换算、练透字位扩展片选译码与 ROM 最小项点阵，本章 7.75 分基本等于白送！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./数电_第06章.html">← 上一章：第 6 章 时序逻辑</a>
+          <a class="nav-pill" href="./数电_第10章.html">下一章：第 10 章 脉冲产生与整形 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（数字电子技术基础）</span>
+          <span>📄 对应课件：第 7 章《半导体存储器》PPT（49 页）+ 教材 P.383–385 作业题（7.1–7.7）</span>
+        </div>
+        <h1>第七章：半导体存储器全精讲</h1>
+        <p>面向零基础与考前冲刺：彻底讲透 ROM 五大家族（掩模 ROM / PROM / EPROM / E²PROM / Flash）与 RAM 双雄（SRAM / DRAM）的器件机理与本质对比；秒杀容量、地址线、数据线与 2114 二维译码计算；手把手拆解位扩展、字扩展与字位同时扩展的片选译码逻辑；掌握用 ROM 实现组合逻辑函数的标准 4 步套路与反相省件技巧！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 考情定位与本章考点权重地图 <span class="sec-tag">先分轻重</span></h2>
+
+        <div class="callout warn">
+          <div class="callout-title">📢 期末考情与复习 PPT 官方重点</div>
+          <ul>
+            <li><b>性价比极高的“送分章”</b>：根据复习 PPT《关于考试》样卷统计，第七章合计约占 <b>7.75 分</b>（<b>填空 0.75 分 + 简答 5 分 + 计算分析 2 分</b>）。不需要复杂微积分或冗长卡诺图，只要概念清晰、套路熟练，就是最稳的拿分阵地！</li>
+            <li><b>课件首页明确的三大核心目标</b>：① 只读存储器（ROM）的电路结构及各类特点；② 随机存取存储器（RAM）的电路结构及特点；③ 多片 RAM 的<b>字和位同时扩展</b>（含片选译码逻辑）。</li>
+            <li><b>课堂上交作业范围（PPT S40–S41）</b>：阎石第 5 版 P.383–385 的 <b>7.1、7.2、7.4、7.7</b>（此外课件 S40 还完整列出了 <b>7.3、7.5、7.6</b>，本讲义全部收录并逐题拆解！）。</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">权重</th>
+                <th style="width:28%;">核心模块（对应 PPT）</th>
+                <th style="width:27%;">作业 &amp; 考试题型命中</th>
+                <th style="width:30%;">冲刺拿分策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>7.2 ROM 分类、结构与非易失性</b></td>
+                <td><b>作业 7.1、7.3</b> + 简答 5 分主力</td>
+                <td>背熟 5 类 ROM 的编程/擦除机制对比表，记住“非易失性”总特点</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>7.3 RAM（SRAM vs DRAM）与 2114</b></td>
+                <td><b>作业 7.2、7.4、7.5</b> + 填空/简答</td>
+                <td>记住 6T 锁存 vs 电容刷新；会算 1024×8、2114 二维行列线</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>7.4 存储器位扩展 / 字扩展 / 同时扩展</b></td>
+                <td><b>作业 7.7 + S39 例题</b> + 计算分析</td>
+                <td>熟练运用片数公式、三并一拼（位扩展）、译码片选（字扩展）与地址范围</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥 高频</b></td>
+                <td><b>7.5 用 ROM 实现组合逻辑函数</b></td>
+                <td><b>习题 7.6 + S35/S36 例题</b> + 设计</td>
+                <td>地址译码=与阵列，存储矩阵=或阵列；化标准最小项之和点亮交叉点</td>
+              </tr>
+              <tr>
+                <td><b>⭐ 了解加分</b></td>
+                <td>Flash 隧道效应历史（S42–S45）、国产存储（长江存储 / 长鑫存储）</td>
+                <td>背景拓展</td>
+                <td>理解“量子隧穿”与“先整块擦为 1 再写 0”机制即可，无需背人名年份</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 7.1 -->
+      <section class="card" id="sec-7-1">
+        <h2>§ 7.1 半导体存储器概述、结构与容量计算 <span class="sec-tag hot">🔥🔥🔥 地基必考 · PPT S3–S6</span></h2>
+
+        <h3>① 为什么存储器不能做成“超大号寄存器”？</h3>
+        <p>在第 6 章里，一个 8 位寄存器只要 8 个触发器，每个触发器的输出都可以直接引出一根芯片引脚。但半导体存储器动辄要存几万、几亿位二进制数据——芯片不可能长出几亿根引脚！</p>
+        <p><b>解决思路：按地址存放 + 公用输入/输出总线！</b> 就像一栋几千个房间的酒店，不需要给每个房间都单独修一条马路通到大门，只需要给每个房间编一个<b>门牌号（地址码）</b>，所有人共用同一条走廊（数据总线）。每次输入一个地址码，<b>只有被该地址选中的那一组存储单元</b>才与公用 I/O 端接通进行读/写，其余单元全部通过三态门呈高阻态隔离。</p>
+
+        <h3>② 存储器的三大核心组成部分</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 220" width="760" height="220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="半导体存储器一般结构框图">
+            <defs>
+              <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#2563eb" />
+              </marker>
+              <marker id="arrTeal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#0d9488" />
+              </marker>
+              <marker id="arrSlate" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#475569" />
+              </marker>
+            </defs>
+            <!-- Outer chip box -->
+            <rect x="115" y="16" width="530" height="186" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 4" stroke-width="1.6" />
+            <text x="130" y="36" font-size="12" font-weight="700" fill="#64748b">半导体存储器芯片内部三大核心模块</text>
+
+            <!-- Address Decoder -->
+            <rect x="135" y="55" width="145" height="90" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+            <text x="207" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">1. 地址译码器</text>
+            <text x="207" y="114" text-anchor="middle" font-size="11.5" fill="#475569">n 位地址 → 2ⁿ 条字线</text>
+            <text x="207" y="132" text-anchor="middle" font-size="11" fill="#64748b">（精准选中某一个字）</text>
+
+            <!-- Memory Matrix -->
+            <rect x="322" y="55" width="160" height="90" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2" />
+            <text x="402" y="90" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">2. 存储矩阵</text>
+            <text x="402" y="112" text-anchor="middle" font-size="11.5" fill="#475569">M 字 × N 位存储单元</text>
+            <text x="402" y="131" text-anchor="middle" font-size="11" fill="#64748b">（每单元存 1 bit）</text>
+
+            <!-- I/O Buffer -->
+            <rect x="524" y="55" width="104" height="90" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+            <text x="576" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#92400e">3. I/O 缓冲</text>
+            <text x="576" y="110" text-anchor="middle" font-size="11.5" fill="#78350f">放大驱动 +</text>
+            <text x="576" y="128" text-anchor="middle" font-size="11.5" fill="#78350f">三态控制</text>
+
+            <!-- Arrows -->
+            <line x1="25" y1="100" x2="132" y2="100" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrBlue)" />
+            <text x="76" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">地址总线</text>
+            <text x="76" y="118" text-anchor="middle" font-size="11" fill="#475569">A₀ ~ Aₙ₋₁</text>
+
+            <line x1="280" y1="100" x2="319" y2="100" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrBlue)" />
+            <text x="300" y="88" text-anchor="middle" font-size="11" fill="#1e40af">字线 W</text>
+
+            <line x1="482" y1="100" x2="521" y2="100" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arrTeal)" />
+            <text x="501" y="88" text-anchor="middle" font-size="11" fill="#0f766e">位线</text>
+
+            <line x1="628" y1="100" x2="732" y2="100" stroke="#0d9488" stroke-width="2.4" marker-end="url(#arrTeal)" />
+            <line x1="732" y1="100" x2="631" y2="100" stroke="#0d9488" stroke-width="2.4" marker-end="url(#arrTeal)" />
+            <text x="688" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">数据总线</text>
+            <text x="688" y="118" text-anchor="middle" font-size="11" fill="#475569">D₀ ~ Dₘ₋₁</text>
+
+            <!-- Control signals -->
+            <line x1="576" y1="195" x2="576" y2="148" stroke="#475569" stroke-width="2" marker-end="url(#arrSlate)" />
+            <text x="576" y="189" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">片选 CS' / 使能 EN' / 读写 R/W'</text>
+          </svg>
+          <div class="diagram-caption">图 7-1 半导体存储器通用结构框图（ROM 的数据线仅单向输出，RAM 的数据线为双向输入/输出）</div>
+        </div>
+
+        <ul>
+          <li><b>1. 地址译码器</b>：将输入的 $n$ 位二进制地址码 $A_{n-1}\cdots A_1A_0$ 翻译成 $2^n$ 条字选线信号，每次有且仅有 1 条有效，选中存储矩阵中对应的那一组单元。</li>
+          <li><b>2. 存储矩阵</b>：由大量基本存储单元按行、列整齐排列而成。每个交叉点（存储单元）存放 <b>1 位（1 bit）</b> 二值代码（0 或 1），同一地址对应的一组单元组成一个<b>字（Word）</b>。</li>
+          <li><b>3. 输入/输出（I/O）缓冲与控制电路</b>：两大核心作用——① <b>提高带负载能力</b>（放大微弱读写信号）；② <b>实现三态输出控制</b>，受片选 $\overline{CS}$ / 输出使能 $\overline{OE}$ 与读写信号 $R/\overline{W}$ 控制，便于多片存储器直接挂接在同一条公共数据总线上（未选中的芯片输出高阻态，互不打架！）。</li>
+        </ul>
+
+        <h3>③ 分类方式（填空题常客）</h3>
+        <ul>
+          <li><b>按存取功能分</b>：① <b>只读存储器 ROM</b>（Read-Only Memory，正常运行时只读，<b>掉电不丢失 / 非易失性</b>）；② <b>随机存取存储器 RAM</b>（Random-Access Memory，随时随机读写，<b>掉电丢失 / 易失性</b>）。</li>
+          <li><b>按制造工艺分</b>：① <b>双极型</b>（速度快，但功耗大、集成度低）；② <b>MOS 型</b>（功耗低、集成度极高、成本低，是当今绝对主流）。</li>
+        </ul>
+
+        <h3>④ 容量、地址线与数据线换算公式（闭卷必背秒杀公式！）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 存储容量与引脚数量核心关系式</div>
+          <p>设存储器标注容量为 <b>$M \times N$ 位</b>（即“<b>字数 $\times$ 字长/位数</b>”）：</p>
+          $$\begin{aligned}
+          \text{字数（存储单元组数）} &= M = 2^n \\
+          \text{地址线条数 } n &= \log_2 M \\
+          \text{数据线条数（字长/每次选中单元数）} &= N \\
+          \text{总存储单元数（总位数 bit）} &= M \times N
+          \end{aligned}$$
+          <p style="font-size:0.88rem; color:#475569; margin-top:6px;">⚠️ <b>超级易错区分</b>：题目写 $1\text{K} \times 8\text{ 位}$ 时，这里的 $1\text{K} = 2^{10} = 1024$（不是 1000！）；大写 <b>B（Byte，字节）= 8 b（bit，位）</b>！例如 $4\text{ KB} = 4\text{K} \times 8\text{ 位} = 4096 \times 8 = 32768\text{ bit}$。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="center-tbl">
+            <thead>
+              <tr>
+                <th>字数 $M$</th>
+                <th>$2^n$ 表示</th>
+                <th>地址线 $n$</th>
+                <th>字数 $M$</th>
+                <th>$2^n$ 表示</th>
+                <th>地址线 $n$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>$16$</td><td>$2^4$</td><td><b>4 条</b></td>
+                <td>$1\text{K} = 1024$</td><td>$2^{10}$</td><td><b>10 条</b></td>
+              </tr>
+              <tr>
+                <td>$64$</td><td>$2^6$</td><td><b>6 条</b></td>
+                <td>$2\text{K} = 2048$</td><td>$2^{11}$</td><td><b>11 条</b></td>
+              </tr>
+              <tr>
+                <td>$256$</td><td>$2^8$</td><td><b>8 条</b></td>
+                <td>$4\text{K} = 4096$</td><td>$2^{12}$</td><td><b>12 条</b></td>
+              </tr>
+              <tr>
+                <td>$512$</td><td>$2^9$</td><td><b>9 条</b></td>
+                <td>$8\text{K} = 8192$</td><td>$2^{13}$</td><td><b>13 条</b></td>
+              </tr>
+              <tr>
+                <td>$16\text{K}$</td><td>$2^{14}$</td><td><b>14 条</b></td>
+                <td>$64\text{K} / 1\text{M}$</td><td>$2^{16} / 2^{20}$</td><td><b>16 / 20 条</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 7.2 -->
+      <section class="card" id="sec-7-2">
+        <h2>§ 7.2 只读存储器（ROM）全家族精讲 <span class="sec-tag hot">🔥🔥🔥 简答 5 分核心 · PPT S7–S21 &amp; S42–S49</span></h2>
+
+        <div class="callout tip">
+          <div class="callout-title">💡 先搞懂灵魂拷问：为什么 PROM/EPROM/Flash 都能写，却还叫“只读存储器 ROM”？</div>
+          <p>严格来说，只有<b>掩模 ROM</b> 才是真正的“出厂只读”；后面的 PROM、EPROM、$\text{E}^2\text{PROM}$、Flash 都可以由用户编程甚至反复改写，历史沿用叫“ROM”确实字面不够准确。但整个 ROM 大家族有一个铁打不动的<b>共同本质特点</b>：<b>断电（掉电）后所存储的数据不会丢失！</b>因此在现代电子学中统称为<b>非易失性存储器（NVM, Non-Volatile Memory）</b>。</p>
+        </div>
+
+        <h3>① 7.2.1 掩模 ROM（Mask ROM）：一切 ROM 的结构母版</h3>
+        <p>采用半导体光刻<b>掩模板工艺</b>制造，存储的数据在芯片出厂时就已经由掩模板永久“固化”在硅片里，用户<b>只能读、绝不能改</b>。</p>
+        <ul>
+          <li><b>内部逻辑本质</b>：
+            <ul>
+              <li><b>地址译码器 = 与逻辑阵列（与门）</b>：有 0 出 0，全 1 为 1。输入 $n$ 位地址 $A_{n-1}\cdots A_0$，产生 $2^n$ 条字线 $W_0 \sim W_{2^n-1}$，每条字线正好对应一个<b>最小项 $m_i$</b>，高电平有效（某一时刻仅 1 条竖线为高电平 1）。</li>
+              <li><b>存储矩阵 = 或逻辑阵列（或门）</b>：有 1 出 1，全 0 为 0。字线与位线的每个交叉点是一个存储单元：
+                <ul>
+                  <li><b>二极管矩阵（正逻辑）</b>：交叉点<b>接有二极管</b>（有器件）时，该字线选通高电平就通过二极管把位线拉高，输出 <b>1</b>；<b>无二极管</b>（无器件）时，位线经下拉电阻接地，输出 <b>0</b>。</li>
+                  <li><b>MOS 管矩阵（注意反相！）</b>：若交叉点用 N 沟道 MOS 管下拉接地，选通时 MOS 管导通把位线拉低为 0，经过输出端<b>反相三态缓冲器</b>取反后，最终对外输出仍为 <b>1</b>（有 MOS 管存 1，无 MOS 管存 0）！</li>
+                </ul>
+              </li>
+              <li><b>输出缓冲器</b>：当使能端 $\overline{EN} = 0$（低电平有效）时，三态门导通，正常输出数据 $D_{m-1}\cdots D_0$；当 $\overline{EN} = 1$ 时输出高阻态。</li>
+            </ul>
+          </li>
+          <li><b>优缺点与适用场景</b>：结构最简单、成本最低、集成度高、非易失；但出厂固化不可改写，<b>仅适合定型产品的大批量生产</b>（如固定字库、固定程序代码）。</li>
+        </ul>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件 S8–S10 实例剖析：$4 \times 4$ 位掩模 ROM 读数表</div>
+          <p>设某掩模 ROM 有 2 位地址线 $A_1, A_0$（译出 4 条字线 $W_0 \sim W_3$）和 4 位数据输出 $d_3, d_2, d_1, d_0$，则容量为 $2^2 \times 4 = \mathbf{4 \times 4\text{ 位}}$（共 16 个存储单元）。当 $\overline{EN}=0$ 时，地址与数据对应如下：</p>
+          <div class="table-wrap">
+            <table class="center-tbl">
+              <thead>
+                <tr>
+                  <th>地址 $A_1 A_0$</th>
+                  <th>选中字线</th>
+                  <th>$d_3$</th>
+                  <th>$d_2$</th>
+                  <th>$d_1$</th>
+                  <th>$d_0$</th>
+                  <th>矩阵该行器件放置（●=有器件存1，○=无器件存0）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>0 0</code></td><td>$W_0 = 1$</td><td>0</td><td>1</td><td>0</td><td>1</td><td>○ ● ○ ●（接通 $d_2, d_0$）</td></tr>
+                <tr><td><code>0 1</code></td><td>$W_1 = 1$</td><td>1</td><td>0</td><td>1</td><td>1</td><td>● ○ ● ●（接通 $d_3, d_1, d_0$）</td></tr>
+                <tr><td><code>1 0</code></td><td>$W_2 = 1$</td><td>0</td><td>1</td><td>0</td><td>0</td><td>○ ● ○ ○（仅接通 $d_2$）</td></tr>
+                <tr><td><code>1 1</code></td><td>$W_3 = 1$</td><td>1</td><td>1</td><td>1</td><td>0</td><td>● ● ● ○（接通 $d_3, d_2, d_1$）</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.88rem; color:#475569;">👉 <b>伏笔洞察</b>：把上表每一列看作 $A_1, A_0$ 的函数，例如 $d_3 = W_1 + W_3 = m_1 + m_3$，$d_0 = W_0 + W_1 = m_0 + m_1$——这就是 §7.5 用 ROM 实现任意组合逻辑函数的核心原理！</p>
+        </div>
+
+        <h3>② 7.2.2 可编程 ROM（PROM）——一次性“刻录”</h3>
+        <ul>
+          <li><b>结构</b>：总体结构（译码器 + 矩阵 + 输出缓冲）与掩模 ROM 完全相同，区别仅在于<b>存储单元引入了可熔断丝（或可击穿绝缘层）</b>。</li>
+          <li><b>两种写入原理</b>（需借助专用<b>编程器</b>）：
+            <ol>
+              <li><b>熔丝型</b>：出厂时每个交叉点都连有微小熔丝（全存 1 或全存 0）；写入时，编程器在需要断开的单元通入大电流把熔丝永久烧断。</li>
+              <li><b>反熔丝 / 绝缘击穿型</b>：出厂时交叉点用极薄绝缘材料隔开；编程时施加高压脉冲将绝缘层永久击穿导通。</li>
+            </ol>
+          </li>
+          <li><b>核心特点</b>：用户可自行写入数据，但<b>属于一次性编程（OTP），写完后永久固定、不能擦除改写</b>，适合小批量试制或固件烧录。</li>
+        </ul>
+
+        <h3>③ 7.2.3 可擦除可编程 ROM 三兄弟：EPROM、$\text{E}^2\text{PROM}$ 与 Flash</h3>
+
+        <h4>1. 紫外线擦除可编程 ROM（EPROM / UVEPROM）</h4>
+        <ul>
+          <li><b>核心器件</b>：<b>叠栅注入 MOS 管（SIMOS, Stacked-gate Injection MOS）</b>——它有两个栅极：上层接电路的是<b>控制栅</b>，下层被二氧化硅绝缘层完全包裹孤立的是<b>浮置栅（浮栅）</b>。</li>
+          <li><b>写入（电编程 · 热电子注入）</b>：借助编程器在漏极和控制栅加高压，产生高能“热电子”冲破薄绝缘层注入浮置栅，断电后电子被绝缘层死死困住不漏出。</li>
+          <li><b>读出判别（课件 S15 必背原话逻辑）</b>：
+            <ul>
+              <li><b>浮置栅未注入负电荷</b>：控制栅加正常高电平时，顺利形成导电沟道，SIMOS 管<b>导通</b>；</li>
+              <li><b>浮置栅已注入负电荷</b>：负电荷排斥沟道电子，使开启阈值电压大幅升高，控制栅加正常高电平时<b>无法抵消负电荷影响，SIMOS 管截止不导通</b>！</li>
+            </ul>
+          </li>
+          <li><b>擦除（光擦除 · 紫外线照射）</b>：芯片顶部留有透明石英玻璃窗口，用强紫外线照射 15–30 分钟，浮栅电子吸收光能逸出，<b>整片数据一次性全部擦除</b>（无法只改其中某一个字节）。</li>
+          <li><b>优缺点</b>：结构简单、集成度高、耐久性好、低成本大容量；但擦除慢、必须从电路板上拆下用紫外灯晒、编程功耗大，不适合频繁改写。</li>
+        </ul>
+
+        <h4>2. 电可擦除可编程 ROM（$\text{E}^2\text{PROM}$ / EEPROM）</h4>
+        <ul>
+          <li><b>核心器件</b>：<b>浮栅隧道氧化层 MOS 管（FLOTOX）+ 选通管 $T_2$</b>。在浮置栅与漏区之间制作了一块极薄的“隧道氧化层”。</li>
+          <li><b>擦写机理（全电操作 · F-N 量子隧穿效应）</b>：
+            <ul>
+              <li>在控制栅和漏极之间加正向脉冲高压，电子通过<b>福勒-诺德海姆（F-N）隧道效应</b>穿入浮置栅（写入）；</li>
+              <li>施加<b>反向脉冲高压</b>，电子反向隧穿离开浮置栅（擦除）。</li>
+            </ul>
+          </li>
+          <li><b>为什么要加选通管 $T_2$？</b> 为提高擦写可靠性、保护脆弱的超薄隧道氧化层并允许<b>按字节/逐管精确擦写</b>（不用整片清空，也不必从电路板上拆下，在线即可改写！）。</li>
+          <li><b>优缺点</b>：编程可逆、可单字节在线电擦写、使用极灵活；缺点是阈值电压难精确控制、每单元多占一个选通管 $T_2$，导致<b>芯片面积大、集成度较低、工艺成本高</b>。</li>
+        </ul>
+
+        <h4>3. 快闪存储器（Flash Memory / 闪存）——U 盘与固态硬盘的心脏</h4>
+        <ul>
+          <li><b>核心革新（集 EPROM 与 $\text{E}^2\text{PROM}$ 之大成）</b>：为了克服 UVEPROM 擦除慢、又克服 $\text{E}^2\text{PROM}$ 面积大成本高的缺陷，Flash <b>省去了选通管 $T_2$</b>，采用单管叠栅隧道 MOS 结构，改用<b>电擦除且按“块（Block）/整片”成块快速擦除</b>，因此取名“快闪（Flash）”。</li>
+          <li><b>微观原理：量子隧道效应（课件 S42 &amp; S46–S48 精髓）</b>：
+            <ul>
+              <li>经典物理认为能量不够的小球翻不过高坡（势垒）；量子力学表明，当绝缘氧化层薄到纳米级时，电子有一定概率像穿过隧道一样直接穿透绝缘层进入/离开浮置栅。</li>
+              <li><b>数据定义与写入铁律（考试易考细节！）</b>：浮置栅<b>无电子为“1”</b>（读出时沟道电流大），<b>有电子为“0”</b>（浮栅负电荷屏蔽控制栅电场，沟道电流小）。写入前先整块擦除初始化——把块内所有浮栅电子全部抽出，<b>数据全部归“1”</b>；随后写数据时，<b>只对要写“0”的单元注入电子，写“1”则什么都不做！</b></li>
+            </ul>
+          </li>
+          <li><b>NOR Flash vs NAND Flash（课件 S46 原文考点）</b>：
+            <ul>
+              <li><b>NOR Flash</b>：擦除用<b>隧道效应</b>（浮栅 $\to$ 硅衬底），写入用<b>热电子注入</b>（浮栅 $\leftrightarrow$ 源/漏极），读取速度快、可直接运行代码（如单片机内部 Flash）。</li>
+              <li><b>NAND Flash</b>：擦除与写入<b>均基于量子隧道效应</b>（浮栅与硅衬底间充放电），结构最紧凑、容量超大、成本低（如 U 盘、手机闪存、SSD 固态硬盘，国内代表企业：<b>长江存储</b>）。</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3>④ ROM 五大家族终极对比总表（简答 5 分直接照着默写！）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">类型</th>
+                <th style="width:18%;">存储单元器件</th>
+                <th style="width:18%;">写入方式</th>
+                <th style="width:18%;">擦除方式与粒度</th>
+                <th style="width:31%;">核心特点与典型应用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>掩模 ROM</b><br>（Mask ROM）</td>
+                <td>二极管 / 三极管 / MOS 管（掩模固化）</td>
+                <td>出厂光刻固化</td>
+                <td><b>不可擦除</b></td>
+                <td>结构最简、便宜、集成度高；出厂不可改，适合<b>大批量定型产品</b></td>
+              </tr>
+              <tr>
+                <td><b>PROM</b><br>（可编程 ROM）</td>
+                <td>熔丝 / 反熔丝单元</td>
+                <td>编程器电写入（烧断熔丝或击穿绝缘）</td>
+                <td><b>不可擦除</b>（一次性编程 OTP）</td>
+                <td>用户可自行写一次，写完固定不可改；适合小批量试制</td>
+              </tr>
+              <tr>
+                <td><b>EPROM</b><br>（UVEPROM）</td>
+                <td>叠栅注入 MOS 管（SIMOS）</td>
+                <td>编程器电写入（热电子注入）</td>
+                <td><b>紫外线光擦除</b>（整片擦除，慢）</td>
+                <td>可反复擦写、结构简单、集成度高；需拆下晒紫外灯，不适于频繁改写</td>
+              </tr>
+              <tr>
+                <td><b>$\text{E}^2\text{PROM}$</b><br>（EEPROM）</td>
+                <td>浮栅隧道氧化层 MOS（FLOTOX）+ 选通管 $T_2$</td>
+                <td>在线电改写（F-N 隧穿）</td>
+                <td><b>电擦除</b>（F-N 隧穿，<b>逐字节/逐管</b>）</td>
+                <td>在线单字节电擦写、最灵活；因加选通管，面积大、成本高、容量小</td>
+              </tr>
+              <tr>
+                <td><b>Flash ROM</b><br>（闪存）</td>
+                <td>单管叠栅隧道 MOS（省去 $T_2$）</td>
+                <td>电改写（NOR 热电子 / NAND 隧穿）</td>
+                <td><b>电擦除</b>（F-N 隧穿，<b>成块/整片快擦</b>）</td>
+                <td>擦除极快、集成度高、抗震无噪音；面积与灵活性介于 EPROM 与 $\text{E}^2\text{PROM}$ 之间（U 盘 / SSD / MCU）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">✍️ 作业 7.1 &amp; 7.3 标准答题模板（直接套用拿满分）</div>
+            <p><b>答 7.1（ROM 有多少种？各自特点？）</b>：按编程与擦除方式分为 5 种（或合并后 3 大类：掩模 ROM、PROM、可擦除 EPROM/$\text{E}^2\text{PROM}$/Flash），直接按上表写出各自的“能否用户编程、能否擦除、擦除方式（光/电、整片/逐字/成块）与优缺点”，最后补一句<b>共同点：均为非易失性存储器，断电数据不丢失</b>！</p>
+            <p><b>答 7.3（掩模 ROM 与 PROM、EPROM、$\text{E}^2\text{PROM}$ 异同点）</b>：</p>
+            <ul>
+              <li><b>相同点</b>：① 整体电路结构相同（均由地址译码器、存储矩阵、输出缓冲三部分组成）；② 正常工作时均以读出为主，<b>均为非易失性</b>（掉电数据不丢失）。</li>
+              <li><b>不同点</b>：① <b>存储单元器件不同</b>（普通管 vs 熔丝管 vs SIMOS 管 vs FLOTOX+选通管）；② <b>写入与改写能力不同</b>：掩模 ROM 出厂固化不可改；PROM 只能用户一次性编程；EPROM 可多次改写但须紫外线整片擦除；$\text{E}^2\text{PROM}$ 可在线按字节电擦除和电改写。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 教材作业原题 · 7.1 &amp; 7.3</span>
+            <p><b>7.1（必交）</b>：ROM 有多少种？各自的特点都是什么？</p>
+            <p><b>7.3（课件 S40）</b>：ROM 和 PROM、EPROM 及 $\text{E}^2\text{PROM}$ 有什么相同和不同之处？</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 7.3 -->
+      <section class="card" id="sec-7-3">
+        <h2>§ 7.3 随机存取存储器（RAM）：SRAM vs DRAM <span class="sec-tag hot">🔥🔥🔥 必考计算 + 简答 · PPT S22–S25</span></h2>
+
+        <p><b>随机存取存储器（RAM）</b> 在正常工作状态下可以随时、按任意地址高速地读出或写入数据（读/写时间与单元所在物理位置无关，称为“随机存取”）。优点是<b>读写方便、速度快、使用灵活</b>；致命缺点是<b>易失性（Volatile）——一旦断电，所存数据全部丢失！</b></p>
+
+        <h3>① 静态随机存储器（SRAM）vs 动态随机存储器（DRAM）</h3>
+        <div class="hw-grid">
+          <div class="table-wrap" style="margin:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:18%;">对比维度</th>
+                  <th style="width:41%;">静态 RAM（SRAM）</th>
+                  <th style="width:41%;">动态 RAM（DRAM）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>存储原理</b></td>
+                  <td>靠<b>双稳态锁存器（触发器）</b>的自保功能存数据</td>
+                  <td>利用 <b>MOS 管栅极寄生电容</b>存储电荷存数据</td>
+                </tr>
+                <tr>
+                  <td><b>典型单元结构</b></td>
+                  <td><b>六管 N 沟道增强型 MOS 管（6T）</b>，结构较复杂</td>
+                  <td>单管单电容（1T1C）或 3T/4T，<b>结构极其简单</b></td>
+                </tr>
+                <tr>
+                  <td><b>是否需要刷新</b></td>
+                  <td><b>不需要刷新！</b>只要不断电，数据永久保持</td>
+                  <td><b>必须定时刷新！</b>电容会漏电，几毫秒就要读出重写一次</td>
+                </tr>
+                <tr>
+                  <td><b>速度与外围电路</b></td>
+                  <td><b>读写速度极快</b>，接口与控制电路简单</td>
+                  <td>速度较 SRAM 慢，需要专门的<b>刷新控制电路</b>，操作复杂</td>
+                </tr>
+                <tr>
+                  <td><b>集成度 / 功耗 / 成本</b></td>
+                  <td>单元占面积大 $\to$ 集成度较低、功耗相对高、单位成本贵</td>
+                  <td>单元极小 $\to$ <b>集成度极高、功耗低、单位容量便宜</b></td>
+                </tr>
+                <tr>
+                  <td><b>典型应用场景</b></td>
+                  <td>CPU 一/二级高速缓存（Cache）、单片机片内 RAM</td>
+                  <td>计算机主内存条（DDR4 / DDR5 / LPDDR5，国内代表：<b>长鑫存储</b>）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 教材作业原题 · 7.2（必交）</span>
+            <p>RAM 分为哪两种？各有何特点？</p>
+            <details>
+              <summary>点开核对得分关键词</summary>
+              <div class="hw-ans">分为 <b>SRAM（静态）</b> 与 <b>DRAM（动态）</b>。答题必写四个词：<b>锁存器自保 / 无需刷新 / 速度快集成度低</b> vs <b>电容存电荷 / 需定时刷新 / 集成度高成本低操作复杂</b>；共同点：<b>均易失（断电丢失）</b>。</div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② SRAM 芯片内部双译码结构剖析：经典芯片 2114（$1024 \times 4$ 位）</h3>
+        <p>为什么大容量 RAM 不用“单译码（10 线-1024 线译码器）”？因为 1024 根狭长的字线会导致芯片长宽比极端畸形、分布电容过大且译码门极其庞大！因此实际芯片采用<b>二维矩阵（双译码：行译码 + 列译码）</b>：</p>
+        <ul>
+          <li>以课件 S24 重点芯片 <b>RAM 2114（$1024 \times 4$ 位）</b> 为例：总存储单元数为 $1024 \times 4 = 4096$ 个，把它排成近似正方形的 <b>$64 \text{ 行} \times 64 \text{ 列}$</b> 存储矩阵！</li>
+          <li><b>总地址线（10 条：$A_0 \sim A_9$）一分为二</b>：
+            <ul>
+              <li><b>6 条行地址线</b> $\xrightarrow{\text{6-64 行译码器}}$ <b>64 条行选择线（字线）</b>，选中矩阵 64 行中的 1 行；</li>
+              <li><b>4 条列地址线</b> $\xrightarrow{\text{4-16 列译码器}}$ <b>16 条列选择线</b>！因为每次要同时输出/输入 <b>4 位（1 个字）</b>，所以 64 列被平分成 <b>4 组（每组 16 列）</b>，分别对应 4 个双向数据端 $I/O_0 \sim I/O_3$；每条列选择线同时导通 4 组中对应位置的 4 个列开关管，选中该行中的 4 个存储单元！</li>
+            </ul>
+          </li>
+          <li><b>控制引脚（低电平有效看横杠！）</b>：片选端 $\overline{CS}$（$\overline{CS}=0$ 选中芯片，$\overline{CS}=1$ 时 I/O 呈高阻态屏蔽芯片）；读写控制端 $\overline{WE}$（或 $R/\overline{W}$：高电平 1 为读 Read，低电平 0 为写 Write）。</li>
+        </ul>
+
+        <h3>③ 作业 7.4 与 7.5 典例精讲（填空 &amp; 计算高频题！）</h3>
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲：作业 7.4（$1024 \times 8$ 位 RAM 参数计算）</div>
+            <p>已知容量 $M \times N = 1024 \times 8$ 位：</p>
+            <ol>
+              <li><b>总存储单元数</b>：$1024 \times 8 = \mathbf{8192\text{ 个}}$（每个存储单元存 1 bit）；</li>
+              <li><b>字数与字长</b>：共有 <b>$1024$ 个字</b>，字长为 <b>$8$ 位</b>；</li>
+              <li><b>地址线条数</b>：由 $2^n = M = 1024 = 2^{10}$，得地址线共 <b>$10$ 条</b>（$A_0 \sim A_9$）；</li>
+              <li><b>每次访问选中的存储单元数</b>：每给出一组 10 位地址码，恰好选中 1 个字，而 1 个字含 8 位，因此每次选中 <b>$8$ 个</b>存储单元（同时送往 8 条数据线 $I/O_0 \sim I/O_7$）。</li>
+            </ol>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 教材作业原题 · 7.4（必交）</span>
+            <p>现有容量为 $1024 \times 8$ RAM 一片，试回答：</p>
+            <p>(1) 该片 RAM 共有多少个存储单元？</p>
+            <p>(2) RAM 共有多少个字？字长多少位？</p>
+            <p>(3) 该片 RAM 共有多少条地址线？</p>
+            <p>(4) 访问该片 RAM 时，每次会选中多少个存储单元？</p>
+          </aside>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲：习题 7.5（2114 二维矩阵行列线计算）</div>
+            <p>已知 RAM 2114 容量为 $1024 \times 4$ 位，存储矩阵为 $64 \times 64$：</p>
+            <ol>
+              <li><b>地址线</b>：字数 $M = 1024 = 2^{10} \implies$ 共 <b>$10$ 条</b>（$A_0 \sim A_9$，分为 6 条行地址线 + 4 条列地址线）；</li>
+              <li><b>行选择线</b>：矩阵有 64 行 $\implies$ 6-64 行译码器输出 <b>$64$ 条</b>行选择线；</li>
+              <li><b>列选择线</b>：字长为 4 位，故 64 列分为 4 组、每组 $64 / 4 = 16$ 列 $\implies$ 4-16 列译码器输出 <b>$16$ 条</b>列选择线（每条同时选通 4 组中各 1 列，对应矩阵的 64 条物理位线）；</li>
+              <li><b>输入/输出数据线</b>：字长为 4 位且读写共用 $\implies$ <b>$4$ 条</b>双向数据线（$I/O_0 \sim I/O_3$）。</li>
+            </ol>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 课件习题 · 7.5</span>
+            <p>RAM 2114（$1024 \times 4$ 位）的存储矩阵为 $64 \times 64$，它的地址线、行选择线、列选择线、输入/输出数据线各是多少？</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 7.4 -->
+      <section class="card" id="sec-7-4">
+        <h2>§ 7.4 存储器容量的扩展（位 / 字 / 字位同时扩展） <span class="sec-tag hot">🔥🔥🔥 必考大题 · PPT S26–S32 &amp; S39</span></h2>
+
+        <p>单片存储器芯片的容量往往满足不了整个系统的需求，需要把多片小容量芯片组合起来扩展成大容量存储器。无论哪种扩展，第一步永远先算<b>所需芯片总片数</b>：</p>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 存储器扩展万能计算公式</div>
+          $$\begin{aligned}
+          \text{位扩展片数 } N_{\text{位}} &= \frac{\text{目标位数 } N_{\text{目}}}{\text{单片位数 } N_{\text{单}}} \\[4pt]
+          \text{字扩展组数 } N_{\text{字}} &= \frac{\text{目标字数 } M_{\text{目}}}{\text{单片字数 } M_{\text{单}}} \\[4pt]
+          \text{所需总片数 } N &= N_{\text{字}} \times N_{\text{位}} \\[4pt]
+          &= \frac{M_{\text{目}} \times N_{\text{目}}}{M_{\text{单}} \times N_{\text{单}}}
+          \end{aligned}$$
+          <p style="font-size:0.88rem; color:#475569; margin-top:6px;">译码器位数规则：需要 $N_{\text{字}} = 2^k$ 组字扩展时，刚好需要 <b>$k = \log_2 N_{\text{字}}$ 条高位地址线</b>接入 <b>$k$ 线-$2^k$ 线译码器</b>去驱动各组的片选端 $\overline{CS}$！</p>
+        </div>
+
+        <h3>① 7.4.1 位扩展方式（字数够、位数不够）</h3>
+        <div class="callout tip">
+          <div class="callout-title">🔑 位扩展黄金口诀：「三并一拼」</div>
+          <ul>
+            <li><b>三并（输入控制全并联）</b>：① 各片<b>地址线</b>对应并联；② 各片<b>读写控制线 $R/\overline{W}$</b> 并联；③ 各片<b>片选线 $\overline{CS}$</b> 并联（保证同一时刻所有芯片同时被选中干活！）。</li>
+            <li><b>一拼（数据线各自独立并列输出）</b>：各片的数据 I/O 端<b>绝不能并联</b>，而是并列拼接成更宽的数据总线（如每片 4 位，4 片拼成 $I/O_0 \sim I/O_{15}$ 共 16 位）。</li>
+          </ul>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 235" width="760" height="235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="位扩展连接示意图：4片2114A构成1024×16位RAM">
+            <!-- Top Address & Control Buses -->
+            <line x1="35" y1="30" x2="690" y2="30" stroke="#2563eb" stroke-width="2.4" />
+            <text x="40" y="22" font-size="12" font-weight="700" fill="#1d4ed8">地址总线 A₀ ~ A₉（10条全并联）</text>
+
+            <line x1="35" y1="54" x2="690" y2="54" stroke="#0d9488" stroke-width="2" />
+            <text x="40" y="48" font-size="11.5" font-weight="700" fill="#0f766e">读写线 R/W'（并联）</text>
+
+            <line x1="35" y1="76" x2="690" y2="76" stroke="#dc2626" stroke-width="2" />
+            <text x="40" y="70" font-size="11.5" font-weight="700" fill="#b91c1c">片选线 CS'（并联：4片同时选中）</text>
+
+            <!-- 4 Chips -->
+            <!-- Chip 1 -->
+            <rect x="65" y="102" width="135" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+            <text x="132" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">RAM 2114A (1)</text>
+            <text x="132" y="152" text-anchor="middle" font-size="11" fill="#475569">1024 × 4 位</text>
+            <line x1="100" y1="30" x2="100" y2="102" stroke="#2563eb" stroke-width="1.6" />
+            <circle cx="100" cy="30" r="3.2" fill="#2563eb" />
+            <line x1="132" y1="54" x2="132" y2="102" stroke="#0d9488" stroke-width="1.6" />
+            <circle cx="132" cy="54" r="3.2" fill="#0d9488" />
+            <line x1="164" y1="76" x2="164" y2="102" stroke="#dc2626" stroke-width="1.6" />
+            <circle cx="164" cy="76" r="3.2" fill="#dc2626" />
+            <line x1="132" y1="174" x2="132" y2="208" stroke="#334155" stroke-width="2.4" />
+            <text x="132" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">D₀ ~ D₃</text>
+
+            <!-- Chip 2 -->
+            <rect x="230" y="102" width="135" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+            <text x="297" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">RAM 2114A (2)</text>
+            <text x="297" y="152" text-anchor="middle" font-size="11" fill="#475569">1024 × 4 位</text>
+            <line x1="265" y1="30" x2="265" y2="102" stroke="#2563eb" stroke-width="1.6" />
+            <circle cx="265" cy="30" r="3.2" fill="#2563eb" />
+            <line x1="297" y1="54" x2="297" y2="102" stroke="#0d9488" stroke-width="1.6" />
+            <circle cx="297" cy="54" r="3.2" fill="#0d9488" />
+            <line x1="329" y1="76" x2="329" y2="102" stroke="#dc2626" stroke-width="1.6" />
+            <circle cx="329" cy="76" r="3.2" fill="#dc2626" />
+            <line x1="297" y1="174" x2="297" y2="208" stroke="#334155" stroke-width="2.4" />
+            <text x="297" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">D₄ ~ D₇</text>
+
+            <!-- Chip 3 -->
+            <rect x="395" y="102" width="135" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+            <text x="462" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">RAM 2114A (3)</text>
+            <text x="462" y="152" text-anchor="middle" font-size="11" fill="#475569">1024 × 4 位</text>
+            <line x1="430" y1="30" x2="430" y2="102" stroke="#2563eb" stroke-width="1.6" />
+            <circle cx="430" cy="30" r="3.2" fill="#2563eb" />
+            <line x1="462" y1="54" x2="462" y2="102" stroke="#0d9488" stroke-width="1.6" />
+            <circle cx="462" cy="54" r="3.2" fill="#0d9488" />
+            <line x1="494" y1="76" x2="494" y2="102" stroke="#dc2626" stroke-width="1.6" />
+            <circle cx="494" cy="76" r="3.2" fill="#dc2626" />
+            <line x1="462" y1="174" x2="462" y2="208" stroke="#334155" stroke-width="2.4" />
+            <text x="462" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">D₈ ~ D₁₁</text>
+
+            <!-- Chip 4 -->
+            <rect x="560" y="102" width="135" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+            <text x="627" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">RAM 2114A (4)</text>
+            <text x="627" y="152" text-anchor="middle" font-size="11" fill="#475569">1024 × 4 位</text>
+            <line x1="595" y1="30" x2="595" y2="102" stroke="#2563eb" stroke-width="1.6" />
+            <circle cx="595" cy="30" r="3.2" fill="#2563eb" />
+            <line x1="627" y1="54" x2="627" y2="102" stroke="#0d9488" stroke-width="1.6" />
+            <circle cx="627" cy="54" r="3.2" fill="#0d9488" />
+            <line x1="659" y1="76" x2="659" y2="102" stroke="#dc2626" stroke-width="1.6" />
+            <circle cx="659" cy="76" r="3.2" fill="#dc2626" />
+            <line x1="627" y1="174" x2="627" y2="208" stroke="#334155" stroke-width="2.4" />
+            <text x="627" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">D₁₂ ~ D₁₅</text>
+          </svg>
+          <div class="diagram-caption">图 7-2 位扩展连接图（课件 S39 原例：4 片 2114A 扩展成 $1024 \times 16$ 位 RAM）</div>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件 S26 &amp; S39 典例精讲（位扩展）</div>
+          <p><b>例 A（S26）</b>：用 $1024 \times 1$ 位 RAM 扩展成 $1024 \times 8$ 位 RAM。需片数 $N = \frac{1024\times 8}{1024\times 1} = \mathbf{8\text{ 片}}$。8 片的 $A_0\sim A_9$、$R/\overline{W}$、$\overline{CS}$ 全部并联，每片 1 根数据线独立引出作为 $D_0 \sim D_7$。</p>
+          <p><b>例 B（S39）</b>：试将 4 片 2114A（$1024 \times 4$ 位）扩展成 16 位存储器（$1024 \times 16$ 位）。需片数 $N = \frac{1024\times 16}{1024\times 4} = \mathbf{4\text{ 片}}$。如上图 7-2 所示：将 4 片的 $A_0 \sim A_9$ 并联、$R/\overline{W}$ 并联、$\overline{CS}$ 并联；4 片的 4 位 I/O 端分别引出作为 16 位数据总线的 $D_0\sim D_3$、$D_4\sim D_7$、$D_8\sim D_{11}$、$D_{12}\sim D_{15}$。</p>
+        </div>
+
+        <h3>② 7.4.2 字扩展方式（位数够、字数不够）</h3>
+        <div class="callout tip">
+          <div class="callout-title">🔑 字扩展黄金口诀：「低地读写数据全并，高位地址译码片选」</div>
+          <ul>
+            <li><b>1. 片内地址并联</b>：低 $n_{\text{单}}$ 位地址线（如 $A_0 \sim A_7$）并联接到每一片的地址输入端；</li>
+            <li><b>2. 读写线并联</b>：各片的 $R/\overline{W}$ 对应并联；</li>
+            <li><b>3. 数据线同名端并联</b>：各片的 $I/O_0 \sim I/O_{N-1}$ 对应同名端直接并联到公共数据总线！（为何不会短路冲突？因为通过片选译码器，<b>任何时刻只选中其中 1 片</b>，其余未选中芯片的三态输出均处于高阻态！）；</li>
+            <li><b>4. 多余高位地址 $\to$ 译码器 $\to$ 各片片选端 $\overline{CS}$</b>：将高出片内地址的 $k$ 位地址线接入 $k$ 线-$2^k$ 线译码器（低电平有效输出），分别控制各片的 $\overline{CS_i}$。</li>
+          </ul>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 285" width="760" height="285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="字扩展连接示意图：4片256×8位构成1024×8位RAM">
+            <!-- Top Buses -->
+            <line x1="172" y1="24" x2="735" y2="24" stroke="#2563eb" stroke-width="2.4" />
+            <text x="178" y="17" font-size="12" font-weight="700" fill="#1d4ed8">低 8 位片内地址总线 A₀ ~ A₇（全部并联）</text>
+            <line x1="172" y1="46" x2="735" y2="46" stroke="#0d9488" stroke-width="2" />
+            <text x="178" y="40" font-size="11.5" font-weight="700" fill="#0f766e">读写控制线 R/W'（全部并联）</text>
+
+            <!-- Decoder on left -->
+            <rect x="18" y="68" width="126" height="122" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" />
+            <text x="81" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b91c1c">2线-4线译码器</text>
+            <text x="81" y="116" text-anchor="middle" font-size="11" fill="#7f1d1d">输入：高位 A₉, A₈</text>
+            <text x="81" y="138" text-anchor="middle" font-size="11" fill="#7f1d1d">低有效片选输出：</text>
+            <text x="81" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">Y₀'  Y₁'  Y₂'  Y₃'</text>
+            <text x="81" y="178" text-anchor="middle" font-size="10" fill="#991b1b">（每次仅1片有效）</text>
+
+            <!-- Non-crossing staggered CS tracks above chips -->
+            <polyline points="144,78 268,78 268,142" fill="none" stroke="#dc2626" stroke-width="1.6" />
+            <text x="155" y="75" font-size="10" font-weight="700" fill="#dc2626">Y₀'</text>
+            <polyline points="144,94 408,94 408,142" fill="none" stroke="#dc2626" stroke-width="1.6" />
+            <text x="155" y="91" font-size="10" font-weight="700" fill="#dc2626">Y₁'</text>
+            <polyline points="144,110 548,110 548,142" fill="none" stroke="#dc2626" stroke-width="1.6" />
+            <text x="155" y="107" font-size="10" font-weight="700" fill="#dc2626">Y₂'</text>
+            <polyline points="144,126 688,126 688,142" fill="none" stroke="#dc2626" stroke-width="1.6" />
+            <text x="155" y="123" font-size="10" font-weight="700" fill="#dc2626">Y₃'</text>
+
+            <!-- 4 Chips -->
+            <!-- Chip 0 -->
+            <rect x="186" y="142" width="114" height="72" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" />
+            <text x="243" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">RAM 0</text>
+            <text x="243" y="188" text-anchor="middle" font-size="10.5" fill="#475569">256 × 8 位</text>
+            <text x="243" y="205" text-anchor="middle" font-size="10" fill="#b91c1c">000H~0FFH</text>
+            <line x1="210" y1="24" x2="210" y2="142" stroke="#2563eb" stroke-width="1.5" /><circle cx="210" cy="24" r="3" fill="#2563eb" />
+            <line x1="238" y1="46" x2="238" y2="142" stroke="#0d9488" stroke-width="1.5" /><circle cx="238" cy="46" r="3" fill="#0d9488" />
+            <line x1="243" y1="214" x2="243" y2="254" stroke="#334155" stroke-width="2" /><circle cx="243" cy="254" r="3.4" fill="#334155" />
+
+            <!-- Chip 1 -->
+            <rect x="326" y="142" width="114" height="72" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" />
+            <text x="383" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">RAM 1</text>
+            <text x="383" y="188" text-anchor="middle" font-size="10.5" fill="#475569">256 × 8 位</text>
+            <text x="383" y="205" text-anchor="middle" font-size="10" fill="#b91c1c">100H~1FFH</text>
+            <line x1="350" y1="24" x2="350" y2="142" stroke="#2563eb" stroke-width="1.5" /><circle cx="350" cy="24" r="3" fill="#2563eb" />
+            <line x1="378" y1="46" x2="378" y2="142" stroke="#0d9488" stroke-width="1.5" /><circle cx="378" cy="46" r="3" fill="#0d9488" />
+            <line x1="383" y1="214" x2="383" y2="254" stroke="#334155" stroke-width="2" /><circle cx="383" cy="254" r="3.4" fill="#334155" />
+
+            <!-- Chip 2 -->
+            <rect x="466" y="142" width="114" height="72" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" />
+            <text x="523" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">RAM 2</text>
+            <text x="523" y="188" text-anchor="middle" font-size="10.5" fill="#475569">256 × 8 位</text>
+            <text x="523" y="205" text-anchor="middle" font-size="10" fill="#b91c1c">200H~2FFH</text>
+            <line x1="490" y1="24" x2="490" y2="142" stroke="#2563eb" stroke-width="1.5" /><circle cx="490" cy="24" r="3" fill="#2563eb" />
+            <line x1="518" y1="46" x2="518" y2="142" stroke="#0d9488" stroke-width="1.5" /><circle cx="518" cy="46" r="3" fill="#0d9488" />
+            <line x1="523" y1="214" x2="523" y2="254" stroke="#334155" stroke-width="2" /><circle cx="523" cy="254" r="3.4" fill="#334155" />
+
+            <!-- Chip 3 -->
+            <rect x="606" y="142" width="114" height="72" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" />
+            <text x="663" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">RAM 3</text>
+            <text x="663" y="188" text-anchor="middle" font-size="10.5" fill="#475569">256 × 8 位</text>
+            <text x="663" y="205" text-anchor="middle" font-size="10" fill="#b91c1c">300H~3FFH</text>
+            <line x1="630" y1="24" x2="630" y2="142" stroke="#2563eb" stroke-width="1.5" /><circle cx="630" cy="24" r="3" fill="#2563eb" />
+            <line x1="658" y1="46" x2="658" y2="142" stroke="#0d9488" stroke-width="1.5" /><circle cx="658" cy="46" r="3" fill="#0d9488" />
+            <line x1="663" y1="214" x2="663" y2="254" stroke="#334155" stroke-width="2" /><circle cx="663" cy="254" r="3.4" fill="#334155" />
+
+            <!-- Shared Data Bus -->
+            <line x1="175" y1="254" x2="735" y2="254" stroke="#334155" stroke-width="2.8" />
+            <text x="20" y="258" font-size="12" font-weight="700" fill="#0f172a">公共数据总线 D₀~D₇</text>
+            <text x="455" y="274" text-anchor="middle" font-size="11" fill="#64748b">（4 片同名 I/O 端并联，未选中芯片三态门呈高阻态隔离）</text>
+          </svg>
+          <div class="diagram-caption">图 7-3 字扩展连接图（课件 S27–S29 原例：4 片 $256 \times 8$ 位扩展成 $1024 \times 8$ 位 RAM）</div>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件 S27–S29 典例精讲（字扩展：4 片 $256 \times 8$ 位 $\to 1024 \times 8$ 位 RAM）</div>
+          <p><b>1. 算片数与地址线</b>：</p>
+          <ul>
+            <li>需片数：$N = \dfrac{1024 \times 8}{256 \times 8} = \mathbf{4\text{ 片}}$（纯字扩展）。</li>
+            <li>目标字数 $1024 = 2^{10} \implies$ 总地址线 10 条（$A_0 \sim A_9$）；单片字数 $256 = 2^8 \implies$ 片内地址线 8 条（$A_0 \sim A_7$）。</li>
+            <li>多余的高位地址线：$10 - 8 = \mathbf{2\text{ 条}}$（$A_9, A_8$），接 <b>2 线-4 线译码器</b>（如 74LS139）产生 4 个低有效片选信号 $\overline{Y_0} \sim \overline{Y_3}$ 分别接第 0~3 片的 $\overline{CS_0} \sim \overline{CS_3}$。</li>
+          </ul>
+          <p><b>2. 片选译码逻辑与地址空间分配表（期末/考研高频加分项！）</b>：</p>
+          <div class="table-wrap">
+            <table class="center-tbl">
+              <thead>
+                <tr>
+                  <th>高 2 位 $A_9 A_8$</th>
+                  <th>有效片选</th>
+                  <th>片选逻辑式</th>
+                  <th>二进制地址范围（$A_9A_8\,A_7\cdots A_0$）</th>
+                  <th>十六进制范围</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>0 0</code></td><td><b>第 0 片（$\overline{CS_0}=0$）</b></td><td>$\overline{CS_0} = \overline{\overline{A_9}\overline{A_8}}$</td>
+                  <td><code>00 0000 0000</code> ~ <code>00 1111 1111</code></td><td><b><code>000H ~ 0FFH</code></b></td>
+                </tr>
+                <tr>
+                  <td><code>0 1</code></td><td><b>第 1 片（$\overline{CS_1}=0$）</b></td><td>$\overline{CS_1} = \overline{\overline{A_9}A_8}$</td>
+                  <td><code>01 0000 0000</code> ~ <code>01 1111 1111</code></td><td><b><code>100H ~ 1FFH</code></b></td>
+                </tr>
+                <tr>
+                  <td><code>1 0</code></td><td><b>第 2 片（$\overline{CS_2}=0$）</b></td><td>$\overline{CS_2} = \overline{A_9\overline{A_8}}$</td>
+                  <td><code>10 0000 0000</code> ~ <code>10 1111 1111</code></td><td><b><code>200H ~ 2FFH</code></b></td>
+                </tr>
+                <tr>
+                  <td><code>1 1</code></td><td><b>第 3 片（$\overline{CS_3}=0$）</b></td><td>$\overline{CS_3} = \overline{A_9A_8}$</td>
+                  <td><code>11 0000 0000</code> ~ <code>11 1111 1111</code></td><td><b><code>300H ~ 3FFH</code></b></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.88rem; color:#475569;">💡 <b>快速换算十六进制秘籍</b>：每 4 位二进制合 1 位十六进制，高 2 位 $A_9A_8$ 补两个前导 0 就成了百位（0/1/2/3），后 8 位从全 0（<code>00H</code>）跑到全 1（<code>FFH</code>），瞬间写出 <code>000H~0FFH</code>、<code>100H~1FFH</code>……绝不出错！</p>
+        </div>
+
+        <h3>③ 7.4.3 字和位同时扩展（本章首页要点第 3 条 &amp; 作业 7.7 核心大题！）</h3>
+        <div class="callout danger">
+          <div class="callout-title">🔥 字位同时扩展铁律：「先位后字，分组管理」</div>
+          <ol>
+            <li><b>第一步：先做位扩展（拼成“组”）</b>——把 $N_{\text{位}}$ 片芯片并联地址线、并联 $R/\overline{W}$、<b>并联片选 $\overline{CS}$</b>，数据线并列拼出目标字长，合成一个“逻辑大芯片组”。</li>
+            <li><b>第二步：再做字扩展（组间译码）</b>——共需要 $N_{\text{字}}$ 个这样的组：各组低位片内地址并联、$R/\overline{W}$ 并联、<b>数据总线同名端并联</b>；高位地址经译码器输出，<b>每个译码输出同时驱动对应那一整组的片选端</b>！</li>
+          </ol>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 综合典例（作业 7.7 核心题型）：用 2114（$1024\times 4$ 位）构成 $4096\times 8$ 位 RAM</div>
+            <p><b>解</b>：</p>
+            <p><b>1. 计算芯片数量与分组</b>：</p>
+            $$\begin{aligned}
+            N_{\text{位}} &= \frac{8}{4} = 2\text{ 片/组} \\
+            N_{\text{字}} &= \frac{4096}{1024} = 4\text{ 组} \\
+            N_{\text{总}} &= 4 \times 2 = \mathbf{8\text{ 片}}
+            \end{aligned}$$
+            <p><b>2. 确定地址线、数据线与译码器</b>：</p>
+            <ul>
+              <li>总字数 $4096 = 2^{12} \implies$ 总地址线 <b>12 条（$A_0 \sim A_{11}$）</b>；</li>
+              <li>单片字数 $1024 = 2^{10} \implies$ 低 10 位 <b>$A_0 \sim A_9$</b> 作为片内地址线，并联接到全部 8 片 2114；</li>
+              <li>高 2 位 <b>$A_{11}, A_{10}$</b> 接入 <b>2 线-4 线译码器</b>（如 74LS139），产生 4 路低有效片选信号 $\overline{Y_0} \sim \overline{Y_3}$。</li>
+            </ul>
+            <p><b>3. 具体连线方案</b>：</p>
+            <ul>
+              <li>将 8 片分为 <b>4 组（组 0 ~ 组 3）</b>，每组 2 片（左片管低 4 位 $D_0\sim D_3$，右片管高 4 位 $D_4\sim D_7$）；</li>
+              <li><b>组内（位扩展）</b>：每组 2 片的片选端 $\overline{CS}$ 并联后接到对应的译码输出 $\overline{Y_i}$（例如组 0 的 2 片都接 $\overline{Y_0}$）；</li>
+              <li><b>组间（字扩展）</b>：全部 8 片的 $A_0 \sim A_9$ 与 $R/\overline{W}$ 并联；4 组左片的 $I/O_0\sim I/O_3$ 同名并联作为总数据线 $D_0\sim D_3$，4 组右片的 $I/O_0\sim I/O_3$ 同名并联作为总数据线 $D_4\sim D_7$。</li>
+            </ul>
+            <p><b>4. 4 组十六进制地址空间</b>：</p>
+            <ul>
+              <li>组 0（$A_{11}A_{10}=00$）：<code>000H ~ 3FFH</code>；组 1（<code>01</code>）：<code>400H ~ 7FFH</code>；</li>
+              <li>组 2（$A_{11}A_{10}=10$）：<code>800H ~ BFFH</code>；组 3（<code>11</code>）：<code>C00H ~ FFFH</code>。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 教材作业方向 · 7.7（必交）</span>
+            <p>字扩展与位扩展综合设计题（如用若干片小容量 RAM 芯片通过位扩展 + 字扩展组成大容量 RAM，画出逻辑连接图并说明片选译码关系）。</p>
+            <p style="font-size:0.84rem; color:#92400e;">💡 <b>画图防扣分检查清单</b>：① 标清低位地址线号与高位地址线号；② 译码器输出端画小圆圈（低有效）；③ 每片写清规格（如 $1024\times 4$）；④ 标清 $R/\overline{W}$ 与数据总线分段位号！</p>
+          </aside>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 295" width="760" height="295" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="字位同时扩展示意图：8片1024×4构成4096×8位RAM">
+            <!-- Top Address & RW Bus -->
+            <line x1="175" y1="24" x2="735" y2="24" stroke="#2563eb" stroke-width="2.4" />
+            <text x="180" y="17" font-size="11.5" font-weight="700" fill="#1d4ed8">片内地址 A₀ ~ A₉ &amp; 读写线 R/W'（8 片全部并联）</text>
+
+            <!-- Decoder -->
+            <rect x="18" y="46" width="128" height="114" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" />
+            <text x="82" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b91c1c">2-4 译码器</text>
+            <text x="82" y="94" text-anchor="middle" font-size="11" fill="#7f1d1d">输入：A₁₁, A₁₀</text>
+            <text x="82" y="116" text-anchor="middle" font-size="11" fill="#b91c1c">Y₀' → 组 0 (2片)</text>
+            <text x="82" y="133" text-anchor="middle" font-size="11" fill="#b91c1c">Y₁' → 组 1 (2片)</text>
+            <text x="82" y="150" text-anchor="middle" font-size="11" fill="#b91c1c">Y₂'/Y₃' → 组2/3</text>
+
+            <!-- 4 Groups (each group has 2 chips side-by-side) -->
+            <!-- Group 0 -->
+            <rect x="172" y="44" width="126" height="132" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3" />
+            <text x="235" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">组 0 (000~3FFH)</text>
+            <rect x="181" y="70" width="50" height="72" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+            <text x="206" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">1K×4</text>
+            <text x="206" y="120" text-anchor="middle" font-size="10" fill="#475569">低4位</text>
+            <rect x="239" y="70" width="50" height="72" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5" />
+            <text x="264" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">1K×4</text>
+            <text x="264" y="120" text-anchor="middle" font-size="10" fill="#475569">高4位</text>
+            <text x="235" y="166" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">两片 CS' 并接 Y₀'</text>
+
+            <!-- Group 1 -->
+            <rect x="314" y="44" width="126" height="132" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3" />
+            <text x="377" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">组 1 (400~7FFH)</text>
+            <rect x="323" y="70" width="50" height="72" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+            <text x="348" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">1K×4</text>
+            <text x="348" y="120" text-anchor="middle" font-size="10" fill="#475569">低4位</text>
+            <rect x="381" y="70" width="50" height="72" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5" />
+            <text x="406" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">1K×4</text>
+            <text x="406" y="120" text-anchor="middle" font-size="10" fill="#475569">高4位</text>
+            <text x="377" y="166" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">两片 CS' 并接 Y₁'</text>
+
+            <!-- Group 2 -->
+            <rect x="456" y="44" width="126" height="132" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3" />
+            <text x="519" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">组 2 (800~BFFH)</text>
+            <rect x="465" y="70" width="50" height="72" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+            <text x="490" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">1K×4</text>
+            <text x="490" y="120" text-anchor="middle" font-size="10" fill="#475569">低4位</text>
+            <rect x="523" y="70" width="50" height="72" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5" />
+            <text x="548" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">1K×4</text>
+            <text x="548" y="120" text-anchor="middle" font-size="10" fill="#475569">高4位</text>
+            <text x="519" y="166" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">两片 CS' 并接 Y₂'</text>
+
+            <!-- Group 3 -->
+            <rect x="598" y="44" width="126" height="132" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3" />
+            <text x="661" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">组 3 (C00~FFFH)</text>
+            <rect x="607" y="70" width="50" height="72" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+            <text x="632" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">1K×4</text>
+            <text x="632" y="120" text-anchor="middle" font-size="10" fill="#475569">低4位</text>
+            <rect x="665" y="70" width="50" height="72" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5" />
+            <text x="690" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">1K×4</text>
+            <text x="690" y="120" text-anchor="middle" font-size="10" fill="#475569">高4位</text>
+            <text x="661" y="166" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">两片 CS' 并接 Y₃'</text>
+
+            <!-- Address drops -->
+            <line x1="235" y1="24" x2="235" y2="44" stroke="#2563eb" stroke-width="1.8" />
+            <line x1="377" y1="24" x2="377" y2="44" stroke="#2563eb" stroke-width="1.8" />
+            <line x1="519" y1="24" x2="519" y2="44" stroke="#2563eb" stroke-width="1.8" />
+            <line x1="661" y1="24" x2="661" y2="44" stroke="#2563eb" stroke-width="1.8" />
+
+            <!-- Bottom Data Buses -->
+            <line x1="175" y1="226" x2="725" y2="226" stroke="#2563eb" stroke-width="2.6" />
+            <text x="20" y="230" font-size="12" font-weight="700" fill="#1d4ed8">低4位总线 D₀~D₃</text>
+
+            <line x1="175" y1="264" x2="725" y2="264" stroke="#0d9488" stroke-width="2.6" />
+            <text x="20" y="268" font-size="12" font-weight="700" fill="#0f766e">高4位总线 D₄~D₇</text>
+
+            <!-- Vertical drops from left chips to D0-D3 -->
+            <line x1="206" y1="142" x2="206" y2="226" stroke="#2563eb" stroke-width="1.8" /><circle cx="206" cy="226" r="3.4" fill="#2563eb" />
+            <line x1="348" y1="142" x2="348" y2="226" stroke="#2563eb" stroke-width="1.8" /><circle cx="348" cy="226" r="3.4" fill="#2563eb" />
+            <line x1="490" y1="142" x2="490" y2="226" stroke="#2563eb" stroke-width="1.8" /><circle cx="490" cy="226" r="3.4" fill="#2563eb" />
+            <line x1="632" y1="142" x2="632" y2="226" stroke="#2563eb" stroke-width="1.8" /><circle cx="632" cy="226" r="3.4" fill="#2563eb" />
+
+            <!-- Vertical drops from right chips to D4-D7 -->
+            <line x1="264" y1="142" x2="264" y2="264" stroke="#0d9488" stroke-width="1.8" /><circle cx="264" cy="264" r="3.4" fill="#0d9488" />
+            <line x1="406" y1="142" x2="406" y2="264" stroke="#0d9488" stroke-width="1.8" /><circle cx="406" cy="264" r="3.4" fill="#0d9488" />
+            <line x1="548" y1="142" x2="548" y2="264" stroke="#0d9488" stroke-width="1.8" /><circle cx="548" cy="264" r="3.4" fill="#0d9488" />
+            <line x1="690" y1="142" x2="690" y2="264" stroke="#0d9488" stroke-width="1.8" /><circle cx="690" cy="264" r="3.4" fill="#0d9488" />
+          </svg>
+          <div class="diagram-caption">图 7-4 字和位同时扩展总览：8 片 $1024\times 4$ 位（2114）分 4 组×每组 2 片 $\to 4096\times 8$ 位 RAM</div>
+        </div>
+      </section>
+
+      <!-- Interactive Extension Calculator -->
+      <section class="card" id="sec-lab">
+        <h2>🎛️ 交互实验室：存储器容量与字/位扩展规划器 <span class="sec-tag">随选随验</span></h2>
+        <div class="viz-box" style="margin:0;">
+          <p style="font-size:0.88rem; color:#475569; margin-top:0;">选定手头芯片规格和目标容量，立刻生成完整解题参数（片数、扩展方式、地址线划分、片选译码器与各组十六进制地址范围），帮你检验自己手算的结果！</p>
+          <div class="viz-controls">
+            <label>
+              <span>单片规格：</span>
+              <select id="selChip" onchange="updateMemCalc()">
+                <option value="256,8">256 × 8 位</option>
+                <option value="1024,1">1024 × 1 位</option>
+                <option value="1024,4" selected>1024 × 4 位 (2114)</option>
+                <option value="2048,4">2048 × 4 位 (2K×4)</option>
+                <option value="2048,8">2048 × 8 位 (2K×8)</option>
+                <option value="4096,4">4096 × 4 位 (4K×4)</option>
+              </select>
+            </label>
+            <label>
+              <span>目标容量：</span>
+              <select id="selTarget" onchange="updateMemCalc()">
+                <option value="1024,8">1024 × 8 位 (1K×8)</option>
+                <option value="1024,16">1024 × 16 位 (1K×16)</option>
+                <option value="4096,8" selected>4096 × 8 位 (4K×8)</option>
+                <option value="8192,8">8192 × 8 位 (8K×8)</option>
+                <option value="8192,16">8192 × 16 位 (8K×16)</option>
+                <option value="16384,8">16384 × 8 位 (16K×8)</option>
+              </select>
+            </label>
+          </div>
+          <div class="calc-grid" id="calcStats"></div>
+          <div class="calc-detail" id="calcDetail"></div>
+        </div>
+      </section>
+
+      <!-- Section 7.5 -->
+      <section class="card" id="sec-7-5">
+        <h2>§ 7.5 用 ROM 实现组合逻辑函数 <span class="sec-tag hot">🔥🔥 必会设计套路 · PPT S34–S38 &amp; S40</span></h2>
+
+        <h3>① 基本原理：为什么 ROM 天生就是“万能组合逻辑发生器”？</h3>
+        <p>回想 §7.2.1 的 ROM 结构：</p>
+        <ul>
+          <li><b>地址译码器 = 固定与阵列</b>：只要接入 $n$ 个逻辑变量（例如 $A, B, C, D$ 接地址端 $A_3, A_2, A_1, A_0$），译码器就自动产生这 $n$ 个变量的<b>全部 $2^n$ 个最小项 $W_0 = m_0,\; W_1 = m_1,\; \dots,\; W_{2^n-1} = m_{2^n-1}$</b>！</li>
+          <li><b>存储矩阵 = 可编程或阵列</b>：每一条位线（数据输出端 $Y_j$）就像一个多输入或门，把需要输出 1 的最小项字线接上器件（二极管/MOS 管），就自动完成了“<b>最小项之和</b>”！</li>
+        </ul>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 ROM 实现组合逻辑的容量选型公式</div>
+          <p>若要同时实现 <b>$m$ 个 $n$ 变量组合逻辑函数</b> $Y_1, Y_2, \dots, Y_m$，则所需 ROM 的最小容量为：</p>
+          $$\text{ROM 最小容量} = 2^n \text{ 字} \times m \text{ 位}$$
+          <p style="font-size:0.88rem; color:#475569; margin-top:6px;">⚡ <b>巨大优势（与传统门电路对比）</b>：不需要化简卡诺图！直接把每个函数写成标准最小项之和即可实现，特别适合<b>多输出、变量多、难以化简</b>的代码转换与复杂查表函数（如 BCD 七段译码、正弦表等）。</p>
+        </div>
+
+        <h3>② 标准 4 步解题套路</h3>
+        <ol>
+          <li><b>定容量与引脚</b>：数清输入变量数 $n$ 和输出函数个数 $m$，写出最小容量 $2^n \times m$，指定地址输入顺序（务必写明哪位是高位，如 $A_3A_2A_1A_0 = ABCD$）。</li>
+          <li><b>展为标准最小项之和</b>：把每个输出函数 $Y_i$ 补全缺失变量，写成 $Y_i = \sum m(\dots)$ 的形式（或直接列真值表）。</li>
+          <li><b>标点阵（存 1 处连器件）</b>：画出地址译码器（字线 $W_0 \sim W_{2^n-1}$）与存储矩阵（位线 $Y_1 \sim Y_m$），在每个最小项交叉点画圆点（或二极管）。</li>
+          <li><b>进阶省件优化（课件 S38 必知亮点！）</b>：如果输出端带有<b>反相三态缓冲器（非门）</b>，当某个输出函数真值表中 <b>0 的个数远少于 1 的个数</b>时（如七段译码器），只需在输出为 <b>0</b> 的最小项处放器件（经反相输出为 0），其余空白处自然输出 1，可大幅节省二极管数量！</li>
+        </ol>
+
+        <h3>③ 典例 1（课件 S35 原题）：用 ROM 产生 4 个 4 变量函数</h3>
+        <div class="example-box">
+          <div class="example-header">✅ 典例 1（PPT S35 原题完整拆解）</div>
+          <p><b>题目</b>：用 ROM 实现下列 4 个 4 变量组合逻辑函数：</p>
+          $$\begin{aligned}
+          Y_1 &= A'BC + A'B'C \\
+          Y_2 &= AB'CD' + BCD' + A'BCD \\
+          Y_3 &= ABCD' + A'BC'D' \\
+          Y_4 &= A'B'CD' + ABCD
+          \end{aligned}$$
+          <p><b>解</b>：</p>
+          <p><b>步骤 1（定容量）</b>：输入变量 $n = 4$（令 $A_3A_2A_1A_0 = ABCD$），输出函数 $m = 4$（$Y_1 \sim Y_4$），故需最小容量为 $2^4 \times 4 = \mathbf{16 \times 4\text{ 位}}$ 的 ROM。</p>
+          <p><b>步骤 2（展开标准最小项之和）</b>：缺哪个变量就补 0 和 1 两种情况：</p>
+          $$\begin{aligned}
+          Y_1 &= A'BC(D'+D) + A'B'C(D'+D) \\
+              &= \sum m(2,\,3,\,6,\,7) \\
+          Y_2 &= AB'CD' + (A'+A)BCD' + A'BCD \\
+              &= \sum m(6,\,7,\,10,\,14) \\
+          Y_3 &= ABCD' + A'BC'D' = \sum m(4,\,14) \\
+          Y_4 &= A'B'CD' + ABCD = \sum m(2,\,15)
+          \end{aligned}$$
+          <p><b>步骤 3（存储矩阵编程点阵表）</b>：在译码器输出的 $W_0 \sim W_{15}$ 中，只在下列交叉点连器件（●）：</p>
+          <div class="table-wrap">
+            <table class="center-tbl">
+              <thead>
+                <tr>
+                  <th>输出</th>
+                  <th>$W_0$</th><th>$W_1$</th><th>$W_2$</th><th>$W_3$</th>
+                  <th>$W_4$</th><th>$W_5$</th><th>$W_6$</th><th>$W_7$</th>
+                  <th>$W_8$</th><th>$W_9$</th><th>$W_{10}$</th><th>$W_{11}$</th>
+                  <th>$W_{12}$</th><th>$W_{13}$</th><th>$W_{14}$</th><th>$W_{15}$</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><b>$Y_1$</b></td><td></td><td></td><td><b>●</b></td><td><b>●</b></td><td></td><td></td><td><b>●</b></td><td><b>●</b></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                <tr><td><b>$Y_2$</b></td><td></td><td></td><td></td><td></td><td></td><td></td><td><b>●</b></td><td><b>●</b></td><td></td><td></td><td><b>●</b></td><td></td><td></td><td></td><td><b>●</b></td><td></td></tr>
+                <tr><td><b>$Y_3$</b></td><td></td><td></td><td></td><td></td><td><b>●</b></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><b>●</b></td><td></td></tr>
+                <tr><td><b>$Y_4$</b></td><td></td><td></td><td><b>●</b></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><b>●</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>④ 典例 2（课件 S36–S38 原题）：用 ROM 实现 8421-BCD 七段译码器</h3>
+        <div class="example-box">
+          <div class="example-header">✅ 典例 2（PPT S36–S38）：反相输出节省器件的巧妙设计</div>
+          <p><b>需求</b>：将 4 位 8421-BCD 码 $D, C, B, A$（接 $A_3, A_2, A_1, A_0$）转换为共阴型七段 LED 数码管驱动信号 $a, b, c, d, e, f, g$（高电平点亮），再加 1 位辅助标志 $h$，共需 $2^4 \times 8 = \mathbf{16 \times 8\text{ 位}}$ ROM。</p>
+          <p><b>为什么课件 S38 特别强调“在输出端加非门（反相三态门）”？</b></p>
+          <p>查看 0–9 的七段显示真值表（7448 功能表）：</p>
+          <div class="table-wrap">
+            <table class="center-tbl">
+              <thead>
+                <tr>
+                  <th>十进制</th><th>BCD ($A_3A_2A_1A_0$)</th>
+                  <th>$a$</th><th>$b$</th><th>$c$</th><th>$d$</th><th>$e$</th><th>$f$</th><th>$g$</th>
+                  <th>0 的个数 vs 1 的个数</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>0</td><td><code>0000</code></td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1 个 0 vs 6 个 1</td></tr>
+                <tr><td>1</td><td><code>0001</code></td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>5 个 0 vs 2 个 1</td></tr>
+                <tr><td>2</td><td><code>0010</code></td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>2 个 0 vs 5 个 1</td></tr>
+                <tr><td>3</td><td><code>0011</code></td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>2 个 0 vs 5 个 1</td></tr>
+                <tr><td>4</td><td><code>0100</code></td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>3 个 0 vs 4 个 1</td></tr>
+                <tr><td>5</td><td><code>0101</code></td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>2 个 0 vs 5 个 1</td></tr>
+                <tr><td>6</td><td><code>0110</code></td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>2 个 0 vs 5 个 1</td></tr>
+                <tr><td>7</td><td><code>0111</code></td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4 个 0 vs 3 个 1</td></tr>
+                <tr><td>8</td><td><code>1000</code></td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0 个 0 vs 7 个 1</td></tr>
+                <tr><td>9</td><td><code>1001</code></td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>2 个 0 vs 5 个 1</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>统计 0–9 可发现：70 个输出位中 <b>1 多达 47 个，而 0 只有 23 个</b>！因此在输出端采用<b>反相三态缓冲器</b>，只在期望输出 <b>0</b> 的最小项交叉点接入二极管（选通时位线为高，经反相输出正好为 0；未接二极管的位线为低，经反相输出正好为 1），<b>二极管数量直接砍半</b>，显著节省硬件并降低功耗！</p>
+        </div>
+
+        <h3>⑤ 习题 7.6 完整解答（PPT S40 原题）</h3>
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例 3（PPT S40 习题 7.6 全步骤解答）</div>
+            <p><b>步骤 1（定容量）</b>：输入变量 $A, B, C, D$ 共 $n = 4$ 个（令 $A_3A_2A_1A_0 = ABCD$），输出函数 $Y_1, Y_2, Y_3$ 共 $m = 3$ 个 $\implies$ 所需 ROM 最小容量为 $2^4 \times 3 = \mathbf{16 \times 3\text{ 位}}$（工程上选用一片 $16 \times 4$ 位 ROM 取其中 3 位输出即可）。</p>
+            <p><b>步骤 2（逐式展开为标准最小项之和）</b>：</p>
+            $$\begin{aligned}
+            Y_1 &= \overline{A}\,\overline{B} + AD \\
+                &= \overline{A}\,\overline{B}(\overline{C}+C)(\overline{D}+D) \\
+                &\quad + A(\overline{B}+B)(\overline{C}+C)D \\
+                &= \sum m(0,\,1,\,2,\,3,\,9,\,11,\,13,\,15) \\[6pt]
+            Y_2 &= \overline{B}\,\overline{C} + C\overline{D} \\
+                &= (\overline{A}+A)\overline{B}\,\overline{C}(\overline{D}+D) \\
+                &\quad + (\overline{A}+A)(\overline{B}+B)C\overline{D} \\
+                &= \sum m(0,\,1,\,2,\,6,\,8,\,9,\,10,\,14) \\[6pt]
+            Y_3 &= \overline{A}B\overline{C} + ABCD \\
+                &= \overline{A}B\overline{C}(\overline{D}+D) + ABCD \\
+                &= \sum m(4,\,5,\,15)
+            \end{aligned}$$
+            <p><b>步骤 3（存储矩阵点阵安排）</b>：采用 4 线-16 线译码器产生 $W_0 \sim W_{15}$，输出缓冲采用同相三态门：</p>
+            <ul>
+              <li>位线 <b>$Y_1$</b> 接器件于：$W_0, W_1, W_2, W_3, W_9, W_{11}, W_{13}, W_{15}$；</li>
+              <li>位线 <b>$Y_2$</b> 接器件于：$W_0, W_1, W_2, W_6, W_8, W_9, W_{10}, W_{14}$；</li>
+              <li>位线 <b>$Y_3$</b> 接器件于：$W_4, W_5, W_{15}$。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 课件习题 · 7.6</span>
+            <p>用 ROM 实现下列组合逻辑函数：</p>
+            <p>$Y_1 = \overline{A}\,\overline{B} + AD$</p>
+            <p>$Y_2 = \overline{B}\,\overline{C} + \overline{D}C$</p>
+            <p>$Y_3 = \overline{A}B\overline{C} + ABCD$</p>
+            <p style="font-size:0.82rem; color:#92400e;">⚠️ 检查技巧：$\overline{A}\overline{B}$ 缺 2 个变量必出 $2^2=4$ 个最小项，$AD$ 也必出 4 个且与前者不重叠，合起来正好 8 个最小项，一眼自查不漏项！</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第七章小模拟（5 题 · 覆盖期末全题型）<span class="sec-tag">输入 = 输出</span></h2>
+        <p style="color:#475569;">先合上讲义自己拿草稿纸独立做一遍，做完再点开绿色折叠解析核对踩坑点！</p>
+
+        <!-- Q1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>下列关于半导体存储器（ROM 与 RAM）的说法中，<b>完全正确</b>的是（　）</div>
+          <ul class="options">
+            <li>A. PROM、EPROM 和 Flash 都支持用户多次改写，因此它们都属于易失性存储器</li>
+            <li>B. SRAM 利用 MOS 管栅极电容存储电荷，需要定时刷新；DRAM 利用锁存器自保数据，无需刷新</li>
+            <li>C. $\text{E}^2\text{PROM}$ 支持在线逐字节电擦写，但因增加了选通管导致面积较大；Flash 省去选通管、采用成块电擦除，提高了集成度与擦除速度</li>
+            <li>D. 闪存（Flash）在写入新数据前先将整块擦除清零为全“0”，随后仅对需要写“1”的单元注入电子</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • <b>A 错</b>：第一，PROM 只能一次性编程不能多次改写；第二，所有 ROM（含 PROM/EPROM/Flash）断电后数据不丢失，统称<b>非易失性存储器</b>。<br>
+              • <b>B 错</b>：SRAM 与 DRAM 完全说反了！<b>SRAM 靠锁存器（6T）无需刷新</b>；<b>DRAM 靠电容存电荷必须定时刷新</b>。<br>
+              • <b>C 对</b>：完美概括了 $\text{E}^2\text{PROM}$ 与 Flash 的核心结构差异与演进逻辑。<br>
+              • <b>D 错</b>：闪存擦除初始化是抽出所有浮栅电子，使数据<b>全部归“1”</b>；写入时只对要写“0”的单元注入电子，写“1”则不操作！
+            </div>
+          </details>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 · 2</span>存储器容量与结构高频速填：</div>
+          <ol>
+            <li>某半导体存储器芯片具有 12 条地址线和 8 条数据线，则该芯片的存储容量为 $\underline{\hspace{2.2cm}}$ 字 $\times$ $\underline{\hspace{1.4cm}}$ 位（即 $\underline{\hspace{1.6cm}}\text{ KB}$），总存储单元数为 $\underline{\hspace{2.2cm}}$ 个；</li>
+            <li>若将某容量为 $2048 \times 8$ 位的 SRAM 芯片内部存储矩阵排列为 $128 \times 128$，则它共有 $\underline{\hspace{1.4cm}}$ 条地址线、$\underline{\hspace{1.4cm}}$ 条行选择线和 $\underline{\hspace{1.4cm}}$ 条列选择线；</li>
+            <li>在多片存储器进行<b>字扩展</b>时，各片的同名数据线可以直接并联在同一条公共数据总线上而不会发生信号冲突，原因是芯片输出缓冲器具备 $\underline{\hspace{2.2cm}}$ 控制功能，未选中的芯片处于 $\underline{\hspace{1.8cm}}$ 态。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) <b>$4096$（或 $4\text{K}$）</b>、<b>$8$</b>、<b>$4\text{ KB}$</b>、<b>$32768$</b>（$2^{12}=4096$ 字，每字 8 位即 1 字节，故 $4\text{ KB}$；总单元数 $4096\times 8 = 32768$）；<br>
+              (2) <b>$11$</b>、<b>$128$</b>、<b>$16$</b>（$2048=2^{11}$ 故 11 条地址线；128 行需 7 条行地址线 $\to 128$ 条行选择线；剩 $11-7=4$ 条列地址线 $\to 2^4 = 16$ 条列选择线，恰好 $128\text{ 列} / 8\text{ 位} = 16$ 列/组！）；<br>
+              (3) <b>三态（三态门）</b>、<b>高阻（高阻抗）</b>。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答 · 3（期末 5 分主力题型）</span>试简要回答：<br>(1) 为什么在可编程、可电擦写的今天，EPROM、$\text{E}^2\text{PROM}$ 和 Flash 仍归属于 ROM 大类？<br>(2) 简述 EPROM、$\text{E}^2\text{PROM}$、Flash 三者在擦除方式、擦除粒度与面积/集成度上的主要区别；<br>(3) 简述 SRAM 与 DRAM 的工作原理区别及各自的优缺点。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看标准踩分点</summary>
+            <div class="answer-body">
+              <b>(1) 归属 ROM 的本质原因</b>：虽然它们不再是严格意义的“只读”，但与掩模 ROM 具有相同的核心物理特性——<b>掉电后所存数据不会丢失（非易失性存储器 NVM）</b>。<br><br>
+              <b>(2) EPROM / $\text{E}^2\text{PROM}$ / Flash 三者区别</b>：<br>
+              • <b>EPROM（UVEPROM）</b>：紫外线<b>光擦除</b>、<b>整片擦除</b>，擦除慢；采用单管 SIMOS 结构，面积小、集成度高。<br>
+              • <b>$\text{E}^2\text{PROM}$</b>：基于 F-N 隧穿的<b>电擦除</b>、支持<b>逐字节/逐管</b>在线擦写，最灵活；但每单元需增加选通管 $T_2$，面积最大、成本高、集成度较低。<br>
+              • <b>Flash（闪存）</b>：省去选通管 $T_2$，采用基于 F-N 隧穿的<b>成块/整片电擦除</b>，擦除速度极快；面积与灵活性介于 EPROM 与 $\text{E}^2\text{PROM}$ 之间，适合大容量应用。<br><br>
+              <b>(3) SRAM vs DRAM</b>：<br>
+              • <b>SRAM（静态）</b>：靠双稳态锁存器（6T）自保数据，<b>无需刷新</b>、读写速度快、接口简单；缺点是单元管数多、集成度较低、成本较高、功耗较大。<br>
+              • <b>DRAM（动态）</b>：靠 MOS 管栅极电容存储电荷，结构简单、<b>集成度极高、成本低、功耗小</b>；缺点是电荷会泄漏，<b>必须定时刷新</b>，外围刷新控制复杂且速度相对较慢。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算分析 · 4（字位同时扩展）</span>现仅有若干片 $2\text{K} \times 4$ 位的 RAM 芯片（带低电平有效片选端 $\overline{CS}$ 与读写控制端 $R/\overline{W}$），要求扩展构成一个容量为 $8\text{K} \times 8$ 位的 RAM 存储系统。<br>(1) 共需要多少片 $2\text{K} \times 4$ 位 RAM 芯片？如何分组？<br>(2) 整个存储系统需要多少条地址线、多少条数据线？哪些地址线作为片内地址，哪些用于片选译码？<br>(3) 写出片选译码方案及每一组芯片对应的十六进制地址范围。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整分步解答</summary>
+            <div class="answer-body">
+              <b>(1) 片数与分组</b>：
+              $$\begin{aligned}
+              N_{\text{位}} &= \frac{8}{4} = 2\text{ 片/组（位扩展）} \\
+              N_{\text{字}} &= \frac{8\text{K}}{2\text{K}} = 4\text{ 组（字扩展）} \\
+              N_{\text{总}} &= 4 \times 2 = \mathbf{8\text{ 片}}
+              \end{aligned}$$
+              将 8 片分为 <b>4 组，每组 2 片</b>（组内 2 片并联片选端，数据线拼成 8 位：一片出 $D_0\sim D_3$，另一片出 $D_4\sim D_7$）。<br><br>
+              <b>(2) 地址线与数据线分配</b>：<br>
+              • 目标容量 $8\text{K} \times 8$ 位：$8\text{K} = 8192 = 2^{13} \implies$ 总地址线 <b>$13$ 条（$A_0 \sim A_{12}$）</b>，数据线 <b>$8$ 条（$D_0 \sim D_7$）</b>；<br>
+              • 单片字数 $2\text{K} = 2048 = 2^{11} \implies$ 低 11 位 <b>$A_0 \sim A_{10}$</b> 作为片内地址线，并联接到全部 8 片 RAM；<br>
+              • 高 2 位 <b>$A_{12}, A_{11}$</b> 接入 <b>2 线-4 线译码器</b>进行片选译码。<br><br>
+              <b>(3) 片选逻辑与各组十六进制地址范围</b>：<br>
+              2-4 译码器的 4 个低有效输出 $\overline{Y_0} \sim \overline{Y_3}$ 分别接组 0 ~ 组 3 的公共 $\overline{CS}$ 端（每片 $2\text{K} = 800\text{H}$）：<br>
+              • <b>组 0</b>（$A_{12}A_{11}=00$，$\overline{Y_0}$ 有效）：<code>0000H ~ 07FFH</code>；<br>
+              • <b>组 1</b>（$A_{12}A_{11}=01$，$\overline{Y_1}$ 有效）：<code>0800H ~ 0FFFH</code>；<br>
+              • <b>组 2</b>（$A_{12}A_{11}=10$，$\overline{Y_2}$ 有效）：<code>1000H ~ 17FFH</code>；<br>
+              • <b>组 3</b>（$A_{12}A_{11}=11$，$\overline{Y_3}$ 有效）：<code>1800H ~ 1FFFH</code>。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">逻辑设计 · 5（ROM 实现组合逻辑）</span>试用一片 ROM 设计一个 <b>1 位全加器</b>（输入加数 $A$、被加数 $B$ 及来自低位的进位 $C_i$，输出本位和 $S$ 与向高位的进位 $C_o$）。<br>(1) 求出所需 ROM 的最小容量，并说明地址输入与数据输出的对应关系；<br>(2) 写出 $S$ 和 $C_o$ 的标准最小项之和表达式；<br>(3) 列出该 ROM 存储矩阵各地址单元应存入的二进制内容表（设同相输出，有器件存 1，无器件存 0）。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整设计步骤</summary>
+            <div class="answer-body">
+              <b>(1) ROM 最小容量与引脚定义</b>：<br>
+              输入变量 $n = 3$（令地址线 $A_2A_1A_0 = A\,B\,C_i$），输出函数 $m = 2$（令数据线 $D_1 = C_o,\; D_0 = S$），故所需 ROM 最小容量为：
+              $$2^3 \times 2 = \mathbf{8 \times 2\text{ 位}}$$
+              <b>(2) 最小项之和表达式</b>：<br>
+              全加器在 $A+B+C_i$ 中有奇数个 1 时本位和 $S=1$，有 $\ge 2$ 个 1 时进位 $C_o=1$：
+              $$\begin{aligned}
+              S &= A \oplus B \oplus C_i = \sum m(1,\,2,\,4,\,7) \\
+              C_o &= AB + BC_i + AC_i = \sum m(3,\,5,\,6,\,7)
+              \end{aligned}$$
+              <b>(3) ROM 存储矩阵内容表</b>（地址 $A_2A_1A_0 = ABC_i$，存入 $D_1D_0 = C_oS$）：
+              <div class="table-wrap" style="margin-top:8px;">
+                <table class="center-tbl">
+                  <thead>
+                    <tr>
+                      <th>字线</th><th>$W_0$ (000)</th><th>$W_1$ (001)</th><th>$W_2$ (010)</th><th>$W_3$ (011)</th>
+                      <th>$W_4$ (100)</th><th>$W_5$ (101)</th><th>$W_6$ (110)</th><th>$W_7$ (111)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><b>$C_o$ ($D_1$)</b></td><td>0</td><td>0</td><td>0</td><td><b>1</b></td><td>0</td><td><b>1</b></td><td><b>1</b></td><td><b>1</b></td></tr>
+                    <tr><td><b>$S$ ($D_0$)</b></td><td>0</td><td><b>1</b></td><td><b>1</b></td><td>0</td><td><b>1</b></td><td>0</td><td>0</td><td><b>1</b></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              在 $C_o$ 位线与 $W_3,W_5,W_6,W_7$ 交叉点接入器件，在 $S$ 位线与 $W_1,W_2,W_4,W_7$ 交叉点接入器件即可完成设计！
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./index.html">← 返回讲义总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./数电_第06章.html">← 上一章：第 6 章 时序逻辑电路</a>
+          <a class="nav-pill" href="./数电_第10章.html">下一章：第 10 章 脉冲产生与整形 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">数电第七章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./数电_第06章.html" style="flex:1; justify-content:center;">← 上一章：第 6 章</a>
+      <a class="nav-pill" href="./数电_第10章.html" style="flex:1; justify-content:center;">下一章：第 10 章 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《数字电子技术基础》第七章（半导体存储器）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️📢⚠️🚨⚡🔑✍️💡]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = `我在看${CHAPTER_PREFIX}的【${secTitle}】，帮我用大白话串一下这节最核心的逻辑和必背考点。`;
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        if (el.closest('#sec-lab')) return;
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。`
+          : `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，不太理解这里的公式/概念，帮我用大白话讲透。`;
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = `帮我讲解${CHAPTER_PREFIX}【${bText}】的思路和标准答题要点：${shortQ}`;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn(`帮我讲讲${CHAPTER_PREFIX}小模拟第 ${idx + 1} 题的思路和易错点：${shortQ}`, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    function toHex(val, width) {
+      return val.toString(16).toUpperCase().padStart(width, '0') + 'H';
+    }
+
+    function updateMemCalc() {
+      const [cW, cB] = document.getElementById('selChip').value.split(',').map(Number);
+      const [tW, tB] = document.getElementById('selTarget').value.split(',').map(Number);
+      const statsEl = document.getElementById('calcStats');
+      const detailEl = document.getElementById('calcDetail');
+
+      if (tW < cW || tB < cB || tW % cW !== 0 || tB % cB !== 0) {
+        statsEl.innerHTML = '';
+        detailEl.innerHTML = `<span style="color:#dc2626; font-weight:700;">⚠️ 当前组合无法整除扩展：</span>目标容量（${tW}×${tB}）必须同时不小于且整除单片容量（${cW}×${cB}），请重新选择组合！`;
+        return;
+      }
+
+      const nWord = tW / cW;
+      const nBit = tB / cB;
+      const nTotal = nWord * nBit;
+      const addrChip = Math.round(Math.log2(cW));
+      const addrTotal = Math.round(Math.log2(tW));
+      const addrSel = addrTotal - addrChip;
+      const hexWidth = Math.ceil(addrTotal / 4);
+
+      let mode = '无需扩展（单片刚好满足）';
+      if (nWord > 1 && nBit > 1) mode = '字和位同时扩展';
+      else if (nWord > 1) mode = '纯字扩展';
+      else if (nBit > 1) mode = '纯位扩展';
+
+      statsEl.innerHTML = `
+        <div class="calc-stat"><div class="calc-stat-label">扩展方式</div><div class="calc-stat-val">${mode}</div></div>
+        <div class="calc-stat"><div class="calc-stat-label">所需总片数</div><div class="calc-stat-val">${nTotal} 片（${nWord}组 × ${nBit}片）</div></div>
+        <div class="calc-stat"><div class="calc-stat-label">总地址线 / 数据线</div><div class="calc-stat-val">${addrTotal} 条 / ${tB} 条</div></div>
+        <div class="calc-stat"><div class="calc-stat-label">片选译码器</div><div class="calc-stat-val">${addrSel === 0 ? '无需译码器' : `${addrSel} 线 - ${nWord} 线译码器`}</div></div>
+      `;
+
+      let ranges = [];
+      for (let g = 0; g < nWord; g++) {
+        const s = g * cW;
+        const e = (g + 1) * cW - 1;
+        ranges.push(`组 ${g}（Y<sub>${g}</sub>'）：<code>${toHex(s, hexWidth)} ~ ${toHex(e, hexWidth)}</code>`);
+      }
+
+      let html = `<b>🔧 完整连线方案：</b><br>`;
+      html += `• <b>片内地址线</b>：低 ${addrChip} 位 <code>A<sub>0</sub> ~ A<sub>${addrChip - 1}</sub></code> 并联接到全部 ${nTotal} 片芯片；读写线 <code>R/W'</code> 全部并联。<br>`;
+      if (nBit > 1) {
+        html += `• <b>组内位扩展</b>：每 ${nBit} 片组成 1 组，片选端 <code>CS'</code> 并联，数据线依次拼接为 <code>D<sub>0</sub> ~ D<sub>${tB - 1}</sub></code>（每片负责 ${cB} 位）。<br>`;
+      } else {
+        html += `• <b>数据总线</b>：单片位数已达 ${tB} 位，各片数据线 <code>D<sub>0</sub> ~ D<sub>${tB - 1}</sub></code> 同名端并联。<br>`;
+      }
+      if (addrSel > 0) {
+        html += `• <b>高位片选译码</b>：高 ${addrSel} 位 <code>A<sub>${addrChip}</sub> ~ A<sub>${addrTotal - 1}</sub></code> 接入 ${addrSel}-${nWord} 译码器，输出 <code>Y<sub>0</sub>' ~ Y<sub>${nWord - 1}</sub>'</code> 分别接第 0 ~ ${nWord - 1} 组的片选端。<br>`;
+        html += `• <b>各组十六进制地址范围</b>：${ranges.join(' ； ')}`;
+      } else {
+        html += `• <b>地址范围</b>：<code>${toHex(0, hexWidth)} ~ ${toHex(tW - 1, hexWidth)}</code>（所有芯片片选 <code>CS'</code> 直接并联）。`;
+      }
+      detailEl.innerHTML = html;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      updateMemCalc();
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>
