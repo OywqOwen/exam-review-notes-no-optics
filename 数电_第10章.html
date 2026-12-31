@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字电子技术基础 · 第十章 脉冲波形的产生和整形 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 238px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.86rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.92;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.93;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-tbl th, table.center-tbl td {
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* SVG Diagram Boxes */
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 14px 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .diagram-caption {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Interactive 555 Simulator Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 18px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      align-items: center;
+      font-size: 0.86rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .viz-controls select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .calc-stat {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .calc-stat-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .calc-stat-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    canvas#wave555Canvas {
+      width: 100%;
+      height: 260px;
+      display: block;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .viz-legend {
+      display: flex;
+      gap: 18px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .dot {
+      display: inline-block;
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 6px 9px;
+    }
+
+    /* Formula display overflow safety */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      max-width: 100%;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      .nav-pill { font-size: 0.8rem; padding: 5px 10px; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站（全部讲义）</a>
+        <a class="home-link" href="./数电_第07章.html">← 上一章：第七章 存储器</a>
+        <a class="home-link" href="./数电_第11章.html">→ 下一章：第十一章 D/A与A/D</a>
+      </div>
+      <div class="brand">《数字电子技术基础》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-06 09:00</div>
+      <div class="toc-title">第十章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考点权重与分值地图 🔥</a></li>
+        <li><a href="#sec-10-1">§10.1 脉冲参数与 RC 三要素法</a></li>
+        <li><a href="#sec-10-2">§10.2 施密特触发器（门电路）🔥</a></li>
+        <li><a href="#sec-10-3">§10.3 单稳态触发器（微分/积分）</a></li>
+        <li><a href="#sec-10-4">§10.4 多谐振荡器（门/环/施密特）</a></li>
+        <li><a href="#sec-10-5-1">§10.5.1 555 内部结构与功能表 🔥</a></li>
+        <li><a href="#sec-10-5-2">§10.5.2 555 施密特触发器 🔥</a></li>
+        <li><a href="#sec-10-5-3">§10.5.3 555 单稳态触发器 🔥</a></li>
+        <li><a href="#sec-10-5-4">§10.5.4 555 多谐振荡器（含模拟）🔥</a></li>
+        <li><a href="#sec-compare">★ 三大电路终极对比与典例汇总</a></li>
+        <li><a href="#sec-quiz">📝 第十章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>复习口诀</b>：全章所有时间公式都来自同一条 <b>RC 三要素法</b>，先懂 555 功能表，再推三个电路，14.9 分稳稳拿下！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节顶部导航">
+        <a class="nav-pill" href="./index.html">🏠 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./数电_第07章.html">← 上一章：第 7 章</a>
+          <a class="nav-pill" href="./数电_第11章.html">下一章：第 11 章 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（阎石第 5 版）</span>
+          <span>📄 对应课件：10 脉冲产生与整形.ppt (85 页) + 期末总复习</span>
+          <span>🎯 期末占比：14.9 分 + 附加 3.35 分（全书第 3 大章！）</span>
+        </div>
+        <h1>第十章：脉冲波形的产生和整形</h1>
+        <p>面向零基础与冲刺复习：把 <b>555 定时器内部结构与功能表</b>、<b>施密特触发器（回差计算与应用）</b>、<b>单稳态触发器（暂稳态脉宽与过宽脉冲坑）</b>、<b>多谐振荡器（周期/频率/占空比与波形图）</b> 一次讲透，附交互式 555 波形模拟器、课件例题与 5 道小模拟！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 本章考点权重与分值地图 <span class="sec-tag hot">14.9 分 + 3.35 附加分</span></h2>
+        <div class="callout danger">
+          <div class="callout-title">📢 期末复习课件核心剧透（精准对表！）</div>
+          <p>按期末总复习分值统计，第十章总计 <b>14.9 分</b>（全书仅次于第 6 章 26.85 分和第 4 章 20.4 分，高居第 3 位！），其中：<b>填空 3 分</b>、<b>简答 1.5 分</b>、<b>计算分析 10.4 分</b>，外加 <b>附加题 3.35 分</b>！课件明确点名：<b>「重点是 555 定时器及其三大应用 + RC 时间常数计算；脉冲发生电路的分析是本章难点」</b>。</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">权重</th>
+                <th style="width:30%;">知识模块（对应 PPT 节次）</th>
+                <th style="width:24%;">高频题型 / 作业命中</th>
+                <th style="width:30%;">冲刺拿分策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 绝对核心</b></td>
+                <td><b>10.5.1 555 内部结构与功能表</b></td>
+                <td>填空 / 简答 / 一切 555 大题根基</td>
+                <td>背熟 5 行功能表 + 口诀，牢记 5 脚 $V_{CO}$ 改变参考电平的规律</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考大题</b></td>
+                <td><b>10.5.2–10.5.4 555 三大应用</b><br>（施密特 / 单稳态 / 多谐振荡器）</td>
+                <td>计算分析 10.4 分核心 + PPT 例 1 + 作业 10.16 / 10.20 / 10.22</td>
+                <td>会识图判类型、会画 $v_C$ 与 $v_O$ 波形、秒算 $V_{T\pm}, \Delta V_T, t_w, T, f, q$ 及调占空比</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥 高频必会</b></td>
+                <td><b>10.2 施密特触发器（门电路 + 应用）</b></td>
+                <td>填空 / 简答 / 作业 10.4 / 思考题 6</td>
+                <td>会算 $V_{T+}, V_{T-}, \Delta V_T$，牢记 $R_1 &lt; R_2$ 防自锁，背熟 3 大应用</td>
+              </tr>
+              <tr>
+                <td><b>⭐ 中频掌握</b></td>
+                <td><b>10.3 单稳态（微分 vs 积分）&amp; 10.4 门/环/施密特多谐</b></td>
+                <td>填空 / 简答 / 课堂练习 / 作业 10.6</td>
+                <td>记住微分/积分区别、环形 $T=2nt_{pd}$、施密特多谐充放电公式</td>
+              </tr>
+              <tr>
+                <td><b>🔧 底层钥匙</b></td>
+                <td><b>一阶 RC 电路三要素法（PPT S82–85）</b></td>
+                <td>所有 $t_w, T_1, T_2$ 推导通用公式</td>
+                <td>背 1 条对数时间公式，考场不怕忘系数 $0.7 / 1.1 / 1.4 / 2.2$！</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.86rem; color:#475569;">📌 <b>课件布置作业（阎石第 5 版 P501–505）</b>：<b>10.4、10.6、10.16、10.20、10.22</b>（涵盖施密特阈值计算、门电路单稳态脉宽、555 施密特/单稳态/多谐振荡器分析与设计，下文典例与小模拟已全面覆盖这 5 类题型！）。</p>
+      </section>
+
+      <!-- Section 10.1 -->
+      <section class="card" id="sec-10-1">
+        <h2>§ 10.1 矩形脉冲参数与一阶 RC 三要素法 <span class="sec-tag">PPT S4–S11, S82–S85</span></h2>
+
+        <h3>① 获取矩形脉冲的两大途径 &amp; 六大核心指标</h3>
+        <ul>
+          <li><b>途径 1（直接产生）</b>：用<b>多谐振荡器</b>自激振荡，通电即连续输出矩形波（无需外加触发信号）。</li>
+          <li><b>途径 2（波形整形）</b>：用<b>施密特触发器</b>或<b>单稳态触发器</b>，将正弦波、三角波或传输畸变的脉冲整形成干净陡峭的矩形波。</li>
+        </ul>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 220" width="680" height="220" role="img" aria-label="矩形脉冲主要参数示意图">
+            <defs>
+              <marker id="arrB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L8,4 L0,7 Z" fill="#2563eb"/>
+              </marker>
+              <marker id="arrR" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L8,4 L0,7 Z" fill="#dc2626"/>
+              </marker>
+              <marker id="arrG" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L8,4 L0,7 Z" fill="#0d9488"/>
+              </marker>
+              <marker id="arrK" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L8,4 L0,7 Z" fill="#334155"/>
+              </marker>
+            </defs>
+            <!-- Axes -->
+            <line x1="48" y1="185" x2="645" y2="185" stroke="#334155" stroke-width="1.8" marker-end="url(#arrK)"/>
+            <line x1="58" y1="195" x2="58" y2="20" stroke="#334155" stroke-width="1.8" marker-end="url(#arrK)"/>
+            <text x="650" y="189" font-size="13" fill="#334155" font-weight="700">t</text>
+            <text x="42" y="18" font-size="13" fill="#334155" font-weight="700">v</text>
+            <!-- Reference horizontal dashed lines -->
+            <line x1="58" y1="50" x2="610" y2="50" stroke="#cbd5e1" stroke-dasharray="5,4"/>
+            <line x1="58" y1="63" x2="360" y2="63" stroke="#93c5fd" stroke-dasharray="4,3"/>
+            <line x1="58" y1="117" x2="560" y2="117" stroke="#5eead4" stroke-dasharray="4,3"/>
+            <line x1="58" y1="171" x2="360" y2="171" stroke="#93c5fd" stroke-dasharray="4,3"/>
+            <text x="12" y="54" font-size="11" fill="#0f172a" font-weight="700">Vm</text>
+            <text x="6" y="67" font-size="10.5" fill="#2563eb">0.9Vm</text>
+            <text x="6" y="121" font-size="10.5" fill="#0d9488">0.5Vm</text>
+            <text x="6" y="175" font-size="10.5" fill="#2563eb">0.1Vm</text>
+            <!-- Pulse waveform (2 cycles) -->
+            <path d="M58,185 L105,185 C115,185 118,175 125,117 C132,60 135,50 146,50 L270,50 C280,50 284,62 292,117 C300,173 305,185 316,185 L435,185 C445,185 448,175 455,117 C462,60 465,50 476,50 L585,50 C595,50 599,62 606,117 C612,170 618,185 628,185" fill="none" stroke="#1d4ed8" stroke-width="2.8"/>
+            <!-- tr markers -->
+            <line x1="118" y1="171" x2="118" y2="202" stroke="#2563eb" stroke-dasharray="3,2"/>
+            <line x1="135" y1="63" x2="135" y2="202" stroke="#2563eb" stroke-dasharray="3,2"/>
+            <text x="115" y="214" font-size="12" fill="#2563eb" font-weight="700">tr</text>
+            <!-- tf markers -->
+            <line x1="283" y1="63" x2="283" y2="202" stroke="#2563eb" stroke-dasharray="3,2"/>
+            <line x1="302" y1="171" x2="302" y2="202" stroke="#2563eb" stroke-dasharray="3,2"/>
+            <text x="286" y="214" font-size="12" fill="#2563eb" font-weight="700">tf</text>
+            <!-- tw arrow -->
+            <line x1="125" y1="117" x2="125" y2="88" stroke="#0d9488" stroke-dasharray="3,2"/>
+            <line x1="292" y1="117" x2="292" y2="88" stroke="#0d9488" stroke-dasharray="3,2"/>
+            <line x1="128" y1="95" x2="289" y2="95" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arrG)"/>
+            <line x1="289" y1="95" x2="128" y2="95" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arrG)"/>
+            <text x="188" y="88" font-size="12.5" fill="#0f766e" font-weight="700">脉宽 tw</text>
+            <!-- T arrow -->
+            <line x1="125" y1="88" x2="125" y2="26" stroke="#dc2626" stroke-dasharray="3,2"/>
+            <line x1="455" y1="117" x2="455" y2="26" stroke="#dc2626" stroke-dasharray="3,2"/>
+            <line x1="128" y1="32" x2="452" y2="32" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrR)"/>
+            <line x1="452" y1="32" x2="128" y2="32" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrR)"/>
+            <text x="268" y="25" font-size="12.5" fill="#dc2626" font-weight="700">周期 T = 1 / f</text>
+          </svg>
+          <div class="diagram-caption">图 10.1 实际矩形脉冲的 6 个主要参数：幅度 $V_m$、周期 $T$、脉宽 $t_w$、上升时间 $t_r$、下降时间 $t_f$ 与占空比 $q = t_w / T$</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:22%;">参数名称</th>
+                <th style="width:14%;">符号</th>
+                <th style="width:64%;">定义与易错细节</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><b>脉冲幅度</b></td><td>$V_m$（或 $U_m$）</td><td>脉冲顶部到基线的最大电压变化量</td></tr>
+              <tr><td><b>脉冲周期 / 频率</b></td><td>$T,\ f=1/T$</td><td>相邻两个脉冲同相位点的时间间隔</td></tr>
+              <tr><td><b>脉冲宽度</b></td><td>$t_w$</td><td>从前沿 <b>$0.5 V_m$</b> 到后沿 <b>$0.5 V_m$</b> 的时间间隔</td></tr>
+              <tr><td><b>上升 / 下降时间</b></td><td>$t_r,\ t_f$</td><td>$t_r$：前沿 <b>$0.1V_m \to 0.9V_m$</b>；$t_f$：后沿 <b>$0.9V_m \to 0.1V_m$</b>（不是 $0\to 100\%$！）</td></tr>
+              <tr><td><b>占空比</b></td><td>$q$</td><td>$q = \dfrac{t_w}{T} \times 100\%$（高电平脉宽占整个周期的百分比；方波 $q=50\%$）</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 本章万能钥匙：一阶 RC 电路三要素法（PPT S82–S85 专门复习！）</h3>
+        <p>为什么脉冲电路里到处都是 $0.7RC$、$1.1RC$、$1.4RC$？它们全都是从<b>电路理论的一阶动态三要素法</b>推出来的！记住下面这 1 组公式，整章计算题永不翻车：</p>
+        <div class="callout formula">
+          <div class="callout-title">📐 一阶 RC 电路全响应与「时间反解万能公式」</div>
+          <p>换路后，电容电压不能突变 $u_C(0_+) = u_C(0_-)$，时间常数 $\tau = R_{\text{eq}} C$，全响应为：</p>
+          $$
+          \begin{aligned}
+          u_C(t) &amp;= u_C(\infty) \\
+          &amp;\quad + \left[u_C(0_+) - u_C(\infty)\right] e^{-t/\tau}
+          \end{aligned}
+          $$
+          <p><b>考场最常用的反解形式</b>（求电容电压从初值 $u_C(0_+)$ 变到翻转电平 $u_C(t)$ 所需时间 $t$）：</p>
+          $$
+          t = \tau \ln \frac{u_C(\infty) - u_C(0_+)}{u_C(\infty) - u_C(t)}
+          $$
+          <p style="font-size:0.9rem; color:#0f766e;"><b>🔥 3 个 555 秒杀特例（直接记住分子分母！）</b>：</p>
+          <ul style="margin-bottom:0;">
+            <li><b>从 $0$ 充到 $\frac{2}{3}V_{CC}$</b>（朝 $V_{CC}$ 充）：$t = \tau \ln \dfrac{V_{CC}-0}{V_{CC}-\frac{2}{3}V_{CC}} = \tau \ln 3 \approx \mathbf{1.1\,\tau}$（555 单稳态脉宽！）</li>
+            <li><b>从 $\frac{1}{3}V_{CC}$ 充到 $\frac{2}{3}V_{CC}$</b>（朝 $V_{CC}$ 充）：$t = \tau \ln \dfrac{V_{CC}-\frac{1}{3}V_{CC}}{V_{CC}-\frac{2}{3}V_{CC}} = \tau \ln 2 \approx \mathbf{0.7\,\tau}$（555 多谐充电 $T_1$！）</li>
+            <li><b>从 $\frac{2}{3}V_{CC}$ 放到 $\frac{1}{3}V_{CC}$</b>（朝 $0$ 放）：$t = \tau \ln \dfrac{0-\frac{2}{3}V_{CC}}{0-\frac{1}{3}V_{CC}} = \tau \ln 2 \approx \mathbf{0.7\,\tau}$（555 多谐放电 $T_2$！）</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 10.2 -->
+      <section class="card" id="sec-10-2">
+        <h2>§ 10.2 施密特触发器（门电路构成与应用） <span class="sec-tag hot">🔥🔥 必考回差计算 · PPT S12–S24</span></h2>
+
+        <div class="callout warn">
+          <div class="callout-title">⚠️ 先纠偏：此「触发器」非彼「触发器」！</div>
+          <p>施密特触发器（Schmitt Trigger）和第 5 章存 1 位二进制数的双稳态触发器（Flip-Flop）<b>完全不同</b>！它没有时钟端，而是<b>直接由模拟输入电平高低控制翻转</b>的整形电路。</p>
+        </div>
+
+        <h3>① 施密特触发器的两大核心性能特点（简答必背！）</h3>
+        <ol>
+          <li><b>双阈值（滞回）特性</b>：输入信号从低电平上升时电路翻转对应的阈值电压（<b>正向阈值电压 $V_{T+}$</b>），与输入信号从高电平下降时翻转对应的阈值电压（<b>负向阈值电压 $V_{T-}$</b>）不同，且恒有 $V_{T+} &gt; V_{T-}$。两者的差值称为<b>回差电压</b> $\Delta V_T = V_{T+} - V_{T-}$。</li>
+          <li><b>正反馈加速翻转</b>：在电路状态转换瞬间，内部引入强烈<b>正反馈</b>，使输出电压的上升沿和下降沿变得<b>非常陡峭</b>（即使输入信号变化极其缓慢，输出依然是干脆利落的矩形波！）。</li>
+        </ol>
+
+        <h3>② CMOS 反相器构成的施密特触发器（推导与 $R_1 &lt; R_2$ 铁律）</h3>
+        <p>将两个 CMOS 反相器 $G_1, G_2$ 串联（总体为<b>同相输出</b>），输入 $v_I$ 经 $R_1$ 接 $G_1$ 输入端（记该点电位为 $v_{I1}$），输出 $v_O$ 经反馈电阻 $R_2$ 接回 $G_1$ 输入端。</p>
+        <p><b>🚨 课件 S18 特别提醒</b>：$v_I$ 接在电阻 $R_1$ 左侧，不是直接接非门！因为 CMOS 门输入阻抗极高（输入电流 $\approx 0$），$R_1$ 与 $R_2$ 构成纯电阻分压叠加网络，因此 $G_1$ 输入端电压永远满足：</p>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 门电路施密特触发器 $V_{T+}$、$V_{T-}$ 与回差电压 $\Delta V_T$</div>
+          <p>节点 $v_{I1}$ 电压（叠加定理）：</p>
+          $$
+          v_{I1} = \frac{R_2}{R_1+R_2} v_I + \frac{R_1}{R_1+R_2} v_O
+          $$
+          <p>设 CMOS 反相器阈值电压 $V_{TH} \approx \dfrac{1}{2}V_{DD}$，高电平 $V_{OH}=V_{DD}$，低电平 $V_{OL}=0$：</p>
+          <p><b>1. 正向阈值电压 $V_{T+}$</b>（初始 $v_I=0 \Rightarrow v_O=0$，升高 $v_I$ 至 $v_{I1}=V_{TH}$ 时翻转）：</p>
+          $$
+          \begin{aligned}
+          \frac{R_2}{R_1+R_2} V_{T+} + 0 &amp;= V_{TH} \\
+          \implies V_{T+} &amp;= \left(1 + \frac{R_1}{R_2}\right) V_{TH}
+          \end{aligned}
+          $$
+          <p><b>2. 负向阈值电压 $V_{T-}$</b>（初始 $v_O=V_{DD}=2V_{TH}$，降低 $v_I$ 至 $v_{I1}=V_{TH}$ 时翻回）：</p>
+          $$
+          \begin{aligned}
+          \frac{R_2}{R_1+R_2} V_{T-} + \frac{R_1}{R_1+R_2} V_{DD} &amp;= V_{TH} \\
+          \implies V_{T-} &amp;= \left(1 - \frac{R_1}{R_2}\right) V_{TH}
+          \end{aligned}
+          $$
+          <p style="font-size:0.86rem; color:#475569;">（若题目给的 $V_{OH} \neq 2V_{TH}$，用通用式：$V_{T-} = \left(1+\dfrac{R_1}{R_2}\right)V_{TH} - \dfrac{R_1}{R_2}V_{OH}$。）</p>
+          <p><b>3. 回差电压 $\Delta V_T$</b>：</p>
+          $$
+          \begin{aligned}
+          \Delta V_T &amp;= V_{T+} - V_{T-} \\
+          &amp;= 2\frac{R_1}{R_2} V_{TH} = \frac{R_1}{R_2} V_{DD}
+          \end{aligned}
+          $$
+        </div>
+
+        <div class="callout danger">
+          <div class="callout-title">🚨 必考防自锁铁律：$R_1$ 必须严格小于 $R_2$！</div>
+          <p>观察 $V_{T-} = \left(1 - \dfrac{R_1}{R_2}\right)V_{TH}$：如果 <b>$R_1 \ge R_2$</b>，就会算得 $V_{T-} \le 0$！这意味着当 $v_O$ 一旦翻转到高电平 $V_{DD}$ 后，哪怕你把输入电压 $v_I$ 一直降到 $0\text{ V}$，节点电压 $v_{I1} = \dfrac{R_1}{R_1+R_2}V_{DD}$ 仍然 $\ge V_{TH}$，电路<b>永远无法翻回 $0$</b>——即进入<b>自锁状态</b>，彻底失效！</p>
+        </div>
+
+        <h3>③ 电压传输特性曲线（同相 vs 反相滞回环）</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 230" width="680" height="230" role="img" aria-label="同相与反相施密特触发器电压传输特性对比图">
+            <defs>
+              <marker id="arB" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0.5 L7,3.5 L0,6.5 Z" fill="#2563eb"/>
+              </marker>
+              <marker id="arR" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0.5 L7,3.5 L0,6.5 Z" fill="#dc2626"/>
+              </marker>
+              <marker id="arK" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0.5 L7,3.5 L0,6.5 Z" fill="#334155"/>
+              </marker>
+            </defs>
+            <!-- Left: Non-inverting -->
+            <text x="88" y="20" font-size="13.5" fill="#0f172a" font-weight="700">(a) 同相输出（逆时针滞回）</text>
+            <line x1="45" y1="185" x2="310" y2="185" stroke="#334155" stroke-width="1.6" marker-end="url(#arK)"/>
+            <line x1="60" y1="198" x2="60" y2="32" stroke="#334155" stroke-width="1.6" marker-end="url(#arK)"/>
+            <text x="314" y="189" font-size="12" fill="#334155" font-weight="700">vI</text>
+            <text x="42" y="34" font-size="12" fill="#334155" font-weight="700">vO</text>
+            <text x="26" y="65" font-size="11" fill="#334155">VOH</text>
+            <text x="42" y="198" font-size="11" fill="#334155">0</text>
+            <!-- Rising path (blue) -->
+            <polyline points="60,185 225,185 225,62 295,62" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+            <line x1="225" y1="142" x2="225" y2="108" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arB)"/>
+            <line x1="115" y1="185" x2="145" y2="185" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arB)"/>
+            <!-- Falling path (red) -->
+            <polyline points="295,62 135,62 135,185 60,185" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="6,3"/>
+            <line x1="135" y1="100" x2="135" y2="136" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arR)"/>
+            <line x1="200" y1="62" x2="170" y2="62" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arR)"/>
+            <text x="122" y="203" font-size="12" fill="#dc2626" font-weight="700">VT-</text>
+            <text x="213" y="203" font-size="12" fill="#2563eb" font-weight="700">VT+</text>
+            <line x1="138" y1="158" x2="222" y2="158" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="163" y="152" font-size="11.5" fill="#0f766e" font-weight="700">ΔVT</text>
+            <text x="112" y="220" font-size="11" fill="#64748b">例：CMOS 双反相器施密特</text>
+
+            <!-- Right: Inverting -->
+            <text x="415" y="20" font-size="13.5" fill="#0f172a" font-weight="700">(b) 反相输出（顺时针滞回）</text>
+            <line x1="380" y1="185" x2="645" y2="185" stroke="#334155" stroke-width="1.6" marker-end="url(#arK)"/>
+            <line x1="395" y1="198" x2="395" y2="32" stroke="#334155" stroke-width="1.6" marker-end="url(#arK)"/>
+            <text x="649" y="189" font-size="12" fill="#334155" font-weight="700">vI</text>
+            <text x="377" y="34" font-size="12" fill="#334155" font-weight="700">vO</text>
+            <text x="361" y="65" font-size="11" fill="#334155">VOH</text>
+            <text x="377" y="198" font-size="11" fill="#334155">0</text>
+            <!-- Rising path (blue): high then drops at VT+ -->
+            <polyline points="395,62 560,62 560,185 630,185" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+            <line x1="560" y1="100" x2="560" y2="136" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arB)"/>
+            <line x1="450" y1="62" x2="480" y2="62" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arB)"/>
+            <!-- Falling path (red): low then rises at VT- -->
+            <polyline points="630,185 470,185 470,62 395,62" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="6,3"/>
+            <line x1="470" y1="142" x2="470" y2="108" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arR)"/>
+            <line x1="535" y1="185" x2="505" y2="185" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arR)"/>
+            <text x="457" y="203" font-size="12" fill="#dc2626" font-weight="700">VT-</text>
+            <text x="548" y="203" font-size="12" fill="#2563eb" font-weight="700">VT+</text>
+            <line x1="473" y1="158" x2="557" y2="158" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="498" y="152" font-size="11.5" fill="#0f766e" font-weight="700">ΔVT</text>
+            <text x="435" y="220" font-size="11" fill="#64748b">例：555 施密特 / 7414 / CC40106</text>
+          </svg>
+          <div class="diagram-caption">图 10.2 施密特触发器电压传输特性曲线（蓝实线为输入上升路径，红虚线为输入下降路径）</div>
+        </div>
+
+        <h3>④ 施密特触发器的三大典型应用（必背简答！）</h3>
+        <div class="callout tip">
+          <div class="callout-title">📌 施密特触发器三大经典应用（PPT S22–S24）</div>
+          <ol style="margin-bottom:0;">
+            <li><b>波形变换</b>：将边沿变化缓慢的周期信号（如正弦波、三角波、锯齿波）直接变换为<b>同频率、边沿陡峭的矩形波</b>。</li>
+            <li><b>脉冲整形（清除噪声）</b>：数字脉冲经长传输线后会出现三大畸变——① 分布电容导致上升/下降沿变缓；② 阻抗失配产生振铃振荡；③ 串扰叠加附加噪声。只要噪声峰-峰值 <b>小于回差电压 $\Delta V_T$</b>，施密特触发器就能滤除噪声并恢复标准矩形波！</li>
+            <li><b>脉冲鉴幅</b>：从一串幅度高矮不一的脉冲中，精准筛选出<b>峰值大于 $V_{T+}$</b> 的有效脉冲输出（PPT 水库水位报警例：水位脉冲超阈值才输出有效报警）。</li>
+          </ol>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例 1：CMOS 门施密特阈值与自锁判别</div>
+            <p><b>题</b>：由两级 CMOS 反相器组成的同相施密特触发器，已知 $V_{DD} = 10\text{ V}$，$V_{TH} = 5\text{ V}$，$R_1 = 10\text{ k}\Omega$，$R_2 = 20\text{ k}\Omega$。① 求 $V_{T+}$、$V_{T-}$ 和回差电压 $\Delta V_T$；② 若将 $R_1$ 改为 $25\text{ k}\Omega$，电路还能正常工作吗？</p>
+            <p><b>解</b>：① 代入公式（$\dfrac{R_1}{R_2} = \dfrac{10}{20} = 0.5 &lt; 1$，满足不自锁条件）：</p>
+            $$
+            \begin{aligned}
+            V_{T+} &amp;= \left(1 + \frac{10}{20}\right)\times 5 = 7.5\text{ V} \\
+            V_{T-} &amp;= \left(1 - \frac{10}{20}\right)\times 5 = 2.5\text{ V} \\
+            \Delta V_T &amp;= V_{T+} - V_{T-} = 5.0\text{ V}
+            \end{aligned}
+            $$
+            <p>② 若 $R_1 = 25\text{ k}\Omega &gt; R_2 = 20\text{ k}\Omega$，代入得 $V_{T-} = (1 - 1.25)\times 5 = -1.25\text{ V} &lt; 0$，输入降到 $0\text{ V}$ 也无法翻回低电平，电路进入<b>自锁状态</b>，不能正常工作！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 对应作业 · 10.4 / 思考题 6</span>
+            <p><b>作业 10.4 题型</b>：施密特触发器求 $V_{T+}, V_{T-}, \Delta V_T$ 并画输出波形。</p>
+            <p><b>思考题 6（PPT S80）</b>：施密特触发器前加 $RC$ 低通环节构成<b>脉冲延迟电路</b>——输入矩形脉冲使电容 $u_C$ 经 $R$ 指数上升，延迟到 $u_C = V_{T+}$ 输出才跳变；输入回 $0$ 后 $u_C$ 指数下降，延迟到 $u_C = V_{T-}$ 输出才翻回，实现前沿与后沿双延迟！</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 10.3 -->
+      <section class="card" id="sec-10-3">
+        <h2>§ 10.3 单稳态触发器（门电路微分型 vs 积分型） <span class="sec-tag">PPT S25–S33</span></h2>
+
+        <h3>① 单稳态触发器（One-Shot）的三大工作特点</h3>
+        <ul>
+          <li><b>只有一个稳态和一个暂稳态</b>（没有外触发时一直安静停在稳态）；</li>
+          <li><b>触发翻转、自动返回</b>：外加触发脉冲到来后，从稳态翻转进入暂稳态，维持一段时间 $t_w$ 后靠内部 RC 充放电<b>自动返回稳态</b>；</li>
+          <li><b>脉宽仅由内部元件决定</b>：暂稳态持续时间 $t_w$ 仅取决于内部定时元件 $R, C$，与正常触发脉冲的宽度、幅度无关（应用：楼道声控灯、公共感应水龙头定时、脉冲整形与脉冲延时）。</li>
+        </ul>
+
+        <h3>② 微分型（CMOS）vs 积分型（TTL）门电路单稳态核心对比</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 门电路单稳态脉宽公式（PPT S49 课堂练习必默写！）</div>
+          <p><b>1. 微分型单稳态触发器（CMOS 或非门 $G_1$ + 反相器 $G_2$）</b>：正窄脉冲触发，暂稳态期间 $V_{DD}$ 经 $R$ 向 $C$ 充电使 $v_{I2}$ 从 $0$ 升到 $V_{TH} \approx \frac{1}{2}V_{DD}$：</p>
+          $$
+          \begin{aligned}
+          t_w &amp;= RC \ln \frac{V_{DD}}{V_{DD} - V_{TH}} \\
+          &amp;\approx RC \ln 2 \approx 0.7\,RC
+          \end{aligned}
+          $$
+          <p><b>分辨时间 $t_d$</b>（允许相邻两个触发脉冲的最小间隔，含输出返回后的电容放电恢复时间 $t_{re}$）：$t_d = t_w + t_{re}$，最高工作频率 $f_{\max} = \dfrac{1}{t_d}$。</p>
+          <p><b>2. 积分型单稳态触发器（TTL 与非门 $G_1, G_2$）</b>：正宽脉冲触发，电容电压 $v_{I2}$ 从 $V_{OH}$ 经 $R$ 向 $V_{OL}$ 放电至 $V_{TH}$：</p>
+          $$
+          t_w = RC \ln \frac{V_{OH} - V_{OL}}{V_{TH} - V_{OL}}
+          $$
+          <p style="font-size:0.86rem; color:#475569;">（取典型 TTL 电平 $V_{OH}\approx 3.4\text{ V}, V_{OL}\approx 0.2\text{ V}, V_{TH}\approx 1.4\text{ V}$ 时，$t_w \approx 0.98\,RC \approx RC$。）</p>
+        </div>
+
+        <div class="hw-grid">
+          <div class="table-wrap" style="margin:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:20%;">对比维度</th>
+                  <th style="width:40%;">微分型单稳态（CMOS）</th>
+                  <th style="width:40%;">积分型单稳态（TTL）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>触发脉宽要求</b></td>
+                  <td><b>窄脉冲</b>（$t_{wi} &lt; t_w$）；若 $t_{wi} &gt; t_w$，返回无正反馈，下降沿变差</td>
+                  <td><b>宽脉冲</b>（$t_{wi} &gt; t_w$）才能正常输出完整脉宽</td>
+                </tr>
+                <tr>
+                  <td><b>输出波形边沿</b></td>
+                  <td>有正反馈，<b>边沿很陡峭</b></td>
+                  <td>无正反馈，<b>边沿较差</b></td>
+                </tr>
+                <tr>
+                  <td><b>抗尖峰噪声能力</b></td>
+                  <td>较差（易被窄尖峰误触发）</td>
+                  <td><b>极强</b>（尖峰脉冲宽度太窄，无法输出完整脉冲）</td>
+                </tr>
+                <tr>
+                  <td><b>输出脉宽 $t_w$</b></td>
+                  <td>$t_w \approx 0.7\,RC$</td>
+                  <td>$t_w = RC \ln\dfrac{V_{OH}-V_{OL}}{V_{TH}-V_{OL}}$</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 对应作业 · 10.6 &amp; 应用</span>
+            <p><b>单稳态三大应用（PPT S33）</b>：</p>
+            <p>1. <b>脉冲整形</b>：把宽窄不一的脉冲整成统一宽度 $t_w$；</p>
+            <p>2. <b>脉冲延时</b>：单稳输出后沿经「微分 + 限幅」，得到滞后输入 $t_w$ 的新脉冲；</p>
+            <p>3. <b>定时控制</b>：调 $R$ 或 $C$ 精确控制延时开关时间。</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 10.4 -->
+      <section class="card" id="sec-10-4">
+        <h2>§ 10.4 门电路与施密特触发器构成的多谐振荡器 <span class="sec-tag">PPT S34–S57</span></h2>
+
+        <p><b>多谐振荡器</b>是一种<b>自激振荡器</b>：接通电源后<b>不需要任何外加触发信号</b>，就能自动在两个暂稳态之间往复翻转，输出连续矩形波（含丰富高次谐波，故名“多谐”）。产生自激振荡的本质条件是：<b>电路不能有稳定状态</b>（静态工作点必须落在反相器电压传输特性的<b>转折区/线性放大区</b>，形成正反馈自激）。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:20%;">多谐振荡器类型</th>
+                <th style="width:32%;">电路结构与起振关键</th>
+                <th style="width:26%;">振荡周期 $T$ 核心公式</th>
+                <th style="width:22%;">特点 / 必背考点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>1. 对称式多谐<br>（TTL，S35–44）</b></td>
+                <td>两级 TTL 反相器各接反馈电阻 $R_F$（迫使静态进放大区），配 $C_1, C_2$ 交叉耦合</td>
+                <td>$T \approx 1.4\,R_F C$<br>（$R_{F1}=R_{F2}=R_F$，$C_1=C_2=C$，含输入钳位 $V_{IK}$）</td>
+                <td>结构对称，$q=50\%$；TTL 要求 $R_F$ 不能太大（通常 $\le 2\text{ k}\Omega$）</td>
+              </tr>
+              <tr>
+                <td><b>2. 非对称式多谐<br>（CMOS，S45–48）</b></td>
+                <td>省去一套 $R, C$，仅用 2 个 CMOS 反相器 + 1 电阻 $R$ + 1 电容 $C$（串联保护电阻 $R_S$）</td>
+                <td>无钳位：$T = 2RC\ln 3 \approx \mathbf{2.2\,RC}$<br>有保护二极管钳位：$T \approx \mathbf{1.4\,RC}$</td>
+                <td>电路极简、$V_{TH}=\frac{1}{2}V_{DD}$ 时占空比 $50\%$，频率稳定性一般</td>
+              </tr>
+              <tr>
+                <td><b>3. 环形振荡器<br>（S50–54）</b></td>
+                <td>将 <b>$\ge 3$ 的奇数个</b>反相器首尾相连，利用门传输延迟 $t_{pd}$ 构成延迟负反馈</td>
+                <td>最简环形：<br>$T = \mathbf{2\,n\,t_{pd}}$<br>（$n=3,5,7,\dots$）</td>
+                <td>高频难降频；实用型在级间加 $RC$ 延迟环节以降低频率</td>
+              </tr>
+              <tr>
+                <td><b>4. 施密特多谐<br>（S55–56）</b></td>
+                <td><b>1 个反相施密特 + 1 电阻 $R$ + 1 电容 $C$</b>（输出经 $R$ 反馈到输入，$C$ 接地）</td>
+                <td>$T = T_1 + T_2$：<br>$T_1 = RC\ln\dfrac{V_{OH}-V_{T-}}{V_{OH}-V_{T+}}$<br>$T_2 = RC\ln\dfrac{V_{T+}-V_{OL}}{V_{T-}-V_{OL}}$</td>
+                <td><b>元件最省！</b>在反馈支路并接反向二极管 $D_1,D_2$ 串 $R_1,R_2$ 可独立调占空比</td>
+              </tr>
+              <tr>
+                <td><b>5. 石英晶体多谐<br>（S57）</b></td>
+                <td>在非对称多谐反馈支路串联石英晶体，仅在晶振串联谐振频率 $f_0$ 处呈极低阻</td>
+                <td>$f = f_0$（仅取决于晶振固有谐振频率）</td>
+                <td>利用压电效应与极高 $Q$ 值，<b>频率稳定度极高</b>（几乎不受 $R, C, V_{CC}$ 影响）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">💡 秒懂记忆：为什么环形振荡器必须是「奇数个」反相器？</div>
+          <p>若偶数个（如 2 个）反相器首尾相连，就会锁死在“$0 \to 1 \to 0$”或“$1 \to 0 \to 1$”的双稳态（那就是锁存器，不会振荡！）。只有<b>奇数个</b>反相器才会导致“$0 \to 1 \to 0 \to 1$”首尾矛盾，信号每绕一圈翻一次，绕两圈回到原状态，因此一个完整周期恰好经过 $2n$ 级传输延迟，即 <b>$T = 2nt_{pd}$</b>！</p>
+        </div>
+      </section>
+
+      <!-- Section 10.5.1 -->
+      <section class="card" id="sec-10-5-1">
+        <h2>§ 10.5.1 555 定时器内部结构与功能表 <span class="sec-tag hot">🔥🔥🔥 必背根基 · PPT S58–S62</span></h2>
+
+        <p><b>555 定时器</b>是数字-模拟混合集成电路，只需外接少量电阻和电容，就能极其方便地搭出<b>施密特触发器、单稳态触发器、多谐振荡器</b>！双极型尾号为 <b>555</b>（电源 $5\sim 16\text{ V}$，最大负载电流 $200\text{ mA}$），CMOS 型尾号为 <b>7555</b>（电源 $3\sim 18\text{ V}$，最大负载电流 $4\text{ mA}$，低功耗、高输入阻抗）。</p>
+
+        <h3>① 内部四大模块与 8 个引脚全解</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 700 355" width="700" height="355" role="img" aria-label="555定时器内部电路等效框图">
+            <defs>
+              <marker id="aK" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0.5 L7,3.5 L0,6.5 Z" fill="#334155"/>
+              </marker>
+            </defs>
+            <!-- Outer IC border -->
+            <rect x="78" y="26" width="540" height="295" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2" stroke-dasharray="6,4"/>
+            <text x="92" y="47" font-size="12.5" fill="#1d4ed8" font-weight="700">555 定时器内部结构（阎石第 5 版）</text>
+
+            <!-- VCC (8) & GND (1) -->
+            <line x1="138" y1="8" x2="138" y2="62" stroke="#dc2626" stroke-width="2"/>
+            <circle cx="138" cy="26" r="4" fill="#dc2626"/>
+            <text x="148" y="19" font-size="12" fill="#dc2626" font-weight="700">⑧ VCC</text>
+
+            <!-- Three 5k resistors -->
+            <rect x="128" y="62" width="20" height="44" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+            <text x="96" y="88" font-size="11.5" fill="#334155" font-weight="700">5kΩ</text>
+            <line x1="138" y1="106" x2="138" y2="146" stroke="#334155" stroke-width="1.8"/>
+            <circle cx="138" cy="126" r="3.5" fill="#2563eb"/>
+
+            <rect x="128" y="146" width="20" height="44" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+            <text x="96" y="172" font-size="11.5" fill="#334155" font-weight="700">5kΩ</text>
+            <line x1="138" y1="190" x2="138" y2="230" stroke="#334155" stroke-width="1.8"/>
+            <circle cx="138" cy="210" r="3.5" fill="#2563eb"/>
+
+            <rect x="128" y="230" width="20" height="44" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+            <text x="96" y="256" font-size="11.5" fill="#334155" font-weight="700">5kΩ</text>
+            <line x1="138" y1="274" x2="138" y2="338" stroke="#334155" stroke-width="1.8"/>
+            <circle cx="138" cy="321" r="4" fill="#334155"/>
+            <text x="148" y="344" font-size="12" fill="#334155" font-weight="700">① GND</text>
+
+            <!-- Pin 5 VCO -->
+            <line x1="138" y1="126" x2="175" y2="126" stroke="#2563eb" stroke-width="1.8"/>
+            <line x1="160" y1="126" x2="160" y2="338" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="3,2"/>
+            <circle cx="160" cy="126" r="3" fill="#0d9488"/>
+            <circle cx="160" cy="321" r="4" fill="#0d9488"/>
+            <text x="166" y="344" font-size="11.5" fill="#0f766e" font-weight="700">⑤ VCO (2/3 VCC)</text>
+            <text x="146" y="118" font-size="10.5" fill="#1d4ed8" font-weight="700">2/3 VCC</text>
+            <text x="146" y="204" font-size="10.5" fill="#1d4ed8" font-weight="700">1/3 VCC</text>
+
+            <!-- Comparator C1 -->
+            <polygon points="215,75 215,145 275,110" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="223" y="96" font-size="13" fill="#dc2626" font-weight="700">−</text>
+            <text x="222" y="131" font-size="13" fill="#16a34a" font-weight="700">+</text>
+            <text x="235" y="115" font-size="12" fill="#1e3a8a" font-weight="700">C1</text>
+            <!-- Pin 6 VI1 (TH) to C1 (-) -->
+            <line x1="25" y1="92" x2="215" y2="92" stroke="#334155" stroke-width="1.8"/>
+            <circle cx="78" cy="92" r="4" fill="#2563eb"/>
+            <text x="4" y="86" font-size="11.5" fill="#0f172a" font-weight="700">⑥ VI1 (TH)</text>
+            <!-- 2/3 VCC to C1 (+) -->
+            <line x1="175" y1="126" x2="215" y2="126" stroke="#2563eb" stroke-width="1.8"/>
+
+            <!-- Comparator C2 -->
+            <polygon points="215,195 215,265 275,230" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="223" y="216" font-size="13" fill="#dc2626" font-weight="700">−</text>
+            <text x="222" y="251" font-size="13" fill="#16a34a" font-weight="700">+</text>
+            <text x="235" y="235" font-size="12" fill="#1e3a8a" font-weight="700">C2</text>
+            <!-- 1/3 VCC to C2 (-) -->
+            <line x1="138" y1="210" x2="215" y2="210" stroke="#2563eb" stroke-width="1.8"/>
+            <!-- Pin 2 VI2 (TR') to C2 (+) -->
+            <line x1="25" y1="246" x2="215" y2="246" stroke="#334155" stroke-width="1.8"/>
+            <circle cx="78" cy="246" r="4" fill="#2563eb"/>
+            <text x="4" y="240" font-size="11.5" fill="#0f172a" font-weight="700">② VI2 (TR')</text>
+
+            <!-- SR Latch (active low R', S') -->
+            <rect x="330" y="95" width="118" height="150" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+            <text x="352" y="165" font-size="12.5" fill="#0f766e" font-weight="700">SR 锁存器</text>
+            <text x="348" y="182" font-size="10.5" fill="#64748b">（低电平有效）</text>
+            <circle cx="326" cy="110" r="4" fill="#fff" stroke="#0d9488" stroke-width="1.8"/>
+            <text x="335" y="114" font-size="11.5" fill="#0f172a" font-weight="700">R'</text>
+            <circle cx="326" cy="230" r="4" fill="#fff" stroke="#0d9488" stroke-width="1.8"/>
+            <text x="335" y="234" font-size="11.5" fill="#0f172a" font-weight="700">S'</text>
+            <!-- C1->R', C2->S' -->
+            <line x1="275" y1="110" x2="322" y2="110" stroke="#334155" stroke-width="1.8"/>
+            <text x="282" y="103" font-size="10.5" fill="#475569">vC1</text>
+            <line x1="275" y1="230" x2="322" y2="230" stroke="#334155" stroke-width="1.8"/>
+            <text x="282" y="223" font-size="10.5" fill="#475569">vC2</text>
+
+            <!-- Pin 4 RD' -->
+            <line x1="389" y1="8" x2="389" y2="91" stroke="#dc2626" stroke-width="1.8"/>
+            <circle cx="389" cy="26" r="4" fill="#dc2626"/>
+            <circle cx="389" cy="91" r="4" fill="#fff" stroke="#dc2626" stroke-width="1.8"/>
+            <text x="398" y="19" font-size="12" fill="#dc2626" font-weight="700">④ RD' (直接复位)</text>
+            <text x="377" y="109" font-size="11" fill="#dc2626" font-weight="700">RD'</text>
+
+            <!-- Q output -> G4 (inverter) -> G3 (inverter) -> VO (pin 3) & TD (pin 7) -->
+            <text x="430" y="144" font-size="12" fill="#0f172a" font-weight="700">Q</text>
+            <line x1="448" y1="140" x2="482" y2="140" stroke="#334155" stroke-width="1.8"/>
+            <!-- G4 inverter -->
+            <polygon points="482,124 482,156 510,140" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+            <circle cx="514" cy="140" r="3.5" fill="#fff" stroke="#d97706" stroke-width="1.8"/>
+            <text x="485" y="118" font-size="10.5" fill="#b45309" font-weight="700">G4</text>
+            <!-- Branch to G3 -> Pin 3 -->
+            <line x1="518" y1="140" x2="546" y2="140" stroke="#334155" stroke-width="1.8"/>
+            <polygon points="546,124 546,156 574,140" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+            <circle cx="578" cy="140" r="3.5" fill="#fff" stroke="#d97706" stroke-width="1.8"/>
+            <text x="550" y="118" font-size="10.5" fill="#b45309" font-weight="700">G3</text>
+            <line x1="582" y1="140" x2="665" y2="140" stroke="#2563eb" stroke-width="2" marker-end="url(#aK)"/>
+            <circle cx="618" cy="140" r="4" fill="#2563eb"/>
+            <text x="624" y="131" font-size="12" fill="#1d4ed8" font-weight="700">③ VO (=Q)</text>
+
+            <!-- Branch from G4 out (Q') to TD base -->
+            <circle cx="532" cy="140" r="3" fill="#334155"/>
+            <line x1="532" y1="140" x2="532" y2="256" stroke="#334155" stroke-width="1.8"/>
+            <line x1="532" y1="256" x2="558" y2="256" stroke="#334155" stroke-width="1.8"/>
+            <!-- BJT TD -->
+            <line x1="558" y1="240" x2="558" y2="272" stroke="#0f172a" stroke-width="2.6"/>
+            <line x1="558" y1="248" x2="582" y2="232" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="558" y1="264" x2="582" y2="280" stroke="#0f172a" stroke-width="1.8" marker-end="url(#aK)"/>
+            <text x="536" y="286" font-size="11.5" fill="#b45309" font-weight="700">TD (OC)</text>
+            <!-- TD emitter to GND -->
+            <line x1="582" y1="280" x2="582" y2="305" stroke="#334155" stroke-width="1.8"/>
+            <line x1="572" y1="305" x2="592" y2="305" stroke="#334155" stroke-width="2"/>
+            <line x1="576" y1="310" x2="588" y2="310" stroke="#334155" stroke-width="1.6"/>
+            <!-- TD collector to Pin 7 -->
+            <line x1="582" y1="232" x2="665" y2="232" stroke="#0d9488" stroke-width="2"/>
+            <circle cx="618" cy="232" r="4" fill="#0d9488"/>
+            <text x="624" y="224" font-size="12" fill="#0f766e" font-weight="700">⑦ DIS</text>
+          </svg>
+          <div class="diagram-caption">图 10.3 555 定时器内部等效框图：三个 $5\text{ k}\Omega$ 分压电阻 + 比较器 $C_1, C_2$ + 低有效 SR 锁存器 + 输出级 $G_3, G_4$ + 放电三极管 $T_D$</div>
+        </div>
+
+        <ul>
+          <li><b>① 三个 $5\text{ k}\Omega$ 分压电阻</b>：把 $V_{CC}$ 均匀三分，提供 $V_{R1} = \dfrac{2}{3}V_{CC}$ 和 $V_{R2} = \dfrac{1}{3}V_{CC}$ 两个基准电压（“555”名称由来）。</li>
+          <li><b>② 两个电压比较器 $C_1, C_2$</b>：
+            <ul>
+              <li>$C_1$（高触发）：$V_{I1} &gt; \frac{2}{3}V_{CC} \Rightarrow v_{C1} = 0$（送 $R'=0$，复位有效）；</li>
+              <li>$C_2$（低触发）：$V_{I2} &lt; \frac{1}{3}V_{CC} \Rightarrow v_{C2} = 0$（送 $S'=0$，置位有效）。</li>
+            </ul>
+          </li>
+          <li><b>③ 低电平有效 SR 锁存器 + 直接复位端 ④ $R_D'$</b>：$R_D'=0$ 时无视一切输入直接清零；正常使用时 ④ 脚必须接高电平 $V_{CC}$。</li>
+          <li><b>④ 输出缓冲器 $G_3, G_4$ 与 OC 放电三极管 $T_D$（⑦ 脚）</b>：因为只从 $Q$ 端引出经两级反相器 $G_4 \to G_3$，所以 <b>$V_O = Q$</b>，而 $T_D$ 基极接 $\overline{Q}$——<b>$V_O=0$ 时 $T_D$ 导通（⑦ 脚接地放电），$V_O=1$ 时 $T_D$ 截止（⑦ 脚悬空高阻）</b>！</li>
+        </ul>
+
+        <h3>② 555 定时器功能表（全章最重要表格，闭眼默写！）</h3>
+        <div class="table-wrap">
+          <table class="center-tbl">
+            <thead>
+              <tr>
+                <th>直接复位端<br>$R_D'$（④ 脚）</th>
+                <th>高触发端<br>$V_{I1}$（⑥ 脚 TH）</th>
+                <th>低触发端<br>$V_{I2}$（② 脚 $\overline{\text{TR}}$）</th>
+                <th>输出<br>$V_O$（③ 脚）</th>
+                <th>放电管 $T_D$<br>（⑦ 脚 DIS）</th>
+                <th>通俗状态记忆</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>0</b></td>
+                <td>$\times$</td>
+                <td>$\times$</td>
+                <td><b>0</b></td>
+                <td><b>导通</b></td>
+                <td>④ 脚最霸道：直接清零</td>
+              </tr>
+              <tr>
+                <td><b>1</b></td>
+                <td>$&gt;\dfrac{2}{3}V_{CC}$</td>
+                <td>$&gt;\dfrac{1}{3}V_{CC}$</td>
+                <td><b>0</b></td>
+                <td><b>导通</b></td>
+                <td><b>高 6 置 0</b>（$R'=0, S'=1$）</td>
+              </tr>
+              <tr>
+                <td><b>1</b></td>
+                <td>$&lt;\dfrac{2}{3}V_{CC}$</td>
+                <td>$&gt;\dfrac{1}{3}V_{CC}$</td>
+                <td><b>不变</b></td>
+                <td><b>不变</b></td>
+                <td><b>中间保持</b>（$R'=1, S'=1$）</td>
+              </tr>
+              <tr>
+                <td><b>1</b></td>
+                <td>$&lt;\dfrac{2}{3}V_{CC}$</td>
+                <td>$&lt;\dfrac{1}{3}V_{CC}$</td>
+                <td><b>1</b></td>
+                <td><b>截止</b></td>
+                <td><b>低 2 置 1</b>（$R'=1, S'=0$）</td>
+              </tr>
+              <tr>
+                <td><b>1</b></td>
+                <td>$&gt;\dfrac{2}{3}V_{CC}$</td>
+                <td>$&lt;\dfrac{1}{3}V_{CC}$</td>
+                <td><b>1</b></td>
+                <td><b>截止</b></td>
+                <td><b>低 2 优先</b>（双 0 仅取 $Q=1$！）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">🔥 终极秒背口诀 + ⑤ 脚 $V_{CO}$ 变身规则</div>
+          <p><b>口诀</b>：<b>「高 6 置 0，低 2 置 1，中间保持，低 2 优先，4 脚最霸道；输出 0 放电管通，输出 1 放电管断！」</b></p>
+          <p><b>⑤ 脚 $V_{CO}$ 考点（PPT S66）</b>：</p>
+          <ul style="margin-bottom:0;">
+            <li><b>不用时</b>：通常经 <b>$0.01\ \mu\text{F}$ 滤波电容接地</b>，消除外来干扰，稳定内部 $\frac{2}{3}V_{CC}$ 参考电平；</li>
+            <li><b>外接控制电压 $V_{CO}$ 时</b>：比较器 $C_1$ 参考电平立刻变成 <b>$V_{CO}$</b>，下方两个 $5\text{ k}\Omega$ 电阻平分 $V_{CO}$，因此 $C_2$ 参考电平同步变成 <b>$\dfrac{1}{2}V_{CO}$</b>！（与 $V_{CC}$ 不再有关，只要 $V_{CO} &lt; V_{CC}$！）</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 10.5.2 -->
+      <section class="card" id="sec-10-5-2">
+        <h2>§ 10.5.2 用 555 定时器接成施密特触发器 <span class="sec-tag hot">🔥🔥🔥 高频必考 · PPT S63–S66</span></h2>
+
+        <ul>
+          <li><b>电路接法</b>：把 <b>⑥ 脚 ($V_{I1}$) 和 ② 脚 ($V_{I2}$) 直接短接</b> 作为输入端 $v_I$；④ 脚接 $V_{CC}$；⑤ 脚接 $0.01\ \mu\text{F}$ 滤波电容接地（或外接 $V_{CO}$）；⑦ 脚悬空不用。</li>
+          <li><b>输出极性</b>：<b>反相输出</b>施密特触发器！（输入低于 $V_{T-}$ 时输出 1，输入高于 $V_{T+}$ 时输出 0。）</li>
+          <li><b>工作过程</b>：
+            <ul>
+              <li>$v_I$ 从 $0$ 往上升：起初 $v_I &lt; \frac{1}{3}V_{CC} \Rightarrow$ 低 2 置 1，$v_O = 1$；跨过 $\frac{1}{3}V_{CC}$ 后进入保持区，仍维持 $v_O = 1$；直到升至 <b>$v_I = \frac{2}{3}V_{CC}$</b>，高 6 置 0，$v_O$ 瞬间跳变为 $0$！</li>
+              <li>$v_I$ 从高往下降：起初 $v_I &gt; \frac{2}{3}V_{CC} \Rightarrow v_O = 0$；降到 $\frac{2}{3}V_{CC}$ 以下进入保持区，仍维持 $v_O = 0$；直到降至 <b>$v_I = \frac{1}{3}V_{CC}$</b>，低 2 置 1，$v_O$ 瞬间跳回 $1$！</li>
+            </ul>
+          </li>
+        </ul>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 555 施密特触发器阈值与回差公式（分两种情况！）</div>
+          <div class="table-wrap" style="margin:6px 0 0;">
+            <table class="center-tbl">
+              <thead>
+                <tr>
+                  <th>⑤ 脚接法</th>
+                  <th>正向阈值 $V_{T+}$</th>
+                  <th>负向阈值 $V_{T-}$</th>
+                  <th>回差电压 $\Delta V_T$</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>悬空 / 接 $0.01\ \mu\text{F}$ 电容</b></td>
+                  <td>$\dfrac{2}{3} V_{CC}$</td>
+                  <td>$\dfrac{1}{3} V_{CC}$</td>
+                  <td>$\dfrac{1}{3} V_{CC}$</td>
+                </tr>
+                <tr>
+                  <td><b>外接控制电压 $V_{CO}$</b></td>
+                  <td>$V_{CO}$</td>
+                  <td>$\dfrac{1}{2} V_{CO}$</td>
+                  <td>$\dfrac{1}{2} V_{CO}$</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 典例 2：555 施密特外接 $V_{CO}$ 计算与波形判定</div>
+          <p><b>题</b>：用 555 接成施密特触发器，电源 $V_{CC} = 12\text{ V}$。输入信号为峰-峰值 $0 \sim 9\text{ V}$ 的三角波。<br>(1) 若 ⑤ 脚经 $0.01\ \mu\text{F}$ 电容接地，求 $V_{T+}$、$V_{T-}$、$\Delta V_T$；<br>(2) 若 ⑤ 脚改接直流电压 $V_{CO} = 6\text{ V}$，求新的 $V_{T+}$、$V_{T-}$、$\Delta V_T$，并说明输出矩形波占空比如何变化？</p>
+          <p><b>解</b>：</p>
+          <p>(1) ⑤ 脚未外接电压时：</p>
+          $$
+          \begin{aligned}
+          V_{T+} &amp;= \frac{2}{3}\times 12 = 8\text{ V} \\
+          V_{T-} &amp;= \frac{1}{3}\times 12 = 4\text{ V} \\
+          \Delta V_T &amp;= 8 - 4 = 4\text{ V}
+          \end{aligned}
+          $$
+          <p>(2) ⑤ 脚外接 $V_{CO} = 6\text{ V}$ 时：</p>
+          $$
+          \begin{aligned}
+          V_{T+} &amp;= 6\text{ V} \\
+          V_{T-} &amp;= \frac{1}{2}\times 6 = 3\text{ V} \\
+          \Delta V_T &amp;= 6 - 3 = 3\text{ V}
+          \end{aligned}
+          $$
+          <p><b>占空比变化分析</b>：555 施密特为<b>反相输出</b>（输入越低、高电平时间越长）。三角波范围 $0 \sim 9\text{ V}$，原本中位阈值在 $4 \sim 8\text{ V}$（偏高），现降为 $3 \sim 6\text{ V}$（下移），输入低于阈值区间的时间缩短，高于 $V_{T+}$ 输出低电平的时间加长，因此输出高电平脉宽变窄、<b>占空比减小</b>！</p>
+        </div>
+      </section>
+
+      <!-- Section 10.5.3 -->
+      <section class="card" id="sec-10-5-3">
+        <h2>§ 10.5.3 用 555 定时器接成单稳态触发器 <span class="sec-tag hot">🔥🔥🔥 必考脉宽与过宽坑 · PPT S67–S71</span></h2>
+
+        <h3>① 电路接法与 4 步工作流程</h3>
+        <ul>
+          <li><b>接法特征（一眼认出！）</b>：<b>② 脚 ($V_{I2}$) 单独引出</b>接外部<b>负触发脉冲 $v_I$</b>；<b>⑥ 脚与 ⑦ 脚短接</b>，上经定时电阻 $R$ 接 $V_{CC}$，下经定时电容 $C$ 接地；④ 脚接 $V_{CC}$，⑤ 脚接 $0.01\ \mu\text{F}$ 滤波电容接地。</li>
+          <li><b>4 步工作过程</b>：
+            <ol>
+              <li><b>稳态</b>：$v_I$ 平时为高电平（$&gt;\frac{1}{3}V_{CC}$），$v_O = 0$，放电管 $T_D$ <b>导通</b>，把电容 $C$ 死死钳在 $v_C \approx 0\text{ V}$。</li>
+              <li><b>负脉冲触发</b>：当 $v_I$ 跌到 $&lt;\frac{1}{3}V_{CC}$ 时，低 2 置 1 $\Rightarrow v_O$ 跃升为 <b>$1$</b>，同时 $T_D$ <b>截止</b>！电路进入暂稳态。</li>
+              <li><b>暂稳态维持（$RC$ 充电）</b>：$T_D$ 截止后，$V_{CC}$ 经 $R$ 给 $C$ 充电，$v_C$ 从 $0$ 沿指数曲线向 $V_{CC}$ 上升。触发窄脉冲很快恢复高电平，进入保持态，输出继续保持 $v_O = 1$。</li>
+              <li><b>自动返回稳态</b>：当 $v_C$ 充到 <b>$\frac{2}{3}V_{CC}$</b> 时，高 6 置 0 $\Rightarrow v_O$ 翻回 <b>$0$</b>，同时 $T_D$ <b>瞬间导通</b>，电容 $C$ 通过 $T_D$ 极快放空至 $0\text{ V}$，迅速恢复稳态！</li>
+            </ol>
+          </li>
+        </ul>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 555 单稳态暂稳态脉宽 $t_w$ 公式推导（必背！）</div>
+          <p>用三要素法：初值 $v_C(0_+) = 0$，稳态值 $v_C(\infty) = V_{CC}$，翻转值 $v_C(t_w) = \dfrac{2}{3}V_{CC}$，时间常数 $\tau = RC$：</p>
+          $$
+          \begin{aligned}
+          t_w &amp;= RC \ln \frac{V_{CC} - 0}{V_{CC} - \frac{2}{3}V_{CC}} \\
+          &amp;= RC \ln 3 \approx \mathbf{1.1\,RC}
+          \end{aligned}
+          $$
+          <p><b>拓展（若 ⑤ 脚外接控制电压 $V_{CO}$）</b>：翻转阈值变为 $V_{CO}$，则脉宽变为：</p>
+          $$
+          t_w = RC \ln \frac{V_{CC}}{V_{CC} - V_{CO}}
+          $$
+          <p style="font-size:0.86rem; color:#475569;">💡 <b>惊人优点</b>：标准接法下，$t_w \approx 1.1\,RC$ 中 $V_{CC}$ 被约掉了！说明输出脉宽 <b>几乎不受电源电压波动影响</b>，定时精度极高！</p>
+        </div>
+
+        <h3>② 波形对比：正常窄负脉冲 vs 过宽负脉冲（PPT S70–S71 重点坑！）</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 265" width="680" height="265" role="img" aria-label="555单稳态触发器波形图：正常窄脉冲与过宽脉冲对比">
+            <text x="108" y="18" font-size="13" fill="#0f766e" font-weight="700">(a) 正常窄负脉冲 (twi &lt; tw)：输出等宽 tw</text>
+            <text x="412" y="18" font-size="13" fill="#dc2626" font-weight="700">(b) 过宽负脉冲 (twi &gt; tw)：输出展宽为 twi</text>
+            <!-- Divider -->
+            <line x1="345" y1="22" x2="345" y2="256" stroke="#cbd5e1" stroke-dasharray="5,4"/>
+
+            <!-- Left Panel -->
+            <!-- vI -->
+            <text x="14" y="56" font-size="12" fill="#334155" font-weight="700">vI</text>
+            <line x1="38" y1="72" x2="328" y2="72" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="38" y1="60" x2="328" y2="60" stroke="#93c5fd" stroke-dasharray="3,2"/>
+            <text x="292" y="56" font-size="9.5" fill="#2563eb">1/3VCC</text>
+            <polyline points="42,40 82,40 82,70 110,70 110,40 322,40" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+            <text x="84" y="83" font-size="10.5" fill="#475569">twi</text>
+
+            <!-- vC -->
+            <text x="14" y="140" font-size="12" fill="#0d9488" font-weight="700">vC</text>
+            <line x1="38" y1="162" x2="328" y2="162" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="38" y1="115" x2="328" y2="115" stroke="#f59e0b" stroke-dasharray="4,3"/>
+            <text x="288" y="111" font-size="9.5" fill="#d97706">2/3VCC</text>
+            <path d="M42,162 L82,162 Q125,120 198,115 L202,162 L322,162" fill="none" stroke="#0d9488" stroke-width="2.4"/>
+
+            <!-- vO -->
+            <text x="14" y="224" font-size="12" fill="#2563eb" font-weight="700">vO</text>
+            <line x1="38" y1="242" x2="328" y2="242" stroke="#cbd5e1" stroke-width="1"/>
+            <polyline points="42,242 82,242 82,196 198,196 198,242 322,242" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+            <line x1="82" y1="70" x2="82" y2="242" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            <line x1="198" y1="115" x2="198" y2="242" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            <text x="114" y="224" font-size="11.5" fill="#1d4ed8" font-weight="700">tw ≈ 1.1RC</text>
+
+            <!-- Right Panel -->
+            <!-- vI -->
+            <text x="358" y="56" font-size="12" fill="#334155" font-weight="700">vI</text>
+            <line x1="382" y1="72" x2="665" y2="72" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="382" y1="60" x2="665" y2="60" stroke="#93c5fd" stroke-dasharray="3,2"/>
+            <polyline points="386,40 422,40 422,70 595,70 595,40 660,40" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+            <text x="492" y="83" font-size="10.5" fill="#dc2626" font-weight="700">twi &gt; tw (过宽)</text>
+
+            <!-- vC -->
+            <text x="358" y="140" font-size="12" fill="#0d9488" font-weight="700">vC</text>
+            <line x1="382" y1="162" x2="665" y2="162" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="382" y1="115" x2="665" y2="115" stroke="#f59e0b" stroke-dasharray="4,3"/>
+            <line x1="382" y1="96" x2="665" y2="96" stroke="#dc2626" stroke-dasharray="3,3"/>
+            <text x="634" y="93" font-size="9.5" fill="#dc2626">VCC</text>
+            <path d="M386,162 L422,162 Q465,112 528,99 L595,96 L599,162 L660,162" fill="none" stroke="#0d9488" stroke-width="2.4"/>
+            <text x="530" y="111" font-size="9.5" fill="#dc2626">继续充至平顶!</text>
+
+            <!-- vO -->
+            <text x="358" y="224" font-size="12" fill="#dc2626" font-weight="700">vO</text>
+            <line x1="382" y1="242" x2="665" y2="242" stroke="#cbd5e1" stroke-width="1"/>
+            <polyline points="386,242 422,242 422,196 595,196 595,242 660,242" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+            <line x1="422" y1="70" x2="422" y2="242" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            <line x1="595" y1="70" x2="595" y2="242" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            <text x="466" y="224" font-size="11.5" fill="#dc2626" font-weight="700">宽度 = twi（反相）</text>
+          </svg>
+          <div class="diagram-caption">图 10.4 555 单稳态触发器波形图：正常窄负脉冲（左）vs 过宽负脉冲（右，触发“低 2 优先”导致电容平顶、输出展宽）</div>
+        </div>
+
+        <div class="callout danger">
+          <div class="callout-title">🚨 课件 S71 重点大坑：若输入负脉冲过宽（$t_{wi} &gt; t_w$）会发生什么？</div>
+          <p>当 $v_C$ 已经充到 $\frac{2}{3}V_{CC}$ 时，若 $v_I$ 仍然保持低电平（$&lt;\frac{1}{3}V_{CC}$），此时 $v_{C1}=0$ 且 $v_{C2}=0$（SR 锁存器双“1”不定态，但 555 <b>只取 $Q=1$，低 2 优先</b>！），故 $v_O$ <b>不会翻回 0</b>，$T_D$ 仍截止，电容 $C$ 会<b>继续充电最高至 $V_{CC}$ 出现平顶</b>！直到 $v_I$ 终于跳回高电平（$&gt;\frac{1}{3}V_{CC}$），高 6 立刻接管将 $v_O$ 置 0、$T_D$ 导通放电。结果输出脉宽变成 $t_{wi}$（仅表现为反相），<b>失去单稳态定时作用</b>！</p>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 典例 3：555 单稳态定时选参 &amp; 宽脉冲校验</div>
+          <p><b>题</b>：用 555 设计一个单稳态定时电路，要求输出正脉冲宽度 $t_w = 11\text{ ms}$，已选定电容 $C = 0.1\ \mu\text{F}$。<br>(1) 求定时电阻 $R$ 的阻值；<br>(2) 若输入端接入周期 $50\text{ ms}$、负脉冲宽度 $15\text{ ms}$ 的触发信号，输出脉冲宽度实际是多少？应如何解决？</p>
+          <p><b>解</b>：</p>
+          <p>(1) 由 $t_w \approx 1.1\,RC$（或精确式 $RC\ln 3$）得：</p>
+          $$
+          \begin{aligned}
+          R &amp;= \frac{t_w}{1.1\,C} \\
+          &amp;= \frac{11\times 10^{-3}}{1.1\times 0.1\times 10^{-6}} \\
+          &amp;= \mathbf{100\text{ k}\Omega} \quad(\text{精确 } 100.1\text{ k}\Omega)
+          \end{aligned}
+          $$
+          <p>(2) 因为输入负脉冲宽度 $t_{wi} = 15\text{ ms} &gt; t_w = 11\text{ ms}$，触发了“低 2 优先”现象，实际输出脉冲宽度将被拉宽至 <b>$15\text{ ms}$</b>！<b>解决方法</b>：在 ② 脚输入端前加一级 <b>$RC$ 微分整形电路</b>（将宽负脉冲变成极窄的负尖峰脉冲，满足 $t_{wi} &lt; t_w$）。</p>
+        </div>
+      </section>
+
+      <!-- Section 10.5.4 -->
+      <section class="card" id="sec-10-5-4">
+        <h2>§ 10.5.4 用 555 定时器接成多谐振荡器 <span class="sec-tag hot">🔥🔥🔥 必考大题之王 · PPT S73–S79</span></h2>
+
+        <h3>① 经典双电阻型（最常考，占空比 $50\% &lt; q &lt; 100\%$）</h3>
+        <ul>
+          <li><b>电路接法（一眼认出！）</b>：<b>② 脚与 ⑥ 脚短接</b>并接电容 $C$ 上端；$V_{CC}$ 经 <b>$R_1$</b> 接 ⑦ 脚，⑦ 脚再经 <b>$R_2$</b> 接 ②/⑥ 脚与电容 $C$；④ 脚接 $V_{CC}$，⑤ 脚接 $0.01\ \mu\text{F}$ 电容接地。</li>
+          <li><b>工作过程（记住充放电走的路！）</b>：
+            <ol>
+              <li><b>充电阶段（$v_O = 1$，$T_D$ 截止）</b>：⑦ 脚悬空，$V_{CC}$ 经 <b>$R_1 + R_2$</b> 向 $C$ 充电，$v_C$ 从 $\frac{1}{3}V_{CC}$ 充至 $\frac{2}{3}V_{CC}$；到达 $\frac{2}{3}V_{CC}$ 瞬间，高 6 置 0 $\Rightarrow v_O=0$，$T_D$ 导通！</li>
+              <li><b>放电阶段（$v_O = 0$，$T_D$ 导通）</b>：⑦ 脚接地，$C$ 仅经 <b>$R_2$</b> 与 $T_D$ 向地放电，$v_C$ 从 $\frac{2}{3}V_{CC}$ 放至 $\frac{1}{3}V_{CC}$；到达 $\frac{1}{3}V_{CC}$ 瞬间，低 2 置 1 $\Rightarrow v_O=1$，$T_D$ 截止，重新开始充电！</li>
+            </ol>
+          </li>
+        </ul>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 250" width="680" height="250" role="img" aria-label="555多谐振荡器电容电压与输出波形图">
+            <defs>
+              <marker id="mG" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0.5 L7,3.5 L0,6.5 Z" fill="#0d9488"/>
+              </marker>
+              <marker id="mR" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0.5 L7,3.5 L0,6.5 Z" fill="#dc2626"/>
+              </marker>
+            </defs>
+            <!-- Top: vC -->
+            <text x="14" y="55" font-size="13" fill="#0d9488" font-weight="700">vC</text>
+            <line x1="55" y1="128" x2="650" y2="128" stroke="#334155" stroke-width="1.5"/>
+            <line x1="55" y1="135" x2="55" y2="20" stroke="#334155" stroke-width="1.5"/>
+            <!-- 2/3 & 1/3 VCC lines -->
+            <line x1="55" y1="48" x2="645" y2="48" stroke="#f59e0b" stroke-dasharray="5,4"/>
+            <line x1="55" y1="88" x2="645" y2="88" stroke="#2563eb" stroke-dasharray="5,4"/>
+            <text x="6" y="52" font-size="10.5" fill="#d97706" font-weight="700">2/3VCC</text>
+            <text x="6" y="92" font-size="10.5" fill="#2563eb" font-weight="700">1/3VCC</text>
+            <text x="38" y="132" font-size="10.5" fill="#334155">0</text>
+            <!-- First charge from 0 to 2/3 VCC, then steady cycles -->
+            <path d="M55,128 Q115,64 195,48 Q228,74 265,88 Q322,60 390,48 Q422,74 460,88 Q517,60 585,48 Q615,74 640,86" fill="none" stroke="#0d9488" stroke-width="2.6"/>
+            <text x="86" y="40" font-size="10.5" fill="#64748b">首次上电 T10≈1.1(R1+R2)C</text>
+            <text x="295" y="40" font-size="11" fill="#0f766e" font-weight="700">充电经 R1+R2</text>
+            <text x="400" y="114" font-size="11" fill="#dc2626" font-weight="700">放电经 R2</text>
+
+            <!-- Vertical guide lines -->
+            <line x1="195" y1="48" x2="195" y2="225" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            <line x1="265" y1="88" x2="265" y2="225" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            <line x1="390" y1="48" x2="390" y2="225" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            <line x1="460" y1="88" x2="460" y2="225" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            <line x1="585" y1="48" x2="585" y2="225" stroke="#94a3b8" stroke-dasharray="3,3"/>
+
+            <!-- Bottom: vO -->
+            <text x="14" y="195" font-size="13" fill="#2563eb" font-weight="700">vO</text>
+            <line x1="55" y1="220" x2="650" y2="220" stroke="#334155" stroke-width="1.5"/>
+            <line x1="55" y1="228" x2="55" y2="152" stroke="#334155" stroke-width="1.5"/>
+            <polyline points="55,165 195,165 195,220 265,220 265,165 390,165 390,220 460,220 460,165 585,165 585,220 640,220" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+            <!-- T1, T2, T labels -->
+            <text x="315" y="196" font-size="12" fill="#1d4ed8" font-weight="700">T1</text>
+            <text x="415" y="196" font-size="12" fill="#dc2626" font-weight="700">T2</text>
+            <line x1="268" y1="238" x2="457" y2="238" stroke="#dc2626" stroke-width="1.8" marker-end="url(#mR)"/>
+            <line x1="457" y1="238" x2="268" y2="238" stroke="#dc2626" stroke-width="1.8" marker-end="url(#mR)"/>
+            <text x="328" y="248" font-size="11.5" fill="#dc2626" font-weight="700">T = T1 + T2</text>
+          </svg>
+          <div class="diagram-caption">图 10.5 555 多谐振荡器工作波形图：$v_C$ 在 $\frac{1}{3}V_{CC}$ 与 $\frac{2}{3}V_{CC}$ 间往复指数充放电，$v_O$ 同步翻转（注意首次上电 $T_{10}$ 略宽）</div>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 555 经典多谐振荡器周期、频率与占空比公式（必背！）</div>
+          <p>用三要素法（$\ln 2 \approx 0.693 \approx 0.7$）：</p>
+          $$
+          \begin{aligned}
+          T_1 &amp;= (R_1 + R_2)C \ln 2 \\
+          &amp;\approx 0.7\,(R_1 + R_2)C
+          \end{aligned}
+          $$
+          $$
+          T_2 = R_2 C \ln 2 \approx 0.7\,R_2 C
+          $$
+          $$
+          \begin{aligned}
+          T &amp;= T_1 + T_2 = (R_1 + 2R_2)C \ln 2 \\
+          &amp;\approx 0.7\,(R_1 + 2R_2)C
+          \end{aligned}
+          $$
+          $$
+          f = \frac{1}{T} \approx \frac{1.43}{(R_1 + 2R_2)C}
+          $$
+          $$
+          \begin{aligned}
+          q &amp;= \frac{T_1}{T} = \frac{R_1 + R_2}{R_1 + 2R_2} \\
+          &amp;\in (50\%,\ 100\%)
+          \end{aligned}
+          $$
+          <p style="font-size:0.86rem; color:#dc2626;"><b>⚠️ 灵魂追问：为什么 $R_1$ 不能取 $0$ 来凑 $q = 50\%$？</b> 若 $R_1 = 0$，当 $T_D$ 导通时，$V_{CC}$ 会直接经 ⑦ 脚三极管短路到地，瞬间烧毁 555 芯片！工程上一般要求 $R_1 \ge 1\text{ k}\Omega$。</p>
+        </div>
+
+        <h3>② 课件 S73–S75 三种占空比接法全对比（如何实现 $q = 50\%$ 和 $q &lt; 50\%$？）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:22%;">接法版本（PPT 页码）</th>
+                <th style="width:30%;">充 / 放电路径</th>
+                <th style="width:28%;">周期 $T$ 与占空比 $q$</th>
+                <th style="width:20%;">占空比范围</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>① 经典双电阻型</b><br>（PPT S74）</td>
+                <td>充：$R_1+R_2$<br>放：$R_2$</td>
+                <td>$T \approx 0.7(R_1+2R_2)C$<br>$q = \dfrac{R_1+R_2}{R_1+2R_2}$</td>
+                <td><b>$q &gt; 50\%$</b><br>（恒大于 $50\%$）</td>
+              </tr>
+              <tr>
+                <td><b>② 加二极管分流型</b><br>（PPT S75，串/并 $D_1,D_2$）</td>
+                <td>充：仅经 $R_1$（$D_1$ 通）<br>放：仅经 $R_2$（$D_2$ 通）</td>
+                <td>$T_1 \approx 0.7\,R_1 C,\ T_2 \approx 0.7\,R_2 C$<br>$T \approx 0.7(R_1+R_2)C$<br>$q = \dfrac{R_1}{R_1+R_2}$</td>
+                <td><b>$0 &lt; q &lt; 100\%$</b><br>（可 $&lt;50\%$、$=50\%$、$&gt;50\%$！用电位器可固定 $T$ 连续调 $q$）</td>
+              </tr>
+              <tr>
+                <td><b>③ 单电阻输出反馈型</b><br>（PPT S73，⑦ 脚悬空）</td>
+                <td>③ 脚 $V_O$ 经单个 $R$ 直接连回 ②/⑥ 脚与 $C$</td>
+                <td>$T_1 = T_2 \approx 0.7\,RC$<br>$T \approx 1.4\,RC$</td>
+                <td><b>$q = 50\%$</b><br>（标准对称方波，7555 最准）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive 555 Multivibrator Simulator -->
+        <div class="viz-box" id="sec-lab">
+          <div class="callout-title" style="color:#0f766e;">🎛️ 交互实验台：555 多谐振荡器实时参数与波形模拟器</div>
+          <p style="font-size:0.86rem; color:#475569; margin-bottom:10px;">切换电路类型（经典双电阻 vs 加二极管调占空比）并拖动 $R_1, R_2, C$ 滑块，实时观察电容电压 $v_C(t)$ 与输出矩形波 $v_O(t)$ 的周期、频率与占空比变化！</p>
+          <div class="viz-controls">
+            <label>
+              <span>电路类型：</span>
+              <select id="mode555">
+                <option value="classic">经典双电阻（q &gt; 50%）</option>
+                <option value="diode">加二极管分流（q 任意可调）</option>
+              </select>
+            </label>
+            <label>
+              <span>$R_1$: <b id="valR1">10</b> kΩ</span>
+              <input type="range" id="sliderR1" min="2" max="50" step="1" value="10" />
+            </label>
+            <label>
+              <span>$R_2$: <b id="valR2">20</b> kΩ</span>
+              <input type="range" id="sliderR2" min="2" max="50" step="1" value="20" />
+            </label>
+            <label>
+              <span>$C$: <b id="valC">0.10</b> μF</span>
+              <input type="range" id="sliderC" min="0.01" max="0.50" step="0.01" value="0.10" />
+            </label>
+          </div>
+          <div class="calc-grid" id="stats555"></div>
+          <canvas id="wave555Canvas" width="840" height="260"></canvas>
+          <div class="viz-legend">
+            <span><span class="dot" style="background:#0d9488;"></span><b>绿线：电容电压 $v_C(t)$</b>（在 $\frac{1}{3}V_{CC}$ 与 $\frac{2}{3}V_{CC}$ 间充放电）</span>
+            <span><span class="dot" style="background:#2563eb;"></span><b>蓝线：输出波形 $v_O(t)$</b>（高电平 $T_1$，低电平 $T_2$）</span>
+          </div>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例 4（PPT S79 原题 · 例 1）：555 多谐振荡器综合设计</div>
+            <p><b>解</b>：按「定电源 → 求电阻比 → 选电容算电阻」三步秒杀：</p>
+            <p><b>第 1 步：确定电源电压 $V_{CC}$</b><br>双极型 555 输出高电平 $V_{OH} \approx V_{CC} - 1.5\text{ V}$（带载时略低于 $V_{CC}$），要求 $3\text{ V} &lt; V_{OH} &lt; 5\text{ V}$，选标准电源 <b>$V_{CC} = 5\text{ V}$</b>（此时 $V_{OH} \approx 3.5 \sim 4.5\text{ V}$，完全满足要求；若选用 CMOS 7555 则可取 $V_{CC} = 4\text{ V}$）。</p>
+            <p><b>第 2 步：由占空比求 $R_1, R_2$ 关系</b><br>因 $q = \dfrac{2}{3} &gt; 50\%$，直接用经典双电阻电路即可（无需加二极管！）：</p>
+            $$
+            \begin{aligned}
+            q &amp;= \frac{R_1 + R_2}{R_1 + 2R_2} = \frac{2}{3} \\
+            \implies 3R_1 + 3R_2 &amp;= 2R_1 + 4R_2 \implies \mathbf{R_1 = R_2}
+            \end{aligned}
+            $$
+            <p><b>第 3 步：由周期 $T = 1\text{ s}$ 确定 $C$ 与 $R_1, R_2$</b><br>选常用标准电容 <b>$C = 10\ \mu\text{F}$</b>（若用 $1\ \mu\text{F}$ 则电阻偏大到 $476\text{ k}\Omega$，选 $10\ \mu\text{F}$ 最合适）：</p>
+            $$
+            \begin{aligned}
+            T &amp;= (R_1 + 2R_2)C\ln 2 \\
+            &amp;= 3 R_1 C \ln 2 \\
+            \implies R_1 &amp;= R_2 = \frac{1}{3 \times 10\times 10^{-6} \times 0.693} \\
+            &amp;\approx \mathbf{48.1\text{ k}\Omega}
+            \end{aligned}
+            $$
+            <p style="font-size:0.88rem; color:#475569;">（注：若按教材常用近似 $\ln 2 \approx 0.7$，算得 $R_1 = R_2 = \dfrac{1}{2.1\times 10^{-5}} \approx 47.6\text{ k}\Omega$，工程取标称值 <b>$47\text{ k}\Omega$</b> 即可；④ 脚接 $V_{CC}$，⑤ 脚接 $0.01\ \mu\text{F}$ 滤波电容接地。）</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 课件原题 · PPT S79 例 1</span>
+            <p>试用 555 定时器设计一个多谐振荡器，要求振荡周期为 $1\text{ s}$，输出脉冲幅度大于 $3\text{ V}$ 而小于 $5\text{ V}$，输出脉冲的占空比 $q = 2/3$。</p>
+            <p style="margin-top:8px;"><b>📌 对应作业 10.16 / 10.20 / 10.22</b>：核心都是 555 三大电路的识图、波形绘制与 $V_{T\pm}, t_w, T, f, q$ 计算，务必亲手画一遍连线图！</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section Compare -->
+      <section class="card" id="sec-compare">
+        <h2>★ 三大脉冲电路终极对比表（考前 1 分钟速览） <span class="sec-tag">一表打通全章</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">对比维度</th>
+                <th style="width:28%;">施密特触发器<br>（Schmitt Trigger）</th>
+                <th style="width:28%;">单稳态触发器<br>（One-Shot）</th>
+                <th style="width:28%;">多谐振荡器<br>（Astable）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>稳态 / 暂稳态数</b></td>
+                <td><b>2 个稳态</b>（由输入电平直接决定，无暂稳态）</td>
+                <td><b>1 个稳态 + 1 个暂稳态</b></td>
+                <td><b>0 个稳态 + 2 个暂稳态</b>（自动往复振荡）</td>
+              </tr>
+              <tr>
+                <td><b>外加触发信号</b></td>
+                <td>需要输入模拟/畸变信号（电平触发）</td>
+                <td>需要外部触发脉冲（555 需窄负脉冲 $t_{wi}&lt;t_w$）</td>
+                <td><b>不需要！</b>通电即自激振荡</td>
+              </tr>
+              <tr>
+                <td><b>555 引脚识别法</b></td>
+                <td><b>②、⑥ 短接作输入</b>，⑦ 悬空，无外部定时电容</td>
+                <td><b>② 单独作负触发输入</b>，<b>⑥、⑦ 短接</b>接 $R, C$</td>
+                <td><b>②、⑥ 短接</b>接电容 $C$，⑦ 接在 $R_1, R_2$ 之间</td>
+              </tr>
+              <tr>
+                <td><b>555 核心公式</b></td>
+                <td>$V_{T+}=\frac{2}{3}V_{CC},\ V_{T-}=\frac{1}{3}V_{CC}$<br>$\Delta V_T = \frac{1}{3}V_{CC}$<br>（外接 $V_{CO}$：$V_{CO}, \frac{1}{2}V_{CO}, \frac{1}{2}V_{CO}$）</td>
+                <td>$t_w = RC\ln 3 \approx 1.1\,RC$<br>（外接 $V_{CO}$：$RC\ln\frac{V_{CC}}{V_{CC}-V_{CO}}$）</td>
+                <td>$T_1 \approx 0.7(R_1+R_2)C$<br>$T_2 \approx 0.7\,R_2 C$<br>$T \approx 0.7(R_1+2R_2)C$<br>$q = \frac{R_1+R_2}{R_1+2R_2}$</td>
+              </tr>
+              <tr>
+                <td><b>典型应用</b></td>
+                <td>波形变换、脉冲整形（去噪）、脉冲鉴幅</td>
+                <td>脉冲整形、脉冲延时、定时控制（声控灯）</td>
+                <td>产生时钟脉冲、方波信号源</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">🔑 考场 3 秒识图口诀（拿到 555 电路图怎么一眼认出是哪一种？）</div>
+          <ul style="margin-bottom:0;">
+            <li><b>没接外部大电容，②、⑥ 脚直接连外部输入信号</b> $\implies$ <b>施密特触发器</b>！</li>
+            <li><b>② 脚单独接外部触发信号，⑥、⑦ 脚绑一起接 $RC$</b> $\implies$ <b>单稳态触发器</b>！</li>
+            <li><b>根本没有外部输入端，②、⑥ 脚绑一起接电容 $C$</b> $\implies$ <b>多谐振荡器</b>！</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第十章小模拟（5 题 · 紧贴期末 14.9 分真题结构）<span class="sec-tag">输入 = 输出</span></h2>
+        <p style="color:#475569;">先拿草稿纸独立限时 20 分钟做完，再点开绿色折叠解析逐题核对！每题都针对期末最高频的 1 个易错点。</p>
+
+        <!-- Quiz 1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>关于 555 定时器的内部结构与逻辑功能，下列说法中<b>正确</b>的是（　）</div>
+          <ul class="options">
+            <li>A. 正常使用时，直接复位端 ④ 脚（$R_D'$）应接地，⑤ 脚（$V_{CO}$）悬空时直接接地以防干扰</li>
+            <li>B. 当 $R_D'=1$、⑥ 脚 $V_{I1} &gt; \frac{2}{3}V_{CC}$ 且 ② 脚 $V_{I2} &lt; \frac{1}{3}V_{CC}$ 时，输出 $V_O = 0$，放电管 $T_D$ 导通</li>
+            <li>C. 当 ⑤ 脚外接直流控制电压 $V_{CO}$ 时，内部两个比较器的参考电压分别变为 $V_{CO}$ 和 $\frac{1}{2}V_{CO}$</li>
+            <li>D. 555 定时器输出 $V_O = 1$ 时，内部放电三极管 $T_D$ 饱和导通，将 ⑦ 脚拉低至地</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • <b>A 错</b>：④ 脚 $R_D'$ 低电平有效，正常使用时应接 <b>$V_{CC}$</b>（接地会直接清零锁死！）；⑤ 脚不能直接接地（否则基准电压归零），应经 <b>$0.01\ \mu\text{F}$ 电容</b>接地滤波。<br>
+              • <b>B 错</b>：由 555 功能表与内部结构，“低 2 优先”（双 0 输入只取 $Q=1$），此时 $V_O = \mathbf{1}$，$T_D$ <b>截止</b>。<br>
+              • <b>C 对</b>：⑤ 脚直连 $C_1$ 参考端，下方两个 $5\text{ k}\Omega$ 电阻将 $V_{CO}$ 等分，故 $C_2$ 参考端为 $\frac{1}{2}V_{CO}$。<br>
+              • <b>D 错</b>：记住口诀「输出 0 放电管通，输出 1 放电管断」，$V_O = 1$ 时 $T_D$ <b>截止</b>。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 · 2</span>高频核心概念与公式速填：</div>
+          <ol>
+            <li>用两个 CMOS 反相器与电阻 $R_1, R_2$ 构成施密特触发器时，为防止电路进入自锁状态，电阻必须满足条件 $\underline{\hspace{2.2cm}}$；</li>
+            <li>将 $5$ 个传输延迟时间为 $t_{pd} = 10\text{ ns}$ 的反相器首尾相连构成最简环形振荡器，其振荡周期 $T = \underline{\hspace{2.2cm}}\text{ ns}$，振荡频率 $f = \underline{\hspace{2.2cm}}\text{ MHz}$；</li>
+            <li>用 555 接成标准单稳态触发器（⑤ 脚接滤波电容），输出脉宽 $t_w \approx \underline{\hspace{2.2cm}}$；</li>
+            <li>用 555 接成经典双电阻多谐振荡器（未加二极管），其输出脉冲占空比 $q$ 的取值范围是 $\underline{\hspace{2.5cm}}$。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) <b>$R_1 &lt; R_2$</b>（否则 $V_{T-} = (1 - R_1/R_2)V_{TH} \le 0$，电路自锁）；<br>
+              (2) <b>$100\text{ ns}$</b>；<b>$10\text{ MHz}$</b>（$T = 2nt_{pd} = 2\times 5\times 10 = 100\text{ ns}$，$f = 1/100\text{ ns} = 10\text{ MHz}$）；<br>
+              (3) <b>$1.1\,RC$</b>（或精确式 $RC\ln 3$）；<br>
+              (4) <b>$50\% &lt; q &lt; 100\%$</b>（因为 $q = \dfrac{R_1+R_2}{R_1+2R_2}$，且 $R_1 &gt; 0$ 防止 $T_D$ 短路烧毁）。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答 · 3</span>(1) 从<b>稳态数目</b>和<b>是否需要外加触发信号</b>两方面，简要比较施密特触发器、单稳态触发器与多谐振荡器的区别；<br>(2) 在 555 构成的单稳态触发器中，对输入负脉冲宽度 $t_{wi}$ 有何要求？如果 $t_{wi} &gt; t_w$，电路输出 $v_O$ 与电容电压 $v_C$ 会出现什么现象？</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看标准答题要点</summary>
+            <div class="answer-body">
+              <b>(1) 三大电路对比</b>：<br>
+              • <b>施密特触发器</b>：有 2 个稳态（无暂稳态），需要外加输入信号（靠电平高低直接触发翻转）；<br>
+              • <b>单稳态触发器</b>：有 1 个稳态和 1 个暂稳态，需要外加触发脉冲使其进入暂稳态，经时间 $t_w$ 后自动返回稳态；<br>
+              • <b>多谐振荡器</b>：没有稳态（只有 2 个暂稳态），<b>不需要外加触发信号</b>，通电即可自动在两暂稳态间往复振荡。<br>
+              <b>(2) 555 单稳态对 $t_{wi}$ 的要求与过宽现象</b>：<br>
+              • 正常工作要求输入负脉冲宽度 <b>$t_{wi} &lt; t_w$</b>（窄负脉冲）。<br>
+              • 若 $t_{wi} &gt; t_w$，当 $v_C$ 充至 $\frac{2}{3}V_{CC}$ 时，$v_I$ 仍低于 $\frac{1}{3}V_{CC}$，此时 $v_{C1}=v_{C2}=0$，因 555 内部只取 $Q=1$（低 2 优先），$v_O$ <b>不会翻回 0</b>，$T_D$ 仍截止，电容 $v_C$ <b>继续充电（最高达 $V_{CC}$ 出现平顶）</b>，直到 $v_I$ 跳回高电平后 $v_O$ 才翻回 0；输出脉宽等于 $t_{wi}$，表现为简单反相，失去定时功能。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算分析 · 4（施密特 + 单稳态综合）</span>某电路采用电源电压 $V_{CC} = 12\text{ V}$ 的 555 定时器：<br>(1) 若将其接成施密特触发器，求 ⑤ 脚接 $0.01\ \mu\text{F}$ 滤波电容时的 $V_{T+}$、$V_{T-}$ 和回差电压 $\Delta V_T$；若将 ⑤ 脚改接 $V_{CO} = 9\text{ V}$，重求上述三个值。<br>(2) 若将其接成单稳态触发器，取 $R = 100\text{ k}\Omega$、$C = 0.2\ \mu\text{F}$，求 ⑤ 脚接滤波电容时的输出脉宽 $t_w$；若将 ⑤ 脚改接 $V_{CO} = 9\text{ V}$，新的输出脉宽 $t_w'$ 为多少？（已知 $\ln 3 \approx 1.10$，$\ln 4 \approx 1.386$）</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整分步解答</summary>
+            <div class="answer-body">
+              <b>(1) 555 施密特触发器</b>：<br>
+              • ⑤ 脚接滤波电容时：
+              $$
+              \begin{aligned}
+              V_{T+} &amp;= \frac{2}{3}V_{CC} = 8\text{ V} \\
+              V_{T-} &amp;= \frac{1}{3}V_{CC} = 4\text{ V} \\
+              \Delta V_T &amp;= V_{T+} - V_{T-} = 4\text{ V}
+              \end{aligned}
+              $$
+              • ⑤ 脚改接 $V_{CO} = 9\text{ V}$ 时：
+              $$
+              \begin{aligned}
+              V_{T+} &amp;= V_{CO} = 9\text{ V} \\
+              V_{T-} &amp;= \frac{1}{2}V_{CO} = 4.5\text{ V} \\
+              \Delta V_T &amp;= 9 - 4.5 = 4.5\text{ V}
+              \end{aligned}
+              $$
+              <b>(2) 555 单稳态触发器</b>（时间常数 $\tau = RC = 100\times 10^3 \times 0.2\times 10^{-6} = 20\text{ ms}$）：<br>
+              • ⑤ 脚接滤波电容时：
+              $$
+              t_w = RC\ln 3 \approx 1.1\times 20 = \mathbf{22.0\text{ ms}}
+              $$
+              • ⑤ 脚改接 $V_{CO} = 9\text{ V}$ 时，电容需从 $0$ 朝 $V_{CC}=12\text{ V}$ 充至翻转阈值 $V_{CO}=9\text{ V}$，由三要素法：
+              $$
+              \begin{aligned}
+              t_w' &amp;= RC \ln \frac{V_{CC} - 0}{V_{CC} - V_{CO}} \\
+              &amp;= 20 \times \ln\frac{12}{12 - 9} = 20 \times \ln 4 \\
+              &amp;\approx 20 \times 1.386 \approx \mathbf{27.7\text{ ms}}
+              \end{aligned}
+              $$
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算分析 · 5（555 多谐分析与改进设计 · 大题必刷）</span>由 555 定时器构成的经典双电阻多谐振荡器，已知 $V_{CC} = 9\text{ V}$，$R_1 = 10\text{ k}\Omega$，$R_2 = 20\text{ k}\Omega$，$C = 0.01\ \mu\text{F}$，⑤ 脚接 $0.01\ \mu\text{F}$ 滤波电容接地。<br>(1) 稳态振荡时，电容电压 $v_C$ 在哪两个电压值之间往复变化？<br>(2) 计算输出高电平时间 $T_1$、低电平时间 $T_2$、振荡周期 $T$、振荡频率 $f$ 与占空比 $q$（取 $\ln 2 \approx 0.7$）；<br>(3) 若保持电容 $C = 0.01\ \mu\text{F}$ 不变，要求改为输出频率 $f' = 1\text{ kHz}$、占空比 $q' = 30\%$ 的脉冲波，应如何改进电路？并计算新电阻 $R_1'$ 与 $R_2'$ 的阻值（忽略二极管导通压降）。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整分步解答</summary>
+            <div class="answer-body">
+              <b>(1) 电容电压变化区间</b>：<br>
+              稳态下 $v_C$ 在 $\dfrac{1}{3}V_{CC} = \mathbf{3\text{ V}}$ 与 $\dfrac{2}{3}V_{CC} = \mathbf{6\text{ V}}$ 之间按指数规律往复充放电。<br>
+              <b>(2) 经典双电阻参数计算</b>（取 $\ln 2 \approx 0.7$）：
+              $$
+              \begin{aligned}
+              T_1 &amp;\approx 0.7(R_1 + R_2)C \\
+              &amp;= 0.7 \times 30\text{ k}\Omega \times 0.01\ \mu\text{F} \\
+              &amp;= \mathbf{210\ \mu\text{s}}
+              \end{aligned}
+              $$
+              $$
+              \begin{aligned}
+              T_2 &amp;\approx 0.7\,R_2 C \\
+              &amp;= 0.7 \times 20\text{ k}\Omega \times 0.01\ \mu\text{F} \\
+              &amp;= \mathbf{140\ \mu\text{s}}
+              \end{aligned}
+              $$
+              $$
+              \begin{aligned}
+              T &amp;= T_1 + T_2 = \mathbf{350\ \mu\text{s}} \\
+              f &amp;= \frac{1}{T} = \frac{1}{350\times 10^{-6}} \approx \mathbf{2.86\text{ kHz}}
+              \end{aligned}
+              $$
+              $$
+              q = \frac{T_1}{T} = \frac{210}{350} = \mathbf{60\%}
+              $$
+              （注：若用 $\ln 2 = 0.693$ 精确计算，$T_1=207.9\ \mu\text{s}, T_2=138.6\ \mu\text{s}, T=346.6\ \mu\text{s}, f=2.89\text{ kHz}, q=60\%$。）<br>
+              <b>(3) 改进电路实现 $q' = 30\% &lt; 50\%$</b>：<br>
+              • <b>电路改进</b>：接入导向二极管 $D_1, D_2$（或在 $R_2'$ 两端并联旁路二极管 $D$），使电容<b>充电仅经 $R_1'$</b>、<b>放电仅经 $R_2'$</b>。<br>
+              • <b>计算新电阻</b>：目标周期 $T' = \dfrac{1}{f'} = 1\text{ ms} = 1000\ \mu\text{s}$，由 $q'=30\%$ 得 $T_1' = 300\ \mu\text{s}$，$T_2' = 700\ \mu\text{s}$：
+              $$
+              \begin{aligned}
+              R_1' &amp;= \frac{T_1'}{0.7\,C} \\
+              &amp;= \frac{300\times 10^{-6}}{0.7 \times 0.01\times 10^{-6}} \approx \mathbf{42.9\text{ k}\Omega} \\
+              R_2' &amp;= \frac{T_2'}{0.7\,C} \\
+              &amp;= \frac{700\times 10^{-6}}{0.7 \times 0.01\times 10^{-6}} = \mathbf{100\text{ k}\Omega}
+              \end{aligned}
+              $$
+              （精确用 $\ln 2 = 0.693$ 时，$R_1' \approx 43.3\text{ k}\Omega,\ R_2' \approx 101.0\text{ k}\Omega$。）
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="章节底部导航">
+        <a class="nav-pill" href="./数电_第07章.html">← 上一章：第七章 半导体存储器</a>
+        <a class="nav-pill" href="./index.html">🏠 返回总站</a>
+        <a class="nav-pill" href="./数电_第11章.html">下一章：第十一章 D/A 与 A/D →</a>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">数电第十章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./数电_第07章.html" style="flex:1; justify-content:center;">← 上一章：第 7 章</a>
+      <a class="nav-pill" href="./数电_第11章.html" style="flex:1; justify-content:center;">下一章：第 11 章 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《数字电子技术基础》第十章（脉冲波形的产生和整形）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️📢⚠️🚨⚡🔑✍️💡★🔧]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = `我在看${CHAPTER_PREFIX}的【${secTitle}】，帮我用大白话串一下这节最核心的逻辑和必背考点。`;
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        if (el.closest('#sec-lab')) return;
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。`
+          : `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，不太理解这里的公式/概念，帮我用大白话讲透。`;
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = `帮我讲解${CHAPTER_PREFIX}【${bText}】的思路和标准答题要点：${shortQ}`;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn(`帮我讲讲${CHAPTER_PREFIX}小模拟第 ${idx + 1} 题的思路和易错点：${shortQ}`, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // Interactive 555 Multivibrator Waveform Simulator
+    function draw555Sim() {
+      const mode = document.getElementById('mode555').value;
+      const R1k = parseFloat(document.getElementById('sliderR1').value);
+      const R2k = parseFloat(document.getElementById('sliderR2').value);
+      const CuF = parseFloat(document.getElementById('sliderC').value);
+      document.getElementById('valR1').textContent = R1k.toFixed(0);
+      document.getElementById('valR2').textContent = R2k.toFixed(0);
+      document.getElementById('valC').textContent = CuF.toFixed(2);
+
+      const R1 = R1k * 1e3;
+      const R2 = R2k * 1e3;
+      const C = CuF * 1e-6;
+      const ln2 = Math.LN2;
+      const T1 = mode === 'classic' ? (R1 + R2) * C * ln2 : R1 * C * ln2;
+      const T2 = R2 * C * ln2;
+      const T = T1 + T2;
+      const f = 1 / T;
+      const q = (T1 / T) * 100;
+
+      const fmtTime = (sec) => sec >= 1e-3 ? (sec * 1e3).toFixed(2) + ' ms' : (sec * 1e6).toFixed(1) + ' μs';
+      const fmtFreq = (hz) => hz >= 1e3 ? (hz / 1e3).toFixed(2) + ' kHz' : hz.toFixed(1) + ' Hz';
+
+      document.getElementById('stats555').innerHTML = `
+        <div class="calc-stat"><div class="calc-stat-label">高电平充电时间 T₁</div><div class="calc-stat-val">${fmtTime(T1)}</div></div>
+        <div class="calc-stat"><div class="calc-stat-label">低电平放电时间 T₂</div><div class="calc-stat-val">${fmtTime(T2)}</div></div>
+        <div class="calc-stat"><div class="calc-stat-label">振荡周期 T / 频率 f</div><div class="calc-stat-val">${fmtTime(T)} / ${fmtFreq(f)}</div></div>
+        <div class="calc-stat"><div class="calc-stat-label">输出占空比 q</div><div class="calc-stat-val">${q.toFixed(1)}%</div></div>
+      `;
+
+      const canvas = document.getElementById('wave555Canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 56, padR = 20;
+      const plotW = W - padL - padR;
+      const topBase = 118, topH = 92; // vC area: y from 26 to 118
+      const botBase = 232, botH = 68; // vO area: y from 164 to 232
+
+      // Guide lines for vC (2/3 VCC and 1/3 VCC)
+      const y23 = topBase - topH * (2 / 3);
+      const y13 = topBase - topH * (1 / 3);
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, topBase); ctx.lineTo(W - padR, topBase);
+      ctx.moveTo(padL, botBase); ctx.lineTo(W - padR, botBase);
+      ctx.stroke();
+
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.beginPath(); ctx.moveTo(padL, y23); ctx.lineTo(W - padR, y23); ctx.stroke();
+      ctx.strokeStyle = '#60a5fa';
+      ctx.beginPath(); ctx.moveTo(padL, y13); ctx.lineTo(W - padR, y13); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '12px sans-serif';
+      ctx.fillText('vC', 10, 42);
+      ctx.fillStyle = '#d97706';
+      ctx.fillText('2/3VCC', 4, y23 + 4);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillText('1/3VCC', 4, y13 + 4);
+      ctx.fillStyle = '#334155';
+      ctx.fillText('vO', 10, 188);
+      ctx.fillText('0', 36, botBase + 4);
+
+      const cycles = 3;
+      const totalT = cycles * T;
+      const tau1 = T1 / ln2;
+      const tau2 = T2 / ln2;
+
+      // Draw vC(t)
+      ctx.strokeStyle = '#0d9488';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px++) {
+        const t = (px / plotW) * totalT;
+        const tm = t % T;
+        let vNorm;
+        if (tm <= T1) {
+          vNorm = 1 - (2 / 3) * Math.exp(-tm / tau1);
+        } else {
+          vNorm = (2 / 3) * Math.exp(-(tm - T1) / tau2);
+        }
+        const py = topBase - vNorm * topH;
+        if (px === 0) ctx.moveTo(padL + px, py);
+        else ctx.lineTo(padL + px, py);
+      }
+      ctx.stroke();
+
+      // Draw vO(t)
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let c = 0; c < cycles; c++) {
+        const x0 = padL + ((c * T) / totalT) * plotW;
+        const x1 = padL + ((c * T + T1) / totalT) * plotW;
+        const x2 = padL + (((c + 1) * T) / totalT) * plotW;
+        if (c === 0) ctx.moveTo(x0, botBase - botH);
+        else ctx.lineTo(x0, botBase - botH);
+        ctx.lineTo(x1, botBase - botH);
+        ctx.lineTo(x1, botBase);
+        ctx.lineTo(x2, botBase);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11.5px sans-serif';
+      ctx.fillText(`横向总时长 = 3T = ${fmtTime(totalT)}`, W - padR - 175, 250);
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      ['mode555', 'sliderR1', 'sliderR2', 'sliderC'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', draw555Sim);
+        if (el) el.addEventListener('change', draw555Sim);
+      });
+      draw555Sim();
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>
