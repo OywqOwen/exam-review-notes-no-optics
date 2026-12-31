@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字电子技术基础 · 第十一章 D/A 与 A/D 转换 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 238px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.86rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.92;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.93;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* SVG Diagram Box */
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #ffffff;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .diagram-box svg {
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .diagram-cap {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Interactive Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 16px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 8px;
+      flex-wrap: wrap;
+    }
+    .bit-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .bit-btn {
+      flex: 1 1 58px;
+      min-width: 54px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .bit-btn .b-name { font-size: 0.75rem; color: #64748b; display: block; }
+    .bit-btn .b-val { font-size: 1.05rem; font-weight: 800; color: #0f172a; display: block; }
+    .bit-btn .b-w { font-size: 0.72rem; color: #64748b; display: block; }
+    .bit-btn.on {
+      background: #eff6ff;
+      border-color: #2563eb;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.16);
+    }
+    .bit-btn.on .b-val { color: #1d4ed8; }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .calc-stat {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .calc-stat-label { font-size: 0.78rem; color: var(--muted); }
+    .calc-stat-val { font-size: 1.02rem; font-weight: 700; color: #0f172a; margin-top: 2px; }
+    .sar-steps {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      overflow-x: auto;
+    }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 6px 9px;
+    }
+
+    /* Formula display overflow safety */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      max-width: 100%;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      .nav-pill { font-size: 0.8rem; padding: 5px 10px; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站（全部讲义）</a>
+        <a class="home-link" href="./数电_第10章.html">← 上一章：第十章 脉冲波形</a>
+        <a class="home-link" href="./数电_第01章.html">↻ 全书复盘：第一章 数制码制</a>
+      </div>
+      <div class="brand">《数字电子技术基础》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-06 09:00</div>
+      <div class="toc-title">第十一章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考点权重与分值地图 🔥</a></li>
+        <li><a href="#sec-11-1">§11.1 模拟/数字信号与概述</a></li>
+        <li><a href="#sec-11-2">§11.2.1 权电阻与双级 DAC</a></li>
+        <li><a href="#sec-11-2-2">§11.2.2 倒 T 型 R-2R 网络 🔥</a></li>
+        <li><a href="#sec-11-2-3">§11.2.3 权电流、双极性与 DAC 指标 🔥</a></li>
+        <li><a href="#sec-11-3">§11.3 ADC 原理：取样保持与量化 🔥</a></li>
+        <li><a href="#sec-11-4-1">§11.4.1 并联比较型 ADC</a></li>
+        <li><a href="#sec-11-4-2">§11.4.2 逐次逼近型 ADC（SAR）🔥</a></li>
+        <li><a href="#sec-11-4-3">§11.4.3 双积分型 ADC 与 V-F 型 🔥</a></li>
+        <li><a href="#sec-compare">★ DAC / ADC 终极对比表与交互模拟</a></li>
+        <li><a href="#sec-practice">✅ 课件本章真题与作业精讲 🔥</a></li>
+        <li><a href="#sec-quiz">📝 第十一章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>冲刺抓分诀窍</b>：本章期末 <b>6.4 分</b>（填空 1.25 + 计算 5.15），公式极少、套路极稳，吃透「倒 T 型输出公式 + 分辨率 + 逐次逼近 + 双积分」几乎是白送的满分！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节顶部导航">
+        <a class="nav-pill" href="./index.html">🏠 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./数电_第10章.html">← 上一章：第 10 章</a>
+          <a class="nav-pill" href="./数电_第01章.html">全书完 · 复盘第 1 章 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（阎石第 5 版）</span>
+          <span>📄 对应课件：11 D-A与A-D转换-2节.ppt (74 页) + 期末总复习</span>
+          <span>🎯 期末占比：6.4 分（填空 1.25 分 + 计算分析 5.15 分）</span>
+        </div>
+        <h1>第十一章：数-模（D/A）和模-数（A/D）转换</h1>
+        <p>把全章最爱考的 <b>权电阻与倒 T 型 $R\text{-}2R$ 网络输出电压推导</b>、<b>DAC 分辨率与转换误差计算</b>、<b>ADC 取样保持与量化编码</b>、<b>并联比较 / 逐次逼近 / 双积分三大 ADC 深度对比与计算</b> 一次讲透，附课件全部真题精讲、交互式 R-2R &amp; SAR 模拟器与 5 道期末小模拟！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 本章考点权重与分值地图 <span class="sec-tag hot">6.4 分 · 高性价比送分章</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">权重</th>
+                <th style="width:30%;">模块（对应 PPT 节次）</th>
+                <th style="width:27%;">作业 &amp; 期末常考题型</th>
+                <th style="width:28%;">复习策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考大头</b></td>
+                <td><b>§11.2.2 倒 T 型 $R\text{-}2R$ 网络 DAC</b></td>
+                <td>计算分析大题（5.15 分高频）+ 作业 11.3</td>
+                <td>会从右向左算等效电阻 $R_{\text{eq}}$，会推 $v_O$ 公式，<b>警惕最左端接法变体</b>！</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考计算</b></td>
+                <td><b>§11.2.7 &amp; §11.3.7 分辨率、精度与位数选型</b></td>
+                <td>填空 + 计算小问 + 作业 11.1 + 课件真题</td>
+                <td>分清 $1/(2^n-1)$、$U_{\text{LSB}}$ 与 $\pm\frac{1}{2}\text{LSB}$ 误差，会由最大电压和增量反求位数 $n$</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考核心</b></td>
+                <td><b>§11.3.4 逐次逼近型 ADC（SAR）</b></td>
+                <td>计算分析 + 填空 + 作业 11.15 + 课件真题</td>
+                <td>会手算 8 位二分试探输出数码，背牢 $n$ 位需要 <b>$(n+2)$ 个时钟周期</b></td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考核心</b></td>
+                <td><b>§11.3.5 双积分型 ADC</b></td>
+                <td>填空 + 原理计算 + 作业 11.17</td>
+                <td>必背 $D = \frac{\bar{v}_I}{V_{REF}} 2^n$，答准<b>与 $R,C$ 无关</b>和 <b>$T_1 = 20\text{ ms}$ 整数倍抗工频干扰</b></td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥 中高频</b></td>
+                <td><b>§11.3.1 取样定理、量化误差与并联比较型</b></td>
+                <td>填空 + 量化表 + 作业 11.13 + 清华真题</td>
+                <td>记牢 $f_S \ge 2f_{\max}$、两种量化误差（$\Delta$ vs $\Delta/2$）、$n$ 位并行需 $2^n-1$ 个比较器</td>
+              </tr>
+              <tr>
+                <td><b>⭐ 了解加分</b></td>
+                <td>权电流型、双极性补码 DAC、$V\text{-}F$ 变换型</td>
+                <td>填空概念辨析</td>
+                <td>记住“权电流消除开关内阻影响”“双极性加反相器与偏移电流”即可</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout tip">
+          <div class="callout-title">📌 对应教材课后作业（阎石第 5 版 P.548–554）</div>
+          <p>课件 Slide 67 指定作业题号为：<b>11.1、11.3、11.13、11.15、11.17</b>（分别精准对应：DAC 基本计算、倒 T 型 $R\text{-}2R$ 网络分析、ADC 量化与并联比较型、逐次逼近型 ADC、双积分型 ADC）。本讲义已将全部 5 类题型与课件 Slides 68–74 全部考研原题完整拆解！</p>
+        </div>
+      </section>
+
+      <!-- Section 11.1 -->
+      <section class="card" id="sec-11-1">
+        <h2>§ 11.1 模拟信号、数字信号与转换概述 <span class="sec-tag">PPT S3–S5</span></h2>
+
+        <h3>① 模拟信号 vs 数字信号</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">信号类型</th>
+                <th style="width:32%;">时间维度</th>
+                <th style="width:30%;">幅值（数值）维度</th>
+                <th style="width:20%;">典型例子</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>模拟信号</b>（Analog）</td>
+                <td><b>连续变化</b></td>
+                <td><b>连续变化</b>（任意实数值）</td>
+                <td>温度、压力、声音、电压</td>
+              </tr>
+              <tr>
+                <td><b>数字信号</b>（Digital）</td>
+                <td><b>离散变化</b>（仅在采样时刻有效）</td>
+                <td><b>离散 / 整数化</b>（有限位二进制码）</td>
+                <td>车辆个数、人数、计算机内部数据</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② A/D 与 D/A 在数字控制系统中的角色</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 720 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="典型数字控制系统框图">
+            <defs>
+              <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+              </marker>
+            </defs>
+            <rect x="8" y="32" width="106" height="50" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+            <text x="61" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">被控对象/传感器</text>
+            <text x="61" y="71" text-anchor="middle" font-size="10.5" fill="#78350f">模拟物理量</text>
+
+            <line x1="114" y1="57" x2="146" y2="57" stroke="#2563eb" stroke-width="2" marker-end="url(#arr1)"/>
+
+            <rect x="150" y="32" width="104" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="202" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">ADC</text>
+            <text x="202" y="71" text-anchor="middle" font-size="10.5" fill="#334155">模-数转换</text>
+
+            <line x1="254" y1="57" x2="286" y2="57" stroke="#2563eb" stroke-width="2" marker-end="url(#arr1)"/>
+
+            <rect x="290" y="32" width="132" height="50" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+            <text x="356" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">数字计算机/MCU</text>
+            <text x="356" y="71" text-anchor="middle" font-size="10.5" fill="#334155">数字计算与控制</text>
+
+            <line x1="422" y1="57" x2="454" y2="57" stroke="#2563eb" stroke-width="2" marker-end="url(#arr1)"/>
+
+            <rect x="458" y="32" width="104" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="510" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">DAC</text>
+            <text x="510" y="71" text-anchor="middle" font-size="10.5" fill="#334155">数-模转换</text>
+
+            <line x1="562" y1="57" x2="594" y2="57" stroke="#2563eb" stroke-width="2" marker-end="url(#arr1)"/>
+
+            <rect x="598" y="32" width="114" height="50" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="655" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">放大器/执行机构</text>
+            <text x="655" y="71" text-anchor="middle" font-size="10.5" fill="#7f1d1d">模拟控制量</text>
+          </svg>
+          <div class="diagram-cap">图 11-1 典型数字控制系统（如细胞培养箱温控）：ADC 是现实世界进计算机的入口，DAC 是计算机控制现实世界的出口。</div>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 填空必背：衡量 DAC 和 ADC 性能优劣的两大核心指标</div>
+            <p>无论是 D/A 转换器还是 A/D 转换器，衡量其性能优劣的<b>两个最主要技术指标</b>都是：</p>
+            <ol>
+              <li><b>转换精度</b>（通常由<b>分辨率</b>和<b>转换误差</b>共同描述）；</li>
+              <li><b>转换速度</b>（DAC 用<b>建立时间</b>描述，ADC 用<b>转换时间</b>描述）。</li>
+            </ol>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 课件练习 · 北大 2004</span>
+            <p>衡量 A/D 和 D/A 转换器性能优劣的两个主要指标为 _______ 和 _______。</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans"><b>转换精度</b>；<b>转换速度</b>。</div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 11.2.1 -->
+      <section class="card" id="sec-11-2">
+        <h2>§ 11.2.1 D/A 转换基本原理与权电阻网络 DAC <span class="sec-tag">PPT S6–S16</span></h2>
+
+        <h3>① D/A 转换的底层数学思想：按权展开求和</h3>
+        <p>一个 $n$ 位二进制数字量 $D = (d_{n-1}\cdots d_2 d_1 d_0)_2$，其中最高位 $d_{n-1}$ 称为 <b>MSB（最高有效位）</b>，最低位 $d_0$ 称为 <b>LSB（最低有效位）</b>，其十进制数值为：</p>
+        $$
+        \begin{aligned}
+        D &amp;= d_{n-1}\cdot 2^{n-1} + d_{n-2}\cdot 2^{n-2} \\
+          &amp;\quad + \cdots + d_1\cdot 2^1 + d_0\cdot 2^0 \\
+          &amp;= \sum_{i=0}^{n-1} d_i\cdot 2^i
+        \end{aligned}
+        $$
+        <p><b>核心指导思想</b>：想办法用电路产生一组大小依次成 $2$ 倍比例关系的<b>权电流</b>（或权电压），再用数字量的每一位 $d_i \in \{0,1\}$ 控制对应的模拟开关 $S_i$，最后通过运放把接通的权电流全部相加，就能得到与数字量严格成正比的模拟输出电压 $v_O = K \cdot D$！</p>
+
+        <h3>② 权电阻网络 DAC 的电路结构与公式推导</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 700 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4位权电阻网络DAC原理图">
+            <!-- Vref rail -->
+            <line x1="65" y1="32" x2="65" y2="188" stroke="#1d4ed8" stroke-width="2.2"/>
+            <circle cx="65" cy="32" r="4" fill="#1d4ed8"/>
+            <text x="20" y="36" font-size="12" font-weight="700" fill="#1d4ed8">VREF</text>
+            <!-- Ground rail -->
+            <line x1="120" y1="196" x2="290" y2="196" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <text x="122" y="213" font-size="11" fill="#64748b">dᵢ=0 接地；dᵢ=1 接 VREF</text>
+
+            <!-- 4 branches -->
+            <!-- Branch d3 (R) -->
+            <line x1="65" y1="50" x2="130" y2="50" stroke="#334155" stroke-width="1.6"/>
+            <rect x="130" y="39" width="44" height="22" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="152" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">S₃(d₃)</text>
+            <line x1="174" y1="50" x2="230" y2="50" stroke="#334155" stroke-width="1.6"/>
+            <rect x="230" y="40" width="66" height="20" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="263" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">2⁰R = R</text>
+            <line x1="296" y1="50" x2="370" y2="50" stroke="#334155" stroke-width="1.6"/>
+            <text x="332" y="45" text-anchor="middle" font-size="10.5" fill="#0f766e">I₃</text>
+
+            <!-- Branch d2 (2R) -->
+            <line x1="65" y1="90" x2="130" y2="90" stroke="#334155" stroke-width="1.6"/>
+            <rect x="130" y="79" width="44" height="22" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="152" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">S₂(d₂)</text>
+            <line x1="174" y1="90" x2="230" y2="90" stroke="#334155" stroke-width="1.6"/>
+            <rect x="230" y="80" width="66" height="20" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="263" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">2¹R = 2R</text>
+            <line x1="296" y1="90" x2="370" y2="90" stroke="#334155" stroke-width="1.6"/>
+            <text x="332" y="85" text-anchor="middle" font-size="10.5" fill="#0f766e">I₂</text>
+
+            <!-- Branch d1 (4R) -->
+            <line x1="65" y1="130" x2="130" y2="130" stroke="#334155" stroke-width="1.6"/>
+            <rect x="130" y="119" width="44" height="22" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="152" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">S₁(d₁)</text>
+            <line x1="174" y1="130" x2="230" y2="130" stroke="#334155" stroke-width="1.6"/>
+            <rect x="230" y="120" width="66" height="20" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="263" y="134" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">2²R = 4R</text>
+            <line x1="296" y1="130" x2="370" y2="130" stroke="#334155" stroke-width="1.6"/>
+            <text x="332" y="125" text-anchor="middle" font-size="10.5" fill="#0f766e">I₁</text>
+
+            <!-- Branch d0 (8R) -->
+            <line x1="65" y1="170" x2="130" y2="170" stroke="#334155" stroke-width="1.6"/>
+            <rect x="130" y="159" width="44" height="22" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="152" y="174" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">S₀(d₀)</text>
+            <line x1="174" y1="170" x2="230" y2="170" stroke="#334155" stroke-width="1.6"/>
+            <rect x="230" y="160" width="66" height="20" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="263" y="174" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">2³R = 8R</text>
+            <line x1="296" y1="170" x2="370" y2="170" stroke="#334155" stroke-width="1.6"/>
+            <text x="332" y="165" text-anchor="middle" font-size="10.5" fill="#0f766e">I₀</text>
+
+            <!-- Summing bus -->
+            <line x1="370" y1="50" x2="370" y2="170" stroke="#334155" stroke-width="2"/>
+            <circle cx="370" cy="110" r="4" fill="#dc2626"/>
+            <text x="385" y="102" font-size="11" font-weight="700" fill="#dc2626">虚地 v₋=0</text>
+            <line x1="370" y1="110" x2="465" y2="110" stroke="#334155" stroke-width="1.8"/>
+
+            <!-- Feedback Rf -->
+            <line x1="420" y1="110" x2="420" y2="42" stroke="#334155" stroke-width="1.6"/>
+            <line x1="420" y1="42" x2="475" y2="42" stroke="#334155" stroke-width="1.6"/>
+            <rect x="475" y="31" width="64" height="22" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="507" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">Rf = R/2</text>
+            <line x1="539" y1="42" x2="598" y2="42" stroke="#334155" stroke-width="1.6"/>
+            <line x1="598" y1="42" x2="598" y2="128" stroke="#334155" stroke-width="1.6"/>
+
+            <!-- Op-Amp -->
+            <polygon points="465,86 465,170 558,128" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <text x="475" y="114" font-size="14" font-weight="700" fill="#1e293b">−</text>
+            <text x="475" y="152" font-size="14" font-weight="700" fill="#1e293b">+</text>
+            <!-- + to GND -->
+            <line x1="465" y1="148" x2="432" y2="148" stroke="#334155" stroke-width="1.6"/>
+            <line x1="432" y1="148" x2="432" y2="176" stroke="#334155" stroke-width="1.6"/>
+            <line x1="420" y1="176" x2="444" y2="176" stroke="#334155" stroke-width="2"/>
+            <line x1="424" y1="181" x2="440" y2="181" stroke="#334155" stroke-width="1.6"/>
+            <line x1="428" y1="186" x2="436" y2="186" stroke="#334155" stroke-width="1.4"/>
+
+            <!-- Output -->
+            <line x1="558" y1="128" x2="640" y2="128" stroke="#1d4ed8" stroke-width="2"/>
+            <circle cx="640" cy="128" r="4" fill="#1d4ed8"/>
+            <text x="652" y="132" font-size="13" font-weight="700" fill="#1d4ed8">vO</text>
+          </svg>
+          <div class="diagram-cap">图 11-2 4 位权电阻网络 DAC：利用运放反相端「虚地」，各支路电流互不干扰且严格按 2 的幂次成比例。</div>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 权电阻网络 DAC 输出电压公式（必会推导！）</div>
+          <p>设 $n$ 位权电阻从 MSB（$d_{n-1}$）到 LSB（$d_0$）依次为 $2^0 R,\ 2^1 R,\ \dots,\ 2^{n-1} R$。由于理想运放同相端接地，反相端为<b>虚地</b>（$v_- = 0$），则流向求和节点的总电流 $I_\Sigma$ 为：</p>
+          $$
+          \begin{aligned}
+          I_\Sigma &amp;= \frac{V_{REF}}{R}d_{n-1} + \frac{V_{REF}}{2R}d_{n-2} \\
+                   &amp;\quad + \cdots + \frac{V_{REF}}{2^{n-1}R}d_0 \\
+                   &amp;= \frac{V_{REF}}{2^{n-1}R}\sum_{i=0}^{n-1} d_i\cdot 2^i
+          \end{aligned}
+          $$
+          <p>由虚断，总电流全部流经反馈电阻 $R_f$，故输出电压为：</p>
+          $$
+          \begin{aligned}
+          v_O &amp;= -I_\Sigma R_f \\
+              &amp;= -\frac{V_{REF} R_f}{2^{n-1} R}\sum_{i=0}^{n-1} d_i\cdot 2^i \\
+              &amp;= -\frac{2 R_f}{R}\cdot\frac{V_{REF}}{2^n}\cdot D
+          \end{aligned}
+          $$
+          <p>特别地，当取 <b>$R_f = R/2$</b>（或者有些教材把最高位电阻标为 $2R$、最低位为 $2^n R$ 且取 $R_f = R$）时，得到标准最简式：</p>
+          $$
+          \begin{aligned}
+          v_O &amp;= -\frac{V_{REF}}{2^n}\sum_{i=0}^{n-1} d_i\cdot 2^i \\
+              &amp;= -\frac{V_{REF}}{2^n}\cdot D
+          \end{aligned}
+          $$
+          <ul>
+            <li><b>最小输出</b>（$D = 00\dots 0$）：$v_{O\min} = 0$；</li>
+            <li><b>满量程最大输出</b>（$D = 11\dots 1 = 2^n - 1$）：$|v_{O\max}| = \dfrac{2^n - 1}{2^n} V_{REF}$（当 $R_f=R/2$ 时，永远比 $V_{REF}$ 少 $1\text{ LSB}$！）。</li>
+          </ul>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">⚠️ 权电阻网络 DAC 的致命缺点与双级权电阻改进（PPT S11–S16）</div>
+          <ul>
+            <li><b>优点</b>：电路结构极其简单、所用电阻数量少（仅 $n+1$ 个）。</li>
+            <li><b>致命缺点</b>：当输入位数 $n$ 较多时，最大阻值与最小阻值相差高达 $2^{n-1}$ 倍（如 8 位相差 $2^7 = \mathbf{128}$ 倍，10 位相差 $512$ 倍），既<b>难以保证电阻比值精度</b>，又因<b>大电阻面积过大而无法在集成电路（IC）内部集成</b>！</li>
+            <li><b>过渡方案——双级权电阻网络（PPT S12–S16）</b>：将 8 位拆成高 4 位和低 4 位两组完全相同的 $R, 2R, 4R, 8R$ 网络，中间用串联衰减电阻 $R_S = 8R$ 连接。利用并联电阻 $R_0 = R\parallel 2R\parallel 4R = \frac{4}{7}R$ 和叠加定理，可证低 4 位各支路流向运放的电流正好被衰减到高 4 位的 $\dfrac{1}{16}$，从而把最大阻值比从 $128$ 倍压低到 $8$ 倍。但更彻底的终极方案是下面的<b>倒 T 型 $R\text{-}2R$ 网络</b>！</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 11.2.2 -->
+      <section class="card" id="sec-11-2-2">
+        <h2>§ 11.2.2 倒 T 型 $R\text{-}2R$ 电阻网络 DAC <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S17–S21</span></h2>
+        <p>为了彻底克服权电阻网络“阻值跨度太大”的毛病，工程集成 DAC 中最常用的是<b>倒 T 型 $R\text{-}2R$ 电阻网络</b>——整个网络从头到尾只需要 <b>$R$ 和 $2R$ 两种阻值</b>！</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 720 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4位倒T型R-2R电阻网络DAC原理图">
+            <!-- Top VREF input -->
+            <circle cx="34" cy="48" r="4" fill="#1d4ed8"/>
+            <text x="12" y="34" font-size="12" font-weight="700" fill="#1d4ed8">VREF</text>
+            <line x1="38" y1="48" x2="105" y2="48" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="68" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">I = VREF/R</text>
+
+            <!-- Horizontal ladder R's -->
+            <!-- Node 3 at x=105 -->
+            <circle cx="105" cy="48" r="3.5" fill="#dc2626"/>
+            <text x="105" y="33" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">A(Req=R)</text>
+            <line x1="105" y1="48" x2="132" y2="48" stroke="#334155" stroke-width="1.8"/>
+            <rect x="132" y="38" width="46" height="20" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="155" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">R</text>
+            <line x1="178" y1="48" x2="210" y2="48" stroke="#334155" stroke-width="1.8"/>
+
+            <!-- Node 2 at x=210 -->
+            <circle cx="210" cy="48" r="3.5" fill="#dc2626"/>
+            <line x1="210" y1="48" x2="237" y2="48" stroke="#334155" stroke-width="1.8"/>
+            <rect x="237" y="38" width="46" height="20" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="260" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">R</text>
+            <line x1="283" y1="48" x2="315" y2="48" stroke="#334155" stroke-width="1.8"/>
+
+            <!-- Node 1 at x=315 -->
+            <circle cx="315" cy="48" r="3.5" fill="#dc2626"/>
+            <line x1="315" y1="48" x2="342" y2="48" stroke="#334155" stroke-width="1.8"/>
+            <rect x="342" y="38" width="46" height="20" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="365" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">R</text>
+            <line x1="388" y1="48" x2="420" y2="48" stroke="#334155" stroke-width="1.8"/>
+
+            <!-- Node 0 at x=420 -->
+            <circle cx="420" cy="48" r="3.5" fill="#dc2626"/>
+            <line x1="420" y1="48" x2="486" y2="48" stroke="#334155" stroke-width="1.8"/>
+            <!-- Terminal 2R to GND -->
+            <line x1="486" y1="48" x2="486" y2="78" stroke="#334155" stroke-width="1.8"/>
+            <rect x="473" y="78" width="26" height="44" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+            <text x="486" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">2R</text>
+            <line x1="486" y1="122" x2="486" y2="148" stroke="#334155" stroke-width="1.8"/>
+            <line x1="474" y1="148" x2="498" y2="148" stroke="#334155" stroke-width="2"/>
+            <line x1="478" y1="153" x2="494" y2="153" stroke="#334155" stroke-width="1.5"/>
+            <text x="486" y="168" text-anchor="middle" font-size="10" fill="#64748b">终端接地</text>
+
+            <!-- 4 Vertical 2R branches + Switches -->
+            <!-- d3 at x=105 -->
+            <line x1="105" y1="48" x2="105" y2="78" stroke="#334155" stroke-width="1.8"/>
+            <rect x="92" y="78" width="26" height="44" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="105" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">2R</text>
+            <text x="131" y="96" font-size="10.5" font-weight="700" fill="#0f766e">I/2</text>
+            <line x1="105" y1="122" x2="105" y2="152" stroke="#334155" stroke-width="1.8"/>
+            <rect x="82" y="152" width="46" height="22" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="105" y="167" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">S₃(d₃)</text>
+            <line x1="105" y1="174" x2="105" y2="210" stroke="#2563eb" stroke-width="1.6"/>
+
+            <!-- d2 at x=210 -->
+            <line x1="210" y1="48" x2="210" y2="78" stroke="#334155" stroke-width="1.8"/>
+            <rect x="197" y="78" width="26" height="44" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="210" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">2R</text>
+            <text x="236" y="96" font-size="10.5" font-weight="700" fill="#0f766e">I/4</text>
+            <line x1="210" y1="122" x2="210" y2="152" stroke="#334155" stroke-width="1.8"/>
+            <rect x="187" y="152" width="46" height="22" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="210" y="167" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">S₂(d₂)</text>
+            <line x1="210" y1="174" x2="210" y2="210" stroke="#2563eb" stroke-width="1.6"/>
+
+            <!-- d1 at x=315 -->
+            <line x1="315" y1="48" x2="315" y2="78" stroke="#334155" stroke-width="1.8"/>
+            <rect x="302" y="78" width="26" height="44" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="315" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">2R</text>
+            <text x="341" y="96" font-size="10.5" font-weight="700" fill="#0f766e">I/8</text>
+            <line x1="315" y1="122" x2="315" y2="152" stroke="#334155" stroke-width="1.8"/>
+            <rect x="292" y="152" width="46" height="22" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="315" y="167" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">S₁(d₁)</text>
+            <line x1="315" y1="174" x2="315" y2="210" stroke="#2563eb" stroke-width="1.6"/>
+
+            <!-- d0 at x=420 -->
+            <line x1="420" y1="48" x2="420" y2="78" stroke="#334155" stroke-width="1.8"/>
+            <rect x="407" y="78" width="26" height="44" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="420" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">2R</text>
+            <text x="448" y="96" font-size="10.5" font-weight="700" fill="#0f766e">I/16</text>
+            <line x1="420" y1="122" x2="420" y2="152" stroke="#334155" stroke-width="1.8"/>
+            <rect x="397" y="152" width="46" height="22" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="420" y="167" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">S₀(d₀)</text>
+            <line x1="420" y1="174" x2="420" y2="210" stroke="#2563eb" stroke-width="1.6"/>
+
+            <!-- Summing bus to Op-Amp -->
+            <line x1="105" y1="210" x2="545" y2="210" stroke="#2563eb" stroke-width="2"/>
+            <text x="260" y="228" text-anchor="middle" font-size="11" fill="#1e40af">dᵢ=1 接运放反相端（虚地）；dᵢ=0 直接接地 → 两种情况支路下端均为 0 V！</text>
+            <text x="492" y="203" font-size="11" font-weight="700" fill="#dc2626">IΣ</text>
+
+            <!-- Op-Amp on right -->
+            <polygon points="545,186 545,252 624,219" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <text x="554" y="213" font-size="13" font-weight="700" fill="#1e293b">−</text>
+            <text x="554" y="241" font-size="13" font-weight="700" fill="#1e293b">+</text>
+            <line x1="545" y1="238" x2="520" y2="238" stroke="#334155" stroke-width="1.5"/>
+            <line x1="520" y1="238" x2="520" y2="255" stroke="#334155" stroke-width="1.5"/>
+            <line x1="510" y1="255" x2="530" y2="255" stroke="#334155" stroke-width="2"/>
+
+            <!-- Feedback Rf -->
+            <line x1="525" y1="210" x2="525" y2="152" stroke="#334155" stroke-width="1.6"/>
+            <line x1="525" y1="152" x2="562" y2="152" stroke="#334155" stroke-width="1.6"/>
+            <rect x="562" y="142" width="46" height="20" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="585" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Rf</text>
+            <line x1="608" y1="152" x2="652" y2="152" stroke="#334155" stroke-width="1.6"/>
+            <line x1="652" y1="152" x2="652" y2="219" stroke="#334155" stroke-width="1.6"/>
+            <line x1="624" y1="219" x2="682" y2="219" stroke="#1d4ed8" stroke-width="2"/>
+            <circle cx="682" cy="219" r="4" fill="#1d4ed8"/>
+            <text x="692" y="223" font-size="13" font-weight="700" fill="#1d4ed8">vO</text>
+          </svg>
+          <div class="diagram-cap">图 11-3 4 位倒 T 型 $R\text{-}2R$ 电阻网络 DAC：因为每条 $2R$ 支路下端恒为地电位，从右往左等效电阻步步归 $2R$，总等效电阻恒为 $R$！</div>
+        </div>
+
+        <h3>① 三步秒懂核心推导（零基础也能一次记住）</h3>
+        <ol>
+          <li><b>关键前提（电位恒定）</b>：当 $d_i=1$ 时，$S_i$ 接运放反相输入端（<b>虚地</b>，$0\text{ V}$）；当 $d_i=0$ 时，$S_i$ 直接<b>接地</b>（$0\text{ V}$）。因此无论开关怎么切，每条 $2R$ 支路下端都是 $0\text{ V}$，<b>各节点电位与各支路电流恒定不变</b>！</li>
+          <li><b>从右向左化简等效电阻</b>：
+            <ul>
+              <li>最右端：终端接地电阻 $2R$ 与 $d_0$ 支路 $2R$ 并联：$2R \parallel 2R = R$；</li>
+              <li>向左串联横向电阻 $R$：$R + R = 2R$，恰好又与 $d_1$ 支路 $2R$ 并联成 $R$；</li>
+              <li>如此循环一路推到最左端 $A$ 点，从 $V_{REF}$ 看进去的等效输入电阻恒为：<b>$R_{\text{eq}} = 2R \parallel 2R = R$</b>！</li>
+            </ul>
+          </li>
+          <li><b>逐级二等分电流</b>：参考电源流出的总电流恒为 $I = \dfrac{V_{REF}}{R}$。在每个节点处，<b>向下看的阻值是 $2R$，向右看的等效阻值也是 $2R$</b>，所以电流每过一级<b>精准一分为二</b>：
+            <ul>
+              <li>最高位 $d_{n-1}$ 支路：$I_{n-1} = \dfrac{I}{2} = \dfrac{V_{REF}}{2R}$；</li>
+              <li>次高位 $d_{n-2}$ 支路：$I_{n-2} = \dfrac{I}{4} = \dfrac{V_{REF}}{4R}$；</li>
+              <li>最低位 $d_0$ 支路：$I_0 = \dfrac{I}{2^n} = \dfrac{V_{REF}}{2^n R}$。</li>
+            </ul>
+          </li>
+        </ol>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 倒 T 型 $R\text{-}2R$ 网络 DAC 输出电压核心公式</div>
+          <p>流入运放反相输入端的总电流 $I_\Sigma$ 为所有 $d_i=1$ 的支路电流之和：</p>
+          $$
+          \begin{aligned}
+          I_\Sigma &amp;= \sum_{i=0}^{n-1} d_i I_i \\
+                   &amp;= \frac{V_{REF}}{2^n R}\sum_{i=0}^{n-1} d_i\cdot 2^i \\
+                   &amp;= \frac{I}{2^n}\cdot D
+          \end{aligned}
+          $$
+          <p>因此运放输出模拟电压为：</p>
+          $$
+          \begin{aligned}
+          v_O &amp;= -I_\Sigma R_f \\
+              &amp;= -\frac{R_f}{R}\cdot\frac{V_{REF}}{2^n}\sum_{i=0}^{n-1} d_i\cdot 2^i \\
+              &amp;= -\frac{R_f}{R}\cdot\frac{V_{REF}}{2^n}\cdot D
+          \end{aligned}
+          $$
+          <p>当取 <b>$R_f = R$</b> 时（最常见标准配置）：</p>
+          $$
+          \begin{aligned}
+          v_O &amp;= -\frac{V_{REF}}{2^n}\sum_{i=0}^{n-1} d_i\cdot 2^i \\
+              &amp;= -\frac{V_{REF}}{2^n}\cdot D
+          \end{aligned}
+          $$
+          <p>当 $V_{REF}$ 为负电压（如 $-V_{REF}$）时，输出 $v_O$ 为正电压；当 $V_{REF}$ 为正电压时，输出 $v_O$ 为负电压！</p>
+        </div>
+
+        <div class="callout danger">
+          <div class="callout-title">🚨 考场第一大坑：看清 $V_{REF}$ 最左端有没有多串电阻 &amp; $I_r$ 怎么定义！（PPT S71 vs S72）</div>
+          <p>期末计算题经常把倒 T 型电路画得和教材稍微不同！<b>绝对不要无脑死套 $-\frac{V_{REF}}{2^n}D$</b>，一定要花 10 秒钟用下面“两步检验法”：</p>
+          <ol>
+            <li><b>第一步</b>：从最右端终端电阻往左算一遍 $R_{\text{eq}}$，求出参考电源出来的总电流 $I_r = V_{REF}/R_{\text{eq}}$；</li>
+            <li><b>第二步</b>：看清最高位支路电流 $I_{\text{MSB}}$ 等于 $I_r/2$ 还是 $I_r$！
+              <ul>
+                <li><b>情况 A（标准型，PPT S71）</b>：$V_{REF}$ 直接接在最左端节点，$R_{\text{eq}} = R$，$I_r = V_{REF}/R$，进入 $d_3,d_2,d_1,d_0$ 的电流依次为 $I_r/2,\ I_r/4,\ I_r/8,\ I_r/16$，则 $v_O = -I_r R_f \cdot \dfrac{D}{2^4}$；</li>
+                <li><b>情况 B（左端串联 $R$ 或 $I_r$ 为最高位支路电流，PPT S72）</b>：若已知最高位 $d_3$ 支路电流本身就是 $I_r$（各支路电流依次为 $I_r, I_r/2, I_r/4, I_r/8$），则：
+                  $$
+                  \begin{aligned}
+                  I_\Sigma &amp;= I_r\left(d_3 + \frac{d_2}{2} + \frac{d_1}{4} + \frac{d_0}{8}\right) \\
+                           &amp;= I_r \cdot \frac{D}{2^3} \\
+                  v_O &amp;= -I_r R_f \cdot \frac{D}{2^3}
+                  \end{aligned}
+                  $$
+                  两者整整差 <b>2 倍</b>！</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 倒 T 型 DAC 的优势与提高精度的 4 大要求（PPT S20–S21）</div>
+          <p>典型集成芯片如 <b>CB7520（AD7520）</b>（10 位二进制 CMOS 模拟开关倒 T 型 DAC）。其突出优点是：<b>只有 $R$ 和 $2R$ 两种阻值、易于集成、开关切换时各支路电流恒定（转换速度快）</b>。</p>
+          <p>为保证倒 T 型 DAC 的高精度，对电路有 4 项严格要求（简答/填空常考）：</p>
+          <ol>
+            <li>基准电压 $V_{REF}$ 稳定性要好；</li>
+            <li>倒 T 型网络中 $R$ 和 $2R$ <b>阻值比值精度</b>要高；</li>
+            <li>每个模拟开关的<b>开关导通压降</b>要相等；</li>
+            <li>为使各支路等效电阻严格相等、电流按 2 倍递减，<b>模拟开关的导通电阻应从高位到低位按 2 的整数倍递增</b>（CMOS 芯片通过按比例设计 MOS 管宽长比实现）。</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Section 11.2.3 -->
+      <section class="card" id="sec-11-2-3">
+        <h2>§ 11.2.3 权电流型、双极性输出与 DAC 性能指标 <span class="sec-tag hot">🔥🔥🔥 必考计算 · PPT S22–S34</span></h2>
+
+        <h3>① 权电流型 DAC（消除模拟开关内阻影响，PPT S22–S26）</h3>
+        <ul>
+          <li><b>为什么引入权电流型</b>：在倒 T 型网络中，模拟开关的导通电阻（内阻）直接串联在支路里，会影响支路电流精度。</li>
+          <li><b>解决思路</b>：改用一组按 $2$ 倍递减的<b>恒流源</b>产生权电流，模拟开关仅用于把恒流源电流切换到运放反相端或地。由于恒流源输出电流只由其内部偏置决定、与串联开关的内阻无关，从而<b>消除了模拟开关内阻对转换精度的影响</b>！</li>
+          <li><b>集成实现技巧</b>：用倒 T 型 $R\text{-}2R$ 网络作为多发射极三极管的发射极电阻来产生恒流源。为保证不同电流的三极管发射结压降 $V_{BE}$ 严格相同，需<b>按电流大小成比例加大高位三极管的发射结面积</b>（电路图上画成多个发射极并联）。</li>
+        </ul>
+
+        <h3>② 双极性输出电压 DAC（补码输入，PPT S27–S30）</h3>
+        <p>前面讨论的 DAC 均为单极性输出（只输出正电压或只输出负电压）。若输入为<b>二进制补码</b>（如 3 位补码表示 $-4 \sim +3$），只需在单极性 DAC 上做<b>两处改造</b>：</p>
+        <ol>
+          <li><b>最高位（符号位）加反相器</b>：将二进制补码转换为递增排列的偏移二进制码（例如 3 位补码中 $-4 = 100 \to 000$，$0 = 000 \to 100$，$+3 = 011 \to 111$）；</li>
+          <li><b>运放反相端接入固定偏移电流 $I_B$</b>：方向与 $I_\Sigma$ 相反、大小等于满量程的一半（即 $I_B = \frac{1}{2} I_{\text{MSB}}\times 2 = I_{\text{MSB}}$，如 3 位时对应数值 $4$），使得补码输入 `000`（反相后为 `100`）时 $I_B = I_\Sigma$，输出 $v_O = 0\text{ V}$！</li>
+        </ol>
+
+        <h3>③ DAC 的转换精度与转换速度（PPT S31–S34 必考！）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 DAC 核心性能指标公式</div>
+          <p><b>1. 分辨率（Resolution）</b>—— 衡量 DAC 能分辨的最小电压细度：</p>
+          <ul>
+            <li><b>相对分辨率（百分数/分数形式）</b>：最小输出电压变化量（$D=00\dots 01$）与满量程输出电压（$D=11\dots 1$）之比：
+              $$
+              \begin{aligned}
+              \text{分辨率} &amp;= \frac{v_{O(\text{LSB})}}{v_{O(\text{满量程})}} \\
+                            &amp;= \frac{1}{2^n - 1} \times 100\%
+              \end{aligned}
+              $$
+            </li>
+            <li><b>绝对分辨率（1 LSB 电压增量）</b>：最低位变化 $1$ 码对应的模拟电压增量：
+              $$
+              \begin{aligned}
+              U_{\text{LSB}} &amp;= \Delta v_O = \frac{v_{O\max}}{2^n - 1} \\
+                             &amp;= \frac{R_f}{R}\cdot\frac{V_{REF}}{2^n}
+              \end{aligned}
+              $$
+            </li>
+            <li>也常用输入二进制<b>位数 $n$</b> 直接表示分辨率（$n$ 越大，最小步进越小，分辨率越高）。</li>
+          </ul>
+          <p><b>2. 转换误差（相对精度）</b>：实际输出模拟电压与理论输出模拟电压之间的最大差值（包含零点/失调误差、增益误差、非线性误差等，受元件精度、环境温度、运放温漂及位数影响）。工程上通常要求：</p>
+          $$|\text{转换误差}| \le \frac{1}{2}\,U_{\text{LSB}}$$
+          <p><b>3. 转换速度与建立时间 $t_S$</b>：从输入数字量发生突变开始，到输出电压进入并保持在与稳态值相差 <b>$\pm \frac{1}{2}\text{LSB}$</b> 范围内所经历的时间。不含运放的 DAC 建立时间最快可达 <b>$0.1\ \mu\text{s}$</b> 以内，含运放的 DAC 最快约 <b>$1.5\ \mu\text{s}$</b>。</p>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">💬 易混辨析：为什么满量程是 $(2^n - 1)\,U_{\text{LSB}}$ 而不是 $2^n\,U_{\text{LSB}}$？</div>
+          <p>因为 $n$ 位二进制数共有 $2^n$ 个状态（从 $0$ 到 $2^n - 1$），全 `1` 时的十进制数是 <b>$2^n - 1$</b>（例如 8 位全 `1` 是 $255$，不是 $256$）！因此：</p>
+          <ul>
+            <li>已知<b>满量程最大输出电压 $V_{O\max}$</b> 求 $1\text{ LSB}$：用 <b>$U_{\text{LSB}} = \dfrac{V_{O\max}}{2^n - 1}$</b>（例如 $V_{O\max} = 10.2\text{ V},\ 8$ 位 $\implies 10.2 / 255 = 0.04\text{ V}$）；</li>
+            <li>已知<b>参考电压 $V_{REF}$</b>（且 $R_f = R$ 标准倒 T 型）求 $1\text{ LSB}$：用 <b>$U_{\text{LSB}} = \dfrac{V_{REF}}{2^n}$</b>，此时满量程输出为 $\dfrac{2^n - 1}{2^n} V_{REF}$！</li>
+          </ul>
+          <p><b>审题口诀</b>：看清题目给的是「基准电压 $V_{REF}$」（除以 $2^n$）还是「满量程最大输出 $V_{O\max}$」（除以 $2^n - 1$），一眼就能避开 90% 的失分坑！</p>
+        </div>
+      </section>
+
+      <!-- Section 11.3 -->
+      <section class="card" id="sec-11-3">
+        <h2>§ 11.3 A/D 转换器基本原理：取样保持与量化编码 <span class="sec-tag hot">🔥🔥🔥 必考基础 · PPT S36–S41</span></h2>
+        <p>模拟信号在时间和数值上都是连续的，而数字信号在时间和数值上都是离散的。因此 A/D 转换必须经过 <b>4 个标准步骤</b>：</p>
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 A/D 转换的四大步骤（顺序不能乱！）</div>
+            <ol>
+              <li><b>取样（Sample）</b>：用周期性脉冲把时间连续的模拟信号变成时间离散的抽样脉冲序列（实现<b>时间离散化</b>）；</li>
+              <li><b>保持（Hold）</b>：在两次取样间隔内用保持电容把采样瞬间的电压稳住，给后续量化编码留出足够时间；</li>
+              <li><b>量化（Quantize）</b>：将采样保持电压转化为最小量化单位 $\Delta$ 的整数倍（实现<b>幅值离散化</b>）；</li>
+              <li><b>编码（Encode）</b>：将量化后的整数结果用二进制（或 BCD）代码表示出来。</li>
+            </ol>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 课件练习 · 清华 2003</span>
+            <p>A/D 转换器电路是由 _______、_______、_______ 和 _______ 电路构成。</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans"><b>取样</b>、<b>保持</b>、<b>量化</b>、<b>编码</b>（注：取样与保持常合称为取样-保持电路）。</div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>① 取样定理（奈奎斯特 / 香农定理）与取样-保持电路（S/H）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 取样定理（不失真恢复原信号的充要条件）</div>
+          <p>设输入模拟信号中包含的最高频率分量为 $f_{\max}$，则取样频率 $f_S$ 必须满足：</p>
+          $$
+          \begin{aligned}
+          f_S &amp;\ge 2 f_{\max} \\
+          T_S &amp;= \frac{1}{f_S} \le \frac{1}{2 f_{\max}}
+          \end{aligned}
+          $$
+          <p><b>推论</b>：完成一次完整 A/D 转换所允许的最长时间 $t_{\text{conv}}$ 必须满足 <b>$t_{\text{conv}} \le T_S \le \dfrac{1}{2 f_{\max}}$</b>（工程中常取 $f_S = (3\sim 5)f_{\max}$）。</p>
+        </div>
+        <p><b>取样-保持（S/H）电路组成</b>：最简电路由 MOS 模拟开关和保持电容 $C_H$ 构成；为避免信号源内阻大导致充电慢、负载导致放电掉压，通常在输入端和输出端各加一级<b>电压跟随器（隔离放大器）</b>，既提高取样速度又改善保持性能。</p>
+
+        <h3>② 量化与编码：两种量化方法大对比（PPT S38–S40 必考！）</h3>
+        <p>因为模拟电压不一定能被量化单位 $\Delta$ 整除，量化必然引入不可消除的<b>量化误差</b>。以将 <b>$0 \sim 1\text{ V}$ 模拟电压转换为 3 位二进制代码</b>为例，对比教材给出的两种量化划分方式：</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">输出编码 $d_2d_1d_0$</th>
+                <th style="width:24%;">方法 1：只舍不入（$\Delta = \frac{1}{8}\text{ V}$）<br>输入电压区间</th>
+                <th style="width:15%;">代表电平</th>
+                <th style="width:28%;">方法 2：四舍五入（$\Delta = \frac{2}{15}\text{ V}$）<br>输入电压区间</th>
+                <th style="width:17%;">代表电平</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><b>000</b></td><td>$[0,\ \frac{1}{8}\text{ V})$</td><td>$0$</td><td>$[0,\ \frac{1}{15}\text{ V})$</td><td>$0$</td></tr>
+              <tr><td><b>001</b></td><td>$[\frac{1}{8},\ \frac{2}{8}\text{ V})$</td><td>$\frac{1}{8}\text{ V}$</td><td>$[\frac{1}{15},\ \frac{3}{15}\text{ V})$</td><td>$\frac{2}{15}\text{ V}$</td></tr>
+              <tr><td><b>010</b></td><td>$[\frac{2}{8},\ \frac{3}{8}\text{ V})$</td><td>$\frac{2}{8}\text{ V}$</td><td>$[\frac{3}{15},\ \frac{5}{15}\text{ V})$</td><td>$\frac{4}{15}\text{ V}$</td></tr>
+              <tr><td><b>011</b></td><td>$[\frac{3}{8},\ \frac{4}{8}\text{ V})$</td><td>$\frac{3}{8}\text{ V}$</td><td>$[\frac{5}{15},\ \frac{7}{15}\text{ V})$</td><td>$\frac{6}{15}\text{ V}$</td></tr>
+              <tr><td><b>100</b></td><td>$[\frac{4}{8},\ \frac{5}{8}\text{ V})$</td><td>$\frac{4}{8}\text{ V}$</td><td>$[\frac{7}{15},\ \frac{9}{15}\text{ V})$</td><td>$\frac{8}{15}\text{ V}$</td></tr>
+              <tr><td><b>101</b></td><td>$[\frac{5}{8},\ \frac{6}{8}\text{ V})$</td><td>$\frac{5}{8}\text{ V}$</td><td>$[\frac{9}{15},\ \frac{11}{15}\text{ V})$</td><td>$\frac{10}{15}\text{ V}$</td></tr>
+              <tr><td><b>110</b></td><td>$[\frac{6}{8},\ \frac{7}{8}\text{ V})$</td><td>$\frac{6}{8}\text{ V}$</td><td>$[\frac{11}{15},\ \frac{13}{15}\text{ V})$</td><td>$\frac{12}{15}\text{ V}$</td></tr>
+              <tr><td><b>111</b></td><td>$[\frac{7}{8},\ 1\text{ V}]$</td><td>$\frac{7}{8}\text{ V}$</td><td>$[\frac{13}{15},\ 1\text{ V}]$</td><td>$\frac{14}{15}\text{ V}$</td></tr>
+              <tr>
+                <td><b>最大量化误差</b></td>
+                <td colspan="2"><b style="color:#dc2626;">$e_{\max} = \Delta = \dfrac{1}{8}\text{ V}$</b>（单向误差）</td>
+                <td colspan="2"><b style="color:#16a34a;">$e_{\max} = \pm\dfrac{\Delta}{2} = \pm\dfrac{1}{15}\text{ V}$</b>（误差减半！）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.9rem; color:#475569;">💡 <b>记忆技巧</b>：四舍五入法把 $0 \sim V_{\max}$ 拆成 <b>$2^{n+1}-1$</b> 个半格（3 位就是 $15$ 个半格）：第 1 档占 $1$ 个半格（$\frac{1}{15}$），中间每档占 $2$ 个半格（$\frac{2}{15}$），最后一档也占 $2$ 个半格（$[\frac{13}{15}, \frac{15}{15}]$），所以最大误差压缩到半格 $\pm\frac{\Delta}{2} = \pm\frac{1}{15}V_{\max}$！这就是后面并联比较型 ADC 分压电阻最底端是 $\frac{R}{2}$、最顶端是 $\frac{3R}{2}$ 的由来！</p>
+      </section>
+
+      <!-- Section 11.4.1 -->
+      <section class="card" id="sec-11-4-1">
+        <h2>§ 11.4.1 并联比较型 ADC（直接型 / Flash ADC） <span class="sec-tag">PPT S42–S47</span></h2>
+        <p>并联比较型 ADC 属于<b>直接 A/D 转换器</b>，直接用一排电压比较器同时把输入电压 $v_I$ 与各个量化基准电平作比较，一步出码，无需经过中间物理量。</p>
+
+        <h3>① 电路组成（以 3 位输出 $d_2d_1d_0$ 为例）</h3>
+        <ul>
+          <li><b>电阻分压网络</b>：将 $V_{REF}$ 按四舍五入量化（总阻值 $\frac{1}{2}R + 6R + \frac{3}{2}R = 8R$，或按 $\frac{1}{15},\frac{3}{15},\dots,\frac{13}{15}V_{REF}$）分出 <b>$2^n - 1 = 7$ 个</b>递增的参考比较电平 $V_{R1} \sim V_{R7}$；</li>
+          <li><b>电压比较器阵列</b>：$7$ 个比较器 $C_1 \sim C_7$ 同时比较 $v_I$ 与 $V_{R1}\sim V_{R7}$：凡是满足 $v_I \gt V_{Rk}$ 的比较器输出 `1`，否则输出 `0`（形成像温度计水银柱一样的连续 `1` 码）；</li>
+          <li><b>寄存器</b>：$7$ 个 D 触发器，在时钟 `CP` 触发沿将比较结果锁存为 $Q_7 \sim Q_1$，<b>因此自带存储功能，通常不需要外接取样-保持（S/H）电路</b>；</li>
+          <li><b>代码转换电路（编码器）</b>：由门电路（3 位教材用 6 个或非门）将 $7$ 位温度计码 $Q_7\sim Q_1$ 编成 $3$ 位二进制码 $d_2d_1d_0$。</li>
+        </ul>
+
+        <h3>② 3 位并联比较型真值表（PPT S45）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>输入电压范围（$V_{REF}=1\text{ V}$）</th>
+                <th>$Q_7$</th><th>$Q_6$</th><th>$Q_5$</th><th>$Q_4$</th><th>$Q_3$</th><th>$Q_2$</th><th>$Q_1$</th>
+                <th>输出 $d_2 d_1 d_0$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>$\frac{13}{15} \le v_I \le 1$</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td><b>111</b></td></tr>
+              <tr><td>$\frac{11}{15} \le v_I \lt \frac{13}{15}$</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td><b>110</b></td></tr>
+              <tr><td>$\frac{9}{15} \le v_I \lt \frac{11}{15}$</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td><b>101</b></td></tr>
+              <tr><td>$\frac{7}{15} \le v_I \lt \frac{9}{15}$</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td><b>100</b></td></tr>
+              <tr><td>$\frac{5}{15} \le v_I \lt \frac{7}{15}$</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td><b>011</b></td></tr>
+              <tr><td>$\frac{3}{15} \le v_I \lt \frac{5}{15}$</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td><b>010</b></td></tr>
+              <tr><td>$\frac{1}{15} \le v_I \lt \frac{3}{15}$</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td><b>001</b></td></tr>
+              <tr><td>$0 \le v_I \lt \frac{1}{15}$</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td><b>000</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 并联比较型 ADC 四大特点（填空/选择常考）</div>
+          <ol>
+            <li><b>转换速度最快</b>：从时钟触发到输出稳定仅需几十纳秒（8 位常 <b>$&lt; 50\text{ ns}$</b>）；</li>
+            <li><b>自带寄存器，不需要外接 S/H 电路</b>；</li>
+            <li><b>精度受限</b>：受基准电压稳定性与电阻分压网络精度制约；</li>
+            <li><b>硬件规模随位数呈指数暴增（最大缺点）</b>：$n$ 位并联比较型 ADC 需要 <b>$2^n - 1$ 个比较器</b>和 <b>$2^n - 1$ 个触发器</b>（如 8 位需 255 个，10 位需 1023 个），难以做高分辨率芯片！</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Section 11.4.2 -->
+      <section class="card" id="sec-11-4-2">
+        <h2>§ 11.4.2 反馈比较型 ADC：计数型与逐次逼近型（SAR） <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S48–S54</span></h2>
+        <p>反馈比较型 ADC 同样属于<b>直接型 ADC</b>。它的核心巧妙之处在于：<b>只用 1 个电压比较器 + 1 个内部 DAC</b>！取一个试探数字量 $D$ 送进 DAC 产生反馈电压 $v_O$，拿去和输入电压 $v_I$ 比较，不相等就调整 $D$，直到最接近 $v_I$ 为止。</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 700 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="逐次逼近型ADC结构框图">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+              </marker>
+            </defs>
+            <!-- Input vI -->
+            <text x="16" y="64" font-size="12.5" font-weight="700" fill="#1d4ed8">vI (经S/H)</text>
+            <line x1="86" y1="60" x2="145" y2="60" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr2)"/>
+
+            <!-- Comparator -->
+            <polygon points="150,36 150,116 232,76" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+            <text x="159" y="64" font-size="14" font-weight="700" fill="#92400e">+</text>
+            <text x="159" y="99" font-size="14" font-weight="700" fill="#92400e">−</text>
+            <text x="186" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">比较器</text>
+
+            <!-- Comparator output to Control Logic -->
+            <line x1="232" y1="76" x2="296" y2="76" stroke="#2563eb" stroke-width="2" marker-end="url(#arr2)"/>
+            <text x="264" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">vB</text>
+
+            <!-- Control logic + SAR -->
+            <rect x="300" y="42" width="168" height="68" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="384" y="69" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">逐次逼近寄存器 (SAR)</text>
+            <text x="384" y="89" text-anchor="middle" font-size="11" fill="#334155">移位控制 + 锁存（高位→低位）</text>
+
+            <!-- CLK input -->
+            <line x1="384" y1="12" x2="384" y2="38" stroke="#0d9488" stroke-width="2" marker-end="url(#arr2)"/>
+            <text x="394" y="25" font-size="11.5" font-weight="700" fill="#0f766e">CLK 时钟</text>
+
+            <!-- Output D -->
+            <line x1="468" y1="76" x2="600" y2="76" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr2)"/>
+            <text x="610" y="80" font-size="12.5" font-weight="700" fill="#0f766e">数字输出 D</text>
+
+            <!-- Feedback to DAC -->
+            <line x1="518" y1="76" x2="518" y2="164" stroke="#2563eb" stroke-width="1.8"/>
+            <line x1="518" y1="164" x2="438" y2="164" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr2)"/>
+
+            <!-- DAC -->
+            <rect x="290" y="138" width="144" height="50" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+            <text x="362" y="160" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">n 位 D/A 转换器</text>
+            <text x="362" y="177" text-anchor="middle" font-size="10.5" fill="#334155">产生试探砝码电压 vO</text>
+
+            <!-- DAC feedback to comparator - -->
+            <line x1="290" y1="164" x2="112" y2="164" stroke="#2563eb" stroke-width="1.8"/>
+            <line x1="112" y1="164" x2="112" y2="94" stroke="#2563eb" stroke-width="1.8"/>
+            <line x1="112" y1="94" x2="145" y2="94" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr2)"/>
+            <text x="200" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">反馈电压 vO</text>
+          </svg>
+          <div class="diagram-cap">图 11-4 逐次逼近型 ADC（SAR ADC）闭环反馈结构：只用 1 个比较器 + 1 个 DAC，按「二分法」逐位试探。</div>
+        </div>
+
+        <h3>① 计数型 vs 逐次逼近型</h3>
+        <ul>
+          <li><b>计数型</b>：用计数器从 `0` 开始一个个往上加（$0, 1, 2, \dots$），像拿 1 克小砝码一块块往天平上放。优点是电路极简单，缺点是<b>太慢</b>（$n$ 位最坏要试 $2^n$ 次，且转换时间随 $v_I$ 大小变化）。</li>
+          <li><b>逐次逼近型（SAR，重中之重！）</b>：像用一组 <b>$2^{n-1}, 2^{n-2}, \dots, 2^1, 2^0$ 的标准砝码从最重到最轻称重（二分查找）</b>！
+            <ol>
+              <li>先置最高位 $d_{n-1} = 1$（其余位为 `0`），DAC 输出 $\frac{1}{2}V_{REF}$ 与 $v_I$ 比较：
+                <ul>
+                  <li>若 $v_O \gt v_I$（砝码太重了）$\implies$ 将 $d_{n-1}$ <b>清 `0`</b>；</li>
+                  <li>若 $v_O \le v_I$（砝码不够重或正好）$\implies$ <b>保留</b> $d_{n-1} = 1$！</li>
+                </ul>
+              </li>
+              <li>保持高位已确定结果不变，接着把次高位 $d_{n-2}$ 试置 `1`，再次比较决定保留还是清 `0`；</li>
+              <li>如此逐位向右推进，一直试到最低位 $d_0$，即得最终 $n$ 位二进制输出！</li>
+            </ol>
+          </li>
+        </ul>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 逐次逼近型 ADC 的时钟周期与转换时间（PPT S54 &amp; 复习 S233 必背！）</div>
+          <p>按本课程课件（阎石教材 3 位电路：移位寄存器初态 `10000` $\to$ 依次右移置 1 试探 `FFA→FFB→FFC` $\to$ 末位 `Q5=1` 锁存输出 $\to$ 返回初态 `10000`）：</p>
+          <ul>
+            <li><b>3 位逐次逼近型 ADC</b> 需要 <b>$3 + 2 = 5$ 个时钟周期（CLK）</b>；</li>
+            <li><b>一般 $n$ 位逐次逼近型 ADC</b> 完成一次转换共需 <b>$(n + 2)$ 个时钟周期</b>（含启动/逐位试探 $n$ 位/输出复位），转换时间恒定（与 $v_I$ 大小无关！）：</li>
+          </ul>
+          $$
+          \begin{aligned}
+          N_{\text{CLK}} &amp;= n + 2 \\
+          t_{\text{conv}} &amp;= (n + 2)\,T_{CP} = \frac{n + 2}{f_{CP}}
+          \end{aligned}
+          $$
+          <p style="font-size:0.86rem; color:#475569;">💡 <b>答卷贴士</b>：本校期末闭卷请优先严格写 <b>$(n+2)\,T_{CP}$</b>（课件两处标红强调！）；部分外校考研题库把复位与启动合并计为 $(n+1)\,T_{CP}$ 或仅算比较过程 $n\,T_{CP}$，答题时写清“每比较 1 位需 1 个时钟，另加启动与锁存/复位共 2 个时钟，故需 $(n+2)T_{CP}$”，逻辑无懈可击！</p>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">⚠️ 注意：逐次逼近型 ADC 必须配 S/H 电路！</div>
+          <p>因为逐次逼近需要 $(n+2)$ 个时钟周期才能逐位试探完，如果在试探中途输入模拟电压 $v_I$ 变来变去，高位和低位比较的就不是同一个电压，必然出错！因此逐次逼近型 ADC 前端<b>必须加取样-保持（S/H）电路</b>。</p>
+        </div>
+      </section>
+
+      <!-- Section 11.4.3 -->
+      <section class="card" id="sec-11-4-3">
+        <h2>§ 11.4.3 双积分型 ADC（$V\text{-}T$ 变换）与 $V\text{-}F$ 变换型 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S55–S61</span></h2>
+        <p>双积分型 ADC 属于<b>间接 A/D 转换器（$V\text{-}T$ 变换型）</b>：它先把模拟电压 $v_I$ 转换成与之成正比的<b>时间宽度 $T_2$</b>，再用固定频率的时钟脉冲对时间 $T_2$ 计数，从而得到数字输出 $D$。</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="双积分型ADC积分器输出波形图">
+            <!-- Axes -->
+            <line x1="55" y1="75" x2="665" y2="75" stroke="#334155" stroke-width="1.8"/>
+            <line x1="55" y1="22" x2="55" y2="195" stroke="#334155" stroke-width="1.8"/>
+            <text x="20" y="34" font-size="12" font-weight="700" fill="#1e293b">vO(t)</text>
+            <text x="652" y="92" font-size="12" font-weight="700" fill="#1e293b">t</text>
+            <text x="42" y="79" font-size="11" fill="#64748b">0</text>
+
+            <!-- T1 vertical dashed line -->
+            <line x1="275" y1="30" x2="275" y2="188" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+            <text x="275" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">T₁ = 2ⁿ·TCP（固定）</text>
+
+            <!-- Large vI waveform (blue) -->
+            <polyline points="55,75 275,172 560,75" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+            <text x="165" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">大输入 vI1（斜率大）</text>
+            <circle cx="560" cy="75" r="4" fill="#2563eb"/>
+            <text x="560" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">T₁ + T₂(大)</text>
+
+            <!-- Small vI waveform (teal) -->
+            <polyline points="55,75 275,126 424,75" fill="none" stroke="#0d9488" stroke-width="2.4" stroke-dasharray="7,3"/>
+            <text x="175" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">小输入 vI2</text>
+            <circle cx="424" cy="75" r="4" fill="#0d9488"/>
+            <text x="424" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">T₁ + T₂(小)</text>
+
+            <!-- Parallel slope annotation -->
+            <text x="468" y="136" font-size="11" font-weight="700" fill="#dc2626">反向积分斜率恒定 = +VREF/(RC)</text>
+            <text x="468" y="154" font-size="10.5" fill="#475569">（两条回升斜线互相平行！）</text>
+
+            <!-- Stage labels -->
+            <rect x="82" y="28" width="166" height="24" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+            <text x="165" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">① 定时积分阶段（接 vI）</text>
+
+            <rect x="330" y="28" width="218" height="24" rx="6" fill="#f0fdfa" stroke="#99f6e4"/>
+            <text x="439" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">② 定值反向积分（接 −VREF 计数）</text>
+          </svg>
+          <div class="diagram-cap">图 11-5 双积分型 ADC 两次积分波形：$v_I$ 越大，定时积分结束时降得越深，反向按固定斜率爬回 $0\text{ V}$ 所需时间 $T_2$ 越长！</div>
+        </div>
+
+        <h3>① 两次积分的完整数学推导（必须会写！）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 双积分型 ADC 输出数字量公式</div>
+          <p>设积分电阻为 $R$、积分电容为 $C$、时钟周期为 $T_{CP}$、$n$ 位计数器最大计数值 $N_1 = 2^n$：</p>
+          <p><b>阶段 ① 定时积分（持续时间 $T_1 = 2^n T_{CP}$ 固定）</b>：开关接输入电压 $v_I &gt; 0$，计数器从 $0$ 开始计满 $2^n$ 个脉冲溢出。此时积分器输出电压为：</p>
+          $$
+          \begin{aligned}
+          v_{O1} &amp;= -\frac{1}{RC}\int_0^{T_1} v_I\,dt \\
+                 &amp;= -\frac{\bar{v}_I}{RC}\,T_1
+          \end{aligned}
+          $$
+          <p>（其中 $\bar{v}_I = \dfrac{1}{T_1}\int_0^{T_1} v_I\,dt$ 为输入电压在 $T_1$ 内的平均值。）</p>
+          <p><b>阶段 ② 定值反向积分（持续时间 $T_2 = D\cdot T_{CP}$）</b>：计数器溢出归零并控制开关改接极性相反的基准电压 $-V_{REF}$，积分器以恒定正斜率回升，同时计数器重新计数。当 $v_O$ 恰好回到 $0\text{ V}$ 时，过零比较器翻转，封锁时钟门，计数器停在数字量 $D$：</p>
+          $$
+          \begin{aligned}
+          v_{O1} + \frac{V_{REF}}{RC}\,T_2 &amp;= 0 \\
+          \implies \frac{\bar{v}_I}{RC}\,T_1 &amp;= \frac{V_{REF}}{RC}\,T_2
+          \end{aligned}
+          $$
+          <p>消去两侧的 $RC$，并将 $T_1 = 2^n T_{CP}$、$T_2 = D\cdot T_{CP}$ 代入，<b>$T_{CP}$ 也同时消去</b>，得到惊艳的最终结论：</p>
+          $$
+          \begin{aligned}
+          T_2 &amp;= \frac{\bar{v}_I}{V_{REF}}\,T_1 \\
+          D &amp;= \frac{T_2}{T_1}\cdot 2^n \\
+            &amp;= \frac{\bar{v}_I}{V_{REF}}\cdot 2^n
+          \end{aligned}
+          $$
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 双积分型 ADC 三大必背优缺点（PPT S60 几乎年年考！）</div>
+          <ol>
+            <li><b>优点 1 · 抗干扰能力极强</b>：定时积分对输入信号求平均值，对对称周期性交流噪声具有极强抑制能力。<b>只要选择定时积分时间 $T_1$ 为工频周期 $20\text{ ms}$（$50\text{ Hz}$）的整数倍</b>，工频交流干扰在 $T_1$ 内的积分为零，即可<b>彻底抑制 50 Hz 工频干扰</b>！</li>
+            <li><b>优点 2 · 稳定性高、易于实现高精度</b>：由 $D = \dfrac{\bar{v}_I}{V_{REF}}\cdot 2^n$ 可见，转换结果<b>与积分器元件 $R$、$C$ 的阻值/容值以及时钟频率 $f_{CP}$ 的长期漂移完全无关</b>（只要在单次转换时间内保持稳定即可）！</li>
+            <li><b>缺点 · 转换速度最慢</b>：完成一次转换耗时 $T_1 + T_2$（当 $v_I = V_{REF}$ 时最大耗时 $T_{\max} = 2T_1 = 2^{n+1}T_{CP}$），通常为 <b>$10\text{ ms} \sim 1000\text{ ms}$</b>（每秒仅转换几次到十几次），因此常用于数字万用表等<b>高精度、强抗干扰、低速</b>场合。</li>
+          </ol>
+        </div>
+
+        <h3>② 补充了解：$V\text{-}F$ 变换型 ADC（PPT S61）</h3>
+        <p>电压-频率变换型（$V\text{-}F$ 型）也是<b>间接 ADC</b>：先用压控振荡器把输入模拟电压 $v_I$ 变成频率成正比的脉冲信号（$f = k v_I$），再在固定闸门时间 $T_G$ 内对脉冲计数，计数值 $D = f\cdot T_G = k T_G v_I$ 即为数字输出。同样抗干扰能力强，但速度慢。</p>
+
+        <h3>③ ADC 的技术指标（PPT S62–S65）</h3>
+        <ul>
+          <li><b>分辨率</b>：输出数字量最低位变化 $1$ 码时对应输入模拟量的变化量，通常直接以输出位数 $n$ 表示。如满量程 $10\text{ V}$ 时，8 位 ADC 分辨率约 $10\text{ V}/2^8 \approx 39\text{ mV}$，10 位约 $9.76\text{ mV}$，12 位约 $2.44\text{ mV}$。</li>
+          <li><b>转换误差（相对精度）</b>：实际输出数字量与理论输出数字量的最大差值，常用 $\pm\frac{1}{2}\text{LSB}$ 表示。</li>
+          <li><b>转换时间（速度）</b>：从启动转换信号到来，到输出端得到稳定数字量所需时间：<b>并联比较型（$&lt;50\text{ ns}$）$\ll$ 逐次逼近型（$10\sim 100\ \mu\text{s}$）$\ll$ 双积分型（$10\sim 1000\text{ ms}$）</b>。</li>
+        </ul>
+      </section>
+
+      <!-- Section Compare & Interactive Simulator -->
+      <section class="card" id="sec-compare">
+        <h2>★ DAC &amp; ADC 终极对比总表与交互实验室 <span class="sec-tag">一表背穿全章</span></h2>
+
+        <h3>① 常用 DAC 对比表</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">DAC 类型</th>
+                <th style="width:24%;">电阻/元件特点</th>
+                <th style="width:26%;">核心优势</th>
+                <th style="width:32%;">主要缺点 / 应对措施</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>权电阻网络</b></td>
+                <td>阻值 $R, 2R, \dots, 2^{n-1}R$（$n$ 种阻值）</td>
+                <td>原理最简单、电阻个数少</td>
+                <td>位数高时阻值差高达 $2^{n-1}$ 倍，<b>难保精度、难集成</b></td>
+              </tr>
+              <tr>
+                <td><b>倒 T 型 $R\text{-}2R$ 网络</b></td>
+                <td><b>仅 $R$ 和 $2R$ 两种阻值</b></td>
+                <td><b>易于集成、精度高、支路电流恒定速度快</b>（最常用！）</td>
+                <td>精度仍受模拟开关导通电阻影响（要求开关内阻逐级按 2 倍递增）</td>
+              </tr>
+              <tr>
+                <td><b>权电流型</b></td>
+                <td>恒流源阵列（常用倒 T 型 + 多发射极三极管）</td>
+                <td><b>彻底消除模拟开关内阻影响</b>，速度更快、精度更高</td>
+                <td>电路相对复杂，需按电流比例设计三极管发射结面积以保证 $V_{BE}$ 相等</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 四大 ADC 终极对比表（选型与简答必背！）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">ADC 类型</th>
+                <th style="width:12%;">分类</th>
+                <th style="width:20%;">核心硬件规模</th>
+                <th style="width:18%;">转换速度/时间</th>
+                <th style="width:12%;">是否需 S/H</th>
+                <th style="width:22%;">核心特点与典型应用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>并联比较型（Flash）</b></td>
+                <td>直接型</td>
+                <td><b>$2^n - 1$ 个比较器</b> + $2^n - 1$ 个触发器（极大）</td>
+                <td><b>最快</b>（$&lt;50\text{ ns}$，1 拍出码）</td>
+                <td><b>不需要</b>（自带寄存器）</td>
+                <td>超高速但位数低，用于视频采集、高速示波器</td>
+              </tr>
+              <tr>
+                <td><b>计数型</b></td>
+                <td>直接型（反馈）</td>
+                <td>1 比较器 + 1 DAC + 计数器（最简）</td>
+                <td>较慢（最坏 $2^n T_{CP}$，随 $v_I$ 变）</td>
+                <td>需要</td>
+                <td>电路简单但速度随位数指数变慢，极少单独用于高位</td>
+              </tr>
+              <tr>
+                <td><b>逐次逼近型（SAR）</b></td>
+                <td>直接型（反馈）</td>
+                <td>1 比较器 + 1 DAC + 移位寄存器（适中）</td>
+                <td><b>较快</b>（<b>$(n+2)T_{CP}$</b>，$10\sim 100\ \mu\text{s}$）</td>
+                <td><b>需要</b></td>
+                <td><b>速度、精度、成本最均衡</b>，单片机/数据采集最常用！</td>
+              </tr>
+              <tr>
+                <td><b>双积分型（$V\text{-}T$）</b></td>
+                <td>间接型</td>
+                <td>积分器 + 过零比较器 + 计数器（简单）</td>
+                <td><b>最慢</b>（$T_1+T_2$，$10\sim 1000\text{ ms}$）</td>
+                <td>一般不需（本身对 $v_I$ 积分平均）</td>
+                <td><b>高精度、与 $R,C$ 无关、抗 50 Hz 工频干扰极强</b>，用于数字万用表</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Lab -->
+        <div class="viz-box" id="sec-lab">
+          <div class="callout-title" style="color:#0f766e;">🎛️ 交互实验室：8 位倒 T 型 DAC 计算 &amp; 逐次逼近型 ADC 二分演示</div>
+          <p style="font-size:0.86rem; color:#475569; margin-bottom:10px;">
+            <b>玩法 1（DAC）</b>：点击下面 8 个二进制开关 $d_7\sim d_0$，实时查看标准倒 T 型网络（$R_f=R$）的十进制值、1 LSB 增量与输出电压 $|v_O|$；<br>
+            <b>玩法 2（SAR ADC）</b>：拖动或修改模拟输入电压 $v_I$，立刻看 8 位逐次逼近型 ADC 一步步试探、保留/清 0 的完整天平称重过程！
+          </p>
+
+          <div class="viz-controls">
+            <label>
+              <span>基准电压 $V_{REF}$ (V)：</span>
+              <input type="number" id="inVref" value="5.12" step="0.01" min="0.5" max="20" style="width:78px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;" />
+            </label>
+            <label>
+              <span>DAC 网络电阻 $R$ ($\text{k}\Omega$)：</span>
+              <input type="number" id="inR" value="10" step="1" min="1" max="100" style="width:66px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;" />
+            </label>
+            <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetDac(0x4D)">预置 01001101</button>
+            <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetDac(0xFF)">全 1（满量程）</button>
+            <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetDac(0x00)">清零</button>
+          </div>
+
+          <div class="bit-row" id="dacBits"></div>
+          <div class="calc-grid" id="dacStats"></div>
+
+          <hr style="border:none; border-top:1px dashed #cbd5e1; margin:16px 0;" />
+
+          <div class="viz-controls">
+            <label style="flex:1 1 240px;">
+              <span>SAR 模拟输入 $v_I$：<b id="valVi">3.30</b> V</span>
+              <input type="range" id="sliderVi" min="0" max="5.10" step="0.02" value="3.30" style="flex:1;" />
+            </label>
+            <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetSarBL()">一键演练：北理真题（$V_{om}=10.2\text{ V},\ v_I=4.4\text{ V}$）</button>
+          </div>
+          <div class="sar-steps" id="sarOutput"></div>
+        </div>
+      </section>
+
+      <!-- Section Practice & Examples -->
+      <section class="card" id="sec-practice">
+        <h2>✅ 课件本章真题与经典计算精讲 <span class="sec-tag hot">覆盖 PPT S68–S74 全部练习</span></h2>
+
+        <!-- Example 1: R-2R Ladder -->
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例 1：倒 T 型 $R\text{-}2R$ 网络输出电压与两种标法避坑（PPT S71–S72）</div>
+            <p><b>题目</b>：某 4 位倒 T 型电阻网络 DAC 中，网络参考端电压 $V_{O1} = -4\text{ V}$，基本电阻 $R = 2.5\text{ k}\Omega$，反馈电阻 $R_f = 2.5\text{ k}\Omega$，输入数码 $D = (0101)_2$。求：</p>
+            <p>(1) 标准倒 T 型网络（$V_{O1}$ 直接接左端节点，$R_{\text{eq}} = R$）的输出电压 $v_O$；</p>
+            <p>(2) 若电路改接使最高位 $d_3$ 支路直接获得基准电流 $I_r = 1.6\text{ mA}$（各支路电流为 $I_r, I_r/2, I_r/4, I_r/8$），此时 $v_O$ 又为多少？</p>
+            <p><b>分步解答</b>：</p>
+            <p>先算输入数码十进制值：$D = (0101)_2 = 4 + 1 = 5$。参考基准电流大小：</p>
+            $$
+            \begin{aligned}
+            I_r &amp;= -\frac{V_{O1}}{R} = -\frac{-4\text{ V}}{2.5\text{ k}\Omega} \\
+                &amp;= 1.6\text{ mA}
+            \end{aligned}
+            $$
+            <p><b>(1) 标准倒 T 型（各支路电流为 $I_r/2, I_r/4, I_r/8, I_r/16$）</b>：</p>
+            $$
+            \begin{aligned}
+            v_O &amp;= I_r R_f \cdot \frac{D}{2^4} \\
+                &amp;= 1.6\text{ mA} \times 2.5\text{ k}\Omega \times \frac{5}{16} \\
+                &amp;= 4\text{ V} \times \frac{5}{16} = \mathbf{1.25\text{ V}}
+            \end{aligned}
+            $$
+            <p><b>(2) 高位支路直接为 $I_r$ 型（各支路为 $I_r, I_r/2, I_r/4, I_r/8$）</b>：</p>
+            $$
+            \begin{aligned}
+            v_O &amp;= I_r R_f \cdot \frac{D}{2^3} \\
+                &amp;= 1.6\text{ mA} \times 2.5\text{ k}\Omega \times \frac{5}{8} \\
+                &amp;= 4\text{ V} \times \frac{5}{8} = \mathbf{2.5\text{ V}}
+            \end{aligned}
+            $$
+            <p style="font-size:0.88rem; color:#475569;">💡 <b>点评</b>：这就是课件 S71 与 S72 连续两页专门对比的核心区别——做题务必先确认 $I_{\text{MSB}}$ 究竟是 $I_r/2$ 还是 $I_r$！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 对应作业 · 11.3 &amp; PPT S71–S72</span>
+            <p>课件 S71–S72 给出了同一组参数（$V_{O1}=-4\text{ V}, R=2.5\text{ k}\Omega, D=0101$）在两种不同接入点下的 $u_O$ 计算，对应期末大题最高频的倒 T 型电路分析。</p>
+          </aside>
+        </div>
+
+        <!-- Example 2: DAC Proportionality & Resolution -->
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例 2：DAC 线性比例计算与分辨率判定（PPT S69 三校考研真题）</div>
+            <p><b>(A) 华南理工 2004/2005</b>：10 位二进制 DAC，输入 $D_1 = (0000110001)_2$ 时 $v_{O1} = 0.08\text{ V}$，求输入 $D_2 = (0010010011)_2$ 时的 $v_{O2}$。</p>
+            <p><b>解</b>：DAC 输出严格正比于输入十进制数！先将两组二进制转为十进制：</p>
+            $$
+            \begin{aligned}
+            D_1 &amp;= 2^5 + 2^4 + 2^0 = 32 + 16 + 1 = 49 \\
+            D_2 &amp;= 2^7 + 2^4 + 2^1 + 2^0 \\
+                &amp;= 128 + 16 + 2 + 1 = 147
+            \end{aligned}
+            $$
+            $$
+            \begin{aligned}
+            v_{O2} &amp;= \frac{D_2}{D_1}\,v_{O1} \\
+                   &amp;= \frac{147}{49} \times 0.08\text{ V} \\
+                   &amp;= 3 \times 0.08\text{ V} = \mathbf{0.24\text{ V}}
+            \end{aligned}
+            $$
+            <p><b>(B) 北理 2005</b>：10 位 DAC 分辨率为 $3\text{ mV}$，输入 $(2\text{A}6)_{16}$，求输出电压 $v_O$。</p>
+            <p><b>解</b>：先把十六进制转十进制，再乘以 $1\text{ LSB}$ 增量：</p>
+            $$
+            \begin{aligned}
+            D &amp;= (2\text{A}6)_{16} \\
+              &amp;= 2\times 16^2 + 10\times 16 + 6 = 678 \\
+            v_O &amp;= 678 \times 3\text{ mV} = \mathbf{2.034\text{ V}}
+            \end{aligned}
+            $$
+            <p><b>(C) 武汉理工 2004</b>：8 位 DAC 最小输出增量 $U_{\text{LSB}} = 0.02\text{ V}$：</p>
+            <p>① 输入 $D = (01001101)_2 = 64 + 8 + 4 + 1 = 77$，则：</p>
+            $$v_O = 77 \times 0.02\text{ V} = \mathbf{1.54\text{ V}}$$
+            <p>② 百分数分辨率：</p>
+            $$
+            \begin{aligned}
+            \text{分辨率} &amp;= \frac{1}{2^8 - 1} \times 100\% \\
+                          &amp;= \frac{1}{255}\times 100\% \approx \mathbf{0.392\%}
+            \end{aligned}
+            $$
+            <p>③ 系统要求精度小于 $0.25\%$ 能否应用？<br>
+            若按工程<b>转换误差精度</b>（通常误差 $\le \pm\frac{1}{2}\text{LSB}$），则最大相对误差为 $\frac{1}{2}\times 0.392\% \approx \mathbf{0.196\%} \lt 0.25\%$，<b>可以应用</b>！（注：若题目把“精度”理解为要求<b>分辨率</b>优于 $0.25\%$，因 $0.392\% \gt 0.25\%$ 则不能满足，须至少选 9 位 $\frac{1}{511}=0.196\%$。答卷把这两句写全稳拿满分！）</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 课件练习 · PPT S69 &amp; 作业 11.1</span>
+            <p>1. (华南理工) 10 位 DAC，输入 `0000110001` 输出 `0.08V`，求输入 `0010010011` 的输出。</p>
+            <p>2. (北理) 10 位 DAC 分辨率 `3mV`，输入 `(2A6)16`，求输出电压。</p>
+            <p>3. (武汉理工) 8 位 DAC，最小增量 `0.02V`，求输入 `01001101` 输出、百分数分辨率及能否满足 `0.25%` 精度。</p>
+          </aside>
+        </div>
+
+        <!-- Example 3: ADC Sampling, Bits & SAR -->
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例 3：取样频率、位数选型与逐次逼近全流程计算（PPT S73–S74）</div>
+            <p><b>(A) 清华 2003（取样定理）</b>：输入模拟信号最高频率 $f_{\max} = 20\text{ kHz}$，则：</p>
+            $$
+            \begin{aligned}
+            f_S &amp;\ge 2 f_{\max} = \mathbf{40\text{ kHz}} \\
+            t_{\text{conv}} &amp;\le T_S = \frac{1}{40\text{ kHz}} \\
+                            &amp;= \mathbf{25\ \mu\text{s}}
+            \end{aligned}
+            $$
+            <p><b>(B) 北理 / 电子科大（求最少位数）</b>：最大幅值 $V_{\max} = 5.1\text{ V}$，要求每变化 $20\text{ mV}$ 就能使最低位 LSB 变化，求至少选几位 ADC？</p>
+            <p><b>解</b>：计算总量化步数：</p>
+            $$
+            \begin{aligned}
+            2^n - 1 &amp;\ge \frac{5.1\text{ V}}{20\text{ mV}} = 255 \\
+            2^n &amp;\ge 256 = 2^8 \\
+            \implies n &amp;\ge \mathbf{8\text{ 位}}
+            \end{aligned}
+            $$
+            <p><b>(C) 北理 2006（8 位逐次逼近型手算输出数码）</b>：内部 8 位 DAC 满量程 $V_{om} = 10.2\text{ V}$，输入 $v_I = 4.4\text{ V}$，求输出数码 $D$。</p>
+            <p><b>解</b>：先求 1 LSB 电压（注意给的是满量程 $V_{om}$，除以 $2^8 - 1 = 255$！）：</p>
+            $$U_{\text{LSB}} = \frac{10.2\text{ V}}{255} = 0.04\text{ V}$$
+            <p><b>秒算验证</b>：$D = \dfrac{4.4}{0.04} = 110 = 64+32+8+4+2 = \mathbf{(01101110)_2}$。</p>
+            <p><b>考场标准逐次逼近 8 步试探过程</b>：</p>
+            <ol>
+              <li>试 $d_7=1$（`10000000`）：$v_O = 128\times 0.04 = 5.12\text{ V} \gt 4.4\text{ V} \implies d_7=\mathbf{0}$；</li>
+              <li>试 $d_6=1$（`01000000`）：$v_O = 64\times 0.04 = 2.56\text{ V} \le 4.4\text{ V} \implies d_6=\mathbf{1}$；</li>
+              <li>试 $d_5=1$（`01100000`）：$v_O = 96\times 0.04 = 3.84\text{ V} \le 4.4\text{ V} \implies d_5=\mathbf{1}$；</li>
+              <li>试 $d_4=1$（`01110000`）：$v_O = 112\times 0.04 = 4.48\text{ V} \gt 4.4\text{ V} \implies d_4=\mathbf{0}$；</li>
+              <li>试 $d_3=1$（`01101000`）：$v_O = 104\times 0.04 = 4.16\text{ V} \le 4.4\text{ V} \implies d_3=\mathbf{1}$；</li>
+              <li>试 $d_2=1$（`01101100`）：$v_O = 108\times 0.04 = 4.32\text{ V} \le 4.4\text{ V} \implies d_2=\mathbf{1}$；</li>
+              <li>试 $d_1=1$（`01101110`）：$v_O = 110\times 0.04 = 4.40\text{ V} = 4.4\text{ V} \implies d_1=\mathbf{1}$；</li>
+              <li>试 $d_0=1$（`01101111`）：$v_O = 111\times 0.04 = 4.44\text{ V} \gt 4.4\text{ V} \implies d_0=\mathbf{0}$。</li>
+            </ol>
+            <p>最终输出状态：$D = \mathbf{(01101110)_2}$。</p>
+            <p><b>(D) 重庆大学 2004（逐次逼近转换时间）</b>：时钟 $f_{CP} = 500\text{ kHz}$ 的 12 位逐次逼近型 ADC，时钟周期 $T_{CP} = \dfrac{1}{500\text{ kHz}} = 2\ \mu\text{s}$。按课件 $n+2$ 拍（含启动/12 位逐次比较/输出复位）：</p>
+            $$
+            \begin{aligned}
+            t_{\text{conv}} &amp;= (12 + 2)\times 2\ \mu\text{s} \\
+                            &amp;= 14 \times 2\ \mu\text{s} = \mathbf{28\ \mu\text{s}}
+            \end{aligned}
+            $$
+            <p style="font-size:0.86rem; color:#475569;">（注：若按部分外校题库仅计“1 拍清零 + 12 拍比较 = 13 拍”则为 $26\ \mu\text{s}$，答题写清拍数构成即可。）</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 课件练习 · PPT S73–S74 &amp; 作业 11.15</span>
+            <p>• (清华 2003) $f_{\max}=20\text{ kHz}$，求最低取样频率与最长转换时间。</p>
+            <p>• (北理/电子科大) $5.1\text{ V}$ 信号要求 $20\text{ mV}$ 分辨，求至少位数。</p>
+            <p>• (北理 2006) 8 位 SAR ADC，$V_{om}=10.2\text{ V},\ v_I=4.4\text{ V}$，求输出数码。</p>
+            <p>• (重大 2004) $f_{CP}=500\text{ kHz}$ 的 12 位 SAR ADC 转换时间。</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第十一章小模拟（5 题 · 贴合深大期末题型与分值）<span class="sec-tag">输入 = 输出</span></h2>
+        <p style="color:#475569;">先自己在草稿纸上独立算完 5 道题，再点开每题下方的绿色折叠条对照标准步骤与避坑点！</p>
+
+        <!-- Quiz 1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>关于常见 D/A 与 A/D 转换器的结构与性能对比，下列说法中<b>错误</b>的是（　）</div>
+          <ul class="options">
+            <li>A. 倒 T 型 $R\text{-}2R$ 电阻网络 DAC 仅需 $R$ 和 $2R$ 两种阻值，且各支路下端恒为地电位，易于集成且转换速度快</li>
+            <li>B. 权电流型 DAC 采用恒流源产生权电流，可以有效消除模拟开关导通电阻对转换精度的影响</li>
+            <li>C. 8 位并联比较型 ADC 转换速度最快且不需要外接 S/H 电路，内部共需要 8 个电压比较器</li>
+            <li>D. 双积分型 ADC 的转换结果与积分电阻 $R$、电容 $C$ 无关，当定时积分时间取 $20\text{ ms}$ 的整数倍时可有效抑制 50 Hz 工频干扰</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • <b>C 错</b>：$n$ 位并联比较型 ADC 需要的是 <b>$2^n - 1$</b> 个电压比较器，不是 $n$ 个！因此 8 位并联比较型 ADC 需要 $2^8 - 1 = \mathbf{255}$ 个比较器（和 255 个触发器），这正是它硬件规模庞大、难以做高位数的主要原因。<br>
+              • A、B、D 均完全正确，属于全章最高频的核心结论。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 · 2</span>高频概念与速算四连填：</div>
+          <ol>
+            <li>完成一次完整 A/D 转换一般需要经历取样、保持、_______ 和 _______ 四个步骤；</li>
+            <li>某 10 位 DAC 的满量程输出电压为 $10.23\text{ V}$，则其最小输出电压增量 $U_{\text{LSB}} = \underline{\hspace{2.2cm}}\text{ mV}$，相对分辨率为 $\underline{\hspace{2.2cm}}\%$（保留三位有效数字）；</li>
+            <li>若输入模拟信号的最高频率分量 $f_{\max} = 5\text{ kHz}$，为不失真采样，取样频率 $f_S$ 至少应为 $\underline{\hspace{2.2cm}}\text{ kHz}$，一次 A/D 转换时间不得超过 $\underline{\hspace{2.2cm}}\ \mu\text{s}$；</li>
+            <li>在并联比较型、逐次逼近型、双积分型三种 ADC 中，转换速度最快的是 $\underline{\hspace{2.5cm}}$，抗工频干扰能力最强的是 $\underline{\hspace{2.5cm}}$。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) <b>量化</b>；<b>编码</b>。<br>
+              (2) <b>$10\text{ mV}$</b>；<b>$0.0978\%$</b>。<br>
+              解析：$2^{10}-1 = 1023$，故：
+              $$
+              \begin{aligned}
+              U_{\text{LSB}} &amp;= \frac{10.23\text{ V}}{1023} \\
+                             &amp;= 0.01\text{ V} = \mathbf{10\text{ mV}} \\
+              \text{分辨率} &amp;= \frac{1}{1023}\times 100\% \\
+                            &amp;\approx \mathbf{0.0978\%}
+              \end{aligned}
+              $$
+              (3) <b>$10\text{ kHz}$</b>；<b>$100\ \mu\text{s}$</b>（$f_S \ge 2f_{\max} = 10\text{ kHz}$，$t_{\text{conv}} \le \frac{1}{10\text{ kHz}} = 100\ \mu\text{s}$）。<br>
+              (4) <b>并联比较型 ADC</b>；<b>双积分型 ADC</b>。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 3（倒 T 型 DAC 必考型）</span>已知一个标准 8 位倒 T 型 $R\text{-}2R$ 电阻网络 D/A 转换器，网络电阻 $R = 10\text{ k}\Omega$，参考电压 $V_{REF} = -5.12\text{ V}$，运放反馈电阻 $R_f = 20\text{ k}\Omega$。<br>
+          (1) 推导并写出该电路输出电压 $v_O$ 与 8 位二进制输入数码 $D$ 之间的函数关系式；<br>
+          (2) 求其最小输出电压变化量（1 LSB）以及输入为全 `1` 时的满量程最大输出电压 $v_{O\max}$；<br>
+          (3) 当输入数字量为 $(10110100)_2$ 时，求输出模拟电压 $v_O$。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整分步解答</summary>
+            <div class="answer-body">
+              <b>(1) 输出电压公式</b>：<br>
+              标准倒 T 型网络从参考端看入等效电阻恒为 $R_{\text{eq}} = R$，总电流 $I = \dfrac{V_{REF}}{R}$，进入运放反相端的总电流 $I_\Sigma = \dfrac{V_{REF}}{2^8 R} D$，故：
+              $$
+              \begin{aligned}
+              v_O &amp;= -I_\Sigma R_f \\
+                  &amp;= -\frac{R_f}{R}\cdot\frac{V_{REF}}{2^8}\cdot D \\
+                  &amp;= -\frac{20}{10}\cdot\frac{-5.12\text{ V}}{256}\cdot D \\
+                  &amp;= \mathbf{0.04\,D\text{ (V)}}
+              \end{aligned}
+              $$
+              ⚠️ <b>避坑提示</b>：千万别漏掉 $\dfrac{R_f}{R} = 2$ 以及 $V_{REF} = -5.12\text{ V}$ 负负得正！<br>
+              <b>(2) 1 LSB 增量与满量程最大输出</b>：
+              $$
+              \begin{aligned}
+              U_{\text{LSB}} &amp;= 0.04\text{ V} = \mathbf{40\text{ mV}} \\
+              v_{O\max} &amp;= 0.04 \times (2^8 - 1) \\
+                        &amp;= 0.04 \times 255 = \mathbf{10.20\text{ V}}
+              \end{aligned}
+              $$
+              <b>(3) 输入 $(10110100)_2$ 时的输出电压</b>：<br>
+              先转为十进制：$D = 128 + 32 + 16 + 4 = 180$，代入得：
+              $$v_O = 0.04 \times 180 = \mathbf{7.20\text{ V}}$$
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 4（逐次逼近型 SAR ADC）</span>某 8 位逐次逼近型 A/D 转换器，内部 8 位 DAC 的参考基准对应每步电压增量为 $U_{\text{LSB}} = 20\text{ mV}$（满量程 $V_{om} = 255 \times 20\text{ mV} = 5.10\text{ V}$），时钟频率 $f_{CP} = 200\text{ kHz}$。<br>
+          (1) 若模拟输入电压 $v_I = 3.55\text{ V}$，请写出逐次逼近的试探判定过程，并给出最终 8 位二进制输出数码 $D$（设比较器当 $v_O \le v_I$ 时保留 `1`，当 $v_O \gt v_I$ 时清 `0`）；<br>
+          (2) 按课件教材电路（$n+2$ 个时钟周期），求完成一次 A/D 转换所需的转换时间 $t_{\text{conv}}$，并求该 ADC 理论上允许输入模拟信号的最高频率 $f_{\max}$。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整分步解答</summary>
+            <div class="answer-body">
+              <b>(1) 8 位逐次逼近试探过程</b>：<br>
+              快速草稿验算：$\dfrac{3.55\text{ V}}{0.02\text{ V}} = 177.5$，向下取整为 $177 = 128 + 32 + 16 + 1 = (10110001)_2$。严格按 8 步逐位试探如下：
+              <ol>
+                <li>$d_7$ 试 `1`（`10000000`）：$v_O = 128\times 0.02 = 2.56\text{ V} \le 3.55\text{ V} \implies$ 保留 $d_7 = \mathbf{1}$；</li>
+                <li>$d_6$ 试 `1`（`11000000`）：$v_O = 192\times 0.02 = 3.84\text{ V} \gt 3.55\text{ V} \implies$ 清零 $d_6 = \mathbf{0}$；</li>
+                <li>$d_5$ 试 `1`（`10100000`）：$v_O = 160\times 0.02 = 3.20\text{ V} \le 3.55\text{ V} \implies$ 保留 $d_5 = \mathbf{1}$；</li>
+                <li>$d_4$ 试 `1`（`10110000`）：$v_O = 176\times 0.02 = 3.52\text{ V} \le 3.55\text{ V} \implies$ 保留 $d_4 = \mathbf{1}$；</li>
+                <li>$d_3$ 试 `1`（`10111000`）：$v_O = 184\times 0.02 = 3.68\text{ V} \gt 3.55\text{ V} \implies$ 清零 $d_3 = \mathbf{0}$；</li>
+                <li>$d_2$ 试 `1`（`10110100`）：$v_O = 180\times 0.02 = 3.60\text{ V} \gt 3.55\text{ V} \implies$ 清零 $d_2 = \mathbf{0}$；</li>
+                <li>$d_1$ 试 `1`（`10110010`）：$v_O = 178\times 0.02 = 3.56\text{ V} \gt 3.55\text{ V} \implies$ 清零 $d_1 = \mathbf{0}$；</li>
+                <li>$d_0$ 试 `1`（`10110001`）：$v_O = 177\times 0.02 = 3.54\text{ V} \le 3.55\text{ V} \implies$ 保留 $d_0 = \mathbf{1}$。</li>
+              </ol>
+              最终输出二进制码：$D = \mathbf{(10110001)_2}$（对应电压 $3.54\text{ V}$，量化误差 $0.01\text{ V} = \frac{1}{2}\text{LSB}$）。<br>
+              <b>(2) 转换时间与允许最高输入信号频率</b>：<br>
+              时钟周期 $T_{CP} = \dfrac{1}{200\text{ kHz}} = 5\ \mu\text{s}$。8 位需 $n+2 = 10$ 个时钟周期：
+              $$
+              \begin{aligned}
+              t_{\text{conv}} &amp;= (8 + 2)\,T_{CP} \\
+                              &amp;= 10 \times 5\ \mu\text{s} = \mathbf{50\ \mu\text{s}}
+              \end{aligned}
+              $$
+              由取样定理 $T_S \ge t_{\text{conv}}$ 且 $f_{\max} \le \dfrac{f_S}{2} = \dfrac{1}{2 T_S}$：
+              $$
+              \begin{aligned}
+              f_{\max} &amp;\le \frac{1}{2\,t_{\text{conv}}} \\
+                       &amp;= \frac{1}{2 \times 50\times 10^{-6}} = \mathbf{10\text{ kHz}}
+              \end{aligned}
+              $$
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 5（双积分型 ADC 综合题）</span>某 10 位双积分型 A/D 转换器，基准电压 $V_{REF} = 5\text{ V}$，待测直流输入电压 $v_I = 3.125\text{ V}$。为了彻底抑制 $50\text{ Hz}$ 交流工频干扰，取定时积分时间 $T_1 = 20\text{ ms}$。<br>
+          (1) 计数器的时钟频率 $f_{CP}$ 应选为多少？<br>
+          (2) 转换结束时，10 位计数器输出的数字量 $D$（分别写出十进制与 10 位二进制）为多少？<br>
+          (3) 求本次转换的反向积分时间 $T_2$ 以及本次转换的总时间 $T_{\text{total}}$；<br>
+          (4) 若长期使用后积分电阻 $R$ 温漂增大了 $10\%$、电容 $C$ 减小了 $5\%$，输出结果 $D$ 是否会发生变化？请简述理由。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整分步解答</summary>
+            <div class="answer-body">
+              <b>(1) 求时钟频率 $f_{CP}$</b>：<br>
+              10 位计数器在定时积分阶段计满 $2^{10} = 1024$ 个脉冲，耗时 $T_1 = 2^{10} T_{CP} = \dfrac{1024}{f_{CP}} = 20\text{ ms}$，故：
+              $$
+              \begin{aligned}
+              f_{CP} &amp;= \frac{2^{10}}{T_1} \\
+                     &amp;= \frac{1024}{20\times 10^{-3}\text{ s}} \\
+                     &amp;= \mathbf{51.2\text{ kHz}}
+              \end{aligned}
+              $$
+              <b>(2) 求输出数字量 $D$</b>：<br>
+              由双积分型核心公式 $D = \dfrac{v_I}{V_{REF}}\cdot 2^{10}$：
+              $$
+              \begin{aligned}
+              D &amp;= \frac{3.125}{5} \times 1024 = 0.625 \times 1024 \\
+                &amp;= \mathbf{640} = 512 + 128 \\
+                &amp;= \mathbf{(1010000000)_2}
+              \end{aligned}
+              $$
+              <b>(3) 求反向积分时间 $T_2$ 与总时间 $T_{\text{total}}$</b>：
+              $$
+              \begin{aligned}
+              T_2 &amp;= \frac{v_I}{V_{REF}}\,T_1 = 0.625 \times 20\text{ ms} \\
+                  &amp;= \mathbf{12.5\text{ ms}} \\
+              T_{\text{total}} &amp;= T_1 + T_2 = 20 + 12.5 \\
+                               &amp;= \mathbf{32.5\text{ ms}}
+              \end{aligned}
+              $$
+              <b>(4) $R, C$ 漂移对结果的影响</b>：<br>
+              <b>不会发生变化</b>！因为在双积分过程中，正向积分（对 $v_I$）和反向积分（对 $-V_{REF}$）共用同一个积分电阻 $R$ 和积分电容 $C$，在平衡方程 $\frac{v_I}{RC}T_1 = \frac{V_{REF}}{RC}T_2$ 中 $RC$ 项完全消去，最终 $D = \frac{v_I}{V_{REF}} 2^n$ 与 $R, C$ 的具体数值无关（只要单次转换期间 $R, C$ 保持稳定即可）。
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="章节底部导航">
+        <a class="nav-pill" href="./数电_第10章.html">← 上一章：第十章 脉冲波形</a>
+        <a class="nav-pill" href="./index.html">🏠 返回总站</a>
+        <a class="nav-pill" href="./数电_第01章.html">↻ 全书复盘：第一章 →</a>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">数电第十一章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./数电_第10章.html" style="flex:1; justify-content:center;">← 上一章：第 10 章</a>
+      <a class="nav-pill" href="./index.html" style="flex:1; justify-content:center;">🏠 返回总站</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《数字电子技术基础》第十一章（D/A 与 A/D 转换）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️📢⚠️🚨⚡🔑✍️💡★🔧]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = `我在看${CHAPTER_PREFIX}的【${secTitle}】，帮我用大白话串一下这节最核心的逻辑和必背考点。`;
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        if (el.closest('#sec-lab')) return;
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。`
+          : `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，不太理解这里的公式/概念，帮我用大白话讲透。`;
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = `帮我讲解${CHAPTER_PREFIX}【${bText}】的思路和标准答题要点：${shortQ}`;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn(`帮我讲讲${CHAPTER_PREFIX}小模拟第 ${idx + 1} 题的思路和易错点：${shortQ}`, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // Interactive 8-bit R-2R DAC + SAR ADC Simulator
+    let dacState = [0, 1, 0, 0, 1, 1, 0, 1]; // d7..d0 = 01001101 (77)
+
+    function renderDacBits() {
+      const wrap = document.getElementById('dacBits');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      for (let i = 0; i < 8; i++) {
+        const bitIdx = 7 - i;
+        const w = 1 << bitIdx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bit-btn' + (dacState[i] ? ' on' : '');
+        btn.innerHTML = `<span class="b-name">d${bitIdx}</span><span class="b-val">${dacState[i]}</span><span class="b-w">权 ${w}</span>`;
+        btn.addEventListener('click', () => {
+          dacState[i] = dacState[i] ? 0 : 1;
+          renderDacBits();
+          updateSim();
+        });
+        wrap.appendChild(btn);
+      }
+    }
+
+    function presetDac(val) {
+      for (let i = 0; i < 8; i++) {
+        dacState[i] = (val >> (7 - i)) & 1;
+      }
+      renderDacBits();
+      updateSim();
+    }
+
+    function presetSarBL() {
+      document.getElementById('inVref').value = '10.24';
+      const slider = document.getElementById('sliderVi');
+      slider.max = '10.20';
+      slider.step = '0.04';
+      slider.value = '4.40';
+      updateSim();
+    }
+
+    function updateSim() {
+      const vref = Math.max(0.1, parseFloat(document.getElementById('inVref').value) || 5.12);
+      const Rk = Math.max(0.1, parseFloat(document.getElementById('inR').value) || 10);
+      const lsb = vref / 256;
+      const vomax = lsb * 255;
+
+      // Sync slider range to full-scale voltage
+      const slider = document.getElementById('sliderVi');
+      slider.max = vomax.toFixed(2);
+      if (parseFloat(slider.value) > vomax) slider.value = vomax.toFixed(2);
+
+      let D = 0;
+      for (let i = 0; i < 8; i++) D = (D << 1) | dacState[i];
+      const vo = D * lsb;
+      const iTotal = vref / Rk; // mA
+      const iSum = iTotal * (D / 256); // mA
+
+      document.getElementById('dacStats').innerHTML = `
+        <div class="calc-stat"><div class="calc-stat-label">输入数码 D（二进制 / 十进制）</div><div class="calc-stat-val">${dacState.join('')} / ${D}</div></div>
+        <div class="calc-stat"><div class="calc-stat-label">1 LSB 增量 / 满量程</div><div class="calc-stat-val">${(lsb * 1000).toFixed(2)} mV / ${vomax.toFixed(2)} V</div></div>
+        <div class="calc-stat"><div class="calc-stat-label">总电流 I / 求和电流 IΣ</div><div class="calc-stat-val">${iTotal.toFixed(3)} / ${iSum.toFixed(3)} mA</div></div>
+        <div class="calc-stat"><div class="calc-stat-label">输出电压 |vO|（Rf = R）</div><div class="calc-stat-val" style="color:#1d4ed8;">${vo.toFixed(3)} V</div></div>
+      `;
+
+      // SAR ADC step-by-step trace
+      const vi = parseFloat(slider.value) || 0;
+      document.getElementById('valVi').textContent = vi.toFixed(2);
+
+      let acc = 0;
+      let rows = [];
+      for (let bit = 7; bit >= 0; bit--) {
+        const trial = acc | (1 << bit);
+        const vTrial = trial * lsb;
+        const keep = vTrial <= vi + 1e-9;
+        if (keep) acc = trial;
+        const binTrial = trial.toString(2).padStart(8, '0');
+        rows.push(
+          `<tr>
+            <td>第 ${8 - bit} 拍 (d${bit})</td>
+            <td><code>${binTrial}</code> (${trial})</td>
+            <td>${vTrial.toFixed(3)} V</td>
+            <td style="color:${keep ? '#15803d' : '#dc2626'}; font-weight:700;">${keep ? 'vO ≤ vI → 保留 1' : 'vO > vI → 清 0'}</td>
+          </tr>`
+        );
+      }
+      const finalBin = acc.toString(2).padStart(8, '0');
+      const finalV = acc * lsb;
+      const errMv = (vi - finalV) * 1000;
+      document.getElementById('sarOutput').innerHTML = `
+        <div style="margin-bottom:8px; font-weight:700; color:#0f172a;">
+          SAR 转换结果：<code>${finalBin}</code>（十进制 ${acc}，对应 ${finalV.toFixed(3)} V，误差 ${errMv.toFixed(1)} mV，共需 8+2=10 个 CLK）
+        </div>
+        <table style="font-size:0.84rem;">
+          <thead><tr><th>试探拍</th><th>试探码 D</th><th>DAC 反馈 vO</th><th>比较判定</th></tr></thead>
+          <tbody>${rows.join('')}</tbody>
+        </table>
+      `;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      renderDacBits();
+      ['inVref', 'inR', 'sliderVi'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', updateSim);
+          el.addEventListener('change', updateSim);
+        }
+      });
+      updateSim();
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>
