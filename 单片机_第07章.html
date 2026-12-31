@@ -1,0 +1,2531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单片机与接口技术 · 第七章 中断系统 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+    h4 {
+      margin: 14px 0 8px;
+      font-size: 0.98rem;
+      color: #0f766e;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.89em;
+    }
+    pre.code-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    pre.code-box .cm { color: #94a3b8; }
+    pre.code-box .kw { color: #38bdf8; font-weight: 600; }
+    pre.code-box .tp { color: #c084fc; font-weight: 600; }
+    pre.code-box .pp { color: #fb923c; font-weight: 600; }
+    pre.code-box .nm { color: #4ade80; }
+    pre.code-box .fn { color: #fbbf24; font-weight: 600; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+    }
+    table.reg-table th, table.reg-table td {
+      text-align: center;
+      padding: 7px 6px;
+      font-size: 0.84rem;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    table.reg-table th.bit-idx {
+      background: #eff6ff;
+      color: #1e40af;
+    }
+
+    /* Diagram card */
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fcfdff;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .diagram-caption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 16px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .viz-controls select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 0.86rem;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .lab-cell-val {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .lab-cell-val.ok { color: #047857; }
+    .lab-cell-val.warn { color: #b45309; }
+    .lab-cell-val.danger { color: #dc2626; }
+    .arb-result {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #2563eb;
+      font-size: 0.92rem;
+    }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box,
+    .hw-grid > .table-wrap {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow safety */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      max-width: 100%;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      pre.code-box { font-size: 0.8rem; padding: 10px 12px; }
+      .katex { font-size: 0.95em; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站目录</a>
+        <a class="home-link" href="./单片机_第06章.html" style="color:#475569;">← 上一章：第 6 章 GPIO 接口</a>
+        <a class="home-link" href="./单片机_第08章.html" style="color:#0d9488;">下一章：第 8 章 定时器与计数器 →</a>
+      </div>
+      <div class="brand">《单片机与接口技术》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-12 09:00</div>
+      <div class="toc-title">第七章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考情与本章权重地图</a></li>
+        <li><a href="#sec-7-1">§7.1 中断概念与响应/返回全流程 🔥</a></li>
+        <li><a href="#sec-7-2">§7.2 52个中断源与中断向量表 🔥</a></li>
+        <li><a href="#sec-7-3">§7.3 优先级、抢占嵌套与仲裁铁律 🔥</a></li>
+        <li><a href="#sec-7-4">§7.4 中断使能/请求/优先级寄存器 🔥</a></li>
+        <li><a href="#sec-7-5">§7.5 外部中断编程模板与十大易错点 🔥</a></li>
+        <li><a href="#sec-lab">🎛️ 交互实验：向量配置与抢占仲裁器</a></li>
+        <li><a href="#sec-quiz">📝 第七章小模拟（5 题 · 含程序题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>冲刺口诀</b>：中断是衔接定时器、UART、ADC 的神经中枢！死记四条硬核铁律：① <b>向量偏移 = 0003H + 8×m</b>；② <b>同级不抢占，同时比序号，高打断低叫嵌套</b>；③ <b>STC32G 中 IT0=0 是双边沿（非低电平），INT2/3/T2/3/4 固定最低级</b>；④ <b>TF/IE 硬件清零，TI/RI/ADC_FLAG 软件清零</b>！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第06章.html">← 上一章：第 6 章 GPIO 接口</a>
+          <a class="nav-pill" href="./单片机_第08章.html">下一章：第 8 章 定时器与计数器 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（STC32G12K128）</span>
+          <span>📄 对应课件：第 7 章 单片机的中断系统 (52 页) + 定时器中断 UART 综合复习 PPT + 作业 2/3/4 全量中断原题</span>
+        </div>
+        <h1>第七章：单片机的中断系统</h1>
+        <p>吃透 STC32G12K128 的中断机制、响应与返回（<code>RETI</code>）底层流程、52 个中断源与 <code>0003H + 8m</code> 中断向量表、四级优先级与嵌套/抢占仲裁规则、<code>IE/IE2/INTCLKO/TCON/AUXINTIF/IP/IPH</code> 寄存器位配置、C251 外部中断与串口/定时联动编程模板。所有作业原题并排精讲，文末配 5 道闭卷小模拟（含改错与综合编程题）！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 考情与本章权重地图 <span class="sec-tag">先分轻重</span></h2>
+        <div class="callout warn">
+          <div class="callout-title">📢 为什么第 7 章是闭卷试卷的“必考枢纽”？</div>
+          <p>在作业 2、作业 3、作业 4 以及《定时器中断 UART 综合复习》PPT 中，几乎每一道综合程序大题都会用到中断！选择题和填空题高频考<b>向量地址计算、C251 <code>interrupt m</code>/<code>using n</code> 规则、<code>IT0</code> 双边沿触发、优先级仲裁、软/硬件清标志差异</b>；程序题必考<b>外部中断 / 定时器中断 / 串口中断初始化与 ISR 编写</b>。</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">权重</th>
+                <th style="width:30%;">知识模块（对应 PPT 页码）</th>
+                <th style="width:27%;">作业 &amp; 综合复习命中</th>
+                <th style="width:28%;">复习策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>7.1 中断概念、响应条件与返回流程</b>（S3–S7，综合 S3）</td>
+                <td>作业 2 填空 1、作业 4 Q1(3)、拓展卷 Q97/Q99/Q108</td>
+                <td>背熟响应 4 条件、保护现场、<code>RETI</code> 与 <code>RET</code> 的本质区别</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>7.2 52 个中断源与中断向量表</b>（S10–S11，S38–S52）</td>
+                <td>作业 2 选择 1/填空 4、综合 S9、拓展卷 Q100–Q104</td>
+                <td>死记前 7 个核心中断号 + <code>0003H+8m</code> 秒算所有偏移地址</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>7.3 四级优先级、抢占嵌套与仲裁</b>（S8–S9，S30–S37）</td>
+                <td>综合 S4/S7–S8、拓展卷 Q105–Q107/Q157</td>
+                <td>死守「先后看高低（同级不抢），同时看级同看号」及 5 个固定最低级特例</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>7.4 中断使能/请求/优先级寄存器</b>（S13–S29，S35–S37）</td>
+                <td>作业 3 Q3、作业 4 Q4(2)、拓展卷 Q98/Q110/Q156</td>
+                <td>背熟 <code>IE</code>、<code>TCON</code>、<code>IP/IPH</code> 位序，分清软清/硬清标志</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>7.5 外部中断 &amp; 外设中断编程模板</b>（综合 S28–S40）</td>
+                <td>作业 2 程序 4、作业 3 Q3(3)、作业 4 Q4(1)</td>
+                <td>背熟 5 步初始化套路、<code>volatile</code> 标志法、双 <code>if</code> 处理 <code>RI/TI</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 7.1 -->
+      <section class="card" id="sec-7-1">
+        <h2>§ 7.1 中断概念与响应/返回全流程 <span class="sec-tag hot">🔥🔥🔥 必考基础 · PPT S3–S7</span></h2>
+
+        <h3>① 为什么需要中断？（中断方式 vs 查询方式）</h3>
+        <p>想象你在专心写期末作业（<b>主程序</b>），此时手机突然响了（<b>紧急事件 / 中断请求</b>）。你不必每隔 1 秒就停笔去盯一次手机屏幕（<b>查询/轮询方式</b>，极大浪费 CPU 时间）；而是等铃声响起后，用书签夹住写到的那一行（<b>保护现场与断点入栈</b>），接完电话处理完急事（<b>执行中断服务程序 ISR</b>），再翻回书签处继续写作业（<b>恢复现场与中断返回</b>）。</p>
+        <ul>
+          <li><b>中断系统</b>：STC32G 单片机中用于实现上述完整中断过程的功能部件。</li>
+          <li><b>中断源</b>：能够打断当前正在执行程序的紧急事件（STC32G 共有 <b>52 个中断源</b>）。</li>
+          <li><b>中断服务程序（ISR，Interrupt Service Routine，也称中断句柄）</b>：专门用来处理该紧急事件的程序代码。</li>
+          <li><b>核心优势</b>：赋予单片机<b>实时处理外界紧急事件</b>的能力；CPU 平时可安心做主任务或进入低功耗睡眠，事件发生才被唤醒，大幅提升效率与实时性。</li>
+        </ul>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 查询方式 vs 中断方式对比（高频简答！）</div>
+            <ul>
+              <li><b>查询方式（轮询）</b>：无需开启对应中断允许位（如 <code>EADC = 0</code>、<code>ES = 0</code>），主程序循环不断读取硬件状态标志位（如 <code>while((ADC_CONTR &amp; 0x20)==0);</code> 或 <code>while(TI==0);</code>），发现标志变为 1 后立即处理并由<b>软件手动清零</b>该标志。缺点是等待期间死占 CPU。</li>
+              <li><b>中断方式</b>：必须同时打开<b>分中断允许位</b>（如 <code>EADC = 1</code>）和<b>总中断允许位</b>（<code>EA = 1</code>）。启动外设后主程序可干别的事；外设完成时硬件置位请求标志并向 CPU 申请中断，CPU 自动跳转进入 ISR 处理（<code>ADC_FLAG</code> / <code>TI</code> / <code>RI</code> 须在 ISR 内软件清零）。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 4 · 第一题 (3)</span>
+            <p>分别说明查询方式与中断方式下，CPU 如何得知 ADC 转换已经完成，并说明 <code>ADC_FLAG</code>、<code>EADC</code>、<code>EA</code> 的作用。</p>
+            <details>
+              <summary>点开核对标准参考答案</summary>
+              <div class="hw-ans">
+                <b>查询方式</b>：主程序不断轮询等待 <code>ADC_FLAG</code> 变为 1，无须开启 ADC 中断（<code>EADC = 0</code>），读取结果后由软件清零 <code>ADC_FLAG</code>。<br>
+                <b>中断方式</b>：需令 <code>EADC = 1</code>、<code>EA = 1</code>，转换完成时硬件将 <code>ADC_FLAG</code> 置 1 并触发中断，CPU 自动进入 ADC 中断服务程序，在 ISR 中读取结果并由软件清除 <code>ADC_FLAG</code>。<br>
+                <b>三位作用</b>：<code>ADC_FLAG</code> 为转换完成标志（硬件置 1、软件清 0）；<code>EADC</code> 为 ADC 分中断允许位；<code>EA</code> 为全局总中断允许位。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 中断响应的 4 个必要条件（缺一不可！）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 可屏蔽中断被 CPU 响应的充要门控逻辑</div>
+          $$\begin{aligned}
+          \text{CPU 响应中断} \iff\;&amp; (\text{请求标志} = 1) \;\land\; (\text{EA} = 1) \\
+          &amp;\land\; (\text{分允许位} = 1) \;\land\; (\text{无同级/更高级中断在运行})
+          \end{aligned}$$
+          <p style="font-size:0.9rem; margin-top:6px;">⚠️ <b>超级易错辨析（拓展卷 Q99、Q110）</b>：硬件只要检测到有效事件（例如 <code>INT0</code> 出现下降沿，或 <code>UART1</code> 收完一帧），就会立刻把请求标志（<code>IE0</code> / <code>RI</code>）置 <code>1</code>——<b>不管 <code>EA</code> 和分允许位是否打开！</b>因此，“观察到请求标志 = 1”<b>并不保证</b> CPU 已经进入服务程序；若 <code>ES = 0, EA = 1</code>，CPU 不会进串口 ISR，但主程序仍可查询 <code>RI</code> 并读走 <code>SBUF</code>。</p>
+        </div>
+
+        <h3>③ 中断处理全流程与“ISR 执行期间再发脉冲”时序图（PPT S4–S6）</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 820 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STC32G 中断响应与待处理挂起时序图">
+            <defs>
+              <marker id="arrB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#2563eb"/>
+              </marker>
+              <marker id="arrT" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#0d9488"/>
+              </marker>
+              <marker id="arrR" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#dc2626"/>
+              </marker>
+            </defs>
+            <!-- Background grid label -->
+            <rect x="8" y="8" width="804" height="259" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+            <!-- Main program track -->
+            <text x="20" y="60" font-size="13" font-weight="700" fill="#1e293b">主程序</text>
+            <rect x="80" y="40" width="125" height="32" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="142" y="61" font-size="12" text-anchor="middle" fill="#1e40af" font-weight="600">正常执行主代码</text>
+
+            <rect x="655" y="40" width="140" height="32" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="725" y="61" font-size="12" text-anchor="middle" fill="#1e40af" font-weight="600">从断点继续执行</text>
+
+            <!-- Dashed pause line -->
+            <line x1="205" y1="56" x2="655" y2="56" stroke="#94a3b8" stroke-dasharray="5,5" stroke-width="1.5"/>
+            <text x="430" y="48" font-size="11" text-anchor="middle" fill="#64748b">主程序暂停（断点 PC 已压栈保存）</text>
+
+            <!-- ISR 1 -->
+            <text x="20" y="155" font-size="13" font-weight="700" fill="#0f766e">ISR 执行</text>
+            <rect x="225" y="132" width="195" height="42" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+            <text x="322" y="150" font-size="12" text-anchor="middle" fill="#0f766e" font-weight="700">第 1 次进入 ISR</text>
+            <text x="322" y="166" font-size="10.5" text-anchor="middle" fill="#115e59">硬件清标志 → 保护现场 → 处理</text>
+
+            <!-- ISR 2 (pending re-trigger) -->
+            <rect x="448" y="132" width="195" height="42" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+            <text x="545" y="150" font-size="12" text-anchor="middle" fill="#b45309" font-weight="700">第 2 次响应挂起中断</text>
+            <text x="545" y="166" font-size="10.5" text-anchor="middle" fill="#92400e">清待处理标志 → 执行 → RETI</text>
+
+            <!-- Arrows -->
+            <!-- Trigger 1 -->
+            <path d="M 195 220 L 195 76" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrR)"/>
+            <rect x="92" y="224" width="215" height="30" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+            <text x="199" y="243" font-size="11" text-anchor="middle" fill="#b91c1c" font-weight="600">① 外设产生脉冲 → 硬件置请求标志=1</text>
+
+            <!-- Jump Main -> ISR1 -->
+            <path d="M 205 68 L 225 130" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrB)"/>
+            <text x="172" y="106" font-size="10.5" fill="#1d4ed8" font-weight="600">PC入栈</text>
+            <text x="165" y="119" font-size="10.5" fill="#1d4ed8">跳向量表</text>
+
+            <!-- Trigger 2 during ISR 1 -->
+            <path d="M 350 220 L 350 176" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrR)"/>
+            <rect x="318" y="224" width="265" height="30" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+            <text x="450" y="243" font-size="11" text-anchor="middle" fill="#b91c1c" font-weight="600">② ISR期间又来脉冲 → 置“待处理标志”（不丢失）</text>
+
+            <!-- RETI 1 -> Immediate ISR 2 -->
+            <path d="M 420 153 L 446 153" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arrT)"/>
+            <text x="433" y="124" font-size="10.5" text-anchor="middle" fill="#0f766e" font-weight="700">RETI后</text>
+            <text x="433" y="137" font-size="10" text-anchor="middle" fill="#0f766e">立刻再进</text>
+
+            <!-- RETI 2 -> Main -->
+            <path d="M 643 132 L 660 74" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arrT)"/>
+            <text x="698" y="106" font-size="10.5" fill="#0f766e" font-weight="600">③ 恢复现场</text>
+            <text x="698" y="119" font-size="10.5" fill="#0f766e">RETI弹PC回主程序</text>
+          </svg>
+          <div class="diagram-caption">图 7-1：中断请求 → 响应清标志 → 执行 ISR（含期间二次触发挂起机制，对应 PPT S5–S6）→ <code>RETI</code> 返回主程序全流程</div>
+        </div>
+
+        <ol>
+          <li><b>步骤 1（提出请求）</b>：外设事件触发中断线脉冲，中断控制器将对应请求标志置 <code>1</code>，向 CPU 申请中断。</li>
+          <li><b>步骤 2（响应与硬件清标志）</b>：当前指令执行完毕后，若满足响应 4 条件，CPU 硬件自动将<b>断点 PC 压栈</b>，跳转到对应中断向量入口；对于 <code>IE0/IE1/TF0/TF1/INT2IF~4IF/T2IF~4IF</code>，在进入 ISR 入口时由<b>硬件自动清零请求标志</b>。</li>
+          <li><b>步骤 3（保护现场与执行 ISR）</b>：C251 编译器在 ISR 开头自动把可能改写的寄存器压栈（或通过 <code>using n</code> 切换到独立工作寄存器组），然后执行核心处理代码。<b>注意（PPT S6）</b>：若正在执行 ISR 时该外设再次来脉冲，硬件会再次置位待处理标志；本次 ISR 结束后，CPU 不会直接回主程序（或刚回即响应），立即再次进入 ISR，不会漏掉这一次事件！</li>
+          <li><b>步骤 4（恢复现场与 <code>RETI</code> 返回）</b>：弹出所保存的寄存器，最后执行<b>中断返回指令 <code>RETI</code></b>，弹出断点 PC 回到主程序继续执行。</li>
+        </ol>
+
+        <div class="callout danger">
+          <div class="callout-title">🚨 考场必考对比：为什么中断返回必须用 <code>RETI</code> 而不能用 <code>RET</code>？（拓展卷 Q108）</div>
+          <ul>
+            <li><b>普通子程序（<code>CALL</code> / <code>RET</code>）</b>：<code>RET</code> 只把堆栈顶部的返回地址弹回 <code>PC</code>，<b>不动中断控制器内部状态</b>。</li>
+            <li><b>中断服务程序（<code>RETI</code>）</b>：除了把断点 <code>PC</code> 弹栈恢复外，还会<b>清除硬件内部“当前正在服务该优先级中断”的状态触发器</b>！如果错用 <code>RET</code> 返回，硬件会误以为该中断还没结束，导致<b>同级和更低优先级的所有中断被永久阻塞</b>！</li>
+            <li><b>反过来</b>：不能在主程序里用普通函数调用（<code>CALL</code>）直接调用中断服务函数，因为 <code>CALL</code> 不会建立硬件中断优先级状态；若主程序和 ISR 需要共用一段逻辑，应将其抽成独立的普通函数（注意重入问题）。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 7.2 -->
+      <section class="card" id="sec-7-2">
+        <h2>§ 7.2 STC32G 的 52 个中断源与中断向量表 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S10–11, S38–52</span></h2>
+
+        <h3>① 中断向量表与入口地址万能计算公式</h3>
+        <p>当紧急事件发生时，CPU 怎么知道应该跳到哪一段代码去执行？STC32G 在程序存储器（<code>FF</code> 段）最开头专门开辟了一块事先约定好位置的固定区域，称为<b>中断向量表</b>。每个中断源占 <b>8 个字节</b>，里面通常存放一条 <code>LJMP</code> 长跳转指令，指向开发者编写的实际 ISR 起始地址——修改这里的跳转目标即为<b>中断映射</b>。</p>
+
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 中断向量偏移地址秒杀公式（必背！）</div>
+            $$\begin{aligned}
+            \text{入口偏移地址} &amp;= \text{0003H} + 8 \times m \\
+            \text{24 位完整地址} &amp;= \text{FF}:(\text{0003H} + 8 \times m)
+            \end{aligned}$$
+            <p style="font-size:0.9rem; margin-top:6px;">其中 $m$ 是 <b>C251 编程中的中断号</b>（即 <code>interrupt m</code> 后的整数）。每增加 1，偏移地址恰好加 <code>08H</code>！<br>
+            <b>速算演示</b>：串口 1 中断号 $m=4$，则 $8\times 4 = 32 = \text{20H}$，偏移 $= \text{0003H} + \text{20H} = \mathbf{\text{0023H}}$！外部中断 2（$m=10$）：$8\times 10 = 80 = \text{50H}$，偏移 $= \mathbf{\text{0053H}}$！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 2 · 单选 1 &amp; 填空 1/4</span>
+            <p><b>单选 1</b>：在 C251 中，定义中断服务函数时使用的关键字是（ ）。<br>A. <code>reentrant</code>　B. <code>using</code>　C. <code>interrupt</code>　D. <code>volatile</code></p>
+            <p><b>填空 1</b>：在 C251 中，中断服务函数不能进行（ ）传递，也没有（ ）。</p>
+            <p><b>填空 4</b>：在 C251 中，用 <code>interrupt m</code> 修饰符定义中断函数，<code>m</code> 的取值为（ ），其中 <code>m=0</code> 对应（ ）中断。</p>
+            <details>
+              <summary>点开核对标准参考答案</summary>
+              <div class="hw-ans">
+                • <b>单选 1</b>：<b>C</b>（<code>interrupt m</code> 指定中断号 $m$）。<br>
+                • <b>填空 1</b>：<b>参数</b>、<b>返回值</b>（必须写 <code>void func(void) interrupt m</code>）。<br>
+                • <b>填空 4</b>：<b>0～31</b>、<b>外部中断 0</b>（INT0）。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 高频必背中断源速查总表（PPT S48–S51 精选）</h3>
+        <p>STC32G 系列共提供 <b>52 个中断源</b>（涵盖基础外设、扩展外设、P0～P7 端口中断 8 个、DMA 中断 18 个）。闭卷考试要求<b>倒背如流前 7 个（$m=0\sim 6$）</b>，并熟记 <code>UART2/SPI/INT2~4/T2~4</code> 的位置与特征：</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:8%;">中断号 $m$</th>
+                <th style="width:18%;">中断源</th>
+                <th style="width:15%;">向量入口 (FF段)</th>
+                <th style="width:15%;">分允许位 (寄存器)</th>
+                <th style="width:16%;">请求标志 &amp; 清零</th>
+                <th style="width:28%;">优先级与核心考点备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>0</b></td>
+                <td><b>外部中断 0 (INT0)</b></td>
+                <td><code>FF:0003H</code></td>
+                <td><code>EX0</code> (IE.0)</td>
+                <td><code>IE0</code> (硬件清 0)</td>
+                <td>引脚 <code>P3.2</code>；<code>IT0=0</code> 双边沿 / <code>1</code> 仅下降沿；可配 4 级</td>
+              </tr>
+              <tr>
+                <td><b>1</b></td>
+                <td><b>定时器 0 (T0)</b></td>
+                <td><code>FF:000BH</code></td>
+                <td><code>ET0</code> (IE.1)</td>
+                <td><code>TF0</code> (硬件清 0)</td>
+                <td>方式 3 为不可屏蔽中断；可配 4 级 <code>{PT0H, PT0}</code></td>
+              </tr>
+              <tr>
+                <td><b>2</b></td>
+                <td><b>外部中断 1 (INT1)</b></td>
+                <td><code>FF:0013H</code></td>
+                <td><code>EX1</code> (IE.2)</td>
+                <td><code>IE1</code> (硬件清 0)</td>
+                <td>引脚 <code>P3.3</code>；<code>IT1=0</code> 双边沿 / <code>1</code> 仅下降沿；可配 4 级</td>
+              </tr>
+              <tr>
+                <td><b>3</b></td>
+                <td><b>定时器 1 (T1)</b></td>
+                <td><code>FF:001BH</code></td>
+                <td><code>ET1</code> (IE.3)</td>
+                <td><code>TF1</code> (硬件清 0)</td>
+                <td>可作 UART1 波特率源；可配 4 级 <code>{PT1H, PT1}</code></td>
+              </tr>
+              <tr>
+                <td><b>4</b></td>
+                <td><b>串口 1 (UART1)</b></td>
+                <td><code>FF:0023H</code></td>
+                <td><code>ES</code> (IE.4)</td>
+                <td><code>TI / RI</code> (<b>软件清 0</b>)</td>
+                <td>收发逻辑或共用入口；可配 4 级 <code>{PSH, PS}</code></td>
+              </tr>
+              <tr>
+                <td><b>5</b></td>
+                <td><b>ADC 转换</b></td>
+                <td><code>FF:002BH</code></td>
+                <td><code>EADC</code> (IE.5)</td>
+                <td><code>ADC_FLAG</code> (<b>软件清 0</b>)</td>
+                <td>可配 4 级 <code>{PADCH, PADC}</code></td>
+              </tr>
+              <tr>
+                <td><b>6</b></td>
+                <td><b>低电压检测 (LVD)</b></td>
+                <td><code>FF:0033H</code></td>
+                <td><code>ELVD</code> (IE.6)</td>
+                <td><code>LVDF</code> (软件清 0)</td>
+                <td>可配 4 级 <code>{PLVDH, PLVD}</code></td>
+              </tr>
+              <tr>
+                <td><b>8</b></td>
+                <td>串口 2 (UART2)</td>
+                <td><code>FF:0043H</code></td>
+                <td><code>ES2</code> (IE2.0)</td>
+                <td><code>S2TI/S2RI</code> (软清)</td>
+                <td>可配 4 级 <code>{PS2H, PS2}</code>（注意 <code>m=7</code> 跳过）</td>
+              </tr>
+              <tr>
+                <td><b>9</b></td>
+                <td>SPI 接口</td>
+                <td><code>FF:004BH</code></td>
+                <td><code>ESPI</code> (IE2.1)</td>
+                <td><code>SPIF</code> (写 1 清)</td>
+                <td>可配 4 级 <code>{PSPIH, PSPI}</code></td>
+              </tr>
+              <tr>
+                <td><b>10</b></td>
+                <td>外部中断 2 (INT2)</td>
+                <td><code>FF:0053H</code></td>
+                <td><code>EX2</code> (INTCLKO.4)</td>
+                <td><code>INT2IF</code> (硬件清 0)</td>
+                <td><b>仅下降沿触发</b>；<b>固定最低级 (00) 不可修改！</b></td>
+              </tr>
+              <tr>
+                <td><b>11</b></td>
+                <td>外部中断 3 (INT3)</td>
+                <td><code>FF:005BH</code></td>
+                <td><code>EX3</code> (INTCLKO.5)</td>
+                <td><code>INT3IF</code> (硬件清 0)</td>
+                <td><b>仅下降沿触发</b>；<b>固定最低级 (00) 不可修改！</b></td>
+              </tr>
+              <tr>
+                <td><b>12</b></td>
+                <td>定时器 2 (T2)</td>
+                <td><code>FF:0063H</code></td>
+                <td><code>ET2</code> (IE2.2)</td>
+                <td><code>T2IF</code> (硬件清 0)</td>
+                <td>常作 UART1 波特率源；<b>固定最低级 (00) 不可修改！</b></td>
+              </tr>
+              <tr>
+                <td><b>16</b></td>
+                <td>外部中断 4 (INT4)</td>
+                <td><code>FF:0083H</code></td>
+                <td><code>EX4</code> (INTCLKO.6)</td>
+                <td><code>INT4IF</code> (硬件清 0)</td>
+                <td><b>仅下降沿触发</b>；⚠️ <b>可配 4 级</b> <code>{PX4H, PX4}</code>！</td>
+              </tr>
+              <tr>
+                <td><b>17–21</b></td>
+                <td>UART3/4、T3/4、CMP</td>
+                <td><code>008BH–00ABH</code></td>
+                <td><code>IE2</code> 等</td>
+                <td>T3/T4 硬清</td>
+                <td><b>T3(19)、T4(20) 固定最低级 (00)</b>；UART3/4/CMP 可配 4 级</td>
+              </tr>
+              <tr>
+                <td><b>24–30</b></td>
+                <td>I2C/USB/PWMA/B/CAN1/2/LIN</td>
+                <td><code>00C3H–00F3H</code></td>
+                <td>对应外设寄存器</td>
+                <td>对应标志</td>
+                <td>均位于 <code>0~31</code> 内，Keil C251 可直接编译</td>
+              </tr>
+              <tr>
+                <td><b>36–64</b></td>
+                <td>RTC(36)、P0–P7(37–44)、DMA(47–64)</td>
+                <td><code>0123H–0203H</code></td>
+                <td>对应 XSFR</td>
+                <td>对应标志</td>
+                <td>⚠️ <b>$m &gt; 31$ Keil 会报错！</b>需用 STC 扩展工具/借用保留向量 13 跳转</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">⚠️ Keil μVision 编译陷阱（PPT S52 原话考点）</div>
+          <p>虽然 STC32G 的中断向量一直延伸到中断号 <b>64</b>（<code>FF:0203H</code>，<code>DMA_I2SR</code>），但 Keil C251/C51 编译器原生只支持 <b><code>interrupt 0</code> 到 <code>interrupt 31</code></b>！编写 <code>m &gt; 31</code>（例如 P0～P7 端口中断 <code>37~44</code> 或 DMA 中断 <code>47~64</code>）时，直接写 <code>interrupt 37</code> 会编译报错，必须配合 STC 提供的中断号扩展工具（或借用保留的 <code>interrupt 13</code> + 汇编跳转）处理。</p>
+        </div>
+      </section>
+
+      <!-- Section 7.3 -->
+      <section class="card" id="sec-7-3">
+        <h2>§ 7.3 优先级、抢占嵌套与仲裁铁律 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S8–9, S30–37</span></h2>
+
+        <h3>① STC32G 的四级可编程优先级编码</h3>
+        <p>传统 8051 只有 2 级优先级，而 <b>STC32G 升级为 4 级优先级</b>：由优先级高字节寄存器（<code>IPH / IP2H / IP3H</code>）与优先级低字节寄存器（<code>IP / IP2 / IP3</code>）中对应的两位 <code>{PxH, Px}</code> 拼成一个 2 位二进制数决定（<b>上电复位全部默认为 <code>00</code> 最低级</b>）：</p>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>高控制位 <code>PxH</code> (在 <code>IPxH</code>)</th>
+                <th>低控制位 <code>Px</code> (在 <code>IPx</code>)</th>
+                <th>2 位二进制编码</th>
+                <th>优先级等级</th>
+                <th>优先级描述</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>0</code></td>
+                <td><code>0</code></td>
+                <td><b><code>00</code></b></td>
+                <td>第 0 级</td>
+                <td>最低优先级（复位默认值）</td>
+              </tr>
+              <tr>
+                <td><code>0</code></td>
+                <td><code>1</code></td>
+                <td><b><code>01</code></b></td>
+                <td>第 1 级</td>
+                <td>较低优先级</td>
+              </tr>
+              <tr>
+                <td><code>1</code></td>
+                <td><code>0</code></td>
+                <td><b><code>10</code></b></td>
+                <td>第 2 级</td>
+                <td>较高优先级</td>
+              </tr>
+              <tr>
+                <td><code>1</code></td>
+                <td><code>1</code></td>
+                <td><b><code>11</code></b></td>
+                <td>第 3 级</td>
+                <td>最高优先级（可抢占 0、1、2 级）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout danger">
+          <div class="callout-title">🚨 五个“固定最低级（00）”特例（PPT S37 必背坑！）</div>
+          <p><b>外部中断 2（<code>INT2</code>）、外部中断 3（<code>INT3</code>）、定时器 2（<code>T2</code>）、定时器 3（<code>T3</code>）、定时器 4（<code>T4</code>）</b> 这 5 个中断的优先级<b>永远固定为 <code>00</code>（最低优先级）</b>，没有对应的 <code>IP</code> 位，程序开发人员不能修改！<br>
+          👉 <b>对比记忆防踩坑</b>：<b>外部中断 4（<code>INT4</code>）不在这 5 个里！</b><code>INT4</code> 拥有 <code>{PX4H, PX4}</code>（位于 <code>IP2H.4 / IP2.4</code>），是可以设置 4 级优先级的！</p>
+        </div>
+
+        <h3>② 两大冲突场景的 5 条仲裁铁律（PPT S30–S33 + 综合复习 S7）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:20%;">发生情景</th>
+                <th style="width:28%;">优先级关系</th>
+                <th style="width:52%;">CPU 裁决动作与结论</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td rowspan="3"><b>情景 A：先后产生中断</b><br>（CPU 正在执行 <code>INTA</code>，此时 <code>INTB</code> 到来）</td>
+                <td><code>优先级(B) &gt; 优先级(A)</code></td>
+                <td><b>允许抢占 → 发生中断嵌套！</b>暂停 <code>INTA</code>，将 <code>INTA</code> 现场压栈保护，转向执行 <code>INTB</code>；<code>INTB</code> 完毕返回 <code>INTA</code> 继续执行。</td>
+              </tr>
+              <tr>
+                <td><code>优先级(B) &lt; 优先级(A)</code></td>
+                <td><b>不可抢占！</b><code>INTB</code> 挂起等待，直到 <code>INTA</code> 完全执行完毕并 <code>RETI</code> 后，再立即执行 <code>INTB</code>。</td>
+              </tr>
+              <tr>
+                <td><code>优先级(B) == 优先级(A)</code></td>
+                <td><b>不可抢占！（超级高频考点！）</b>同级中断遵循<b>先到先服务、不可互相打断</b>原则——哪怕 <code>INTB</code> 的中断号比 <code>INTA</code> 小，也必须等 <code>INTA</code> 彻底执行完！</td>
+              </tr>
+              <tr>
+                <td rowspan="2"><b>情景 B：同时产生中断</b><br>（<code>INTA</code> 与 <code>INTB</code> 在同一时刻提出请求）</td>
+                <td>优先级不同</td>
+                <td><b>优先级高者获得仲裁权</b>，优先响应；完成后再响应较低者。</td>
+              </tr>
+              <tr>
+                <td>优先级相同</td>
+                <td><b>低索引值（中断号更小）者获得仲裁权！</b>按自然查询顺序：<code>INT0(0) &gt; T0(1) &gt; INT1(2) &gt; T1(3) &gt; UART1(4) &gt; ADC(5) &gt; ...</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SVG Diagram for Interrupt Nesting -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 820 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="中断嵌套执行示意图">
+            <defs>
+              <marker id="ar1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 Z" fill="#2563eb"/>
+              </marker>
+              <marker id="ar2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 Z" fill="#dc2626"/>
+              </marker>
+              <marker id="ar3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 Z" fill="#0d9488"/>
+              </marker>
+            </defs>
+            <rect x="6" y="6" width="808" height="218" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+            <!-- Track 1: Main -->
+            <text x="18" y="45" font-size="12.5" font-weight="700" fill="#1e293b">主程序</text>
+            <rect x="95" y="26" width="110" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="150" y="46" font-size="11.5" text-anchor="middle" fill="#1e40af">主程序段 1</text>
+            <line x1="205" y1="41" x2="675" y2="41" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.5"/>
+            <rect x="675" y="26" width="120" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="735" y="46" font-size="11.5" text-anchor="middle" fill="#1e40af">主程序继续执行</text>
+
+            <!-- Track 2: Low Priority ISR A -->
+            <text x="18" y="116" font-size="12.5" font-weight="700" fill="#0f766e">低级 ISR_A</text>
+            <rect x="225" y="96" width="125" height="32" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="287" y="117" font-size="11.5" text-anchor="middle" fill="#0f766e" font-weight="600">ISR_A 前半段</text>
+            <line x1="350" y1="112" x2="530" y2="112" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.5"/>
+            <rect x="530" y="96" width="125" height="32" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="592" y="117" font-size="11.5" text-anchor="middle" fill="#0f766e" font-weight="600">ISR_A 后半段</text>
+
+            <!-- Track 3: High Priority ISR B -->
+            <text x="18" y="187" font-size="12.5" font-weight="700" fill="#dc2626">高级 ISR_B</text>
+            <rect x="370" y="166" width="142" height="34" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+            <text x="441" y="188" font-size="11.5" text-anchor="middle" fill="#b91c1c" font-weight="700">高优先级 ISR_B 抢占执行</text>
+
+            <!-- Transitions -->
+            <path d="M 205 56 L 225 96" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ar1)"/>
+            <text x="172" y="80" font-size="10.5" fill="#1d4ed8">① A 请求</text>
+
+            <path d="M 350 128 L 370 166" stroke="#dc2626" stroke-width="1.8" marker-end="url(#ar2)"/>
+            <text x="295" y="153" font-size="10.5" fill="#b91c1c" font-weight="600">② B(高级)抢占</text>
+
+            <path d="M 512 166 L 530 128" stroke="#0d9488" stroke-width="1.8" marker-end="url(#ar3)"/>
+            <text x="530" y="153" font-size="10.5" fill="#0f766e" font-weight="600">③ RETI 回 A</text>
+
+            <path d="M 655 96 L 675 56" stroke="#0d9488" stroke-width="1.8" marker-end="url(#ar3)"/>
+            <text x="678" y="80" font-size="10.5" fill="#0f766e" font-weight="600">④ RETI 回主程序</text>
+          </svg>
+          <div class="diagram-caption">图 7-2：高优先级中断 <code>ISR_B</code> 打断正在执行的低优先级 <code>ISR_A</code>（中断嵌套），两次现场依次按堆栈“后进先出”恢复</div>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 典例精讲：优先级编码与抢占秒杀判断（拓展卷 Q105–Q106、Q157）</div>
+          <p><b>题目</b>：已知 STC32G 中，外部中断 1 的优先级控制位设置为 <code>PX1H = 1, PX1 = 0</code>；定时器 0 的优先级控制位设置为 <code>PT0H = 1, PT0 = 0</code>；定时器 1 的优先级保持默认（复位值）。请回答：</p>
+          <ol>
+            <li><code>INT1</code>、<code>T0</code>、<code>T1</code> 分别处于第几级优先级？</li>
+            <li>若 <code>INT1</code> 与 <code>T0</code> 同时提出中断请求，CPU 先响应谁？</li>
+            <li>若 <code>INT1</code> 正在执行服务程序期间，<code>T0</code> 提出请求，<code>T0</code> 能否抢占 <code>INT1</code>？</li>
+            <li>若 <code>T1</code> 正在执行服务程序期间，<code>INT1</code> 提出请求，结果如何？</li>
+          </ol>
+          <p><b>逐步解析</b>：</p>
+          <ul>
+            <li><b>第 1 问</b>：<code>INT1</code> 编码 <code>{PX1H, PX1} = 10B</code> → <b>第 2 级</b>（较高优先级）；<code>T0</code> 编码 <code>{PT0H, PT0} = 10B</code> → <b>第 2 级</b>；<code>T1</code> 保持默认 <code>00B</code> → <b>第 0 级</b>（最低优先级）。</li>
+            <li><b>第 2 问</b>：<code>INT1</code>（中断号 2）与 <code>T0</code>（中断号 1）同为第 2 级且<b>同时请求</b> → 比自然序号（越小越优先），因 $1 &lt; 2$，CPU <b>先响应 <code>T0</code></b>！</li>
+            <li><b>第 3 问</b>：<code>INT1</code> 已在执行，后来的 <code>T0</code> 与它<b>同级（均为第 2 级）</b> → <b>不能抢占！</b>哪怕 <code>T0</code> 中断号比 <code>INT1</code> 小，也必须等 <code>INT1</code> 执行完 <code>RETI</code> 后才能响应 <code>T0</code>！</li>
+            <li><b>第 4 问</b>：<code>T1</code>（第 0 级）正在执行，后来的 <code>INT1</code>（第 2 级）优先级严格高于 <code>T1</code> → <b>发生中断嵌套（抢占）</b>！暂停 <code>T1</code>，保护现场转去执行 <code>INT1</code>，完成后返回继续执行 <code>T1</code>。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 7.4 -->
+      <section class="card" id="sec-7-4">
+        <h2>§ 7.4 中断使能、请求与优先级寄存器全解析 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S13–29, S35–37</span></h2>
+        <p>STC32G 中断配置一共涉及三大类核心寄存器：<b>“开不开开关（使能类）”</b>、<b>“有没有敲门 &amp; 怎么敲（请求/触发类）”</b>、<b>“谁插队（优先级类）”</b>。下面给出每一个寄存器的精准 SFR 地址、复位值、位排列和位寻址提醒！</p>
+
+        <h3>① 中断使能类寄存器：<code>IE</code>、<code>IE2</code>、<code>INTCLKO</code></h3>
+
+        <h4>1. 中断使能寄存器 <code>IE</code>（SFR <code>0xA8</code>，复位值 <code>0000_0000B</code>，✅ 可位寻址）</h4>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位序</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>位名</b></td>
+                <td><b>EA</b></td>
+                <td>ELVD</td>
+                <td>EADC</td>
+                <td><b>ES</b></td>
+                <td><b>ET1</b></td>
+                <td><b>EX1</b></td>
+                <td><b>ET0</b></td>
+                <td><b>EX0</b></td>
+              </tr>
+              <tr>
+                <td><b>作用</b></td>
+                <td>总中断允许</td>
+                <td>低压检测</td>
+                <td>ADC 中断</td>
+                <td>串口 1</td>
+                <td>定时器 1</td>
+                <td>外部中断 1</td>
+                <td>定时器 0</td>
+                <td>外部中断 0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.9rem;">💡 <b>记忆口诀</b>：低 4 位从右往左交替记 <b>“外 0、定 0、外 1、定 1”（<code>EX0, ET0, EX1, ET1</code>）</b>，高 4 位从右往左记 <b>“串、AD、低压、总开关”（<code>ES, EADC, ELVD, EA</code>）</b>！因地址 <code>0xA8</code> 能被 8 整除，C251 中可直接位操作，如 <code>EX0 = 1; EA = 1;</code>。</p>
+
+        <h4>2. 中断使能寄存器 2 <code>IE2</code>（SFR <code>0xAF</code>，复位值 <code>0000_0000B</code>，⚠️ 不可位寻址）</h4>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位序</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>位名</b></td>
+                <td>EUSB</td>
+                <td>ET4</td>
+                <td>ET3</td>
+                <td>ES4</td>
+                <td>ES3</td>
+                <td><b>ET2</b></td>
+                <td>ESPI</td>
+                <td>ES2</td>
+              </tr>
+              <tr>
+                <td><b>作用</b></td>
+                <td>USB</td>
+                <td>定时器 4</td>
+                <td>定时器 3</td>
+                <td>串口 4</td>
+                <td>串口 3</td>
+                <td>定时器 2</td>
+                <td>SPI</td>
+                <td>串口 2</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.9rem;">📌 <b>注意</b>：① <code>IE2</code> 地址为 <code>0xAF</code>（不能被 8 整除），<b>不可位寻址</b>，写代码时要用按位与/或：例如关闭 T2 中断写 <code>IE2 &amp;= ~0x04;</code>（部分 STC32G 头文件以宏定义 <code>ET2</code> 封装了位掩码，但手写标准寄存器操作时切记 <code>0xAF</code> 不可位寻址！）；② 课件 S18 表格中将 D1 误印为 <code>ESP1</code>，S20 正文实为 <b><code>ESPI</code></b>（SPI 中断允许位）。</p>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 为什么 <code>ET2 = 0</code> 关掉 T2 中断，UART1 照样能收发并进串口中断？</div>
+            <p>很多同学把“定时器溢出提供硬件节拍”和“定时器溢出触发 CPU 中断”搞混！当 T2 作为 UART1 的波特率发生器（<code>S1BRT = 1</code>）时，T2 每次溢出脉冲<b>在芯片内部直接通过硬件线路送给 UART1 模块作为位时钟</b>，根本不需要 CPU 介入！因此不仅应该置 <code>ET2 = 0</code>（否则每 1/4 位时间就狂进 T2 中断把 CPU 卡死），而且只要 <code>ES = 1, EA = 1</code>，UART1 依然能正常收发并在收/发完成时通过 <code>RI/TI</code> 申请串口中断！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 4 · 第四题 (2)</span>
+            <p>T2 已正确配置为 UART1 的波特率发生器并在运行。设置 <code>ET2=0</code>、<code>ES=1</code>、<code>EA=1</code>。说明为什么关闭 T2 溢出中断后，UART1 仍可收发并产生串口中断。</p>
+            <details>
+              <summary>点开核对标准参考答案</summary>
+              <div class="hw-ans">
+                <code>ET2</code> 只控制是否允许 T2 溢出向 CPU 申请中断，<b>不影响</b> T2 正常计数溢出及向 UART1 硬件提供波特率时钟。只要 <code>ES = 1</code>、<code>EA = 1</code>，UART1 仍可正常收发，并在收发完成置位 <code>RI</code> 或 <code>TI</code> 时向 CPU 申请串口中断。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h4>3. 外部中断与时钟输出控制寄存器 <code>INTCLKO</code>（SFR <code>0x8F</code>，复位值 <code>x000_x000B</code>，⚠️ 不可位寻址）</h4>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位序</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>位名</b></td>
+                <td>—</td>
+                <td><b>EX4</b></td>
+                <td><b>EX3</b></td>
+                <td><b>EX2</b></td>
+                <td>—</td>
+                <td>T2CLKO</td>
+                <td>T1CLKO</td>
+                <td>T0CLKO</td>
+              </tr>
+              <tr>
+                <td><b>作用</b></td>
+                <td>保留</td>
+                <td>外部中断 4</td>
+                <td>外部中断 3</td>
+                <td>外部中断 2</td>
+                <td>保留</td>
+                <td>T2 时钟输出</td>
+                <td>T1 时钟输出</td>
+                <td>T0 时钟输出</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.9rem;">⚠️ <b>核心限定（PPT S22）</b>：<code>EX2</code>（<code>0x10</code>）、<code>EX3</code>（<code>0x20</code>）、<code>EX4</code>（<code>0x40</code>）分别允许外部中断 2、3、4，且<b>外部中断 2、3、4 都只能通过下降沿触发</b>（没有触发方式选择位）。</p>
+
+        <h3>② 中断请求标志与触发控制寄存器：<code>TCON</code>、<code>AUXINTIF</code></h3>
+
+        <h4>1. 定时器/外部中断控制寄存器 <code>TCON</code>（SFR <code>0x88</code>，复位值 <code>0000_0000B</code>，✅ 可位寻址）</h4>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位序</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>位名</b></td>
+                <td><b>TF1</b></td>
+                <td>TR1</td>
+                <td><b>TF0</b></td>
+                <td>TR0</td>
+                <td><b>IE1</b></td>
+                <td><b>IT1</b></td>
+                <td><b>IE0</b></td>
+                <td><b>IT0</b></td>
+              </tr>
+              <tr>
+                <td><b>作用</b></td>
+                <td>T1 溢出标志</td>
+                <td>T1 启停</td>
+                <td>T0 溢出标志</td>
+                <td>T0 启停</td>
+                <td>INT1 请求标志</td>
+                <td>INT1 触发方式</td>
+                <td>INT0 请求标志</td>
+                <td>INT0 触发方式</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout danger">
+          <div class="callout-title">🚨 STC32G vs 传统 8051 头号易错大坑：<code>IT0 / IT1 = 0</code> 到底是什么触发？！</div>
+          <ul>
+            <li><b>传统 8051 教材</b>：<code>IT0 = 0</code> 是低电平触发，<code>IT0 = 1</code> 是下降沿触发。</li>
+            <li><b>STC32G12K128（本课考试芯片！PPT S25 &amp; 拓展卷 Q98）</b>：
+              <ul>
+                <li><b><code>IT0 = 0</code>（或 <code>IT1 = 0</code>）</b>：<b>上升沿和下降沿均可触发（双边沿触发）！</b>若 <code>P3.2</code> 输入一个“高 → 低 → 高”负脉冲，会产生 <b>2 次</b>有效边沿触发！</li>
+                <li><b><code>IT0 = 1</code>（或 <code>IT1 = 1</code>）</b>：<b>仅下降沿触发！</b>同一负脉冲只产生 <b>1 次</b>有效触发（按键接 GND 场景最常用！）。</li>
+              </ul>
+            </li>
+            <li><b>清零机制</b>：<code>IE0</code>、<code>IE1</code>、<code>TF0</code>、<code>TF1</code> 在 CPU 响应中断进入 ISR 时，均由<b>硬件自动清 0</b>；但在初始化使能中断前，良好习惯是先手动 <code>IE0 = 0;</code> / <code>TF0 = 0;</code> 清掉上电残留毛刺标志。</li>
+          </ul>
+        </div>
+
+        <h4>2. 中断标志辅助寄存器 <code>AUXINTIF</code>（SFR <code>0xEF</code>，复位值 <code>x000_x000B</code>，⚠️ 不可位寻址）</h4>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位序</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>位名</b></td>
+                <td>—</td>
+                <td>INT4IF</td>
+                <td>INT3IF</td>
+                <td>INT2IF</td>
+                <td>—</td>
+                <td>T4IF</td>
+                <td>T3IF</td>
+                <td>T2IF</td>
+              </tr>
+              <tr>
+                <td><b>清零</b></td>
+                <td>保留</td>
+                <td>硬件清 0</td>
+                <td>硬件清 0</td>
+                <td>硬件清 0</td>
+                <td>保留</td>
+                <td>硬件清 0</td>
+                <td>硬件清 0</td>
+                <td>硬件清 0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>③ 中断优先级控制寄存器组：<code>IP/IPH</code>、<code>IP2/IP2H</code>、<code>IP3/IP3H</code></h3>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">寄存器</th>
+                <th class="bit-idx">SFR 地址</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>IP</b> (可位寻址)</td>
+                <td><code>0xB8</code></td>
+                <td>—</td>
+                <td>PLVD</td>
+                <td>PADC</td>
+                <td><b>PS</b></td>
+                <td><b>PT1</b></td>
+                <td><b>PX1</b></td>
+                <td><b>PT0</b></td>
+                <td><b>PX0</b></td>
+              </tr>
+              <tr>
+                <td><b>IPH</b> (不可位寻址)</td>
+                <td><code>0xB7</code></td>
+                <td>—</td>
+                <td>PLVDH</td>
+                <td>PADCH</td>
+                <td><b>PSH</b></td>
+                <td><b>PT1H</b></td>
+                <td><b>PX1H</b></td>
+                <td><b>PT0H</b></td>
+                <td><b>PX0H</b></td>
+              </tr>
+              <tr>
+                <td><b>IP2</b> (不可位寻址)</td>
+                <td><code>0xB5</code></td>
+                <td>PUSB</td>
+                <td>PI2C</td>
+                <td>PCMP</td>
+                <td>PX4</td>
+                <td>PPWMB</td>
+                <td>PPWMA</td>
+                <td>PSPI</td>
+                <td>PS2</td>
+              </tr>
+              <tr>
+                <td><b>IP2H</b> (不可位寻址)</td>
+                <td><code>0xB6</code></td>
+                <td>PUSBH</td>
+                <td>PI2CH</td>
+                <td>PCMPH</td>
+                <td>PX4H</td>
+                <td>PPWMBH</td>
+                <td>PPWMAH</td>
+                <td>PSPIH</td>
+                <td>PS2H</td>
+              </tr>
+              <tr>
+                <td><b>IP3</b> (不可位寻址)</td>
+                <td><code>0xDF</code></td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>PI2S</td>
+                <td>PRTC</td>
+                <td>PS4</td>
+                <td>PS3</td>
+              </tr>
+              <tr>
+                <td><b>IP3H</b> (不可位寻址)</td>
+                <td><code>0xEE</code></td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>PI2SH</td>
+                <td>PRTCH</td>
+                <td>PS4H</td>
+                <td>PS3H</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.9rem;">💡 <b>位序记忆大捷径</b>：仔细看 <code>IP</code> / <code>IPH</code> 的低 7 位顺序——和 <code>IE</code> 的低 7 位<b>一模一样</b>！<code>D0~D6</code> 依次是 <code>INT0、T0、INT1、T1、UART1、ADC、LVD</code>！<br>
+        ⚙️ <b>代码实操提醒</b>：<code>IP</code>（<code>0xB8</code>）支持位操作（如 <code>PX1 = 0;</code>），但 <code>IPH</code>（<code>0xB7</code>）不支持位寻址，写 C 代码设置 <code>INT1</code>（D2，掩码 <code>0x04</code>）为第 2 级（<code>10B</code>）时，最稳妥规范的写法是：<code>IPH |= 0x04; PX1 = 0;</code>（或 <code>IP &amp;= ~0x04;</code>）。</p>
+
+        <h3>④ 标志位“硬件清 0” vs “软件清 0”终极对比（综合复习 S28）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%;">清零方式</th>
+                <th style="width:38%;">涉及标志位</th>
+                <th style="width:38%;">考场必知注意事项</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>硬件自动清 0</b><br>（响应中断进入 ISR 时）</td>
+                <td><code>IE0</code>、<code>IE1</code>、<code>TF0</code>、<code>TF1</code>、<code>INT2IF~INT4IF</code>、<code>T2IF~T4IF</code></td>
+                <td>仅在<b>中断方式</b>下由硬件自动清除；若改用<b>查询方式</b>（未开中断），仍须用软件手动清 0！</td>
+              </tr>
+              <tr>
+                <td><b>必须软件清 0</b><br>（哪怕进了 ISR 也要写！）</td>
+                <td>串口 <code>TI</code>、<code>RI</code>（<code>SCON</code>）；<br><code>ADC_FLAG</code>（<code>ADC_CONTR.5</code>）</td>
+                <td><b>忘记软件清 0 = 灾难！</b>ISR 一返回，硬件见标志仍为 1 会立刻再次触发中断，主程序彻底卡死！</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 7.5 -->
+      <section class="card" id="sec-7-5">
+        <h2>§ 7.5 外部中断编程模板、外设联动与十大易错点 <span class="sec-tag hot">🔥🔥🔥 程序题必考</span></h2>
+
+        <h3>① C251 中断服务函数标准写法与 <code>using n</code></h3>
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 C251 中断函数语法格式</div>
+            <pre class="code-box"><span class="tp">void</span> <span class="fn">函数名</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> m [<span class="kw">using</span> n]
+{
+    <span class="cm">// 1. 仅放耗时极短的关键操作（读数据、改 volatile 标志、清软件标志）</span>
+    <span class="cm">// 2. 切勿在 ISR 内做长延时或死循环等待！</span>
+}</pre>
+            <ul>
+              <li><b><code>interrupt m</code></b>：告知编译器把该函数入口映射到中断号 $m$（<code>0~31</code>）对应的向量地址 <code>0003H + 8m</code>，并在函数末尾自动生成 <b><code>RETI</code></b> 指令。</li>
+              <li><b><code>using n</code>（可选，$n\in\{0,1,2,3\}$）</b>：指定本 ISR 使用第 $n$ 组工作寄存器（修改 <code>PSW</code> 的 <code>RS1, RS0</code>），避免逐个压栈 <code>R0~R7</code>，加快中断响应速度。注意：互相可嵌套的高/低级中断绝不能共用同一个非 0 寄存器组！</li>
+              <li><b>三大铁律</b>：<b>无参数（<code>void</code>）</b>、<b>无返回值（<code>void</code>）</b>、<b>禁止在主程序中显式调用</b>。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 2 · 填空 2 &amp; 单选 9</span>
+            <p><b>填空 2</b>：C251 中，函数定义时带 <code>using n</code> 修饰符，用于指定本函数使用的（ ），<code>n</code> 的取值为（ ）。</p>
+            <p><b>单选 9</b>：STC32G 单片机进入掉电模式后，下列模块中仍然工作的是（ ）。<br>A. CPU　B. 定时器　C. 外部中断　D. ADC</p>
+            <details>
+              <summary>点开核对标准参考答案</summary>
+              <div class="hw-ans">
+                • <b>填空 2</b>：<b>工作寄存器组</b>、<b>0～3</b>（对应 <code>PSW</code> 的 <code>RS1, RS0 = 00~11</code>）。<br>
+                • <b>单选 9</b>：<b>C（外部中断）</b>。掉电模式下主时钟停振，CPU、定时器和 ADC 均停止工作，但仍可由已使能的外部中断引脚电平/边沿唤醒恢复运行！
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 外部中断 0（<code>INT0 / P3.2</code>）万能 5 步初始化模板</h3>
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 模板 1：外部中断 0（INT0）完整初始化 + 作业 2 程序题 4</div>
+            <p><b>五步口诀（写程序题直接照抄防漏项！）</b>：① <b>配 GPIO</b>（STC32G 复位后 <code>P3.2/P3.3</code> 默认高阻，接按键务必改为准双向口并写 1，LED 端口设为准双向或推挽！）→ ② <b>选触发方式</b>（<code>IT0 = 1</code> 下降沿 / <code>0</code> 双边沿）→ ③ <b>清残留标志</b>（<code>IE0 = 0</code>）→ ④ <b>设优先级（如需）</b>（<code>IPH/IP</code>）→ ⑤ <b>开分开关 + 开总开关</b>（<code>EX0 = 1; EA = 1;</code>）。</p>
+            <pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+
+<span class="cm">// === 外部中断 0 初始化模板（P3.2 下降沿触发） ===</span>
+<span class="tp">void</span> <span class="fn">INT0_Init</span>(<span class="tp">void</span>)
+{
+    P3M1 &amp;= <span class="nm">0xFB</span>; P3M0 &amp;= <span class="nm">0xFB</span>;  <span class="cm">// 1. P3.2(INT0)设为准双向口(00)</span>
+    P3 |= <span class="nm">0x04</span>;                  <span class="cm">//    准双向口读前写 1</span>
+    P1M1 = <span class="nm">0x00</span>;  P1M0 = <span class="nm">0x00</span>;   <span class="cm">//    P1 口设为 LED 输出(准双向)</span>
+    P1 = <span class="nm">0xFF</span>;                   <span class="cm">//    初始 LED 全灭(低电平亮)</span>
+
+    IT0 = <span class="nm">1</span>;                     <span class="cm">// 2. 仅下降沿触发(STC32G中0为双边沿!)</span>
+    IE0 = <span class="nm">0</span>;                     <span class="cm">// 3. 清除可能残留的请求标志</span>
+    <span class="cm">// IPH &amp;= ~0x01; PX0 = 1;    // 4. (可选)设置优先级为第 1 级(01B)</span>
+    EX0 = <span class="nm">1</span>;                     <span class="cm">// 5. 允许外部中断 0</span>
+    EA  = <span class="nm">1</span>;                     <span class="cm">//    开启全局总中断</span>
+}
+
+<span class="cm">// === 作业 2 程序题 4 标准 ISR ===</span>
+<span class="tp">void</span> <span class="fn">int0_isr</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">0</span>
+{
+    P1 = <span class="nm">0x00</span>;                   <span class="cm">// 低电平点亮，8 个 LED 全亮</span>
+}                                <span class="cm">// 进入时硬件自动清 IE0，末尾自动 RETI</span></pre>
+            <p style="font-size:0.88rem; color:#475569;">💡 <b>扩展：外部中断 2（<code>INT2</code>）模板</b>：只需将 <code>IT0/IE0/EX0</code> 换成 <code>AUXINTIF &amp;= ~0x10;</code>（清 <code>INT2IF</code>）和 <code>INTCLKO |= 0x10;</code>（置 <code>EX2 = 1</code>），ISR 写 <code>void int2_isr(void) interrupt 10</code>（仅下降沿触发，优先级固定最低 <code>00</code>）。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 2 · 程序题 4</span>
+            <p>用 C251 编写外部中断 0 的中断服务函数：进入中断后使接在 P1 口的 8 个 LED 全部点亮（低电平点亮），随后返回。写出完整程序，并说明所用修饰符的含义。</p>
+            <details>
+              <summary>点开核对得分点说明</summary>
+              <div class="hw-ans">
+                <code>#include "STC32G.h"</code><br>
+                <code>void int0_isr(void) interrupt 0 { P1 = 0x00; }</code><br>
+                <b>修饰符含义</b>：<code>interrupt 0</code> 指定该函数为<b>外部中断 0</b> 的中断服务函数（对应入口向量 <code>FF:0003H</code>）。中断服务函数<b>无参数、无返回值</b>，不能由主程序直接调用，末尾由编译器自动生成 <code>RETI</code> 返回。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>③ 综合高频范式：串口收发共用入口 &amp; <code>volatile</code> 标志解耦（综合复习 S32–S40）</h3>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 模板 2：UART1 中断服务程序（双 <code>if</code> 判断 + 软件清零）</div>
+            <pre class="code-box"><span class="kw">volatile</span> <span class="tp">unsigned char</span> rx_data = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> rx_ready = <span class="nm">0</span>, tx_done = <span class="nm">1</span>;
+
+<span class="tp">void</span> <span class="fn">UART1_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">4</span>
+{
+    <span class="kw">if</span> (RI) {                <span class="cm">// 独立 if 1：处理接收完成</span>
+        rx_data = SBUF;      <span class="cm">// 先读接收缓冲器</span>
+        RI = <span class="nm">0</span>;              <span class="cm">// 必须软件清零 RI！</span>
+        rx_ready = <span class="nm">1</span>;        <span class="cm">// 置标志通知主循环</span>
+    }
+    <span class="kw">if</span> (TI) {                <span class="cm">// 独立 if 2：不可写 else if！</span>
+        TI = <span class="nm">0</span>;              <span class="cm">// 必须软件清零 TI！</span>
+        tx_done = <span class="nm">1</span>;         <span class="cm">// 标记发送完成/空闲</span>
+    }
+}</pre>
+            <p style="font-size:0.88rem; margin-top:6px;">🔥 <b>为什么要写两个独立的 <code>if</code> 而不是 <code>if ... else if ...</code>？</b>因为 UART 是全双工的，发送完成（<code>TI=1</code>）和接收完成（<code>RI=1</code>）完全可能在同一次中断中<b>同时为 1</b>！用两个独立 <code>if</code> 就能在一次中断内把两个标志全部清零并处理干净。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 3 · 第 3 题 (1)(3)</span>
+            <p>已知执行 <code>SCON = 0x50; ES = 1; EA = 1;</code>，分析工作方式与中断允许状态，并回答：<br>
+            (1) 发送完成和接收完成分别由哪个标志位表示？<br>
+            (3) 串口发送完成与接收完成共用同一中断入口时，如何区分并处理？写出 C 语言 ISR 并说明 <code>TI</code>、<code>RI</code> 的清除方法。</p>
+            <details>
+              <summary>点开核对标准参考答案</summary>
+              <div class="hw-ans">
+                • <code>SCON = 0x50 = 0101_0000B</code> → <code>SM0=0, SM1=1</code>（方式 1，8 位 UART 波特率可变），<code>REN=1</code>（允许接收）；<code>ES=1, EA=1</code> 允许串口 1 中断。<br>
+                • (1) 发送完成标志 <code>TI</code>，接收完成标志 <code>RI</code>（均硬件置 1、<b>软件清 0</b>）。<br>
+                • (3) 两者逻辑或共用<b>中断号 4</b>（<code>FF:0023H</code>），在 ISR 内用<b>两个独立 <code>if</code></b> 分别判断 <code>RI</code> 和 <code>TI</code>，处理后分别用软件执行 <code>RI = 0;</code>、<code>TI = 0;</code>（代码见左侧模板 2）。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 模板 3：ISR 置 <code>volatile</code> 标志 + 主循环执行耗时任务（综合复习 S40）</div>
+            <pre class="code-box"><span class="kw">volatile</span> <span class="tp">unsigned char</span> sample_due = <span class="nm">0</span>; <span class="cm">// 必须加 volatile！</span>
+<span class="kw">volatile</span> <span class="tp">unsigned char</span> ticks = <span class="nm">0</span>;
+
+<span class="tp">void</span> <span class="fn">Timer0_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">1</span>      <span class="cm">// T0 每 5 ms 进一次</span>
+{
+    <span class="kw">if</span> (++ticks &gt;= <span class="nm">200</span>) {              <span class="cm">// 200 × 5 ms = 1 s</span>
+        ticks = <span class="nm">0</span>;
+        sample_due = <span class="nm">1</span>;                <span class="cm">// ISR 只置标志，秒退！</span>
+    }
+}
+
+<span class="cm">// main() 主循环：</span>
+<span class="kw">while</span> (<span class="nm">1</span>) {
+    <span class="kw">if</span> (sample_due) {
+        sample_due = <span class="nm">0</span>;
+        <span class="cm">// 在主循环里做 ADC 采样或 UART 发送，绝不堵在 ISR 里！</span>
+    }
+}</pre>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 4 · 第四题 (1)</span>
+            <p>T0 中断服务程序定期把全局变量 <code>sample_due</code> 置 1，主程序轮询该变量决定是否采样。写出变量声明，并解释为什么适合用 <code>volatile</code> 修饰。</p>
+            <details>
+              <summary>点开核对标准参考答案</summary>
+              <div class="hw-ans">
+                <b>声明</b>：<code>volatile unsigned char sample_due = 0;</code>（或 <code>volatile bit sample_due = 0;</code>）。<br>
+                <b>原因</b>：该变量在主程序与中断服务程序之间共享，会在主程序“看不见”的时刻被 ISR 异步改写。加 <code>volatile</code> 可告知编译器<b>每次访问都必须从真实内存重新读取</b>，防止编译器优化把旧值缓存在寄存器中导致主循环反复使用旧值甚至死等。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>④ 考场必避：中断编程十大易错点总清单</h3>
+        <div class="callout danger">
+          <div class="callout-title">🚨 考前 1 分钟速扫：这 10 个坑踩中任何一个都会丢分！</div>
+          <ol>
+            <li><b>忘开总开关 <code>EA = 1</code> 或分开关</b>：只开 <code>EX0 = 1</code> 不开 <code>EA = 1</code>，永远进不了中断！</li>
+            <li><b>搞混 STC32G 的 <code>IT0 = 0</code></b>：STC32G 中 <code>IT0 = 0</code> 是<b>上升沿 + 下降沿双边沿触发</b>，不是低电平触发！仅下降沿务必写 <code>IT0 = 1;</code>。</li>
+            <li><b>STC32G 复位高阻陷阱</b>：除 <code>P3.0/P3.1</code> 外，其余引脚（包括 <code>INT0=P3.2</code>、<code>INT1=P3.3</code>）复位默认为<b>高阻输入</b>！接按键作外部中断时，必须把 <code>P3.2/P3.3</code> 设为<b>准双向口（<code>00</code>）</b>并写 1 提供内部弱上拉（除非外接了上拉电阻）。</li>
+            <li><b>忘记软件清 <code>TI / RI / ADC_FLAG</code></b>：进入 ISR 后不写 <code>RI = 0;</code> 或 <code>TI = 0;</code>，会导致无限重复进中断，程序死机。</li>
+            <li><b>串口 ISR 误写 <code>else if (TI)</code></b>：全双工收发可能同时置位，必须写两个独立的 <code>if (RI)</code> 和 <code>if (TI)</code>。</li>
+            <li><b>误以为同级但中断号小的能抢占</b>：同级中断绝不能互相打断！自然序号只在“<b>同时</b>请求”时裁决谁先上。</li>
+            <li><b>试图修改 <code>INT2 / INT3 / T2 / T3 / T4</code> 的优先级</b>：这 5 个中断固定为最低级 <code>00</code>，不可更改！（但 <code>INT4</code> 可改。）</li>
+            <li><b>对不可位寻址寄存器直接按位写</b>：<code>IE2(0xAF)</code>、<code>INTCLKO(0x8F)</code>、<code>AUXINTIF(0xEF)</code>、<code>IPH(0xB7)</code>、<code>IP2/IP2H/IP3/IP3H</code> 均不可位寻址，须用 <code>|=</code> / <code>&amp;=</code> 位掩码！</li>
+            <li><b>在 ISR 里调用长延时或 <code>while(TI==0);</code> 死等</b>：会堵塞其他同级/低级中断并破坏系统实时性，应采用“ISR 置 <code>volatile</code> 标志 + 主循环执行”解耦。</li>
+            <li><b>给 ISR 写形参/返回值，或在 <code>main()</code> 里直接调用 ISR</b>：违反 C251 语法与硬件 <code>RETI</code> 机制；且在 Keil 中直接写 <code>interrupt 37</code>（$m &gt; 31$）会编译报错！</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Section Interactive Lab -->
+      <section class="card" id="sec-lab">
+        <h2>🎛️ 交互实验：向量配置生成器 &amp; 双中断抢占仲裁器 <span class="sec-tag">动手秒懂</span></h2>
+        <p style="font-size:0.9rem; color:#475569;">把抽象的 <code>0003H + 8m</code>、<code>IP/IPH</code> 位掩码和“先后 vs 同时”仲裁规则做成交互面板，选一选立刻验证你的理解！</p>
+
+        <!-- Lab A -->
+        <div class="viz-box">
+          <div class="callout-title" style="color:#0f766e;">🧪 实验 A：STC32G 中断向量 &amp; 寄存器代码生成器</div>
+          <div class="viz-controls">
+            <label>选择中断源：
+              <select id="selIntSrc">
+                <option value="0">INT0 外部中断 0 (P3.2)</option>
+                <option value="1">Timer0 定时器 0</option>
+                <option value="2">INT1 外部中断 1 (P3.3)</option>
+                <option value="3">Timer1 定时器 1</option>
+                <option value="4">UART1 串口 1</option>
+                <option value="5">ADC 转换中断</option>
+                <option value="6">LVD 低电压检测</option>
+                <option value="10">INT2 外部中断 2</option>
+                <option value="11">INT3 外部中断 3</option>
+                <option value="12">Timer2 定时器 2</option>
+                <option value="16">INT4 外部中断 4</option>
+              </select>
+            </label>
+            <label>目标优先级：
+              <select id="selIntPrio">
+                <option value="0">00 — 第 0 级 (最低/默认)</option>
+                <option value="1">01 — 第 1 级 (较低)</option>
+                <option value="2">10 — 第 2 级 (较高)</option>
+                <option value="3">11 — 第 3 级 (最高)</option>
+              </select>
+            </label>
+          </div>
+          <div class="lab-grid" id="intInfoOut"></div>
+          <pre class="code-box" id="intCodeOut" style="margin-top:12px;"></pre>
+        </div>
+
+        <!-- Lab B -->
+        <div class="viz-box">
+          <div class="callout-title" style="color:#1d4ed8;">⚔️ 实验 B：双中断冲突与抢占嵌套仲裁模拟器</div>
+          <div class="viz-controls">
+            <label>中断 A：
+              <select id="arbA">
+                <option value="0">INT0 (m=0)</option>
+                <option value="1">T0 (m=1)</option>
+                <option value="2">INT1 (m=2)</option>
+                <option value="3" selected>T1 (m=3)</option>
+                <option value="4">UART1 (m=4)</option>
+                <option value="5">ADC (m=5)</option>
+              </select>
+            </label>
+            <label>A 优先级：
+              <select id="arbPA">
+                <option value="0">00 (第0级)</option>
+                <option value="1" selected>01 (第1级)</option>
+                <option value="2">10 (第2级)</option>
+                <option value="3">11 (第3级)</option>
+              </select>
+            </label>
+            <label>中断 B：
+              <select id="arbB">
+                <option value="0">INT0 (m=0)</option>
+                <option value="1">T0 (m=1)</option>
+                <option value="2" selected>INT1 (m=2)</option>
+                <option value="3">T1 (m=3)</option>
+                <option value="4">UART1 (m=4)</option>
+                <option value="5">ADC (m=5)</option>
+              </select>
+            </label>
+            <label>B 优先级：
+              <select id="arbPB">
+                <option value="0">00 (第0级)</option>
+                <option value="1" selected>01 (第1级)</option>
+                <option value="2">10 (第2级)</option>
+                <option value="3">11 (第3级)</option>
+              </select>
+            </label>
+            <label>发生方式：
+              <select id="arbMode">
+                <option value="seq">先后产生（A 正在执行，B 到达）</option>
+                <option value="sim">同时产生（A 与 B 同时请求）</option>
+              </select>
+            </label>
+          </div>
+          <div class="arb-result" id="arbOut"></div>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第七章小模拟（5 题 · 贴合闭卷真题型，含改错与编程）<span class="sec-tag">输入 = 输出</span></h2>
+        <p style="color:#475569;">先在草稿纸独立做完，再点开下方绿色折叠栏逐条核对得分点！</p>
+
+        <!-- Quiz 1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>关于 STC32G12K128 单片机中断系统的说法中，<b>正确</b>的是（　）</div>
+          <ul class="options">
+            <li>A. 当 <code>TCON</code> 中的 <code>IT0 = 0</code> 时，外部中断 0 为低电平触发；<code>IT0 = 1</code> 时为下降沿触发</li>
+            <li>B. 正在执行定时器 1（<code>T1</code>，第 1 级）中断服务程序时，若同为第 1 级的外部中断 1（<code>INT1</code>）提出请求，因为 <code>INT1</code> 中断号更小，可以立即抢占 <code>T1</code></li>
+            <li>C. 串口 1 发送完成标志 <code>TI</code> 与接收完成标志 <code>RI</code> 共用同一个中断入口，进入中断服务程序后均须由软件清零</li>
+            <li>D. 外部中断 2（<code>INT2</code>）、外部中断 3（<code>INT3</code>）和外部中断 4（<code>INT4</code>）的优先级全部固定为最低级，软件无法修改</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • <b>A 错</b>：在 STC32G 中，<code>IT0 = 0</code> 是<b>上升沿和下降沿双边沿触发</b>（区别于传统 8051 的低电平触发），<code>IT0 = 1</code> 是仅下降沿触发。<br>
+              • <b>B 错</b>：同优先级中断<b>绝不允许互相抢占</b>！自然序号（低索引值优先）仅在“<b>同时</b>请求”时裁决谁先上。<br>
+              • <b>C 对</b>：<code>TI</code> 和 <code>RI</code> 以逻辑或共用中断号 4（<code>FF:0023H</code>），且必须由软件清零。<br>
+              • <b>D 错</b>：固定为最低级（<code>00</code>）的 5 个中断是 <code>INT2</code>、<code>INT3</code>、<code>T2</code>、<code>T3</code>、<code>T4</code>；而 <b><code>INT4</code> 可以通过 <code>{PX4H, PX4}</code> 设置 4 级优先级</b>！
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 · 2</span>中断核心参数高频速填：</div>
+          <ol>
+            <li>STC32G 中断向量表位于程序存储器 <code>FF</code> 段，串口 1（中断号 <code>4</code>）的中断入口偏移地址为 <code>________H</code>，外部中断 2（中断号 <code>10</code>）的入口偏移地址为 <code>________H</code>；</li>
+            <li>若 <code>INT0</code>（<code>P3.2</code>）引脚收到一个“高 → 低 → 高”负脉冲，在 <code>IT0 = 0</code> 时可检测到 <code>________</code> 个有效触发边沿，在 <code>IT0 = 1</code> 时可检测到 <code>________</code> 个有效触发边沿；</li>
+            <li>要将定时器 0 的中断优先级从默认的第 0 级提升为<b>第 2 级</b>，应使 <code>IPH</code> 中的 <code>PT0H = ________</code>、<code>IP</code> 中的 <code>PT0 = ________</code>；</li>
+            <li>普通子程序以 <code>RET</code> 返回，中断服务程序以 <code>________</code> 返回；在 C251 中若让外部中断 1 的 ISR 使用第 2 组工作寄存器，函数首部应写为 <code>void Ext1_ISR(void) ________________</code>。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) <b><code>0023</code></b>（<code>0003H + 8×4 = 0003H + 20H = 0023H</code>）、<b><code>0053</code></b>（<code>0003H + 8×10 = 0003H + 50H = 0053H</code>）；<br>
+              (2) <b><code>2</code></b>（上升沿与下降沿各 1 次）、<b><code>1</code></b>（仅下降沿 1 次）；<br>
+              (3) <b><code>1</code></b>、<b><code>0</code></b>（第 2 级对应二进制 <code>10B</code>）；<br>
+              (4) <b><code>RETI</code></b>、<b><code>interrupt 2 using 2</code></b>（外部中断 1 中断号为 2，第 2 组寄存器对应 <code>using 2</code>）。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答与分析 · 3</span>某 STC32G12K128 程序初始化时执行了如下优先级配置语句：<code>IP = 0x12; IPH = 0x14;</code>（其余优先级寄存器保持复位值，且所有相关中断均已允许）。请回答：<br>
+          (1) 写出 <code>INT0</code>、<code>T0</code>、<code>INT1</code>、<code>T1</code>、<code>UART1</code> 五个中断源各自的 2 位优先级编码及所属优先级等级（第 0～3 级）；<br>
+          (2) 若 <code>T0</code> 正在执行中断服务程序期间，<code>INT1</code> 提出请求，会发生什么？若此时改由 <code>INT0</code> 提出请求又会发生什么？<br>
+          (3) 若上述五个中断源在同一时刻同时提出请求，请写出 CPU 依次响应它们的先后顺序。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看分步解析</summary>
+            <div class="answer-body">
+              <b>第一步：拆位对照</b>（<code>IP</code> / <code>IPH</code> 的 <code>D4~D0</code> 依次为 <code>UART1, T1, INT1, T0, INT0</code>）：<br>
+              • <code>IPH = 0x14 = 0001_0100B</code> → <code>PSH=1, PT1H=0, PX1H=1, PT0H=0, PX0H=0</code>；<br>
+              • <code>IP  = 0x12 = 0001_0010B</code> → <code>PS=1,  PT1=0,  PX1=0,  PT0=1,  PX0=0</code>。<br><br>
+              <b>(1) 各中断源优先级编码与等级</b>：<br>
+              • <code>UART1</code>：<code>{PSH, PS} = 11B</code> → <b>第 3 级（最高）</b>；<br>
+              • <code>INT1</code>：<code>{PX1H, PX1} = 10B</code> → <b>第 2 级（较高）</b>；<br>
+              • <code>T0</code>：<code>{PT0H, PT0} = 01B</code> → <b>第 1 级（较低）</b>；<br>
+              • <code>INT0</code>：<code>{PX0H, PX0} = 00B</code> → <b>第 0 级（最低）</b>；<br>
+              • <code>T1</code>：<code>{PT1H, PT1} = 00B</code> → <b>第 0 级（最低）</b>。<br><br>
+              <b>(2) 先后触发分析</b>：<br>
+              • <code>T0</code>（第 1 级）运行期间 <code>INT1</code>（第 2 级）到达：因为 $2 &gt; 1$，<b>发生中断嵌套（抢占）</b>！暂停 <code>T0</code> 保护现场，先执行完 <code>INT1</code> 后再返回继续执行 <code>T0</code>。<br>
+              • <code>T0</code>（第 1 级）运行期间 <code>INT0</code>（第 0 级）到达：因为 $0 &lt; 1$，<b>不能抢占</b>，<code>INT0</code> 挂起等待，直到 <code>T0</code> 执行完毕返回后再响应 <code>INT0</code>。<br><br>
+              <b>(3) 同时请求的响应顺序</b>：<br>
+              按“先比可编程等级，同级比中断号（越小越优先）”：<code>INT0(m=0)</code> 与 <code>T1(m=3)</code> 同为第 0 级，故 <code>INT0</code> 先于 <code>T1</code>。<br>
+              最终完整顺序：<b><code>UART1 (3级) → INT1 (2级) → T0 (1级) → INT0 (0级, m=0) → T1 (0级, m=3)</code></b>。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">程序改错 · 4</span>下面是一位同学在 STC32G12K128 上编写的“外部中断 0（<code>P3.2</code> 仅下降沿触发）+ 串口 1 收发中断”程序片段，其中暗藏 <b>6 处典型错误</b>。请逐一指出错误所在行（或语句）并给出正确改法！</div>
+          <pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+<span class="tp">unsigned char</span> rx_byte = <span class="nm">0</span>;
+<span class="tp">bit</span> key_flag = <span class="nm">0</span>;
+
+<span class="tp">void</span> <span class="fn">Init_All</span>(<span class="tp">void</span>) {
+    IT0 = <span class="nm">0</span>;                    <span class="cm">// 想设 INT0 仅下降沿触发</span>
+    EX0 = <span class="nm">1</span>;
+    SCON = <span class="nm">0x50</span>;
+    ES = <span class="nm">1</span>;
+}
+
+<span class="tp">unsigned char</span> <span class="fn">INT0_ISR</span>(<span class="tp">unsigned char</span> x) <span class="kw">interrupt</span> <span class="nm">0</span> {
+    key_flag = <span class="nm">1</span>;
+    <span class="kw">return</span> x;
+}
+
+<span class="tp">void</span> <span class="fn">UART1_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">4</span> {
+    <span class="kw">if</span> (RI) {
+        rx_byte = SBUF;
+    } <span class="kw">else if</span> (TI) {
+        TI = <span class="nm">0</span>;
+    }
+}</pre>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看全部 6 处 Bug 与标准修正</summary>
+            <div class="answer-body">
+              <ol>
+                <li><b>Bug 1（共享变量未加 <code>volatile</code>）</b>：<code>rx_byte</code>、<code>key_flag</code> 由 ISR 改写、主程序读取，应改为 <code>volatile unsigned char rx_byte = 0;</code> 和 <code>volatile bit key_flag = 0;</code>，防止编译器优化读取旧值。</li>
+                <li><b>Bug 2（未配置 <code>P3.2</code> 为准双向口）</b>：STC32G 复位后 <code>P3.2</code> 默认为高阻输入，接按键时应在 <code>Init_All()</code> 中加入 <code>P3M1 &amp;= 0xFB; P3M0 &amp;= 0xFB; P3 |= 0x04;</code>。</li>
+                <li><b>Bug 3（<code>IT0 = 0</code> 触发方式错）</b>：STC32G 中 <code>IT0 = 0</code> 是双边沿触发，仅下降沿触发应改为 <b><code>IT0 = 1;</code></b>（并建议顺手清 <code>IE0 = 0;</code>）。</li>
+                <li><b>Bug 4（漏开全局总中断 <code>EA</code>）</b>：<code>Init_All()</code> 只开了 <code>EX0</code> 和 <code>ES</code>，未写 <b><code>EA = 1;</code></b>，CPU 永远不会响应任何可屏蔽中断！</li>
+                <li><b>Bug 5（<code>INT0_ISR</code> 违法带形参和返回值）</b>：中断服务函数必须无参数、无返回值，应改为 <b><code>void INT0_ISR(void) interrupt 0 { key_flag = 1; }</code></b>。</li>
+                <li><b>Bug 6（<code>UART1_ISR</code> 漏清 <code>RI</code> 且误用 <code>else if</code>）</b>：<code>RI</code> 必须由软件清零（加 <b><code>RI = 0;</code></b>），否则无限重入死机；且应将 <code>else if (TI)</code> 改为<b>独立的 <code>if (TI)</code></b>，防止收发同时完成时漏处理 <code>TI</code>。</li>
+              </ol>
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">综合编程题 · 5</span>基于 STC32G12K128 设计一个双按键抢占控制系统：<br>
+          • <code>P3.2</code>（<code>INT0</code>）接普通功能按键 <code>K1</code>（按下拉低），要求<b>仅下降沿触发</b>，中断优先级设为<b>第 1 级（<code>01B</code>）</b>；每次按下使全局变量 <code>run_mode</code> 取反（<code>0</code> 与 <code>1</code> 切换）；<br>
+          • <code>P3.3</code>（<code>INT1</code>）接紧急停机按键 <code>K_STOP</code>（按下拉低），要求<b>仅下降沿触发</b>，中断优先级设为<b>第 3 级最高级（<code>11B</code>）</b>，允许抢占 <code>INT0</code>；一旦按下立刻将 <code>P1</code> 口接的 8 个 LED（低电平点亮）全部熄灭，并将 <code>run_mode</code> 强行清 <code>0</code>、置位急停标志 <code>estop_flag = 1</code>；<br>
+          • 主程序根据 <code>run_mode</code> 控制 <code>P1.0</code> 指示灯（<code>run_mode == 1</code> 时点亮 <code>P1.0</code>，否则保持全灭）。<br>
+          请写出完整规范的 C251 程序（含头文件、<code>volatile</code> 变量声明、初始化函数 <code>System_Init()</code>、两个 ISR 及 <code>main()</code>）。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整参考代码与踩分点解析</summary>
+            <div class="answer-body">
+              <pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+
+<span class="kw">volatile</span> <span class="tp">bit</span> run_mode   = <span class="nm">0</span>;    <span class="cm">// 运行模式标志：1运行，0停止</span>
+<span class="kw">volatile</span> <span class="tp">bit</span> estop_flag = <span class="nm">0</span>;    <span class="cm">// 急停触发标志</span>
+
+<span class="tp">void</span> <span class="fn">System_Init</span>(<span class="tp">void</span>)
+{
+    <span class="cm">// 1. GPIO 配置：P3.2(INT0) 与 P3.3(INT1) 设为带弱上拉的准双向口(00)</span>
+    <span class="cm">//    掩码：bit2|bit3 = 0x0C，取反为 0xF3</span>
+    P3M1 &amp;= <span class="nm">0xF3</span>; P3M0 &amp;= <span class="nm">0xF3</span>;
+    P3   |= <span class="nm">0x0C</span>;               <span class="cm">// 读前写 1</span>
+
+    <span class="cm">//    P1 口接 8 个 LED(低电平亮)，设为推挽或准双向输出，初始全灭</span>
+    P1M1 = <span class="nm">0x00</span>; P1M0 = <span class="nm">0x00</span>;
+    P1   = <span class="nm">0xFF</span>;
+
+    <span class="cm">// 2. 触发方式：INT0 与 INT1 均设为仅下降沿触发</span>
+    IT0 = <span class="nm">1</span>; IE0 = <span class="nm">0</span>;           <span class="cm">// 清除残留标志</span>
+    IT1 = <span class="nm">1</span>; IE1 = <span class="nm">0</span>;
+
+    <span class="cm">// 3. 优先级配置（注意 IPH 地址 0xB7 不可位寻址，须用位掩码！）</span>
+    <span class="cm">//    INT0 (bit0=0x01) 设为第 1 级 (01B): PX0H=0, PX0=1</span>
+    IPH &amp;= ~<span class="nm">0x01</span>;
+    PX0  = <span class="nm">1</span>;
+    <span class="cm">//    INT1 (bit2=0x04) 设为第 3 级 (11B): PX1H=1, PX1=1（可抢占 INT0）</span>
+    IPH |= <span class="nm">0x04</span>;
+    PX1  = <span class="nm">1</span>;
+
+    <span class="cm">// 4. 开启分中断与全局总中断</span>
+    EX0 = <span class="nm">1</span>;
+    EX1 = <span class="nm">1</span>;
+    EA  = <span class="nm">1</span>;
+}
+
+<span class="cm">// 外部中断 0 (中断号 0，第 1 级)：切换运行模式</span>
+<span class="tp">void</span> <span class="fn">INT0_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">0</span>
+{
+    <span class="kw">if</span> (!estop_flag) {          <span class="cm">// 未处于急停锁定时允许切换</span>
+        run_mode = !run_mode;
+    }
+}
+
+<span class="cm">// 外部中断 1 (中断号 2，第 3 级最高级)：急停抢占</span>
+<span class="tp">void</span> <span class="fn">INT1_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">2</span>
+{
+    P1 = <span class="nm">0xFF</span>;                  <span class="cm">// 立即熄灭全部 LED（低电平点亮）</span>
+    run_mode   = <span class="nm">0</span>;             <span class="cm">// 强行停止</span>
+    estop_flag = <span class="nm">1</span>;             <span class="cm">// 置位急停标志</span>
+}
+
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>)
+{
+    System_Init();
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="kw">if</span> (run_mode &amp;&amp; !estop_flag) {
+            P1 = <span class="nm">0xFE</span>;          <span class="cm">// 仅点亮 P1.0（最低位为 0）</span>
+        } <span class="kw">else</span> {
+            P1 = <span class="nm">0xFF</span>;          <span class="cm">// 全部熄灭</span>
+        }
+    }
+}</pre>
+              <b>核心踩分点自查</b>：<br>
+              ① 正确将 <code>P3.2/P3.3</code> 从复位高阻态改配为准双向口（<code>0xF3</code> 掩码）；<br>
+              ② <code>IT0 = 1; IT1 = 1;</code> 设为仅下降沿触发并清残留标志；<br>
+              ③ 准确用位掩码写 <code>IPH</code>（<code>0x01</code> 对应 <code>PX0H</code>，<code>0x04</code> 对应 <code>PX1H</code>），实现第 3 级抢占第 1 级；<br>
+              ④ <code>interrupt 0</code> 与 <code>interrupt 2</code> 编号准确，均无形参无返回值，共享状态变量带 <code>volatile</code> 修饰。
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第06章.html">← 上一章：第 6 章 GPIO 接口</a>
+          <a class="nav-pill" href="./单片机_第08章.html">下一章：第 8 章 定时器与计数器 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">单片机第七章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./单片机_第06章.html" style="flex:1; justify-content:center;">← 上一章</a>
+      <a class="nav-pill" href="./单片机_第08章.html" style="flex:1; justify-content:center;">下一章 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《单片机与接口技术》第七章（中断系统）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️⚠️🚨🧪⚔️]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = '我在看' + CHAPTER_PREFIX + '的【' + secTitle + '】，帮我用大白话串一下这节最核心的逻辑和必背考点。';
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，帮我把步骤和容易踩的坑再慢速拆讲一遍。'
+          : '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，不太理解这里的寄存器/规则，帮我用大白话讲透。';
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = '帮我讲解' + CHAPTER_PREFIX + '【' + bText + '】的思路和标准答题要点：' + shortQ;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn('帮我讲讲' + CHAPTER_PREFIX + '小模拟第 ' + (idx + 1) + ' 题的思路和易错点：' + shortQ, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    /* Lab A: Interrupt Vector & Register Code Generator */
+    const INT_DB = {
+      0:  { name:'INT0 (外部中断0)', enCode:'EX0 = 1;', enReg:'IE.0', flag:'IE0 (硬件自动清0)', fixed:false, ipReg:'IP', iphReg:'IPH', bit:0, pName:'PX0', extra:'IT0 = 1; // 仅下降沿(0为双边沿)\nIE0 = 0; // 清残留标志' },
+      1:  { name:'Timer0 (定时器0)', enCode:'ET0 = 1;', enReg:'IE.1', flag:'TF0 (硬件自动清0)', fixed:false, ipReg:'IP', iphReg:'IPH', bit:1, pName:'PT0', extra:'TF0 = 0; // 清残留溢出标志' },
+      2:  { name:'INT1 (外部中断1)', enCode:'EX1 = 1;', enReg:'IE.2', flag:'IE1 (硬件自动清0)', fixed:false, ipReg:'IP', iphReg:'IPH', bit:2, pName:'PX1', extra:'IT1 = 1; // 仅下降沿(0为双边沿)\nIE1 = 0; // 清残留标志' },
+      3:  { name:'Timer1 (定时器1)', enCode:'ET1 = 1;', enReg:'IE.3', flag:'TF1 (硬件自动清0)', fixed:false, ipReg:'IP', iphReg:'IPH', bit:3, pName:'PT1', extra:'TF1 = 0; // 清残留溢出标志' },
+      4:  { name:'UART1 (串口1)',    enCode:'ES = 1;',  enReg:'IE.4', flag:'TI / RI (必须软件清0!)', fixed:false, ipReg:'IP', iphReg:'IPH', bit:4, pName:'PS',  extra:'TI = 0; RI = 0; // 串口收发标志须在ISR内软件清0' },
+      5:  { name:'ADC 转换中断',      enCode:'EADC = 1;',enReg:'IE.5', flag:'ADC_FLAG (必须软件清0!)', fixed:false, ipReg:'IP', iphReg:'IPH', bit:5, pName:'PADC',extra:'ADC_CONTR &= ~0x20; // 软件清 ADC_FLAG' },
+      6:  { name:'LVD 低电压检测',    enCode:'ELVD = 1;',enReg:'IE.6', flag:'LVDF (软件清0)', fixed:false, ipReg:'IP', iphReg:'IPH', bit:6, pName:'PLVD',extra:'PCON &= ~0x20; // 清 LVDF' },
+      10: { name:'INT2 (外部中断2)', enCode:'INTCLKO |= 0x10; // EX2=1', enReg:'INTCLKO.4', flag:'INT2IF (硬件自动清0)', fixed:true, extra:'AUXINTIF &= ~0x10; // 清 INT2IF，仅支持下降沿' },
+      11: { name:'INT3 (外部中断3)', enCode:'INTCLKO |= 0x20; // EX3=1', enReg:'INTCLKO.5', flag:'INT3IF (硬件自动清0)', fixed:true, extra:'AUXINTIF &= ~0x20; // 清 INT3IF，仅支持下降沿' },
+      12: { name:'Timer2 (定时器2)', enCode:'IE2 |= 0x04; // ET2=1',     enReg:'IE2.2',     flag:'T2IF (硬件自动清0)',   fixed:true, extra:'AUXINTIF &= ~0x01; // 清 T2IF' },
+      16: { name:'INT4 (外部中断4)', enCode:'INTCLKO |= 0x40; // EX4=1', enReg:'INTCLKO.6', flag:'INT4IF (硬件自动清0)', fixed:false, ipReg:'IP2', iphReg:'IP2H', bit:4, pName:'PX4', extra:'AUXINTIF &= ~0x40; // 清 INT4IF，仅支持下降沿' }
+    };
+
+    function hex2(v) { return '0x' + v.toString(16).toUpperCase().padStart(2, '0'); }
+    function hex4(v) { return v.toString(16).toUpperCase().padStart(4, '0'); }
+
+    function updateIntLab() {
+      const m = parseInt(document.getElementById('selIntSrc').value, 10);
+      const prioSel = document.getElementById('selIntPrio');
+      const info = INT_DB[m];
+      const offset = 3 + 8 * m;
+      const addrStr = 'FF:' + hex4(offset) + 'H';
+      let pVal = parseInt(prioSel.value, 10);
+      if (info.fixed) {
+        pVal = 0;
+        prioSel.value = '0';
+        prioSel.disabled = true;
+      } else {
+        prioSel.disabled = false;
+      }
+      const pBin = pVal.toString(2).padStart(2, '0') + 'B';
+      const prioHtml = info.fixed
+        ? '<div class="lab-cell-val danger">固定 00B (最低级·不可改)</div>'
+        : '<div class="lab-cell-val ok">' + pBin + ' (第 ' + pVal + ' 级)</div>';
+      const flagCls = info.flag.indexOf('软件') >= 0 ? 'warn' : 'ok';
+
+      document.getElementById('intInfoOut').innerHTML =
+        '<div class="lab-cell"><div class="lab-cell-label">C251 中断号 m</div><div class="lab-cell-val ok">interrupt ' + m + '</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">向量入口 (0003H + 8×' + m + ')</div><div class="lab-cell-val ok">' + addrStr + '</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">分允许位 / 标志清零</div><div class="lab-cell-val ' + flagCls + '">' + info.enReg + ' · ' + info.flag + '</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">优先级状态</div>' + prioHtml + '</div>';
+
+      let prioCode = '';
+      if (info.fixed) {
+        prioCode = '// ' + info.name + ' 优先级永远固定为最低级 00B，无 IP/IPH 控制位';
+      } else {
+        const mask = hex2(1 << info.bit);
+        const hi = (pVal & 2) ? 1 : 0;
+        const lo = (pVal & 1) ? 1 : 0;
+        prioCode = '// 设置优先级为 ' + pBin + ' (' + info.pName + 'H=' + hi + ', ' + info.pName + '=' + lo + ')\n'
+          + info.iphReg + (hi ? ' |= ' : ' &= ~') + mask + ';\n'
+          + (info.ipReg === 'IP' ? (info.pName + ' = ' + lo + ';') : (info.ipReg + (lo ? ' |= ' : ' &= ~') + mask + ';'));
+      }
+
+      document.getElementById('intCodeOut').textContent =
+        '// === ' + info.name + ' 初始化与 ISR 模板 ===\n'
+        + info.extra + '\n'
+        + prioCode + '\n'
+        + info.enCode + '\n'
+        + 'EA = 1; // 开启全局总中断\n\n'
+        + 'void My_ISR(void) interrupt ' + m + '\n'
+        + '{\n'
+        + '    // 中断入口向量：' + addrStr + '\n'
+        + (info.flag.indexOf('软件') >= 0 ? '    // ⚠️ 切记在此用软件清零对应标志位！\n' : '    // 进入本函数时硬件已自动清除请求标志\n')
+        + '}';
+    }
+
+    /* Lab B: Dual Interrupt Arbitration Simulator */
+    const ARB_NAMES = { 0:'INT0', 1:'T0', 2:'INT1', 3:'T1', 4:'UART1', 5:'ADC' };
+
+    function updateArbLab() {
+      const mA = parseInt(document.getElementById('arbA').value, 10);
+      const pA = parseInt(document.getElementById('arbPA').value, 10);
+      const mB = parseInt(document.getElementById('arbB').value, 10);
+      const pB = parseInt(document.getElementById('arbPB').value, 10);
+      const mode = document.getElementById('arbMode').value;
+      const nA = ARB_NAMES[mA] + ' (m=' + mA + ', 第' + pA + '级)';
+      const nB = ARB_NAMES[mB] + ' (m=' + mB + ', 第' + pB + '级)';
+      const out = document.getElementById('arbOut');
+
+      if (mA === mB) {
+        out.innerHTML = '<b>📌 同一中断源提示</b>：请选择两个<b>不同</b>的中断源来测试优先级抢占与仲裁；若同一中断源在 ISR 执行期间再次触发，硬件会置位待处理标志，等本次 <code>RETI</code> 返回后立即再次进入！';
+        return;
+      }
+
+      if (mode === 'seq') {
+        if (pB > pA) {
+          out.innerHTML = '<b>⚡ 裁决结果：发生中断嵌套（B 抢占 A）！</b><br>'
+            + '原因：后到的 <code>' + nB + '</code> 优先级严格高于正在运行的 <code>' + nA + '</code>。<br>'
+            + '执行轨：暂停 A 并保护现场入栈 → 立即转入执行 <b>' + ARB_NAMES[mB] + '</b> → B 执行 <code>RETI</code> → 恢复现场继续执行完 <b>' + ARB_NAMES[mA] + '</b> → 返回主程序。';
+        } else if (pB < pA) {
+          out.innerHTML = '<b>🛑 裁决结果：不能抢占（B 挂起等待）！</b><br>'
+            + '原因：后到的 <code>' + nB + '</code> 优先级低于正在运行的 <code>' + nA + '</code>。<br>'
+            + '执行轨：先完整跑完 <b>' + ARB_NAMES[mA] + '</b> 并执行 <code>RETI</code> → 再响应执行 <b>' + ARB_NAMES[mB] + '</b>。';
+        } else {
+          out.innerHTML = '<b>🚫 裁决结果：同级不能抢占（B 必须等待）！</b><br>'
+            + '原因：<code>' + nA + '</code> 与 <code>' + nB + '</code> 处于<b>相同优先级（第 ' + pA + ' 级）</b>。即使 ' + (mB < mA ? (ARB_NAMES[mB] + ' 的中断号更小') : '两者同级') + '，同级中断也绝不允许互相打断！<br>'
+            + '执行轨：先完整跑完 <b>' + ARB_NAMES[mA] + '</b> → 返回后再响应 <b>' + ARB_NAMES[mB] + '</b>。';
+        }
+      } else {
+        if (pA > pB) {
+          out.innerHTML = '<b>🏆 同时请求裁决：先响应 ' + ARB_NAMES[mA] + '，后响应 ' + ARB_NAMES[mB] + '！</b><br>'
+            + '原因：<code>' + nA + '</code> 的可编程优先级高于 <code>' + nB + '</code>，优先获得仲裁权。';
+        } else if (pB > pA) {
+          out.innerHTML = '<b>🏆 同时请求裁决：先响应 ' + ARB_NAMES[mB] + '，后响应 ' + ARB_NAMES[mA] + '！</b><br>'
+            + '原因：<code>' + nB + '</code> 的可编程优先级高于 <code>' + nA + '</code>，优先获得仲裁权。';
+        } else {
+          const first = mA < mB ? ARB_NAMES[mA] : ARB_NAMES[mB];
+          const second = mA < mB ? ARB_NAMES[mB] : ARB_NAMES[mA];
+          out.innerHTML = '<b>🏆 同时请求裁决：先响应 ' + first + '，后响应 ' + second + '！</b><br>'
+            + '原因：两者可编程优先级相同（均为第 ' + pA + ' 级），同级同时请求时按<b>自然优先级（中断号越小越优先）</b>裁决，因为 ' + Math.min(mA, mB) + ' &lt; ' + Math.max(mA, mB) + '，故 <b>' + first + '</b> 获得仲裁权。';
+        }
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      updateIntLab();
+      updateArbLab();
+      document.getElementById('selIntSrc').addEventListener('change', updateIntLab);
+      document.getElementById('selIntPrio').addEventListener('change', updateIntLab);
+      ['arbA', 'arbPA', 'arbB', 'arbPB', 'arbMode'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateArbLab);
+      });
+
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
