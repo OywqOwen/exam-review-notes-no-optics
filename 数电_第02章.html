@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字电子技术基础 · 第二章 逻辑代数基础 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-pill.muted {
+      color: var(--muted);
+      background: #f8fafc;
+      border-color: var(--border);
+      pointer-events: none;
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.calc-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      margin: 8px 0;
+      color: #0f172a;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    /* Karnaugh Map Tables */
+    table.kmap {
+      width: auto;
+      min-width: 260px;
+      margin: 10px auto;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    table.kmap th, table.kmap td {
+      border: 1.5px solid #94a3b8;
+      text-align: center;
+      vertical-align: middle;
+      width: 54px;
+      height: 44px;
+      padding: 4px 6px;
+      position: relative;
+    }
+    table.kmap th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    table.kmap td.k1 {
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+    }
+    table.kmap td.k0 {
+      background: #ffffff;
+      color: #94a3b8;
+    }
+    table.kmap td.kx {
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 700;
+    }
+    table.kmap td.hl-blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 2px #2563eb;
+    }
+    table.kmap td.hl-red {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 2px #dc2626;
+    }
+    table.kmap td.hl-teal {
+      background: #ccfbf1;
+      color: #0f766e;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 2px #0d9488;
+    }
+    table.kmap td.hl-amber {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 2px #d97706;
+    }
+    .k-idx {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: #64748b;
+      line-height: 1;
+      margin-top: 2px;
+    }
+    .kmap-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+    .kmap-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .kmap-cap {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive K-Map Lab Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 14px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+      font-size: 0.86rem;
+    }
+    .preset-btn {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .preset-btn.clear-btn {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .preset-btn.clear-btn:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    table.kmap-interactive td {
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease;
+    }
+    table.kmap-interactive td:hover {
+      filter: brightness(0.95);
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .lab-cell-val {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .lab-cell-val.ok { color: #0f766e; }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow fix */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      table.kmap th, table.kmap td { width: 44px; height: 40px; font-size: 0.82rem; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站目录</a>
+        <a class="home-link" href="./数电_第01章.html" style="color:#475569;">← 上一章：第 1 章 数制和码制</a>
+        <a class="home-link" href="./数电_第03章.html" style="color:#0d9488;">下一章：第 3 章 门电路 →</a>
+      </div>
+      <div class="brand">《数字电子技术基础》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-06 09:00</div>
+      <div class="toc-title">第二章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考情定位与考点权重</a></li>
+        <li><a href="#sec-2-1">§2.1–2.2 基本与复合逻辑运算</a></li>
+        <li><a href="#sec-2-3">§2.3–2.4 公式与三大基本定理 🔥</a></li>
+        <li><a href="#sec-2-5">§2.5 逻辑函数表示与标准型 🔥</a></li>
+        <li><a href="#sec-2-6">§2.6 公式化简与卡诺图化简 🔥</a></li>
+        <li><a href="#sec-2-7">§2.7 含无关项/约束项化简 🔥</a></li>
+        <li><a href="#sec-lab">🎛️ 交互验算器：4 变量卡诺图</a></li>
+        <li><a href="#sec-quiz">📝 第二章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>复习建议</b>：第二章是整门数电的「内功心法」！卡诺图化简、德·摩根转换与无关项处理直接决定第 4、5、6 章 50 分大题的正确率。
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./数电_第01章.html">← 上一章：第 1 章 数制和码制</a>
+          <a class="nav-pill" href="./数电_第03章.html">下一章：第 3 章 门电路 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（数字电子技术基础）</span>
+          <span>📄 对应课件：第 2 章 PPT (73 页) + 阎石第 5 版作业讲解 (22 题)</span>
+        </div>
+        <h1>第二章：逻辑代数基础</h1>
+        <p>吃透数字电路的通用数学工具：从与/或/非及异或同或运算、18 条基本公式与反演/对偶定理、最小项/最大项标准型与与非/或非转换，到公式法五招化简与含无关项的卡诺图秒杀；22 道作业讲解原题与老师批改高频扣分点全部并排嵌入！</p>
+      </header>
+
+      <!-- Section 0: Exam Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 考情定位与本章考点权重地图 <span class="sec-tag hot">内功核心</span></h2>
+
+        <div class="callout warn">
+          <div class="callout-title">📢 为什么第二章比表面分值重要 10 倍？</div>
+          <ul>
+            <li><b>表面分 vs 实战分</b>：第二章在期末卷中单独出题约占 <b>6 分</b>（如逻辑化简、卡诺图、最小项），但它是第 4 章（组合逻辑设计）、第 5 章（触发器特性方程）、第 6 章（时序电路驱动方程）的<b>必备底座</b>——卡诺图少圈一个格或德·摩根漏加一个括号，后面 15 分大题会连环丢分！</li>
+            <li><b>老师批改作业高频扣分预警（来自《第二章作业讲解.pdf》）</b>：
+              <ol>
+                <li>写标准与或式时<b>变量名照抄错</b>（如题 2.4 是 $M,N,P,Q$ 不是 $A,B,C,D$），或粗心漏撇号 <code>'</code>；</li>
+                <li>列真值表不写<b>中间列</b>，一旦最后结果算错，连过程分都拿不到（题 2.5）；</li>
+                <li>化为与非-与非（题 2.12）或或非-或非（题 2.13）画逻辑图时，<b>最后一级画成与门或或门直接判错</b>；</li>
+                <li>卡诺图<b>遗漏四角/对边相邻</b>（题 2.23）或画了<b>多余卡诺圈 / 全 <code>×</code> 圈</b>（PPT S58、S70）。</li>
+              </ol>
+            </li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">考点权重</th>
+                <th style="width:30%;">知识模块（对应 PPT 节次）</th>
+                <th style="width:28%;">作业原题覆盖（22 题全收录）</th>
+                <th style="width:26%;">冲刺复习策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>⭐⭐ 基础必备</b></td>
+                <td><b>§2.1–2.2 基本与复合逻辑运算</b></td>
+                <td>题 2.1(3)</td>
+                <td>记熟异或 <code>=1</code>、同或 <code>=</code> 及恒等式</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>§2.3–2.4 公式定理（德·摩根/反演/对偶）</b></td>
+                <td>题 2.2(3)</td>
+                <td>死磕反演定理「长反号保留」与冗余律</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>§2.5 表示方法、标准型与门变换</b></td>
+                <td>题 2.3–2.7(2)、2.8、2.10–2.13(3)</td>
+                <td>分清最小项/最大项 01 对应，练熟或非转换</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 核心大头</b></td>
+                <td><b>§2.6 公式化简与卡诺图化简</b></td>
+                <td>题 2.14–2.19(3)、2.25(3)</td>
+                <td>公式五招 + 4 变量卡诺图圈 1/圈 0 零失误</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考大题</b></td>
+                <td><b>§2.7 含无关项/约束项卡诺图化简</b></td>
+                <td>题 2.20(3)、2.22(3)、2.23(3)</td>
+                <td>8421 BCD 伪码作 <code>×</code>，紧盯四角相邻</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 2.1 - 2.2 -->
+      <section class="card" id="sec-2-1">
+        <h2>§ 2.1–2.2 概述、基本逻辑运算与复合逻辑 <span class="sec-tag">PPT S1–S9</span></h2>
+
+        <h3>① 逻辑代数与逻辑变量（布尔代数 · PPT S3–S4）</h3>
+        <ul>
+          <li><b>逻辑</b>：事物之间的因果关系；<b>逻辑代数（布尔代数）</b>由英国数学家乔治·布尔于 1849 年提出，1937 年香农将其引入开关电路设计，奠定现代数字电路理论基础。</li>
+          <li><b>逻辑变量</b>：取值只有 <b><code>0</code></b> 和 <b><code>1</code></b> 两种状态，代表两种对立的逻辑状态（如开/关、高/低电平、真/假），<b>没有数值大小和正负之分</b>！</li>
+        </ul>
+
+        <h3>② 三种基本逻辑运算：与 (AND)、或 (OR)、非 (NOT)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:14%;">运算</th>
+                <th style="width:20%;">表达式 &amp; 国标符号</th>
+                <th style="width:26%;">物理模型与口诀</th>
+                <th style="width:40%;">真值表特征</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>与逻辑<br>(AND)</b></td>
+                <td>$Y = A \cdot B = AB$<br>矩形框内标 <code>&amp;</code></td>
+                <td><b>串联开关电路</b><br>口诀：<b>「有 0 出 0，全 1 出 1」</b></td>
+                <td>仅当 $A=1, B=1$ 时 $Y=1$；其余 $(00, 01, 10)$ 均为 $0$。</td>
+              </tr>
+              <tr>
+                <td><b>或逻辑<br>(OR)</b></td>
+                <td>$Y = A + B$<br>矩形框内标 <code>≥1</code></td>
+                <td><b>并联开关电路</b><br>口诀：<b>「有 1 出 1，全 0 出 0」</b></td>
+                <td>仅当 $A=0, B=0$ 时 $Y=0$；其余 $(01, 10, 11)$ 均为 $1$。</td>
+              </tr>
+              <tr>
+                <td><b>非逻辑<br>(NOT)</b></td>
+                <td>$Y = \overline{A} = A'$<br>框标 <code>1</code> + 输出小圆圈</td>
+                <td><b>并联短路开关</b><br>口诀：<b>「见 0 出 1，见 1 出 0」</b></td>
+                <td>$A=0 \Rightarrow Y=1$；$A=1 \Rightarrow Y=0$。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>③ 五种常用复合逻辑运算（高频必背 · PPT S8–S9）</h3>
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>复合运算</th>
+                <th>表达式</th>
+                <th>国标符号</th>
+                <th>$00$</th>
+                <th>$01$</th>
+                <th>$10$</th>
+                <th>$11$</th>
+                <th>一句话记忆口诀</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>与非 (NAND)</b></td>
+                <td>$F = (AB)'$</td>
+                <td><code>&amp;</code> + 圈</td>
+                <td>1</td><td>1</td><td>1</td><td><b>0</b></td>
+                <td>有 0 出 1，全 1 出 0</td>
+              </tr>
+              <tr>
+                <td><b>或非 (NOR)</b></td>
+                <td>$F = (A+B)'$</td>
+                <td><code>≥1</code> + 圈</td>
+                <td><b>1</b></td><td>0</td><td>0</td><td>0</td>
+                <td>有 1 出 0，全 0 出 1</td>
+              </tr>
+              <tr>
+                <td><b>与或非 (AOI)</b></td>
+                <td>$F = (AB + CD)'$</td>
+                <td>先与后或非</td>
+                <td colspan="4">先分路相与，再整体或非</td>
+                <td>常用于简化两级门电路</td>
+              </tr>
+              <tr>
+                <td><b>异或 (XOR)</b></td>
+                <td>$F = A \oplus B = A'B + AB'$</td>
+                <td><code>=1</code></td>
+                <td>0</td><td><b>1</b></td><td><b>1</b></td><td>0</td>
+                <td><b>相异出 1，相同出 0</b></td>
+              </tr>
+              <tr>
+                <td><b>同或 (XNOR)</b></td>
+                <td>$F = A \odot B = AB + A'B'$</td>
+                <td><code>=</code></td>
+                <td><b>1</b></td><td>0</td><td>0</td><td><b>1</b></td>
+                <td><b>相同出 1，相异出 0</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 异或 ($\oplus$) 与同或 ($\odot$) 考场高频恒等式</div>
+            $$
+            \begin{aligned}
+            A \oplus 0 &= A, \qquad A \oplus 1 = A' \\
+            A \oplus A &= 0, \qquad A \oplus A' = 1 \\
+            (A \oplus B)' &= A \odot B = A' \oplus B = A \oplus B' \\
+            A \oplus B \oplus C &= (A \oplus B) \oplus C \quad (\text{满足交换与结合律})
+            \end{aligned}
+            $$
+            <p style="font-size:0.9rem; margin-top:8px;"><b>⚠️ 多变量易错坑</b>：两变量时「异或与同或互为反函数」，即 $(A\oplus B)' = A\odot B$；但<b>三变量时异或与同或相等</b>：$A\oplus B\oplus C = A\odot B\odot C$（奇数个变量同或=异或，偶数个变量同或=异或取反）！</p>
+            <p style="font-size:0.9rem;"><b>题 2.1(3) 真值表证明</b>：令两输入端均接 $A$，列真值表如下，无论 $A=0$ 还是 $A=1$，输入均相同，故 $A \oplus A \equiv 0$：</p>
+            <div class="table-wrap" style="margin:6px 0 0;">
+              <table class="center-table" style="max-width:280px; margin:0 auto;">
+                <thead><tr><th>$A$</th><th>$A$</th><th>$A \oplus A$</th></tr></thead>
+                <tbody>
+                  <tr><td>0</td><td>0</td><td><b>0</b></td></tr>
+                  <tr><td>1</td><td>1</td><td><b>0</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 2.1(3)</span>
+            <p>用真值表证明等式：$A \oplus A = 0$。</p>
+            <p style="font-size:0.82rem; color:#92400e;">💡 老师批注：「令两输入相等 $A=A$，再列真值表；此公式较常用。」</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">当 $A=0$ 时 $0\oplus 0=0$；当 $A=1$ 时 $1\oplus 1=0$。对全部取值恒为 $0$，得证。</div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 2.3 - 2.4 -->
+      <section class="card" id="sec-2-3">
+        <h2>§ 2.3–2.4 基本公式、常用公式与三大基本定理 <span class="sec-tag hot">🔥🔥🔥 必背 · PPT S10–S15</span></h2>
+
+        <h3>① 逻辑代数 18 条基本公式（对称成对记忆 · PPT S10）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">规律名称</th>
+                <th style="width:36%;">乘积（与）形式</th>
+                <th style="width:36%;">求和（或）形式</th>
+                <th style="width:10%;">备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>0-1 律</b></td>
+                <td>$A \cdot 0 = 0$；$A \cdot 1 = A$</td>
+                <td>$A + 1 = 1$；$A + 0 = A$</td>
+                <td>⚠️ $A+1=1$</td>
+              </tr>
+              <tr>
+                <td><b>还原律</b></td>
+                <td colspan="2" style="text-align:center;">$1'=0,\quad 0'=1,\quad (A')'=A$</td>
+                <td>公理</td>
+              </tr>
+              <tr>
+                <td><b>重叠律</b></td>
+                <td>$A \cdot A = A$</td>
+                <td>$A + A = A$</td>
+                <td>无系数幂次</td>
+              </tr>
+              <tr>
+                <td><b>互补律</b></td>
+                <td>$A \cdot A' = 0$</td>
+                <td>$A + A' = 1$</td>
+                <td>配项核心</td>
+              </tr>
+              <tr>
+                <td><b>交换律</b></td>
+                <td>$A \cdot B = B \cdot A$</td>
+                <td>$A + B = B + A$</td>
+                <td>同普通代数</td>
+              </tr>
+              <tr>
+                <td><b>结合律</b></td>
+                <td>$A(BC) = (AB)C$</td>
+                <td>$A+(B+C) = (A+B)+C$</td>
+                <td>同普通代数</td>
+              </tr>
+              <tr>
+                <td><b>分配律</b></td>
+                <td>$A(B+C) = AB + AC$</td>
+                <td><b>$A + BC = (A+B)(A+C)$</b></td>
+                <td>🔥 特有神技</td>
+              </tr>
+              <tr>
+                <td><b>反演律<br>（德·摩根）</b></td>
+                <td><b>$(AB)' = A' + B'$</b></td>
+                <td><b>$(A+B)' = A' \cdot B'$</b></td>
+                <td>🔥🔥 核心</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 6 条化简核武器（常用公式 · PPT S11）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 必须倒背如流的 6 条常用化简公式</div>
+          $$
+          \begin{aligned}
+          \text{(19) 吸收律 1：} & A + AB = A \\
+          \text{(20) 消因子律：} & A + A'B = A + B \\
+          \text{(21) 并项律：}   & AB + AB' = A \\
+          \text{(22) 吸收律 2：} & A(A + B) = A \\
+          \text{(23) 冗余律：}   & AB + A'C + BC = AB + A'C \\
+                                & AB + A'C + BCD = AB + A'C \\
+          \text{(24) 与非吸收：} & A(AB)' = AB', \quad A'(AB)' = A'
+          \end{aligned}
+          $$
+          <p style="font-size:0.88rem; color:#475569; margin-top:6px;">💡 <b>冗余律（消项法）一眼识别口诀</b>：看到两项里含有<b>一对互补变量</b>（如 $A$ 和 $A'$），把它俩剩下的因子拼在一起（$B\cdot C$），如果第三项正好包含 $BC$（哪怕还多乘了个 $D$），那第三项就是<b>多余项，直接砍掉</b>！</p>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 作业原题精讲：题 2.2(3)（连续德·摩根 + 互补吸收）</div>
+            <p><b>题目</b>：证明下式恒等于 $1$：</p>
+            $$
+            \begin{aligned}
+            Y &= \bigl((A + B + C')'C'D\bigr)' \\
+              &\quad + (B + C')(AB'D + B'C')
+            \end{aligned}
+            $$
+            <p><b>分步推导（先拆最外层大反号！）</b>：</p>
+            $$
+            \begin{aligned}
+            Y &= (A + B + C')'' + (C'D)' \\
+              &\quad + (B + C')(AB'D + B'C') \\
+              &= A + B + C' + C + D' \\
+              &\quad + (B + C')(AB'D + B'C') \\
+              &= (C' + C) + A + B + D' \\
+              &\quad + (B + C')(AB'D + B'C') \\
+              &= 1 + A + B + D' + (B + C')(AB'D + B'C') \\
+              &= 1
+            \end{aligned}
+            $$
+            <p style="font-size:0.88rem; color:#0f766e;">✅ <b>技巧点睛</b>：遇到很长的式子千万别一上来就硬展开右边！先把左边大反号用德·摩根拆开，凑出 $C'+C=1$，再用 $1+\text{任何项}=1$ 瞬间秒杀！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 2.2(3)</span>
+            <p>利用公式证明（或化简）：</p>
+            <p>$\bigl((A+B+C')'C'D\bigr)' + (B+C')(AB'D+B'C') = 1$。</p>
+            <p style="font-size:0.82rem; color:#92400e;">💡 老师批注：「本题正确率高，注意先拆外层反号再利用 $C'+C=1$。」</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">左边第一项拆开为 $A+B+C'+C+D' = 1$，故整体 $= 1$。</div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>③ 逻辑代数三大基本定理（PPT S12–S15）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">定理名称</th>
+                <th style="width:44%;">核心操作规则</th>
+                <th style="width:40%;">经典例题与易错红线</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>1. 代入定理</b></td>
+                <td>任何逻辑等式中，用任意函数式取代某个变量的所有出现位置，等式依然成立。</td>
+                <td>把 $B+C$ 代入德·摩根的 $B$，即得三变量形式：$(A+B+C)' = A'B'C'$。</td>
+              </tr>
+              <tr>
+                <td><b>2. 反演定理<br>（求 $Y'$）</b></td>
+                <td><b>五互换</b>：<code>+</code> $\leftrightarrow$ <code>·</code>，<code>0</code> $\leftrightarrow$ <code>1</code>，<b>原变量 $\leftrightarrow$ 反变量</b>。<br>所得即为原函数的反函数 $Y'$！</td>
+                <td><b>🚨 两大铁律（必考坑点）</b>：<br>① 遵守原式优先级 <b><code>() &gt; · &gt; +</code></b>，换完后原「与」变「或」须加括号防优先级错乱；<br>② <b>不属于单个变量上的长反号必须原样保留！</b></td>
+              </tr>
+              <tr>
+                <td><b>3. 对偶定理<br>（求 $Y^D$）</b></td>
+                <td><b>仅两互换</b>：<code>+</code> $\leftrightarrow$ <code>·</code>，<code>0</code> $\leftrightarrow$ <code>1</code>（<b>⚠️ 不改变原变量与反变量！</b>）。<br>若 $Y_1 = Y_2$，则 $Y_1^D = Y_2^D$。</td>
+                <td>由 $x+xy=x$ 取对偶立得 $x(x+y)=x$；<br>由 $xy+x'z+yz=xy+x'z$ 取对偶立得：$(x+y)(x'+z)(y+z)=(x+y)(x'+z)$！</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 典例精讲：反演定理的「括号」与「长反号」避坑演示（PPT S13–S14）</div>
+          <p><b>例 1（PPT S13）</b>：已知 $Y = AB' + (C + D')E'$，求反函数 $Y'$。</p>
+          <p>先看原式运算顺序：$(A \cdot B') + \bigl((C + D') \cdot E'\bigr)$。执行反演五互换，注意把原乘积项变成或项后加括号：</p>
+          $$
+          \begin{aligned}
+          Y' &= (A' + B)\cdot\bigl((C' \cdot D) + E\bigr) \\
+             &= (A' + B)(C'D + E)
+          \end{aligned}
+          $$
+          <p><b>例 2（长反号陷阱）</b>：已知 $Y = (A + B'C)' + D$，求 $Y'$。</p>
+          <p>⚠️ $(A + B'C)'$ 头顶的是覆盖多变量的<b>长反号</b>，反演时<b>保留该长反号不动</b>，只对其内部和外部做五互换：</p>
+          $$
+          \begin{aligned}
+          Y' &= \bigl(A'(B + C')\bigr)' \cdot D'
+          \end{aligned}
+          $$
+          <p style="font-size:0.86rem; color:#64748b;">（验算：直接对原式取反 $Y' = \bigl((A+B'C)'+D\bigr)' = (A+B'C)\cdot D'$；而 $\bigl(A'(B+C')\bigr)' = A + (B+C')' = A + B'C$，完全一致 ✅！）</p>
+        </div>
+      </section>
+
+      <!-- Section 2.5 -->
+      <section class="card" id="sec-2-5">
+        <h2>§ 2.5 逻辑函数表示方法、标准型与门变换 <span class="sec-tag hot">🔥🔥🔥 必考 · PPT S16–S33</span></h2>
+
+        <h3>① 逻辑函数的五种表示方法及唯一性（PPT S16–S23、S62）</h3>
+        <ul>
+          <li><b>常用表示法</b>：① <b>真值表</b>、② <b>逻辑函数式</b>、③ <b>逻辑图</b>、④ <b>波形图</b>、⑤ <b>卡诺图</b>（以及现代 Verilog/VHDL 硬件描述语言）。</li>
+          <li><b>高频概念判断（必背）</b>：对于同一个逻辑函数，<b>真值表、卡诺图、最小项标准式、最大项标准式具有唯一性</b>；而一般<b>逻辑函数式</b>和<b>逻辑图</b>都不是唯一的！</li>
+        </ul>
+
+        <div class="callout tip">
+          <div class="callout-title">📌 四大互转标准操作步骤（真值表 / 表达式 / 逻辑图）</div>
+          <ol>
+            <li><b>真值表 $\to$ 逻辑式</b>：挑出所有使输出 $Y=1$ 的行 $\to$ 每行中变量为 <code>1</code> 写原变量、为 <code>0</code> 写反变量相乘得最小项 $\to$ 把全部最小项相加！</li>
+            <li><b>逻辑式 $\to$ 真值表</b>：列出 $2^n$ 种输入组合，<b>强烈建议加列中间子项的值</b>（如 $AB, B'C$），再合成最终 $Y$，既防算错又能保住过程分！</li>
+            <li><b>逻辑图 $\to$ 逻辑式</b>：从最左侧输入端往右<b>逐级标出每个门的输出式</b>，直到最终输出端再化简。</li>
+            <li><b>逻辑式 $\to$ 逻辑图</b>：按运算优先级从内到外依次连接非门、与门、或门（或统一化为与非门/或非门）。</li>
+          </ol>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 作业原题精讲：题 2.3(b) &amp; 题 2.4(b)（由真值表写表达式）</div>
+            <p><b>1. 题 2.3(b)</b>：从给定四变量真值表挑出全部 $Y_2=1$ 的行（对应 $m_1, m_2, m_4, m_7, m_8, m_{11}, m_{13}, m_{14}$），原变量为 1、反变量为 0，直接相加：</p>
+            $$
+            \begin{aligned}
+            Y_2 &= A'B'C'D + A'B'CD' + A'BC'D' \\
+                &\quad + A'BCD + AB'C'D' + AB'CD \\
+                &\quad + ABC'D + ABCD'
+            \end{aligned}
+            $$
+            <p style="font-size:0.86rem; color:#475569;">（注：这 8 项恰好对应四变量中含奇数个 1 的组合，即 $Y_2 = A\oplus B\oplus C\oplus D$。）</p>
+            <p><b>2. 题 2.4(b)</b>：⚠️ 审清变量名为 <b>$M, N, P, Q$</b>（绝不要习惯性写成 $A,B,C,D$！），挑出 $Z=1$ 的 8 个最小项直接写出标准式：</p>
+            $$
+            \begin{aligned}
+            Z &= M'N'PQ + M'NPQ' + M'NPQ + MN'PQ \\
+              &\quad + MNP'Q' + MNP'Q + MNPQ' + MNPQ
+            \end{aligned}
+            $$
+            <p>若进一步化简（合并 $PQ$、$NP$、$MN$）：$Z = MN + PQ + NP$。（老师强调：题目没要求化简时可不化简，一旦化简务必保证完全正确！）</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 2.3(b) &amp; 2.4(b)</span>
+            <p><b>【题 2.3(b)】</b>根据表 P2.3(b) 所示真值表，写出输出 $Y_2(A,B,C,D)$ 的逻辑函数式。</p>
+            <p><b>【题 2.4(b)】</b>根据表 P2.4(b) 所示真值表，写出输出 $Z(M,N,P,Q)$ 的逻辑函数式。</p>
+            <p style="font-size:0.82rem; color:#92400e;">💡 老师批注：「2.3(b) 个别同学粗心漏写撇号；2.4(b) 注意变量名是 $MNPQ$ 不是 $ABCD$！」</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">
+                2.3(b) $Y_2 = \sum m(1,2,4,7,8,11,13,14)$（展开如左）；<br>
+                2.4(b) $Z = \sum m(3,6,7,11,12,13,14,15) = MN+PQ+NP$。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 作业原题精讲：题 2.5(2)、2.6(b)、2.7(b)、2.8</div>
+            <p><b>1. 题 2.5(2)（逻辑式列真值表规范）</b>：先把 $2^n$ 组输入按自然二进制递增（<code>000→111</code>）排齐，再在输出列前<b>补出关键中间项列</b>（例如各子与项/括号项的值），最后合并得 $Y$，确保每步清晰可拿分。</p>
+            <p><b>2. 题 2.6(b)（由逻辑图逐级写表达式并化简）</b>：输入端分别经异或门得 $A\oplus B$、经与非门得 $(BC')'$，再一起输入末级或非门：</p>
+            $$
+            \begin{aligned}
+            Y_2 &= \bigl((A \oplus B) + (BC')'\bigr)' \\
+                &= (A \oplus B)' \cdot (BC')'' \\
+                &= (AB + A'B') \cdot BC' \\
+                &= ABC' + 0 = ABC'
+            \end{aligned}
+            $$
+            <p><b>3. 题 2.7(b)（由逻辑图逐级写表达式并化简）</b>：两路先分别与非再与 $E$ 相与，最后汇总进或非门：</p>
+            $$
+            \begin{aligned}
+            Y_2 &= \bigl((AB')'E + (B'CD)'E\bigr)' \\
+                &= \bigl((AB')'E\bigr)' \cdot \bigl((B'CD)'E\bigr)' \\
+                &= (AB' + E')(B'CD + E') \\
+                &= AB'CD + E'
+            \end{aligned}
+            $$
+            <p><b>4. 题 2.8（实际逻辑问题列真值表写函数式）</b>：设三变量 $A,B,C$，当且仅当其中<b>恰好有两个</b>为 $1$ 时输出 $Y=1$（注意区别于「两人或以上」的三人表决器 $ABC$ 那行这里为 $0$！）：</p>
+            <div class="table-wrap" style="margin:6px 0;">
+              <table class="center-table" style="font-size:0.84rem;">
+                <thead><tr><th>$ABC$</th><th>000</th><th>001</th><th>010</th><th>011</th><th>100</th><th>101</th><th>110</th><th>111</th></tr></thead>
+                <tbody><tr><td><b>$Y$</b></td><td>0</td><td>0</td><td>0</td><td><b>1</b></td><td>0</td><td><b>1</b></td><td><b>1</b></td><td>0</td></tr></tbody>
+              </table>
+            </div>
+            $$
+            \begin{aligned}
+            Y &= A'BC + AB'C + ABC'
+            \end{aligned}
+            $$
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 2.5–2.8</span>
+            <p><b>【题 2.5(2)】</b>根据给定逻辑表达式列出真值表（务必列中间值）。</p>
+            <p><b>【题 2.6(b)】</b>写出图 P2.6(b) 逻辑图的输出函数式并化简。</p>
+            <p><b>【题 2.7(b)】</b>写出图 P2.7(b) 逻辑图的输出函数式并化简。</p>
+            <p><b>【题 2.8】</b>根据题意列真值表并写出三变量中恰有两变量为 1 时的逻辑式。</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">
+                2.6(b) $Y_2 = ABC'$；<br>
+                2.7(b) $Y_2 = AB'CD + E'$；<br>
+                2.8 $Y = ABC' + AB'C + A'BC$。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 两种标准型：最小项之和 ($\sum m$) 与最大项之积 ($\prod M$)（PPT S24–S33）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 最小项 $m_i$ 与最大项 $M_i$ 黄金对比（死记「原 1 反 0」vs「原 0 反 1」）</div>
+          <ul>
+            <li><b>最小项 $m_i$（标准与项）</b>：$n$ 个变量全部以原变量或反变量各出现一次的<b>与项</b>。编号规则：<b>原变量 $\to 1$，反变量 $\to 0$</b>（即唯一使 $m_i = 1$ 的输入组合！）。例：三变量 $m_5 \leftrightarrow 101 \leftrightarrow AB'C$。</li>
+            <li><b>最大项 $M_i$（标准或项）</b>：$n$ 个变量全部以原变量或反变量各出现一次的<b>或项</b>。编号规则：<b>原变量 $\to 0$，反变量 $\to 1$</b>（即唯一使 $M_i = 0$ 的输入组合！）。例：三变量 $M_5 \leftrightarrow 101 \leftrightarrow A'+B+C'$。</li>
+          </ul>
+          <p><b>四大核心性质（选择/填空必背）</b>：</p>
+          $$
+          \begin{aligned}
+          &\text{① 互补互反：} m_i' = M_i, \quad M_i' = m_i \\
+          &\text{② 完备性：} \sum_{i=0}^{2^n-1} m_i = 1, \quad \prod_{i=0}^{2^n-1} M_i = 0 \\
+          &\text{③ 互斥性：} m_i \cdot m_j = 0, \quad M_i + M_j = 1 \ (i \neq j) \\
+          &\text{④ 标准式互转：} \sum m(\text{集 } S) = \prod M(\text{补集 } \overline{S})
+          \end{aligned}
+          $$
+          <p style="font-size:0.88rem; color:#475569; margin-top:6px;">💡 <b>秒转秘诀</b>：同一逻辑函数的最小项编号集与最大项编号集<b>正好互补</b>！例如三变量表决器 $F = \sum m(3,5,6,7)$，则最大项之积立刻等于 $\prod M(0,1,2,4)$！</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>序号 $i$</th>
+                <th>$A\ B\ C$</th>
+                <th>最小项 $m_i$（原 1 反 0）</th>
+                <th>最大项 $M_i$（原 0 反 1）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td><code>0 0 0</code></td><td>$m_0 = A'B'C'$</td><td>$M_0 = A+B+C$</td></tr>
+              <tr><td>1</td><td><code>0 0 1</code></td><td>$m_1 = A'B'C$</td><td>$M_1 = A+B+C'$</td></tr>
+              <tr><td>2</td><td><code>0 1 0</code></td><td>$m_2 = A'BC'$</td><td>$M_2 = A+B'+C$</td></tr>
+              <tr><td>3</td><td><code>0 1 1</code></td><td>$m_3 = A'BC$</td><td>$M_3 = A+B'+C'$</td></tr>
+              <tr><td>4</td><td><code>1 0 0</code></td><td>$m_4 = AB'C'$</td><td>$M_4 = A'+B+C$</td></tr>
+              <tr><td>5</td><td><code>1 0 1</code></td><td>$m_5 = AB'C$</td><td>$M_5 = A'+B+C'$</td></tr>
+              <tr><td>6</td><td><code>1 1 0</code></td><td>$m_6 = ABC'$</td><td>$M_6 = A'+B'+C$</td></tr>
+              <tr><td>7</td><td><code>1 1 1</code></td><td>$m_7 = ABC$</td><td>$M_7 = A'+B'+C'$</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 作业原题精讲：题 2.10(3)（化最小项之和）&amp; 题 2.11(3)（化最大项之积）</div>
+            <p><b>1. 题 2.10(3)</b>：将四变量函数 $Y(A,B,C,D) = A + B + CD$ 化为最小项之和形式。</p>
+            <p><b>方法 A（代数配项法 $X+X'=1$）</b>：</p>
+            $$
+            \begin{aligned}
+            Y &= A(B+B')(C+C')(D+D') \\
+              &\quad + B(A+A')(C+C')(D+D') \\
+              &\quad + CD(A+A')(B+B') \\
+              &= A'B'CD + A'BC'D' + A'BC'D + A'BCD' \\
+              &\quad + A'BCD + AB'C'D' + AB'C'D + AB'CD' \\
+              &\quad + AB'CD + ABC'D' + ABC'D + ABCD' + ABCD \\
+              &= \sum m(3,4,5,6,7,8,9,10,11,12,13,14,15)
+            \end{aligned}
+            $$
+            <p style="font-size:0.86rem; color:#0f766e;">⚡ <b>考场速算验算（逆向找 0）</b>：$Y=A+B+CD=0 \iff A=0, B=0$ 且 $CD\neq 11$，只有 <code>0000</code>($m_0$)、<code>0001</code>($m_1$)、<code>0010</code>($m_2$) 为 0，其余 $3\sim 15$ 全为 1，2 秒零漏项！</p>
+            <p><b>2. 题 2.11(3)</b>：写出三变量函数（在 $000,011,100,110,111$ 处为 $0$）的最大项之积标准式。</p>
+            <p>记住最大项规则：<b>0 写原变量，1 写反变量，用累乘号 $\prod$</b>！</p>
+            $$
+            \begin{aligned}
+            Y &= \prod M(0, 3, 4, 6, 7) \\
+              &= (A+B+C)(A+B'+C')(A'+B+C) \\
+              &\quad \cdot (A'+B'+C)(A'+B'+C')
+            \end{aligned}
+            $$
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 2.10(3) &amp; 2.11(3)</span>
+            <p><b>【题 2.10(3)】</b>将 $Y(A,B,C,D)=A+B+CD$ 展开为最小项之和的形式。</p>
+            <p><b>【题 2.11(3)】</b>将三变量函数化为最大项之积的标准形式（最大项对应序号 <code>000, 011, 100, 110, 111</code>）。</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">
+                2.10(3) $Y = \sum m(3,4,5,6,7,8,9,10,11,12,13,14,15)$；<br>
+                2.11(3) $Y = \prod M(0,3,4,6,7)$（展开式如左）。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>③ 逻辑式变换：与非-与非式 与 或非-或非式（高频画图题）</h3>
+        <div class="callout warn">
+          <div class="callout-title">⚠️ 门电路转换铁律（结合题 2.12 &amp; 题 2.13 老师批改提醒）</div>
+          <ul>
+            <li><b>化为「与非-与非」式</b>：先把函数化为最简<b>与或式</b> $Y = P_1 + P_2 + \cdots + P_k$，再做<b>两次求反</b>并用一次德·摩根：
+              $$
+              \begin{aligned}
+              Y &= (P_1 + P_2 + \cdots + P_k)'' \\
+                &= (P_1' \cdot P_2' \cdots P_k')'
+              \end{aligned}
+              $$
+              画图时<b>最后一级必须是与非门</b>（若画成与门则全错！单变量反相直接进末级与非门或先用与非门接成反相器）。
+            </li>
+            <li><b>化为「或非-或非」式</b>：两条路任选——
+              <br>• <b>路 1（通用代数法）</b>：先对 $Y$ 两次求反，把内层 $Y'$ 展开化简为最简与或式 $Y' = Q_1 + Q_2 + \cdots$，再把每个与项 $Q_i$ 用德·摩根改写成或非项！
+              <br>• <b>路 2（或与式直转法）</b>：先求最简<b>或与式</b> $Y = S_1 \cdot S_2 \cdots S_k$，再两次求反得 $Y = (S_1' + S_2' + \cdots + S_k')'$！
+              <br>画图时<b>最后一级必须是或非门</b>（若画成或门则不对！）。
+            </li>
+          </ul>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 作业原题精讲：题 2.12(3) &amp; 题 2.13(3)（或非-或非完整推导）</div>
+            <p><b>1. 题 2.12(3)（与非-与非式画图要点）</b>：先化最简与或式，再对整体加双重反号 $( \cdots )''$，利用德·摩根把外层「或」变成「与非」，检查每一级符号全为 <code>&amp;</code> 加输出圆圈（与非门），绝不能在末级画普通与门。</p>
+            <p><b>2. 题 2.13(3)</b>：将 $Y = (ABC'+B'C)'D' + A'B'D$ 化为<b>或非-或非</b>形式并画图。</p>
+            <p><b>标准分步推导（先求 $Y'$ 并化简，再把每个与项化为或非）</b>：</p>
+            $$
+            \begin{aligned}
+            Y &= \bigl((ABC'+B'C)'D' + A'B'D\bigr)'' \\
+              &= \Bigl(\bigl((ABC'+B'C)'D'\bigr)' \cdot (A'B'D)'\Bigr)' \\
+              &= \Bigl((ABC' + B'C + D)(A + B + D')\Bigr)' \\
+              &= \bigl(ABC' + AB'C + AD + BD + B'CD'\bigr)'
+            \end{aligned}
+            $$
+            <p>关键化简一步：把中间项 $AB'C$ 拆成 $AB'CD + AB'CD'$，可见 $AB'CD$ 被 $AD$ 吸收，$AB'CD'$ 被 $B'CD'$ 吸收！于是消去 $AB'C$，再将每个与项用德·摩根变为或非：</p>
+            $$
+            \begin{aligned}
+            Y &= \bigl(ABC' + AD + BD + B'CD'\bigr)' \\
+              &= \Bigl((A'+B'+C)' + (A'+D')' \\
+              &\quad + (B'+D')' + (B+C'+D)'\Bigr)'
+            \end{aligned}
+            $$
+            <p style="font-size:0.86rem; color:#0f766e;">✅ <b>画图核对</b>：第一级为 4 个或非门（分别输入 $A',B',C$；$A',D'$；$B',D'$；$B,C',D$），第二级为 1 个 4 输入<b>或非门</b>输出 $Y$！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 2.12(3) &amp; 2.13(3)</span>
+            <p><b>【题 2.12(3)】</b>将逻辑函数化为与非-与非形式，并画出逻辑图。</p>
+            <p><b>【题 2.13(3)】</b>将 $Y=(ABC'+B'C)'D'+A'B'D$ 化为或非-或非形式，并画图。</p>
+            <p style="font-size:0.82rem; color:#92400e;">💡 老师批注：「2.12 最后是与门则不对；2.13 最后是或门则不对，注意反号 <code>'</code>！」</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">
+                2.13(3)：<br>
+                $Y = \bigl((A'+B'+C)'+(A'+D')'+(B'+D')'+(B+C'+D)'\bigr)'$（两级纯或非门实现）。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 2.6 -->
+      <section class="card" id="sec-2-6">
+        <h2>§ 2.6 逻辑函数化简：公式法与卡诺图法 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S34–S62</span></h2>
+
+        <h3>① 什么是最简与或式？（化简判据 · PPT S35–S36）</h3>
+        <p>化简的目的在于使逻辑关系更明了、节省门电路与芯片引脚。<b>最简与或式</b>须同时满足两条标准：</p>
+        <ol>
+          <li><b>乘积项（与项）的个数最少</b>；</li>
+          <li>在乘积项最少的前提下，<b>每个乘积项中的变量数最少</b>。</li>
+        </ol>
+
+        <h3>② 公式化简法「五大招」（PPT S38–S42）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">招式名称</th>
+                <th style="width:34%;">核心公式</th>
+                <th style="width:48%;">PPT 精选示范（S39–S41）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>一、并项法</b></td>
+                <td>$AB + AB' = A$</td>
+                <td>$A'BC' + (A+B')C' = (A'B)C' + (A'B)'C' = C'$</td>
+              </tr>
+              <tr>
+                <td><b>二、吸收法</b></td>
+                <td>$A + AB = A$</td>
+                <td>$(A+BC) + (A+BC)(A'+(B'C'+D)') = A+BC$</td>
+              </tr>
+              <tr>
+                <td><b>三、消项法<br>（冗余律）</b></td>
+                <td>$AB + A'C + BC = AB + A'C$<br>$AB + A'C + BCD = AB + A'C$</td>
+                <td>$AC + AB' + (B+C)' = AC + AB' + B'C' = AC + B'C'$<br>（互补对是 $C, C'$，伴随因子之积 $A\cdot B'$ 为冗余项直接消去！）</td>
+              </tr>
+              <tr>
+                <td><b>四、消因子法</b></td>
+                <td>$A + A'B = A + B$</td>
+                <td>$B' + ABC = B' + AC$</td>
+              </tr>
+              <tr>
+                <td><b>五、配项法</b></td>
+                <td>$A + A = A$；$A + A' = 1$</td>
+                <td>$A'BC' + A'BC + ABC = (A'BC'+A'BC)+(A'BC+ABC) = A'B + BC$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ PPT 压轴综合示范（S41：五招连环用）</div>
+          <p><b>化简</b>：$Y = AC + B'C + BD' + CD' + A(B+C') + A'BCD' + AB'DE$</p>
+          $$
+          \begin{aligned}
+          Y &= AC + B'C + BD' + CD'(1 + A'B) \\
+            &\quad + A(B'C)' + AB'DE \\
+            &= \bigl(AC + AB'DE\bigr) + B'C + A(B'C)' + BD' + CD' \\
+            &= A + B'C + AC + AB'DE + BD' + CD' \\
+            &= A(1 + C + B'DE) + B'C + BD' + CD' \\
+            &= A + B'C + BD' + CD' \\
+            &= A + B'C + BD' \quad (\text{消项法：} B'C + BD' + CD' = B'C + BD')
+          \end{aligned}
+          $$
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 作业原题精讲：题 2.14(3)、2.15(3)、2.19(3)</div>
+            <p><b>1. 题 2.14(3)</b>：化简 $AB' + AC + BC$。</p>
+            <p>盯准互补变量 <b>$B$ 与 $B'$</b>，伴随因子为 $C$ 与 $A$，故 $AC$ 是冗余项，直接消去：</p>
+            $$AB' + AC + BC = AB' + BC$$
+            <p><b>2. 题 2.15(3)</b>：化简 $Y = (A'BC)' + (AB')'$。</p>
+            <p>直接用德·摩根拆反号，立现 $A+A'=1$ 与 $B+B'=1$：</p>
+            $$
+            \begin{aligned}
+            Y &= (A + B' + C') + (A' + B) \\
+              &= (A + A') + (B + B') + C' = 1
+            \end{aligned}
+            $$
+            <p><b>3. 题 2.19(3)（重点压轴！）</b>：化简 $Y = ((A'+B')D)' + (A'B'+BD)C' + A'BC'D + D'$。</p>
+            <p><b>分步推导（先拆反号，再用 $D' + X D = D' + X$ 或配项法）</b>：</p>
+            $$
+            \begin{aligned}
+            Y &= (A'+B')' + D' + A'B'C' + BC'D + A'BC'D + D' \\
+              &= AB + D' + A'B'C' + BC'D(1 + A') \\
+              &= AB + D' + A'B'C' + BC'D \\
+              &= AB + D' + A'B'C' + BC' \quad (\text{消因子：} D'+BC'D=D'+BC') \\
+              &= AB + D' + C'(B + A'B') \\
+              &= AB + D' + C'(B + A') \quad (\text{消因子：} B+B'A'=B+A') \\
+              &= AB + D' + A'C' + BC' \\
+              &= AB + D' + A'C' \quad (\text{消项法：} AB + A'C' + BC' = AB + A'C')
+            \end{aligned}
+            $$
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 2.14 / 2.15 / 2.19</span>
+            <p><b>【题 2.14(3)】</b>公式法化简：$AB' + AC + BC$。</p>
+            <p><b>【题 2.15(3)】</b>公式法化为最简与或式：$Y = (A'BC)' + (AB')'$。</p>
+            <p><b>【题 2.19(3)】</b>化简：$Y = ((A'+B')D)' + (A'B'+BD)C' + A'BC'D + D'$。</p>
+            <p style="font-size:0.82rem; color:#92400e;">💡 老师批注：「2.19(3) 巧用 $D' = D' + BC'D'$ 与 $A+A'B=A+B$，最后再用冗余律消掉 $BC'$！」</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">
+                2.14(3) $AB' + BC$；<br>
+                2.15(3) $Y = 1$；<br>
+                2.19(3) <b>$Y = AB + D' + A'C'$</b>。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>③ 卡诺图（Karnaugh Map）的结构与排列铁律（PPT S44–S53）</h3>
+        <div class="callout tip">
+          <div class="callout-title">🗺️ 卡诺图的核心设计：格雷码顺序 <code>00 → 01 → 11 → 10</code>！</div>
+          <ul>
+            <li><b>为什么不是 <code>00, 01, 10, 11</code>？</b> 卡诺图要求<b>几何相邻的方格必须是逻辑相邻的最小项</b>（仅 1 个变量相反）。采用格雷码排列 <code>00, 01, 11, 10</code> 后，不仅紧挨着相邻，而且<b>最左列与最右列相邻、最顶行与最底行相邻、四个角两两相邻</b>（想象成上下左右卷起来的甜甜圈/闭合曲面！）。</li>
+            <li><b>合并规律</b>：$2^n$ 个相邻方格合并成一个卡诺圈（只能是 <b>1、2、4、8、16</b> 格，绝不能圈 3 格或 6 格！），<b>消去其中发生变化的 $n$ 个变量，只保留保持不变的变量</b>！</li>
+          </ul>
+        </div>
+
+        <div class="kmap-pair">
+          <div class="kmap-box">
+            <div class="kmap-cap">三变量卡诺图最小项编号（$A$ 行 / $BC$ 列）</div>
+            <div class="table-wrap" style="margin:0;">
+              <table class="kmap">
+                <thead>
+                  <tr><th>$A \backslash BC$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th>0</th><td>$m_0$</td><td>$m_1$</td><td>$m_3$</td><td>$m_2$</td></tr>
+                  <tr><th>1</th><td>$m_4$</td><td>$m_5$</td><td>$m_7$</td><td>$m_6$</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="font-size:0.78rem; color:#64748b; margin-top:6px;">⚠️ 第 3 列是 <code>11</code>($m_3,m_7$)，第 4 列是 <code>10</code>($m_2,m_6$)，切勿填反！</p>
+          </div>
+          <div class="kmap-box">
+            <div class="kmap-cap">四变量卡诺图最小项编号（$AB$ 行 / $CD$ 列）</div>
+            <div class="table-wrap" style="margin:0;">
+              <table class="kmap">
+                <thead>
+                  <tr><th>$AB \backslash CD$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th>00</th><td>$m_0$</td><td>$m_1$</td><td>$m_3$</td><td>$m_2$</td></tr>
+                  <tr><th>01</th><td>$m_4$</td><td>$m_5$</td><td>$m_7$</td><td>$m_6$</td></tr>
+                  <tr><th>11</th><td>$m_{12}$</td><td>$m_{13}$</td><td>$m_{15}$</td><td>$m_{14}$</td></tr>
+                  <tr><th>10</th><td>$m_8$</td><td>$m_9$</td><td>$m_{11}$</td><td>$m_{10}$</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="font-size:0.78rem; color:#64748b; margin-top:6px;">⚠️ 第 3 行是 <code>11</code>($12\sim 15$)，第 4 行是 <code>10</code>($8\sim 11$)！</p>
+          </div>
+        </div>
+
+        <h3>④ 圈「1」求最简与或式 &amp; 圈「0」求最简或与式（PPT S54–S61）</h3>
+        <div class="callout danger">
+          <div class="callout-title">🚨 画卡诺圈四大铁律（少一条必扣分！）</div>
+          <ol>
+            <li><b>圈尽量大</b>：每个圈只含 $2^n$ 个相邻格（1、2、4、8、16），优先盯紧<b>对边相邻</b>和<b>四角相邻</b>；</li>
+            <li><b>圈尽量少</b>：用最少的圈盖住所有 1；</li>
+            <li><b>一个不漏</b>：所有填 <code>1</code> 的方格必须至少被圈一次（可被多个圈重复借用，因 $A+A=A$）；</li>
+            <li><b>拒绝多余圈</b>：<b>每个圈内至少要有一个「1 格」是它独享的</b>（只被这个圈圈过一次）！如果某圈里所有的 1 都已经被其他圈包揽了，这个圈就是冗余项，必须删除！（PPT S58 例：$m_6,m_7,m_5,m_1$ 中 $AB+A'C$ 已覆盖全图，中间的 $BC$ 是多余圈！）</li>
+          </ol>
+          <p style="margin-top:8px;"><b>📌 圈「0」求最简或与式（PPT S60–S61）</b>：画圈规则与圈「1」完全一致，只是改为<b>圈住所有的 <code>0</code> 格</b>，然后把每个圈写出对应的<b>或项</b>再相乘——⚠️ 务必牢记最大项法则：<b>不变变量取 <code>0</code> 写原变量，取 <code>1</code> 写反变量！</b></p>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ PPT 经典示范（S61）：圈「0」求最简或与式</div>
+          <p><b>题目</b>：已知 $F(A,B,C,D) = \sum m(0,1,3,5,7,8,9)$，用卡诺图求最简<b>或与式</b>。</p>
+          <div class="table-wrap">
+            <table class="kmap">
+              <thead>
+                <tr><th>$AB \backslash CD$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>00</th><td class="k1">1<span class="k-idx">0</span></td><td class="k1">1<span class="k-idx">1</span></td><td class="k1">1<span class="k-idx">3</span></td><td class="hl-red">0<span class="k-idx">2</span></td></tr>
+                <tr><th>01</th><td class="hl-blue">0<span class="k-idx">4</span></td><td class="k1">1<span class="k-idx">5</span></td><td class="k1">1<span class="k-idx">7</span></td><td class="hl-red">0<span class="k-idx">6</span></td></tr>
+                <tr><th>11</th><td class="hl-teal">0<span class="k-idx">12</span></td><td class="hl-teal">0<span class="k-idx">13</span></td><td class="hl-teal">0<span class="k-idx">15</span></td><td class="hl-teal">0<span class="k-idx">14</span></td></tr>
+                <tr><th>10</th><td class="k1">1<span class="k-idx">8</span></td><td class="k1">1<span class="k-idx">9</span></td><td class="hl-amber">0<span class="k-idx">11</span></td><td class="hl-amber">0<span class="k-idx">10</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>圈出 4 个最大 <code>0</code> 圈（均含 4 个 <code>0</code>，按「0 原 1 反」读出或项）：</p>
+          <ul>
+            <li>最右列 4 格 $(m_2,m_6,m_{14},m_{10})$：$CD=10 \implies (C'+D)$；</li>
+            <li>行 <code>11</code> 整行 4 格 $(m_{12},m_{13},m_{15},m_{14})$：$AB=11 \implies (A'+B')$；</li>
+            <li>右下 2×2 块 $(m_{15},m_{14},m_{11},m_{10})$：$A=1, C=1 \implies (A'+C')$；</li>
+            <li>左中 2 格 $(m_4,m_{12})$ 与右中 2 格 $(m_6,m_{14})$ <b>左右对边相接组成 4 格圈</b>：$B=1, D=0 \implies (B'+D)$（⚠️ 千万别漏看左右对边只圈 2 格！）。</li>
+          </ul>
+          <p>把四个或项相乘即得最简或与式（与 PPT S61 完全一致！）：</p>
+          $$
+          \begin{aligned}
+          F &= (C' + D)(B' + D)(A' + B')(A' + C')
+          \end{aligned}
+          $$
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 作业原题精讲：题 2.16(c)、2.17(3)、2.18(3)、2.25(3)</div>
+            <p><b>1. 题 2.16(c)（看卡诺图写表达式并化简）</b>：图中 <code>1</code> 格为 $m_1, m_2, m_5, m_7, m_{10}, m_{12}, m_{15}$：</p>
+            <div class="table-wrap">
+              <table class="kmap">
+                <thead>
+                  <tr><th>$AB \backslash CD$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th>00</th><td class="k0">0</td><td class="hl-blue">1<span class="k-idx">1</span></td><td class="k0">0</td><td class="hl-amber">1<span class="k-idx">2</span></td></tr>
+                  <tr><th>01</th><td class="k0">0</td><td class="hl-blue">1<span class="k-idx">5</span></td><td class="hl-teal">1<span class="k-idx">7</span></td><td class="k0">0</td></tr>
+                  <tr><th>11</th><td class="hl-red">1<span class="k-idx">12</span></td><td class="k0">0</td><td class="hl-teal">1<span class="k-idx">15</span></td><td class="k0">0</td></tr>
+                  <tr><th>10</th><td class="k0">0</td><td class="k0">0</td><td class="k0">0</td><td class="hl-amber">1<span class="k-idx">10</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p><b>逐格写出（不化简也满分）</b>：</p>
+            $$
+            \begin{aligned}
+            Y &= A'B'C'D + A'B'CD' + A'BC'D + A'BCD \\
+              &\quad + AB'CD' + ABC'D' + ABCD
+            \end{aligned}
+            $$
+            <p><b>合并化简</b>：蓝圈 $(m_1,m_5)=A'C'D$、青圈 $(m_7,m_{15})=BCD$、黄圈上下对边 $(m_2,m_{10})=B'CD'$、红孤点 $(m_{12})=ABC'D'$：</p>
+            $$Y = ABC'D' + A'C'D + BCD + B'CD'$$
+            <p><b>2. 题 2.17(3) &amp; 题 2.18(3)</b>：按「画图 $\to$ 填 1 $\to$ 圈最大 $2^n$ 圈」步骤执行；其中<b>题 2.18(3)</b> 填入所有项后整张卡诺图<b>全格为 1</b>，合并为一个全图大圈，结果直接为 <b>$Y = 1$</b>！</p>
+            <p><b>3. 题 2.25(3)（卡诺图直接运算）</b>：两个同变量逻辑函数 $F_1, F_2$ 做「与 / 或 / 非 / 异或」运算，只需在卡诺图上对<b>相同位置的最小项方格逐格运算</b>（如 $F_1\cdot F_2$ 仅保留两图同为 1 的格；$F_1+F_2$ 合并所有为 1 的格；$F_1'$ 将 0/1 互换），再对结果卡诺图画圈化简即可！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 2.16–2.18 &amp; 2.25</span>
+            <p><b>【题 2.16(c)】</b>写出图 P2.16(c) 卡诺图所表示的逻辑函数式。</p>
+            <p><b>【题 2.17(3)】</b>用卡诺图化简给定逻辑函数。</p>
+            <p><b>【题 2.18(3)】</b>用卡诺图化简法化为最简与或形式。</p>
+            <p><b>【题 2.25(3)】</b>利用卡诺图进行两函数的逻辑运算并化简。</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">
+                2.16(c) $Y = ABC'D'+A'C'D+BCD+B'CD'$；<br>
+                2.18(3) <b>$Y = 1$</b>；<br>
+                2.25(3) 对应最小项方格逐格运算后再画圈化简。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 2.7 -->
+      <section class="card" id="sec-2-7">
+        <h2>§ 2.7 具有无关项（约束项/任意项）的逻辑函数化简 <span class="sec-tag hot">🔥🔥🔥 必考压轴 · PPT S64–S72</span></h2>
+
+        <h3>① 约束项、任意项与无关项（概念精准辨析 · PPT S64–S66）</h3>
+        <ul>
+          <li><b>约束项</b>：因实际物理/编码限制，<b>根本不允许出现的输入变量组合</b>所对应的最小项。例如：
+            <ul>
+              <li>用 8421 BCD 码表示十进制 $0\sim 9$ 时，<code>1010 ~ 1111</code>（$m_{10}\sim m_{15}$）永不出现，约束条件写作 $\sum m(10,11,12,13,14,15) = 0$；</li>
+              <li>十字路口红($A$)、黄($B$)、绿($C$)三灯不会同时亮起（PPT S67），故两灯或三灯同亮的组合（$m_3,m_5,m_6,m_7$）为约束项！</li>
+            </ul>
+          </li>
+          <li><b>任意项</b>：输入组合允许出现，但此时输出是 <code>0</code> 还是 <code>1</code> <b>完全不影响电路逻辑功能</b>，对应的最小项称为任意项。</li>
+          <li><b>无关项</b>：<b>约束项与任意项统称为无关项</b>！在真值表和卡诺图中记作 <b><code>×</code></b>（或 $\Phi$），在最小项表达式中记作 <b>$\sum d(\dots)$</b>（don't care）。</li>
+        </ul>
+
+        <div class="callout warn">
+          <div class="callout-title">⚡ 利用无关项化简的「三大黄金法则」（PPT S69–S70）</div>
+          <ol>
+            <li><b>按需取值</b>：在卡诺图画圈时，如果把某个 <code>×</code> 当成 <code>1</code> 能把原来的圈扩大（或减少圈数），就把它圈进去；否则就当成 <code>0</code> 不理它！</li>
+            <li><b>严禁画「全 <code>×</code> 圈」</b>：画圈的目的是覆盖所有的 <code>1</code>，<b>绝对不能为了圈 <code>×</code> 而多画一个里面没有 <code>1</code> 的圈！</b>（PPT S70 标红警告！）</li>
+            <li><b>结果自洽</b>：一旦圈定最简式，圈内的 <code>×</code> 就自动固定为 <code>1</code>，圈外的 <code>×</code> 自动固定为 <code>0</code>。</li>
+          </ol>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ PPT 两大必考典例（S68–S70：8421 BCD 大于等于 5 检测 &amp; 避全×圈）</div>
+          <p><b>例 1（PPT S68–S69）</b>：设 $ABCD$ 为 8421 BCD 码（表示十进制数 $X$），当 $X \ge 5$ 时输出 $Y=1$，求最简与或式。</p>
+          <p><b>分析</b>：$Y=1$ 对应 $X=5,6,7,8,9$（$m_5,m_6,m_7,m_8,m_9$）；伪码 $10\sim 15$（$m_{10}\sim m_{15}$）全填 <code>×</code>！</p>
+          <div class="kmap-pair">
+            <div class="kmap-box">
+              <div class="kmap-cap">例 1：8421 BCD（$X\ge 5$）卡诺图</div>
+              <div class="table-wrap" style="margin:0;">
+                <table class="kmap">
+                  <thead>
+                    <tr><th>$AB \backslash CD$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th>00</th><td class="k0">0</td><td class="k0">0</td><td class="k0">0</td><td class="k0">0</td></tr>
+                    <tr><th>01</th><td class="k0">0</td><td class="hl-blue">1<span class="k-idx">5</span></td><td class="hl-teal">1<span class="k-idx">7</span></td><td class="hl-teal">1<span class="k-idx">6</span></td></tr>
+                    <tr><th>11</th><td class="hl-red">×<span class="k-idx">12</span></td><td class="hl-red">×<span class="k-idx">13</span></td><td class="hl-red">×<span class="k-idx">15</span></td><td class="hl-red">×<span class="k-idx">14</span></td></tr>
+                    <tr><th>10</th><td class="hl-red">1<span class="k-idx">8</span></td><td class="hl-red">1<span class="k-idx">9</span></td><td class="hl-red">×<span class="k-idx">11</span></td><td class="hl-red">×<span class="k-idx">10</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style="font-size:0.82rem; margin-top:6px;">下两行 8 格 $\to A$；中两行中间 4 格 $\to BD$；中两行右两列 4 格 $\to BC$：<br><b>$Y = A + BD + BC$</b></p>
+            </div>
+            <div class="kmap-box">
+              <div class="kmap-cap">例 2（S70）：$\sum m(1,2,5,6,9)+d(10\sim 15)$</div>
+              <div class="table-wrap" style="margin:0;">
+                <table class="kmap">
+                  <thead>
+                    <tr><th>$AB \backslash CD$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th>00</th><td class="k0">0</td><td class="hl-blue">1<span class="k-idx">1</span></td><td class="k0">0</td><td class="hl-teal">1<span class="k-idx">2</span></td></tr>
+                    <tr><th>01</th><td class="k0">0</td><td class="hl-blue">1<span class="k-idx">5</span></td><td class="k0">0</td><td class="hl-teal">1<span class="k-idx">6</span></td></tr>
+                    <tr><th>11</th><td class="kx">×<span class="k-idx">12</span></td><td class="hl-blue">×<span class="k-idx">13</span></td><td class="kx">×<span class="k-idx">15</span></td><td class="hl-teal">×<span class="k-idx">14</span></td></tr>
+                    <tr><th>10</th><td class="k0">0</td><td class="hl-blue">1<span class="k-idx">9</span></td><td class="kx">×<span class="k-idx">11</span></td><td class="hl-teal">×<span class="k-idx">10</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style="font-size:0.82rem; margin-top:6px;">列 <code>01</code> 整列 4 格 $\to C'D$；列 <code>10</code> 整列 4 格 $\to CD'$（$m_{11},m_{12},m_{15}$ 留着不圈！）：<br><b>$Y = C'D + CD'$</b></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 作业原题精讲：题 2.20(3)、2.22(3)、2.23(3)（四角合并经典！）</div>
+            <p><b>1. 题 2.20(3)</b>：利用无关项卡诺图化简，按「先圈只能唯一扩大的 1 格（实质蕴含项），再借用 <code>×</code> 合并成最大 $2^n$ 圈」即可稳解。</p>
+            <p><b>2. 题 2.22(3)</b>：卡诺图化简最终呈现 <b>$A'B$ 整块 + $AB'$ 整块</b>（两块不相邻、无法再合并），写为最简与或式即 $A'B + AB' = \mathbf{A \oplus B}$！</p>
+            <p><b>3. 题 2.23(3)（老师重点提示「四个角」！）</b>：填图后，上方两行 $A'=1$（$m_0\sim m_7$）可借用无关项合成 8 格大圈得 <b>$A'$</b>；下方剩余的 $m_8(1000)$ 与 $m_{10}(1010)$ 千万别只圈 2 格写成 $AB'D'$——它们与顶行的 $m_0(0000), m_2(0010)$ 构成<b>四个角 4 格大圈</b>，直接消去 $A$ 与 $C$ 得 <b>$B'D'$</b>！</p>
+            <div class="table-wrap">
+              <table class="kmap">
+                <thead>
+                  <tr><th>$AB \backslash CD$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th>00</th><td class="hl-amber">1/×<span class="k-idx">角 m0</span></td><td class="hl-blue">1/×<span class="k-idx">1</span></td><td class="hl-blue">1/×<span class="k-idx">3</span></td><td class="hl-amber">1/×<span class="k-idx">角 m2</span></td></tr>
+                  <tr><th>01</th><td class="hl-blue">1/×<span class="k-idx">4</span></td><td class="hl-blue">1/×<span class="k-idx">5</span></td><td class="hl-blue">1/×<span class="k-idx">7</span></td><td class="hl-blue">1/×<span class="k-idx">6</span></td></tr>
+                  <tr><th>11</th><td class="k0">0</td><td class="k0">0</td><td class="k0">0</td><td class="k0">0</td></tr>
+                  <tr><th>10</th><td class="hl-amber">1<span class="k-idx">角 m8</span></td><td class="k0">0</td><td class="k0">0</td><td class="hl-amber">1<span class="k-idx">角 m10</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            $$Y_3 = A' + B'D'$$
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业原题 · 题 2.20 / 2.22 / 2.23</span>
+            <p><b>【题 2.20(3)】</b>用卡诺图化简含无关项的逻辑函数。</p>
+            <p><b>【题 2.22(3)】</b>用卡诺图化简具有约束条件的逻辑函数。</p>
+            <p><b>【题 2.23(3)】</b>用卡诺图化简具有无关项的逻辑函数（注意四个角相邻性！）。</p>
+            <details>
+              <summary>点开核对答案</summary>
+              <div class="hw-ans">
+                2.22(3) <b>$A \oplus B$</b>（即 $A'B+AB'$）；<br>
+                2.23(3) <b>$Y_3 = A' + B'D'$</b>（上方 8 格 $A'$ + 四角 4 格 $B'D'$）。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 公式法 vs 卡诺图法：期末小结对比（PPT S71–S72）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">化简方法</th>
+                <th style="width:41%;">主要优点</th>
+                <th style="width:41%;">局限性与适用场景</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>公式化简法</b></td>
+                <td><b>不受变量个数限制</b>，适合高变量数（$\ge 5$ 个变量）或局部已有明显配对结构的表达式。</td>
+                <td>依赖技巧与经验，不容易一眼判断结果是否已达到绝对最简。</td>
+              </tr>
+              <tr>
+                <td><b>卡诺图化简法</b></td>
+                <td><b>直观、步骤机械、易查最简</b>，处理无关项（<code>×</code>）与或与式（圈 <code>0</code>）极其高效。</td>
+                <td>变量超过 4 个（5 变量及以上）时图形变得复杂；<b>实战最佳策略：卡诺图 + 公式法结合！</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Interactive Lab -->
+      <section class="card" id="sec-lab">
+        <h2>🎛️ 交互验算器：4 变量卡诺图实时化简实验室 <span class="sec-tag">点击格子切换 0 → 1 → ×</span></h2>
+        <div class="viz-box">
+          <div class="viz-controls">
+            <span style="font-weight:700; color:#334155;">一键载入典例：</span>
+            <button type="button" class="preset-btn" onclick="loadKmapPreset('bcd5')">BCD ≥ 5 (PPT S68)</button>
+            <button type="button" class="preset-btn" onclick="loadKmapPreset('s70')">避全×圈 (PPT S70)</button>
+            <button type="button" class="preset-btn" onclick="loadKmapPreset('hw216')">作业 2.16(c)</button>
+            <button type="button" class="preset-btn" onclick="loadKmapPreset('hw223')">作业 2.23(3) 四角</button>
+            <button type="button" class="preset-btn" onclick="loadKmapPreset('xor')">作业 2.22(3) A⊕B</button>
+            <button type="button" class="preset-btn clear-btn" onclick="loadKmapPreset('clear')">全部清零</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="kmap kmap-interactive" id="interactiveKmap">
+              <thead>
+                <tr><th>$AB \backslash CD$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+              </thead>
+              <tbody id="kmapBody"></tbody>
+            </table>
+          </div>
+
+          <div class="lab-grid" id="kmapOutput"></div>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第二章小模拟（5 道高频必刷题 · 含折叠解析） <span class="sec-tag hot">考前自测</span></h2>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">基础 · 1（反演定理与对偶定理）</span><br>已知逻辑函数 $Y = A(B' + C) + (D + E')' \cdot F$，请分别写出：<br>(1) 反函数 $Y'$（利用反演定理，注意长反号规则！）；<br>(2) 对偶式 $Y^D$（利用对偶定理）。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>(1) 求反函数 $Y'$（五互换：<code>+</code>$\leftrightarrow$<code>·</code>，<code>0</code>$\leftrightarrow$<code>1</code>，原$\leftrightarrow$反；保留长反号）</b>：<br>
+              原式优先级结构为 $\bigl[A \cdot (B' + C)\bigr] + \bigl[(D + E')' \cdot F\bigr]$。对非单变量的长反号 $(D+E')'$ 保持外层反号不变，仅对其内部及外部逐项反演：
+              $$
+              \begin{aligned}
+              Y' &= \bigl(A' + B \cdot C'\bigr) \cdot \bigl((D' \cdot E)' + F'\bigr) \\
+                 &= (A' + BC')\bigl((D'E)' + F'\bigr)
+              \end{aligned}
+              $$
+              （若进一步将 $(D'E)'$ 用德·摩根拆开，也可写为 $(A'+BC')(D+E'+F')$，与直接对 $Y$ 整体取反完全一致 ✅！）<br><br>
+              <b>(2) 求对偶式 $Y^D$（仅换 <code>+</code>$\leftrightarrow$<code>·</code> 与 <code>0</code>$\leftrightarrow$<code>1</code>，不改变原反变量，保留长反号）</b>：
+              $$
+              \begin{aligned}
+              Y^D &= \bigl(A + B'C\bigr) \cdot \bigl((D \cdot E')' + F\bigr)
+              \end{aligned}
+              $$
+              ⚠️ <b>避坑自查</b>：如果把 $Y^D$ 里的 $B'$ 误写成 $B$，或漏掉 $A+B'C$ 外面的括号，就会丢分！
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 2（公式法化简）</span><br>仅利用逻辑代数基本公式和常用公式，将下列逻辑函数化为最简与或式：
+          $$
+          \begin{aligned}
+          Y &= A'B + AC' + BC' \\
+            &\quad + (A + B' + C)' + A'BCD
+          \end{aligned}
+          $$
+          </div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>分步化简（德·摩根 + 吸收 + 消项）</b>：
+              $$
+              \begin{aligned}
+              Y &= A'B + AC' + BC' + A'BC' + A'BCD \\
+                &= A'B(1 + C' + CD) + AC' + BC' \\
+                &= A'B + AC' + BC' \\
+                &= A'B + AC' \quad (\text{冗余律：互补对 } A', A \text{ 消去 } BC')
+              \end{aligned}
+              $$
+              ✅ <b>最简与或式</b>：<b>$Y = A'B + AC'$</b>。<br>
+              💡 <b>关键眼力</b>：$(A+B'+C)' = A'BC'$ 与 $A'BCD$ 全部含有 $A'B$，直接被第一项 $A'B$ 瞬间吸收，剩下三项正好触发经典冗余律！
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">转化 · 3（标准型与与非-与非变换）</span><br>已知三变量逻辑函数 $F(A,B,C) = A'B + BC'$。<br>(1) 写出 $F$ 的最小项之和标准式 $\sum m(\dots)$ 与最大项之积标准式 $\prod M(\dots)$；<br>(2) 将 $F$ 变换为最简「与非-与非」形式。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>(1) 求两种标准型</b>：<br>
+              先配项展开为最小项之和：
+              $$
+              \begin{aligned}
+              F &= A'B(C + C') + (A + A')BC' \\
+                &= A'BC + A'BC' + ABC' + A'BC' \\
+                &= A'BC' + A'BC + ABC' \\
+                &= m_2 + m_3 + m_6 = \sum m(2, 3, 6)
+              \end{aligned}
+              $$
+              三变量共 $0\sim 7$ 八项，取补集立得最大项之积：
+              $$
+              \begin{aligned}
+              F &= \prod M(0, 1, 4, 5, 7)
+              \end{aligned}
+              $$
+              <b>(2) 化为「与非-与非」式</b>：<br>
+              $F = A'B + BC'$ 已是最简与或式，整体做两次求反并用德·摩根：
+              $$
+              \begin{aligned}
+              F &= (A'B + BC')'' \\
+                &= \bigl((A'B)' \cdot (BC')'\bigr)'
+              \end{aligned}
+              $$
+              （画图确认：前级两个 2 输入与非门，后级一个 2 输入<b>与非门</b>，绝不画与门！）
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">核心 · 4（4 变量卡诺图双求：与或式 &amp; 或与式）</span><br>已知四变量函数 $F(A,B,C,D) = \sum m(0,2,5,7,8,10,13,15)$。<br>(1) 画出卡诺图，通过圈「1」求出最简与或式；<br>(2) 通过圈「0」求出最简或与式。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              先画出 4 变量卡诺图（注意 <code>00,01,11,10</code> 格雷码顺序）：
+              <div class="table-wrap">
+                <table class="kmap">
+                  <thead>
+                    <tr><th>$AB \backslash CD$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th>00</th><td class="hl-amber">1<span class="k-idx">0</span></td><td class="k0">0<span class="k-idx">1</span></td><td class="k0">0<span class="k-idx">3</span></td><td class="hl-amber">1<span class="k-idx">2</span></td></tr>
+                    <tr><th>01</th><td class="k0">0<span class="k-idx">4</span></td><td class="hl-teal">1<span class="k-idx">5</span></td><td class="hl-teal">1<span class="k-idx">7</span></td><td class="k0">0<span class="k-idx">6</span></td></tr>
+                    <tr><th>11</th><td class="k0">0<span class="k-idx">12</span></td><td class="hl-teal">1<span class="k-idx">13</span></td><td class="hl-teal">1<span class="k-idx">15</span></td><td class="k0">0<span class="k-idx">14</span></td></tr>
+                    <tr><th>10</th><td class="hl-amber">1<span class="k-idx">8</span></td><td class="k0">0<span class="k-idx">9</span></td><td class="k0">0<span class="k-idx">11</span></td><td class="hl-amber">1<span class="k-idx">10</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <b>(1) 圈「1」求最简与或式</b>：<br>
+              • 中间 2×2 块 $(m_5,m_7,m_{13},m_{15})$：$B=1, D=1 \implies BD$；<br>
+              • <b>四个角</b> $(m_0,m_2,m_8,m_{10})$：$B=0, D=0 \implies B'D'$；<br>
+              故最简与或式为：<b>$F = BD + B'D'$</b>（即 $B \odot D$，与 $A,C$ 无关！）。<br><br>
+              <b>(2) 圈「0」求最简或与式</b>（0 写原变量，1 写反变量）：<br>
+              • 上下对边中间两列 4 个 <code>0</code> $(m_1,m_3,m_9,m_{11})$：$B=0, D=1 \implies (B + D')$；<br>
+              • 左右对边中间两行 4 个 <code>0</code> $(m_4,m_6,m_{12},m_{14})$：$B=1, D=0 \implies (B' + D)$；<br>
+              故最简或与式为：<b>$F = (B + D')(B' + D)$</b>！<br>
+              （验算：展开 $(B+D')(B'+D) = BD + B'D'$，完全等价 ✅！）
+            </div>
+          </details>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">压轴 · 5（含无关项的 8421 BCD 电路化简）</span><br>设计一个 8421 BCD 码（输入 $ABCD$）判别电路：当输入的十进制数 $X$ 为<b>非零的 3 的倍数</b>（即 $X \in \{3, 6, 9\}$）时，输出 $Y=1$；其余合法数字输出 $Y=0$。<br>(1) 写出 $Y$ 含无关项的最小项标准式 $\sum m(\dots) + \sum d(\dots)$；<br>(2) 用卡诺图求出 $Y$ 的最简与或式。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>(1) 写出含无关项的标准式</b>：<br>
+              8421 BCD 码合法输入为 $0\sim 9$，其中 $3,6,9$ 输出 $1$；伪码 $10\sim 15$ 永不出现，全作约束项（无关项）：
+              $$
+              \begin{aligned}
+              Y(A,B,C,D) &= \sum m(3, 6, 9) \\
+                         &\quad + \sum d(10, 11, 12, 13, 14, 15)
+              \end{aligned}
+              $$
+              <b>(2) 画卡诺图借用 <code>×</code> 化简</b>：
+              <div class="table-wrap">
+                <table class="kmap">
+                  <thead>
+                    <tr><th>$AB \backslash CD$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th>00</th><td class="k0">0</td><td class="k0">0</td><td class="hl-blue">1<span class="k-idx">3</span></td><td class="k0">0</td></tr>
+                    <tr><th>01</th><td class="k0">0</td><td class="k0">0</td><td class="k0">0</td><td class="hl-teal">1<span class="k-idx">6</span></td></tr>
+                    <tr><th>11</th><td class="kx">×<span class="k-idx">12</span></td><td class="hl-red">×<span class="k-idx">13</span></td><td class="hl-red">×<span class="k-idx">15</span></td><td class="hl-teal">×<span class="k-idx">14</span></td></tr>
+                    <tr><th>10</th><td class="k0">0</td><td class="hl-red">1<span class="k-idx">9</span></td><td class="hl-blue">×<span class="k-idx">11</span></td><td class="kx">×<span class="k-idx">10</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              • 覆盖 $m_3$：借上下对边 $m_{11}(\times)$ 组成 2 格圈 $(m_3,m_{11}) \implies B'CD$；<br>
+              • 覆盖 $m_6$：借下方 $m_{14}(\times)$ 组成 2 格圈 $(m_6,m_{14}) \implies BCD'$；<br>
+              • 覆盖 $m_9$：借用周围三个无关项 $m_{11}(\times), m_{13}(\times), m_{15}(\times)$ 组成 <b>2×2 四格大圈</b>（$A=1, D=1$），合并得 <b>$AD$</b>（切勿只和 $m_{13}$ 圈成 2 格 $AC'D$！）；<br>
+              • 其余无关项 $m_{10}, m_{12}$ 绝不单独画圈！<br>
+              故最简与或式为：
+              $$
+              \begin{aligned}
+              Y &= AD + B'CD + BCD'
+              \end{aligned}
+              $$
+              💡 <b>避坑收获</b>：千万别只看到 $m_9$ 和 $m_{13}$ 就圈个 2 格 $AC'D$！要同时借用旁边的 $m_{11}, m_{15}$ 扩成 4 格大圈 $AD$，变量立刻少一个！
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./index.html">← 返回讲义总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./数电_第01章.html">← 上一章：第 1 章 数制和码制</a>
+          <a class="nav-pill" href="./数电_第03章.html">下一章：第 3 章 门电路 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">数电第二章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="margin-top:10px; display:flex; flex-direction:column; gap:6px;">
+      <a class="nav-pill" href="./数电_第01章.html" style="width:100%; justify-content:center;">← 上一章：第 1 章 数制和码制</a>
+      <a class="nav-pill" href="./数电_第03章.html" style="width:100%; justify-content:center;">下一章：第 3 章 门电路 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    var CHAPTER_PREFIX = '《数字电子技术基础》第二章';
+
+    function showToast(msg) {
+      var t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2200);
+    }
+
+    function copyText(text, btn) {
+      var onSuccess = function() {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          var old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(function() { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(function() { fallbackCopy(text, onSuccess); });
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️📢⚠️🚨🕰️⚡🛡️🗺️]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(function(sec) {
+        var h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        var clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(function(n) { n.remove(); });
+        var secTitle = cleanLabel(clone.textContent);
+        var prompt = '我在看' + CHAPTER_PREFIX + '的【' + secTitle + '】，帮我用大白话串一下这节最核心的逻辑和必背考点。';
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(function(el) {
+        if (el.closest('#sec-lab')) return;
+        var sec = el.closest('section.card');
+        var h2 = sec ? sec.querySelector('h2') : null;
+        var secName = '';
+        if (h2) {
+          var c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(function(n) { n.remove(); });
+          secName = cleanLabel(c.textContent);
+        }
+        var title = cleanLabel(el.textContent);
+        var prompt = el.classList.contains('example-header')
+          ? '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。'
+          : '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，不太理解这里的公式/概念，帮我用大白话讲透。';
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(function(card) {
+        var badge = card.querySelector('.hw-badge');
+        var bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        var ps = Array.from(card.querySelectorAll(':scope > p')).map(function(p) { return cleanLabel(p.textContent); }).join(' ');
+        var shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        var prompt = '帮我讲解' + CHAPTER_PREFIX + '【' + bText + '】的思路和标准答题要点：' + shortQ;
+        if (badge) {
+          var top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach(function(item, idx) {
+        var q = item.querySelector('.quiz-q');
+        if (!q) return;
+        var qText = cleanLabel(q.textContent);
+        var shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        var bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        var tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn('帮我讲讲' + CHAPTER_PREFIX + '小模拟第 ' + (idx + 1) + ' 题的思路和易错点：' + shortQ, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      var src = document.getElementById('toc');
+      var dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(function(a) {
+        a.addEventListener('click', function() { toggleDrawer(false); });
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    /* Interactive 4-variable K-Map Simplifier (exact Quine-McCluskey + minimal cover) */
+    var GRAY = [0, 1, 3, 2];
+    var GRAY_STR = ['00', '01', '11', '10'];
+    var VARS = ['A', 'B', 'C', 'D'];
+    var kCells = new Array(16).fill(0); // 0, 1, 2(don't care)
+
+    function solveKmapSOP(cells) {
+      var ones = [];
+      var allowed = [];
+      for (var i = 0; i < 16; i++) {
+        if (cells[i] === 1) { ones.push(i); allowed.push(i); }
+        else if (cells[i] === 2) { allowed.push(i); }
+      }
+      if (ones.length === 0) return '0';
+      if (allowed.length === 16) return '1';
+
+      // Enumerate all valid implicants (3^4 = 81 patterns: 0, 1, -1 wildcard)
+      var valid = [];
+      for (var p = 0; p < 81; p++) {
+        var pat = [];
+        var tmp = p;
+        var lits = 0;
+        for (var b = 3; b >= 0; b--) {
+          var v = (tmp % 3) - 1; // -1, 0, 1
+          pat[b] = v;
+          if (v !== -1) lits++;
+          tmp = Math.floor(tmp / 3);
+        }
+        var ok = true;
+        var mask = 0;
+        var coversOne = false;
+        for (var m = 0; m < 16; m++) {
+          var match = true;
+          for (var bit = 0; bit < 4; bit++) {
+            var mv = (m >> (3 - bit)) & 1;
+            if (pat[bit] !== -1 && pat[bit] !== mv) { match = false; break; }
+          }
+          if (match) {
+            if (cells[m] === 0) { ok = false; break; }
+            if (cells[m] === 1) { mask |= (1 << m); coversOne = true; }
+          }
+        }
+        if (ok && coversOne) valid.push({ pat: pat, mask: mask, lits: lits });
+      }
+
+      // Filter to prime implicants (keep maximal cubes)
+      var primes = valid.filter(function(a) {
+        return !valid.some(function(b) {
+          if (b === a) return false;
+          if (b.lits >= a.lits) return false;
+          // check if b generalizes a
+          for (var k = 0; k < 4; k++) {
+            if (b.pat[k] !== -1 && b.pat[k] !== a.pat[k]) return false;
+          }
+          return true;
+        });
+      });
+
+      var targetMask = 0;
+      ones.forEach(function(m) { targetMask |= (1 << m); });
+
+      // Find minimum-term, then minimum-literal cover via branch-and-bound
+      var best = null;
+      var bestTerms = 99;
+      var bestLits = 999;
+
+      function dfs(idx, curMask, chosen, litSum) {
+        if (chosen.length > bestTerms || (chosen.length === bestTerms && litSum >= bestLits)) return;
+        if (curMask === targetMask) {
+          best = chosen.slice();
+          bestTerms = chosen.length;
+          bestLits = litSum;
+          return;
+        }
+        if (idx >= primes.length) return;
+        // Pick an uncovered minterm to branch on (speeds up exact search)
+        var need = targetMask & (~curMask);
+        var firstBit = need & (-need);
+        for (var j = 0; j < primes.length; j++) {
+          if (primes[j].mask & firstBit) {
+            chosen.push(primes[j]);
+            dfs(idx + 1, curMask | primes[j].mask, chosen, litSum + primes[j].lits);
+            chosen.pop();
+          }
+        }
+      }
+      dfs(0, 0, [], 0);
+
+      if (!best || best.length === 0) return '0';
+      return best.map(function(imp) {
+        var s = '';
+        for (var k = 0; k < 4; k++) {
+          if (imp.pat[k] === 1) s += VARS[k];
+          else if (imp.pat[k] === 0) s += VARS[k] + "'";
+        }
+        return s || '1';
+      }).join(' + ');
+    }
+
+    function renderInteractiveKmap() {
+      var tbody = document.getElementById('kmapBody');
+      if (!tbody) return;
+      var html = '';
+      for (var r = 0; r < 4; r++) {
+        html += '<tr><th>' + GRAY_STR[r] + '</th>';
+        for (var c = 0; c < 4; c++) {
+          var m = (GRAY[r] << 2) | GRAY[c];
+          var v = kCells[m];
+          var cls = v === 1 ? 'k1' : (v === 2 ? 'kx' : 'k0');
+          var txt = v === 1 ? '1' : (v === 2 ? '×' : '0');
+          html += '<td class="' + cls + '" onclick="cycleKCell(' + m + ')">' + txt + '<span class="k-idx">m' + m + '</span></td>';
+        }
+        html += '</tr>';
+      }
+      tbody.innerHTML = html;
+
+      var ms = [], ds = [], zeros = [];
+      for (var i = 0; i < 16; i++) {
+        if (kCells[i] === 1) ms.push(i);
+        else if (kCells[i] === 2) ds.push(i);
+        else zeros.push(i);
+      }
+      var sop = solveKmapSOP(kCells);
+      var out = document.getElementById('kmapOutput');
+      out.innerHTML =
+        '<div class="lab-cell"><div class="lab-cell-label">最小项 ∑m 与无关项 ∑d</div><div class="lab-cell-val">' +
+          '∑m(' + (ms.length ? ms.join(',') : '∅') + ')' + (ds.length ? ' + ∑d(' + ds.join(',') + ')' : '') +
+        '</div></div>' +
+        '<div class="lab-cell"><div class="lab-cell-label">最大项 ∏M（0 格序号）</div><div class="lab-cell-val">' +
+          '∏M(' + (zeros.length ? zeros.join(',') : '∅') + ')' +
+        '</div></div>' +
+        '<div class="lab-cell"><div class="lab-cell-label">最简与或式（自动利用无关项 ×）</div><div class="lab-cell-val ok">Y = ' + sop + '</div></div>';
+    }
+
+    function cycleKCell(m) {
+      kCells[m] = (kCells[m] + 1) % 3;
+      renderInteractiveKmap();
+    }
+
+    function loadKmapPreset(name) {
+      kCells = new Array(16).fill(0);
+      var set1 = function(arr) { arr.forEach(function(i) { kCells[i] = 1; }); };
+      var setX = function(arr) { arr.forEach(function(i) { kCells[i] = 2; }); };
+      if (name === 'bcd5') { set1([5,6,7,8,9]); setX([10,11,12,13,14,15]); }
+      else if (name === 's70') { set1([1,2,5,6,9]); setX([10,11,12,13,14,15]); }
+      else if (name === 'hw216') { set1([1,2,5,7,10,12,15]); }
+      else if (name === 'hw223') { set1([0,1,2,3,4,5,6,7,8,10]); }
+      else if (name === 'xor') { set1([4,5,6,7,8,9,10,11]); }
+      renderInteractiveKmap();
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      loadKmapPreset('bcd5');
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    var curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    var sections = document.querySelectorAll('section.card');
+    var tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', function() {
+      var h = document.documentElement;
+      var denom = h.scrollHeight - h.clientHeight;
+      var pct = denom > 0 ? (h.scrollTop / denom) * 100 : 0;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      var current = sections[0].id;
+      sections.forEach(function(sec) {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(function(a) {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
