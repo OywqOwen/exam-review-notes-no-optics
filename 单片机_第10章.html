@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单片机与接口技术 · 第十章 ADC原理与应用 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+    h4 {
+      margin: 14px 0 8px;
+      font-size: 0.98rem;
+      color: #0f766e;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.89em;
+    }
+    pre.code-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    pre.code-box .cm { color: #94a3b8; }
+    pre.code-box .kw { color: #38bdf8; font-weight: 600; }
+    pre.code-box .tp { color: #c084fc; font-weight: 600; }
+    pre.code-box .pp { color: #fb923c; font-weight: 600; }
+    pre.code-box .nm { color: #4ade80; }
+    pre.code-box .fn { color: #fbbf24; font-weight: 600; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+    }
+    table.reg-table th, table.reg-table td {
+      text-align: center;
+      padding: 7px 6px;
+      font-size: 0.83rem;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    table.reg-table th.bit-idx {
+      background: #eff6ff;
+      color: #1e40af;
+    }
+
+    /* Diagram card */
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fcfdff;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .diagram-caption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive Lab */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 16px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .viz-controls select, .viz-controls input[type="number"], .viz-controls input[type="text"] {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 0.86rem;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .viz-controls input[type="number"], .viz-controls input[type="text"] {
+      width: 78px;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .lab-cell-val {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .lab-cell-val.ok { color: #047857; }
+    .lab-cell-val.warn { color: #b45309; }
+    .lab-cell-val.danger { color: #dc2626; }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box,
+    .hw-grid > .table-wrap {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow safety */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      max-width: 100%;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      .nav-pill { font-size: 0.82rem; padding: 5px 10px; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站（全部讲义）</a>
+        <a class="home-link" href="./单片机_第09章.html">← 上一章：第09章 UART原理和应用</a>
+        <a class="home-link" href="./单片机_第01章.html">→ 回到第01章：全册二刷起点</a>
+      </div>
+      <div class="brand">《单片机与接口技术》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-12 09:00</div>
+      <div class="toc-title">第十章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考点权重地图与考纲</a></li>
+        <li><a href="#sec-10-1">§10.1 DAC 与 ADC 工作原理 🔥</a></li>
+        <li><a href="#sec-10-2">§10.2 ADC 性能指标与换算公式 🔥</a></li>
+        <li><a href="#sec-10-3">§10.3 STC32G ADC 寄存器全家桶 🔥</a></li>
+        <li><a href="#sec-10-4">§10.4 时钟分频、采样时序与对齐 🔥</a></li>
+        <li><a href="#sec-lab">🧪 交互实验室：时序与换算器</a></li>
+        <li><a href="#sec-10-5">§10.5 查询/中断程序模板与综合 🔥</a></li>
+        <li><a href="#sec-quiz">📝 第十章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>冲刺口诀</b>：高阻输入 <code>M1=1, M0=0</code>；改 <code>ADCTIM</code> 先开 <code>P_SW2|=0x80</code>；上电等 <code>1 ms</code>；启动看 <code>0x40</code>，查询判 <code>0x20</code>，用完软件清 <code>ADC_FLAG</code>！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">🏠 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第09章.html">← 第09章：UART原理和应用</a>
+          <a class="nav-pill" href="./单片机_第01章.html">已是末章 · 回到第01章 →</a>
+        </div>
+      </nav>
+
+      <!-- Hero Banner -->
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（STC32G12K128）</span>
+          <span>📄 对应课件：第10章 ADC原理与应用 PDF (31页) + 作业 4 全套 (100分) + 拓展复习 Q133–141 / Q153 / Q161–162</span>
+        </div>
+        <h1>第十章：ADC 原理与应用（数模与模数转换）</h1>
+        <p>面向零基础与考前冲刺：彻底讲透 ADC 四步工作过程（采样/保持/量化/编码）、三大典型 ADC 与 R-2R DAC 电路、分辨率/精度/转换时间与电压数字码换算、STC32G12K128 全部 ADC 寄存器与时序计算，附作业 4 完整原题精讲、双通道满分代码模板与 5 道高仿真小模拟！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 本章考点权重地图与复习策略 <span class="sec-tag">先分轻重</span></h2>
+        <p>本章单独独占了整份<b>作业 4（共 100 分，前三大题 80 分全为 ADC + 第四题 20 分综合复习）</b>，同时在《STC32G12K128 基础知识复习（拓展版）》中占了 12 道高频小题（Q133–Q141、Q153、Q161–Q162），是期末<b>选择、判断、简答、计算与程序压轴题</b>的核心重镇！</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">权重</th>
+                <th style="width:28%;">核心模块（对应课件）</th>
+                <th style="width:27%;">作业 / 复习题命中</th>
+                <th style="width:30%;">复习策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>STC32G ADC 寄存器与控制流程</b><br>(<code>ADC_CONTR/ADCCFG/ADCTIM/IE</code>)</td>
+                <td>作业 4 一（25分）、拓展复习 Q134–135、137、153、161</td>
+                <td>背熟 <code>ADC_CONTR</code> 各位、<code>0x85</code> 拆解、上电等 1 ms、高阻输入、XSFR 开关 <code>P_SW2|=0x80</code>！</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>ADC 时钟分频、采样时序与 RC 充电</b></td>
+                <td>作业 4 二（20分）、拓展复习 Q136、162</td>
+                <td>牢记 $F_{\text{ADC}}=\frac{\text{SYSCLK}}{2(\text{SPEED}+1)}$ 与“每字段值<b>加 1</b> + 固定 12 拍转换”！</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>双通道采集程序（查询/中断 + 均值滤波）</b></td>
+                <td>作业 4 三（35分）、作业 4 四(1)(5)、拓展复习 Q138–139</td>
+                <td>默写 <code>ADC_Init</code>、<code>ADC_Read8</code>、<code>ADC_Mean4</code>、右对齐 12 位拼接与 <code>interrupt 5</code> 中断模板！</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥 高频计算</b></td>
+                <td><b>性能指标 &amp; 电压/数字码换算 &amp; 基准校准</b></td>
+                <td>拓展复习 Q133、140–141、PDF P5–P16</td>
+                <td>背熟 $N = \lfloor 4096\cdot V_{\text{in}}/V_{\text{ref}}\rfloor$、通道 15（1.19V）反推 $V_{\text{ref}}$、分辨率 vs 精度辨析！</td>
+              </tr>
+              <tr>
+                <td><b>⭐ 中频原理</b></td>
+                <td><b>ADC 四步骤、三大 ADC 结构 &amp; R-2R DAC</b></td>
+                <td>PDF P5–P15、作业 2 Q9、作业 4 四(4)</td>
+                <td>记住采样/保持/量化/编码含义、逐次逼近（SAR）二分法特点、双积分抗干扰特点、T 型电阻网络公式。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 10.1 -->
+      <section class="card" id="sec-10-1">
+        <h2>§ 10.1 DAC 基础与 ADC 工作原理 <span class="sec-tag hot">🔥🔥 核心原理 · PDF P5–P15</span></h2>
+
+        <h3>① 为什么单片机需要 ADC 和 DAC？</h3>
+        <p>自然界中的温度、光强、压力、声音、电位器电压等都是时间和幅值连续变化的<b>模拟信号（Analog）</b>；而单片机 CPU 内部只能处理由 0 和 1 组成的离散<b>数字信号（Digital）</b>。因此必须依靠两座桥梁：</p>
+        <ul>
+          <li><b>ADC（模数转换器，Analog-to-Digital Converter）</b>：把连续模拟电压转换为二进制数字码，让单片机“感知”外部世界（如光照传感器、电位器电压采集）。</li>
+          <li><b>DAC（数模转换器，Digital-to-Analog Converter）</b>：把数字码按比例还原为模拟电压/电流（如波形发生器、音频播放、电机模拟调速）；同时，DAC 也是计数型与逐次逼近型 ADC 内部的核心子模块！</li>
+        </ul>
+
+        <h3>② 数模转换（DAC）核心原理与 T 型（R-2R）电阻网络（PDF P5–P9）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 DAC 基本关系与 T 型（R-2R）电阻网络公式</div>
+          <p>对于 $n$ 位二进制输入数字量 $D = \sum_{i=0}^{n-1} d_i 2^i$（$d_i \in \{0,1\}$），DAC 输出与 $D$ 成正比的模拟电压。最常用的<b>倒 T 型（R-2R）电阻解码网络</b>只用到 $R$ 和 $2R$ 两种阻值，精度高、极易集成化。</p>
+          <p>各支路电流按 2 的幂次递减：$I_{n-1}=\dfrac{V_{\text{REF}}}{2R},\; I_{n-2}=\dfrac{V_{\text{REF}}}{2^2 R},\dots,\; I_0=\dfrac{V_{\text{REF}}}{2^n R}$。</p>
+          <p>流入反相比例运放的总电流与输出电压：</p>
+          $$\begin{aligned}
+          I &= \sum_{i=0}^{n-1} d_i I_i = D \cdot \frac{V_{\text{REF}}}{2^n R} \\
+          V_O &= -I \cdot R_F = -\frac{D}{2^n} \cdot \frac{R_F}{R} V_{\text{REF}}
+          \end{aligned}$$
+          <p>当取反馈电阻 $R_F = R$ 时，得到最简核心公式：</p>
+          $$V_O = -\frac{D}{2^n}\,V_{\text{REF}}$$
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件原例（PDF P8 · 8 位 T 型 DAC 输出计算）</div>
+          <p><b>题</b>：设 T 型电阻网络 D/A 转换器为 $8$ 位，基准电压 $V_{\text{REF}} = -10\text{ V}$，令 $R_F = R$，求输入数字量为全 0、<code>00000001</code> 和全 1 时的输出电压 $V_O$。</p>
+          <p><b>解</b>：因 $V_{\text{REF}}=-10\text{ V}$，负号抵消得 $V_O = \dfrac{D}{2^8}\times 10\text{ V} = \dfrac{D}{256}\times 10\text{ V}$：</p>
+          <ul>
+            <li>输入全 0（$D=0$）：$V_O = 0\text{ V}$；</li>
+            <li>输入 <code>00000001</code>（$D=1$，即最小步长 $1\text{ LSB}$）：$V_O = \dfrac{1}{256}\times 10 \approx \mathbf{0.039\text{ V}}$（$39.1\text{ mV}$）；</li>
+            <li>输入全 1（$D=255$，满刻度输出）：$V_O = \dfrac{255}{256}\times 10 \approx \mathbf{9.96\text{ V}}$（注意：满码输出差 $1\text{ LSB}$ 才到 $10\text{ V}$，而非正好 $10\text{ V}$！）。</li>
+          </ul>
+          <p style="font-size:0.88rem; color:#475569;">📌 <b>DAC 指标与分类速记（PDF P9）</b>：性能指标包含<b>分辨率、精度、线性度、温度灵敏度、建立时间</b>；按位数分 8/10/12/16 位，按接口分并行/串行/片内内置，按输出分电流型/电压型。</p>
+        </div>
+
+        <h3>③ ADC 模数转换的完整四步骤（必背原理！）</h3>
+        <p>把连续变化的模拟电压 $V_{\text{in}}(t)$ 变成单片机可存储的二进制整数，必须严格经历以下四个环节（拓展复习 Q133）：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">转换阶段</th>
+                <th style="width:24%;">物理本质（干了什么）</th>
+                <th style="width:60%;">核心规律与考场必知要点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>1. 采样<br>(Sample)</b></td>
+                <td><b>时间离散化</b><br>（连续时间 $\to$ 离散时刻）</td>
+                <td>以固定采样周期 $T_s$ 闭合模拟开关，给内部采样电容 $C_H$ 充电以获取瞬时电压值。<br>📌 <b>奈奎斯特采样定理</b>：采样频率必须满足 $f_s \ge 2 f_{\max}$（工程常取 $5\sim 10\,f_{\max}$），否则会产生<b>频率混叠（失真）</b>！</td>
+              </tr>
+              <tr>
+                <td><b>2. 保持<br>(Hold)</b></td>
+                <td><b>电平锁存稳定</b><br>（给比较器争取时间）</td>
+                <td>采样开关断开后，由内部采样保持电容 $C_H$ 在整个量化转换期间<b>维持输入电压恒定不变</b>；若信号源内阻过大导致采样阶段电容充不满，保持电压就会偏低（作业 4 二(3) 核心原理！）。</td>
+              </tr>
+              <tr>
+                <td><b>3. 量化<br>(Quantization)</b></td>
+                <td><b>幅值离散化</b><br>（连续幅值 $\to$ 离散台阶）</td>
+                <td>用最小量化单位（步长）$q = \dfrac{V_{\text{ref}}}{2^n}$ 去“尺量”保持住的电压，将其归入最接近的离散等级。由于连续电压被“四舍五入/截断”到台阶上，必然产生无法消除的<b>量化误差</b>（理想约 $\pm \frac{1}{2}\text{ LSB}$ 或截断型 $0\sim 1\text{ LSB}$）。</td>
+              </tr>
+              <tr>
+                <td><b>4. 编码<br>(Encoding)</b></td>
+                <td><b>数字二进制化</b><br>（等级号 $\to$ 二进制码）</td>
+                <td>将量化得到的整数等级号编码为 $n$ 位二进制数码 $D = d_{n-1}\dots d_1 d_0$，写入结果寄存器（如 <code>ADC_RES</code>、<code>ADC_RESL</code>）供 CPU 读取。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SVG Diagram: 4 stages of ADC + SAR binary search -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ADC四步流程与逐次逼近型SAR工作原理图">
+            <rect x="0" y="0" width="860" height="250" rx="10" fill="#ffffff" />
+            <!-- Top Row: 4-stage pipeline -->
+            <text x="430" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">① ADC 模数转换四大核心步骤（时间离散化 → 电平保持 → 幅值离散化 → 二进制编码）</text>
+
+            <rect x="22" y="42" width="178" height="62" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+            <text x="111" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">1. 采样 (Sample)</text>
+            <text x="111" y="88" text-anchor="middle" font-size="11.5" fill="#475569">开关导通，电容 C 充电</text>
+
+            <line x1="200" y1="73" x2="232" y2="73" stroke="#2563eb" stroke-width="2" />
+            <polygon points="232,73 224,68 224,78" fill="#2563eb" />
+
+            <rect x="234" y="42" width="178" height="62" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" />
+            <text x="323" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">2. 保持 (Hold)</text>
+            <text x="323" y="88" text-anchor="middle" font-size="11.5" fill="#475569">开关断开，锁住电压恒定</text>
+
+            <line x1="412" y1="73" x2="444" y2="73" stroke="#0d9488" stroke-width="2" />
+            <polygon points="444,73 436,68 436,78" fill="#0d9488" />
+
+            <rect x="446" y="42" width="178" height="62" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+            <text x="535" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">3. 量化 (Quantize)</text>
+            <text x="535" y="88" text-anchor="middle" font-size="11.5" fill="#475569">按步长 q 归入 2ⁿ 等级</text>
+
+            <line x1="624" y1="73" x2="656" y2="73" stroke="#d97706" stroke-width="2" />
+            <polygon points="656,73 648,68 648,78" fill="#d97706" />
+
+            <rect x="658" y="42" width="180" height="62" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" />
+            <text x="748" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">4. 编码 (Encode)</text>
+            <text x="748" y="88" text-anchor="middle" font-size="11.5" fill="#475569">输出 n 位二进制码 D</text>
+
+            <!-- Bottom Row: SAR ADC Block Diagram -->
+            <rect x="22" y="122" width="816" height="114" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
+            <text x="430" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">② 逐次逼近型（SAR）ADC 内部结构（STC32G12K128 片内架构 · 类似“二分法天平称重”）</text>
+
+            <!-- Vin -->
+            <text x="64" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">模拟输入 Vin</text>
+            <line x1="106" y1="172" x2="178" y2="172" stroke="#dc2626" stroke-width="2" />
+
+            <!-- Comparator -->
+            <polygon points="178,154 178,208 238,181" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+            <text x="188" y="176" font-size="13" font-weight="700" fill="#2563eb">+</text>
+            <text x="188" y="198" font-size="14" font-weight="700" fill="#2563eb">−</text>
+            <text x="208" y="224" text-anchor="middle" font-size="11" fill="#475569">比较器</text>
+
+            <!-- Arrow Comparator -> SAR -->
+            <line x1="238" y1="181" x2="314" y2="181" stroke="#2563eb" stroke-width="2" />
+            <polygon points="314,181 306,176 306,186" fill="#2563eb" />
+            <text x="276" y="172" text-anchor="middle" font-size="10.5" fill="#475569">大/小结果</text>
+
+            <!-- SAR Logic -->
+            <rect x="316" y="154" width="214" height="54" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8" />
+            <text x="423" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">逐次逼近寄存器 (SAR) 与控制逻辑</text>
+            <text x="423" y="196" text-anchor="middle" font-size="11" fill="#475569">从 MSB→LSB 逐位试探（固定 n 拍）</text>
+
+            <!-- Output Digital -->
+            <line x1="530" y1="181" x2="626" y2="181" stroke="#0d9488" stroke-width="2.2" />
+            <polygon points="626,181 618,176 618,186" fill="#0d9488" />
+            <rect x="628" y="157" width="190" height="48" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8" />
+            <text x="723" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">12 位数字输出</text>
+            <text x="723" y="195" text-anchor="middle" font-size="11" fill="#065f46">ADC_RES / ADC_RESL</text>
+
+            <!-- Feedback DAC -->
+            <path d="M 423 208 L 423 226 L 146 226 L 146 194 L 178 194" fill="none" stroke="#d97706" stroke-width="2" />
+            <polygon points="178,194 170,189 170,199" fill="#d97706" />
+            <rect x="258" y="212" width="124" height="22" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+            <text x="320" y="227" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">内部 D/A 转换器</text>
+          </svg>
+          <div class="diagram-caption">图 10-1　上：ADC 四步完整转换链；下：STC32G12K128 采用的逐次逼近型（SAR）ADC 闭环比较原理</div>
+        </div>
+
+        <h3>④ 三种常见 A/D 转换器结构对比（PDF P10–P15 必考辨析）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:17%;">ADC 类型</th>
+                <th style="width:33%;">核心组成与工作原理</th>
+                <th style="width:24%;">转换时间（$n$ 位）</th>
+                <th style="width:26%;">特点与典型应用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>计数型<br>(斜坡计数型)</b></td>
+                <td><b>计数器 + DAC + 比较器</b>。计数器从 0 递增，DAC 产生阶梯波与 $V_{\text{in}}$ 比较，一旦 $V_{\text{DAC}} \ge V_{\text{in}}$ 立即停止计数。</td>
+                <td><b>不固定</b>，与输入电压成正比，最坏需 $2^n$ 个时钟（12 位最坏 4096 拍！）</td>
+                <td>电路极简单，但速度太慢且转换时间随输入波动，较少单独使用。</td>
+              </tr>
+              <tr>
+                <td><b>逐次逼近型<br>(SAR) 🔥</b></td>
+                <td><b>SAR 控制逻辑 + DAC + 比较器</b>。采用<b>二分法</b>，从最高位 $d_{n-1}$ 到最低位 $d_0$ 逐位先试置 1，若 $V_{\text{DAC}} &gt; V_{\text{in}}$ 则清 0，否则保留 1。</td>
+                <td><b>固定为 $n$ 个转换时钟</b>（12 位固定 <b>12 拍</b>，与输入大小无关！）</td>
+                <td><b>速度与精度兼顾、功耗低、易集成</b>；<b>STC32G12K128 片内 ADC</b> 及绝大多数 MCU 均采用此结构！</td>
+              </tr>
+              <tr>
+                <td><b>双重积分型<br>(Dual-Slope)</b></td>
+                <td><b>积分器 + 测零比较器 + 控制门 + 计数器</b>。先对 $V_{\text{in}}$ 定长 $T_1$ 正积分，再用反极性基准 $\pm V_r$ 反向积分回零测时间 $T_2$，$T_2 \propto \overline{V_{\text{in}}}$。</td>
+                <td><b>最慢</b>（毫秒级，需两次积分周期）</td>
+                <td><b>抗干扰能力极强</b>（积分平均滤除工频 50Hz 噪声）、精度极高、对 RC 漂移不敏感；常用于<b>数字万用表</b>、高精度慢速仪表。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 10.2 -->
+      <section class="card" id="sec-10-2">
+        <h2>§ 10.2 ADC 主要性能指标与电压/数字码换算 <span class="sec-tag hot">🔥🔥 必考计算 · PDF P16 &amp; 拓展复习</span></h2>
+
+        <h3>① ADC 四大主要性能指标（PDF P16）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">性能指标</th>
+                <th style="width:42%;">定义与计算公式</th>
+                <th style="width:40%;">STC32G 实例与易错提醒</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>1. 分辨率<br>(Resolution)</b></td>
+                <td>ADC 能区分的最小模拟电压变化量。可用<b>二进制位数 $n$</b> 表示，也可用<b>量化步长（$1\text{ LSB}$）</b>表示：<br>$q = 1\text{ LSB} = \dfrac{V_{\text{ref}}}{2^n}$</td>
+                <td>STC32G 为 <b>12 位</b>，共 $2^{12}=4096$ 个量化等级，输出码 $0\sim 4095$。<br>• $V_{\text{ref}}=4.096\text{ V} \implies 1\text{ LSB} = 1\text{ mV}$；<br>• $V_{\text{ref}}=3.3\text{ V} \implies 1\text{ LSB} \approx 0.806\text{ mV}$。</td>
+              </tr>
+              <tr>
+                <td><b>2. 量程<br>(Range)</b></td>
+                <td>允许输入的模拟电压范围（通常为单极性 $0\sim V_{\text{ref}}$）。超出 $V_{\text{ref}}$ 会饱和在满码 $2^n-1$，甚至烧毁引脚！</td>
+                <td>STC32G 模拟输入范围 $0 \sim V_{\text{ref}}$（不得超过芯片供电 $V_{CC}$）。</td>
+              </tr>
+              <tr>
+                <td><b>3. 转换时间<br>与转换速率</b></td>
+                <td>从启动转换到获得稳定数字结果所需的全部时间 $T_{\text{total}}$；倒数为最高采样率 $f_s = \dfrac{1}{T_{\text{total}}}$。</td>
+                <td>STC32G 最高速率 <b>800 ksps</b>（每秒 80 万次转换，最短约 $1.25\ \mu\text{s}$）。转换时间包含建立、保持、采样与 12 拍逐次逼近！</td>
+              </tr>
+              <tr>
+                <td><b>4. 转换精度<br>(Accuracy)</b></td>
+                <td>实际转换出的数字码对应的模拟电压与真实输入电压之间的<b>最大绝对误差</b>（含<b>量化误差、失调误差、增益误差、线性度误差</b>），常用 $\pm \frac{1}{2}\text{ LSB}$、$\pm 1\text{ LSB}$ 或满量程百分比表示。</td>
+                <td>⚠️ <b>高频概念坑</b>：<b>分辨率 $\neq$ 精度！</b>分辨率像尺子的最小刻度，精度像尺子刻得准不准。位数高只说明分得细，若基准漂移或噪声大，精度依然差！</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 模拟电压与数字码双向换算公式（含片内 1.19V 基准校准！）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 12 位 ADC 核心换算三连公式（闭卷必背！）</div>
+          <p>设 ADC 位数 $n = 12$（$2^{12} = 4096$，有效码范围 $0\sim 4095$），参考电压为 $V_{\text{ref}}$，输入电压为 $V_{\text{in}}$（本课程与 STC32G 手册均以 $4096$ 为分母）：</p>
+          <p><b>1. 模拟电压 $\to$ 12 位数字码 $N$</b>：</p>
+          $$\begin{aligned}
+          N &= \left\lfloor \frac{4096 \cdot V_{\text{in}}}{V_{\text{ref}}} \right\rfloor \\
+          (0 &\le N \le 4095,\ \text{满码限幅 } 4095)
+          \end{aligned}$$
+          <p><b>2. 12 位数字码 $N \to$ 还原模拟电压 $V_{\text{in}}$</b>（若左对齐只取高 8 位码 $N_8$，则分母换为 $256$）：</p>
+          $$\begin{aligned}
+          V_{\text{in}} &= \frac{N}{4096} \times V_{\text{ref}} \\
+          V_{\text{in}} &\approx \frac{N_8}{256} \times V_{\text{ref}} \quad (\text{仅取高 8 位})
+          \end{aligned}$$
+          <p><b>3. 用通道 15（片内稳定基准 $V_{\text{BG}} = 1.19\text{ V}$）反推未知参考电压 $V_{\text{ref}}$</b>（拓展复习 Q140–Q141 必考！）：</p>
+          $$\begin{aligned}
+          N_{\text{BG}} &\approx \frac{4096 \cdot V_{\text{BG}}}{V_{\text{ref}}} \\
+          \implies V_{\text{ref}} &= \frac{4096 \cdot V_{\text{BG}}}{N_{\text{BG}}}
+          \end{aligned}$$
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">⚠️ 电池供电反推 $V_{CC}$ 经典陷阱（拓展复习 Q141 必懂！）</div>
+          <ul>
+            <li><b>为什么电池电量下降时，测内部 1.19V 通道的码值反而“增大”？</b><br>当 <code>ADC_VRef+</code> 接电源 $V_{CC}$ 时，分子 $V_{\text{BG}} = 1.19\text{ V}$ 恒定不变，分母 $V_{\text{ref}} = V_{CC}$ 变小，因此 $N_{\text{BG}} = \dfrac{4096 \times 1.19}{V_{CC}}$ 反而<b>增大</b>！</li>
+            <li><b>反推的是谁的电压？</b> 公式反推出来的永远是 <b>ADC 参考电压端（<code>ADC_VRef+</code>）的电压</b>；只有当 <code>ADC_VRef+</code> 连接到电源 $V_{CC}$ 时它才等于供电电压；若 <code>ADC_VRef+</code> 接的是外部独立稳压基准芯片，则反推的是该独立基准电压，未必等于供电电压！</li>
+          </ul>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 典例精讲（拓展复习 Q133 &amp; Q140 · 换算与基准校准）</div>
+          <p><b>【题 1（Q133）】</b>12 位 ADC 有多少个量化等级？输出码范围是多少？若参考电压 $V_{\text{ref}} = 4.096\text{ V}$，则每级对应多少毫伏？</p>
+          <p><b>解</b>：量化等级数 $= 2^{12} = \mathbf{4096}$ 个；输出码范围为 $\mathbf{0 \sim 4095}$；每级步长（$1\text{ LSB}$）：</p>
+          $$q = \frac{4.096\text{ V}}{4096} = 0.001\text{ V} = \mathbf{1\text{ mV}}$$
+          <p><b>【题 2（Q140）】</b>12 位 ADC 转换结果满足 $N \approx 4096 \times V_{\text{in}} / V_{\text{ref}}$。校准时已知输入 $V_{\text{in}} = 1.200\text{ V}$，测得 $N = 1536$，求参考电压 $V_{\text{ref}}$。若改用片内基准作已知输入，其标称值是多少？</p>
+          <p><b>解</b>：直接代反推公式：</p>
+          $$\begin{aligned}
+          V_{\text{ref}} &= \frac{4096 \times 1.200}{1536} \\
+          &= \frac{4915.2}{1536} = \mathbf{3.20\text{ V}}
+          \end{aligned}$$
+          <p>STC32G12K128 片内基准（通道 15，<code>ADC_CHS = 1111B</code>）的标称值为 <b>$1.19\text{ V}$</b>。</p>
+        </div>
+      </section>
+
+      <!-- Section 10.3 -->
+      <section class="card" id="sec-10-3">
+        <h2>§ 10.3 STC32G12K128 片内 ADC 与核心寄存器 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PDF P17–P25</span></h2>
+
+        <h3>① STC32G12K128 片内 ADC 四大硬件规格（PDF P17 必背）</h3>
+        <ul>
+          <li><b>位数与架构</b>：片内集成 1 个 <b>12 位高速逐次逼近型（SAR）A/D 转换器</b>；</li>
+          <li><b>通道数</b>：共有 <b>16 个输入通道</b>（15 路外部引脚通道 <code>ADC0～ADC14</code> + 1 路片内 <code>1.19V</code> 基准测试通道 <code>ADC15</code>；⚠️ 同一时刻多路开关只能选中 <b>1 路</b>进行转换！）；</li>
+          <li><b>最高速率</b>：<b>800K</b>（即每秒最多完成 80 万次 ADC 转换）；</li>
+          <li><b>工作方式与引脚模式</b>：支持<b>查询方式</b>或<b>中断方式（中断号 5）</b>；凡被选为 ADC 输入通道的 I/O 口，<b>必须通过 <code>PxM1/PxM0</code> 设置为高阻输入模式（<code>PxM1=1, PxM0=0</code>）</b>！</li>
+        </ul>
+
+        <div class="callout danger">
+          <div class="callout-title">🚫 为什么要把 ADC 引脚设为高阻输入？（作业 4 三(1) &amp; 拓展复习 Q134 必考简答！）</div>
+          <p>如果误将 ADC 引脚保持为准双向口或设为推挽输出，引脚内部的<b>上拉电阻或数字输出驱动晶体管</b>会与外部传感器（如电位器、光敏电阻分压电路）并联分流，<b>严重改变待测节点的真实模拟电压</b>，甚至造成大电流损坏端口！设为<b>高阻输入（<code>PxM1=1, PxM0=0</code>）</b>即可关闭数字输出驱动电路，使端口呈现极高输入阻抗，不影响被测电路。</p>
+          <p style="font-size:0.88rem; color:#7f1d1d;">📌 <b>低功耗联动提醒（作业 2 Q9）</b>：单片机进入<b>掉电模式（PD=1）</b>后主时钟停振，<b>ADC 停止工作</b>，只有外部中断等唤醒源仍可工作。</p>
+        </div>
+
+        <h3>② 16 个模拟输入通道引脚对照表（PDF P21 必记规律！）</h3>
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th><code>ADC_CHS[3:0]</code></th>
+                <th>通道号</th>
+                <th>对应引脚</th>
+                <th><code>ADC_CHS[3:0]</code></th>
+                <th>通道号</th>
+                <th>对应引脚</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>0000</code> (0)</td><td>ADC0</td><td><b>P1.0</b></td><td><code>1000</code> (8)</td><td>ADC8</td><td><b>P0.0</b></td></tr>
+              <tr><td><code>0001</code> (1)</td><td>ADC1</td><td><b>P1.1</b></td><td><code>1001</code> (9)</td><td>ADC9</td><td><b>P0.1</b></td></tr>
+              <tr><td><code>0010</code> (2)</td><td>ADC2</td><td><b>P1.2</b></td><td><code>1010</code> (10)</td><td>ADC10</td><td><b>P0.2</b></td></tr>
+              <tr><td><code>0011</code> (3)</td><td>ADC3</td><td><b>P1.3</b></td><td><code>1011</code> (11)</td><td>ADC11</td><td><b>P0.3</b></td></tr>
+              <tr><td><code>0100</code> (4)</td><td>ADC4</td><td><b>P1.4</b></td><td><code>1100</code> (12)</td><td>ADC12</td><td><b>P0.4</b></td></tr>
+              <tr><td><code>0101</code> (5)</td><td>ADC5</td><td><b>P1.5</b></td><td><code>1101</code> (13)</td><td>ADC13</td><td><b>P0.5</b></td></tr>
+              <tr><td><code>0110</code> (6)</td><td>ADC6</td><td><b>P1.6</b></td><td><code>1110</code> (14)</td><td>ADC14</td><td><b>P0.6</b></td></tr>
+              <tr><td><code>0111</code> (7)</td><td>ADC7</td><td><b>P1.7</b></td><td><code>1111</code> (15)</td><td>ADC15</td><td><b>内部 1.19V 基准</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.88rem; color:#475569;">💡 <b>秒记口诀</b>：<b>0～7 找 P1.0～P1.7</b>（通道号直接就是 P1 引脚号！）；<b>8～14 找 P0.0～P0.6</b>（通道号减 8 就是 P0 引脚号，如 <code>ADC12 = P0.4</code>！）；<b>15（<code>0x0F</code>）是内部 1.19V 基准</b>。</p>
+
+        <h3>③ 寄存器 1：ADC 控制寄存器 <code>ADC_CONTR</code>（地址 <code>BCH</code>）</h3>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位号</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>位名</b></td>
+                <td><b>ADC_POWER</b></td>
+                <td><b>ADC_START</b></td>
+                <td><b>ADC_FLAG</b></td>
+                <td><b>ADC_EPWMT</b></td>
+                <td colspan="4"><b>ADC_CHS[3:0]</b></td>
+              </tr>
+              <tr>
+                <td><b>掩码</b></td>
+                <td><code>0x80</code></td>
+                <td><code>0x40</code></td>
+                <td><code>0x20</code></td>
+                <td><code>0x10</code></td>
+                <td colspan="4"><code>0x0F</code>（通道号 0～15）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">位字段</th>
+                <th style="width:18%;">读写/置清机制</th>
+                <th style="width:64%;">功能详解与高频考点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b><code>ADC_POWER</code></b><br>(D7, <code>0x80</code>)</td>
+                <td>软件设置</td>
+                <td><b>ADC 电源控制位</b>：<code>0</code> 关闭电源（省电），<code>1</code> 打开电源。<br>⚠️ <b>必考细节</b>：ADC 电源从关闭变为打开后，<b>必须软件延时约 1 ms</b>，待内部模拟电路与电源稳定后再启动首次转换！</td>
+              </tr>
+              <tr>
+                <td><b><code>ADC_START</code></b><br>(D6, <code>0x40</code>)</td>
+                <td>软件置 1<br><b>硬件自动清 0</b></td>
+                <td><b>ADC 启动转换控制位</b>：软件写 1 立即启动一次转换；当本次转换完成后，硬件会自动将该位清 0。</td>
+              </tr>
+              <tr>
+                <td><b><code>ADC_FLAG</code></b><br>(D5, <code>0x20</code>)</td>
+                <td><b>硬件自动置 1</b><br><b>必须软件清 0</b></td>
+                <td><b>ADC 转换结束标志位</b>：转换完成时硬件自动置 1，若允许中断则同时向 CPU 请求中断。<br>⚠️ <b>易错大坑</b>：无论查询还是中断方式，硬件<b>绝不会</b>自动清除该位，必须由软件执行 <code>ADC_CONTR &amp;= 0xDF;</code>（或清位）！</td>
+              </tr>
+              <tr>
+                <td><b><code>ADC_EPWMT</code></b><br>(D4, <code>0x10</code>)</td>
+                <td>软件设置</td>
+                <td><b>PWM 实时触发使能位</b>：<code>1</code> 允许高级 PWM 在每个周期的固定时刻硬件触发 ADC 转换，<code>0</code> 禁止（仅软件触发）。</td>
+              </tr>
+              <tr>
+                <td><b><code>ADC_CHS[3:0]</code></b><br>(D3~D0, <code>0x0F</code>)</td>
+                <td>软件设置</td>
+                <td><b>模拟通道选择位</b>：4 位二进制编码选择 16 路输入之一（0~7→P1.0~P1.7，8~14→P0.0~P0.6，15→内部 1.19V）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>④ 寄存器 2：中断允许寄存器 <code>IE</code>（地址 <code>A8H</code>）</h3>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位号</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>IE</b></td>
+                <td><b>EA</b></td>
+                <td>ELVD</td>
+                <td><b>EADC</b></td>
+                <td>ES</td>
+                <td>ET1</td>
+                <td>EX1</td>
+                <td>ET0</td>
+                <td>EX0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><b>查询方式</b>：<code>EADC = 0;</code>（无需开启 ADC 中断），启动后在主程序循环轮询 <code>while ((ADC_CONTR &amp; 0x20) == 0);</code>，等待 <code>ADC_FLAG == 1</code> 后读结果并软件清标志。</li>
+          <li><b>中断方式</b>：必须同时置 <code>EADC = 1;</code>（ADC 分允许）和 <code>EA = 1;</code>（CPU 总中断允许）。转换完成时硬件置 <code>ADC_FLAG = 1</code> 并触发 <b>ADC 中断（C251 中断号 <code>interrupt 5</code>）</b>，在中断服务程序里读结果并软件清 <code>ADC_FLAG</code>。</li>
+        </ul>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（作业 4 · 第一大题完整解答）</div>
+            <p><b>（1）各字段作用与读写归属</b>：</p>
+            <ul>
+              <li><b>软件设置字段</b>：<code>ADC_POWER</code>（D7，1 开/0 关电源）、<code>ADC_START</code>（D6，写 1 启动，完后硬件清 0）、<code>ADC_EPWMT</code>（D4，1 允许 PWM 触发）、<code>ADC_CHS[3:0]</code>（D3~D0，选模拟通道）。</li>
+              <li><b>转换完成标志</b>：<b><code>ADC_FLAG</code>（D5）</b>，转换完成后由<b>硬件自动置 1</b>，必须由<b>软件清 0</b>。</li>
+            </ul>
+            <p><b>（2）分析 <code>ADC_CONTR = 0x85;</code> 与 <code>ADC_START = 1;</code></b>：</p>
+            <ul>
+              <li>先拆二进制：<code>0x85 = 1000 0101B</code> $\implies$ <code>ADC_POWER=1</code>、<code>ADC_START=0</code>、<code>ADC_FLAG=0</code>、<code>ADC_EPWMT=0</code>、<code>ADC_CHS=0101B=5</code>。</li>
+              <li><b>第一句作用</b>：打开 ADC 电源、选中 <b>ADC5（P1.5）</b>、禁止 PWM 触发、清除旧完成标志，但<b>尚未启动转换</b>。</li>
+              <li><b>第二句作用</b>：将 <code>ADC_START</code> 置 1，正式启动 ADC5 通道的一次模数转换。</li>
+              <li>⚠️ <b>若此前电源关闭</b>：在两条语句之间必须加入约 <b>1 ms 延时（如 <code>Delay1ms()</code>）</b>，等待 ADC 内部电源稳定后再启动，否则首次采样结果失真！</li>
+            </ul>
+            <p><b>（3）查询方式 vs 中断方式</b>：</p>
+            <ul>
+              <li><b>查询方式</b>：无须开 ADC 中断（<code>EADC=0</code>），主程序循环查询 <code>ADC_FLAG</code> 是否变为 1；读结果后由软件清零 <code>ADC_FLAG</code>。</li>
+              <li><b>中断方式</b>：需置 <code>EADC = 1</code>（允许 ADC 中断）和 <code>EA = 1</code>（开放全局总中断）；转换完成硬件置 <code>ADC_FLAG=1</code> 自动进入 ISR，由中断服务程序读取结果并软件清零 <code>ADC_FLAG</code>。</li>
+            </ul>
+            <p><b>（4）PWM 硬件触发 ADC 的优点与实例</b>：</p>
+            <ul>
+              <li><b>优点</b>：由硬件在每个 PWM 周期的<b>精确固定时刻</b>自动触发采样，避免软件响应延迟造成的<b>采样时间抖动（jitter）</b>，同步性极高且减少 CPU 开销。</li>
+              <li><b>应用实例</b>：<b>电机驱动（如无刷电机 FOC/开关电源）相电流测量</b>——通过 PWM 触发避开功率 MOSFET 开关瞬间的尖峰噪声，精准在导通中点、电流相对平稳的时刻完成采样！</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 4 原题 · 一（25 分）</span>
+            <p>STC32G12K128 内部集成 12 位 ADC。根据 <code>ADC_CONTR</code> 的定义回答：</p>
+            <p><b>（1）</b>分别说明 <code>ADC_POWER</code>、<code>ADC_START</code>、<code>ADC_FLAG</code>、<code>ADC_EPWMT</code> 和 <code>ADC_CHS[3:0]</code> 的作用。哪些字段由软件设置，哪个标志表示转换已完成？（10 分）</p>
+            <p><b>（2）</b>依次执行 <code>ADC_CONTR = 0x85;</code> 和 <code>ADC_START = 1;</code>。说明两语句作用、选中通道与电源状态；若电源原处于关闭状态，两语句间还应考虑什么？（6 分）</p>
+            <p><b>（3）</b>说明查询与中断方式下 CPU 如何得知转换完成，说明 <code>ADC_FLAG</code>、<code>EADC</code>、<code>EA</code> 的作用。（5 分）</p>
+            <p><b>（4）</b>相较软件启动，PWM 触发 ADC 有何优点？举一应用实例。（4 分）</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 10.4 -->
+      <section class="card" id="sec-10-4">
+        <h2>§ 10.4 ADC 时钟分频、采样时序与结果对齐格式 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PDF P22–P25</span></h2>
+
+        <h3>① 寄存器 3：ADC 配置寄存器 <code>ADCCFG</code>（地址 <code>DEH</code>）与结果对齐</h3>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位号</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>ADCCFG</b></td>
+                <td>—</td>
+                <td>—</td>
+                <td><b>RESFMT</b></td>
+                <td>—</td>
+                <td colspan="4"><b>SPEED[3:0]</b></td>
+              </tr>
+              <tr>
+                <td><b>说明</b></td>
+                <td>保留</td>
+                <td>保留</td>
+                <td>0左 / 1右</td>
+                <td>保留</td>
+                <td colspan="4">分频系数 0～15</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 ADC 工作时钟频率与周期公式（必背！）</div>
+          $$\begin{aligned}
+          F_{\text{ADC}} &= \frac{\text{SYSCLK}}{2 \times (\text{SPEED} + 1)} \\
+          T_{\text{ADC}} &= \frac{1}{F_{\text{ADC}}} = \frac{2 \times (\text{SPEED} + 1)}{\text{SYSCLK}}
+          \end{aligned}$$
+          <p style="font-size:0.89rem; color:#475569;">其中 <code>SPEED[3:0]</code> 取值 $0\sim 15$，故 ADC 时钟为系统时钟的 $\frac{1}{2}\sim \frac{1}{32}$。常用例子：<code>ADCCFG = 0x0F</code> 表示 <code>RESFMT = 0</code>（左对齐）、<code>SPEED = 15</code>（32 分频）；<code>ADCCFG = 0x2F</code> 表示 <code>RESFMT = 1</code>（右对齐）、<code>SPEED = 15</code>。</p>
+        </div>
+
+        <!-- SVG Diagram: Left vs Right Alignment -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 860 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ADC 12位转换结果左对齐与右对齐寄存器位排布图">
+            <rect x="0" y="0" width="860" height="220" rx="10" fill="#ffffff" />
+            <text x="430" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">12 位转换结果（B11～B0）在 ADC_RES (BDH) 与 ADC_RESL (BEH) 中的两种对齐格式</text>
+
+            <!-- Left aligned (RESFMT = 0) -->
+            <text x="26" y="54" font-size="12.5" font-weight="700" fill="#1d4ed8">① 左对齐（RESFMT = 0，如 ADCCFG = 0x0F）—— 适合只取高 8 位：直接读 ADC_RES！</text>
+            <!-- ADC_RES box -->
+            <rect x="26" y="64" width="380" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+            <text x="216" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">ADC_RES (BDH)：存放高 8 位 [B11 B10 B9 B8 B7 B6 B5 B4]</text>
+            <text x="216" y="97" text-anchor="middle" font-size="10.5" fill="#475569">完整 12 位拼接：((unsigned int)ADC_RES &lt;&lt; 4) | (ADC_RESL &gt;&gt; 4)</text>
+            <!-- ADC_RESL box -->
+            <rect x="424" y="64" width="200" height="40" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8" />
+            <text x="524" y="81" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">ADC_RESL 高4位</text>
+            <text x="524" y="97" text-anchor="middle" font-size="10.5" fill="#1e40af">[B3 B2 B1 B0]</text>
+            <rect x="624" y="64" width="200" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" />
+            <text x="724" y="81" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">ADC_RESL 低4位</text>
+            <text x="724" y="97" text-anchor="middle" font-size="10.5" fill="#64748b">0 0 0 0（恒为 0）</text>
+
+            <!-- Right aligned (RESFMT = 1) -->
+            <text x="26" y="138" font-size="12.5" font-weight="700" fill="#0f766e">② 右对齐（RESFMT = 1，如 ADCCFG = 0x2F）—— 适合完整 12 位计算（最直观！）</text>
+            <!-- ADC_RES high 4 zero -->
+            <rect x="26" y="148" width="190" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" />
+            <text x="121" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">ADC_RES 高4位</text>
+            <text x="121" y="181" text-anchor="middle" font-size="10.5" fill="#64748b">0 0 0 0（恒为 0）</text>
+            <!-- ADC_RES low 4 -->
+            <rect x="216" y="148" width="190" height="40" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8" />
+            <text x="311" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">ADC_RES 低4位</text>
+            <text x="311" y="181" text-anchor="middle" font-size="10.5" fill="#0f766e">[B11 B10 B9 B8]</text>
+            <!-- ADC_RESL all 8 -->
+            <rect x="424" y="148" width="400" height="40" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" />
+            <text x="624" y="165" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">ADC_RESL (BEH)：存放低 8 位 [B7 B6 B5 B4 B3 B2 B1 B0]</text>
+            <text x="624" y="181" text-anchor="middle" font-size="10.5" fill="#065f46">完整 12 位拼接：((unsigned int)(ADC_RES &amp; 0x0F) &lt;&lt; 8) | ADC_RESL</text>
+
+            <text x="430" y="210" text-anchor="middle" font-size="11.5" font-weight="600" fill="#b45309">💡 拓展复习 Q139 秒杀：同一 12 位码 0x750（1872），右对齐是 RES=0x07, RESL=0x50；左对齐左移 4 位即 RES=0x75, RESL=0x00！</text>
+          </svg>
+          <div class="diagram-caption">图 10-2　STC32G12K128 12 位结果左对齐（<code>RESFMT=0</code>）与右对齐（<code>RESFMT=1</code>）排布及 C251 拼接语句</div>
+        </div>
+
+        <h3>② 寄存器 4：ADC 时序控制寄存器 <code>ADCTIM</code>（扩展 XSFR 地址 <code>FEA8H</code>）</h3>
+        <div class="callout danger">
+          <div class="callout-title">🔑 考场第一大丢分点：<code>ADCTIM</code> 是扩展寄存器（XSFR）！</div>
+          <p><code>ADCTIM</code> 位于扩展特殊功能寄存器区（地址 <code>FEA8H</code>，超过 <code>FFH</code>）。在程序里对 <code>ADCTIM</code> 赋值<b>之前</b>，必须先执行 <b><code>P_SW2 |= 0x80;</code>（或 <code>EAXFR = 1;</code>）</b>开启扩展寄存器访问权限！漏写这一句，对 <code>ADCTIM</code> 的写入会全部无效！（拓展复习 Q21、Q153 与作业 4 三(2) 反复强调！）</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th class="bit-idx">位号</th>
+                <th class="bit-idx">D7</th>
+                <th class="bit-idx">D6</th>
+                <th class="bit-idx">D5</th>
+                <th class="bit-idx">D4</th>
+                <th class="bit-idx">D3</th>
+                <th class="bit-idx">D2</th>
+                <th class="bit-idx">D1</th>
+                <th class="bit-idx">D0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>ADCTIM</b></td>
+                <td><b>CSSETUP</b></td>
+                <td colspan="2"><b>CSHOLD[1:0]</b></td>
+                <td colspan="5"><b>SMPDUTY[4:0]</b></td>
+              </tr>
+              <tr>
+                <td><b>位宽 / 取值</b></td>
+                <td>1 位 (0~1)</td>
+                <td colspan="2">2 位 (0~3)</td>
+                <td colspan="5">5 位 (0~31，建议≥9)</td>
+              </tr>
+              <tr>
+                <td><b>实际时钟数</b></td>
+                <td><code>CSSETUP + 1</code></td>
+                <td colspan="2"><code>CSHOLD + 1</code></td>
+                <td colspan="5"><code>SMPDUTY + 1</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 单次完整 ADC 转换时间公式（每个字段都要“加 1”！）</div>
+          <p>一次完整 ADC 转换由 4 个连续阶段构成：<b>通道建立 $T_{\text{setup}}$ + 模拟采样 $T_{\text{duty}}$ + 通道保持 $T_{\text{hold}}$ + 内部逐次逼近转换 $T_{\text{convert}}$</b>（固定 <b>12 个</b> ADC 工作时钟）：</p>
+          $$\begin{aligned}
+          N_{\text{setup}} &= \text{CSSETUP} + 1 \\
+          N_{\text{hold}} &= \text{CSHOLD} + 1 \\
+          N_{\text{duty}} &= \text{SMPDUTY} + 1 \\
+          N_{\text{convert}} &= 12\ \text{(固定)}
+          \end{aligned}$$
+          $$\begin{aligned}
+          N_{\text{total}} &= N_{\text{setup}} + N_{\text{hold}} + N_{\text{duty}} + 12 \\
+          T_{\text{total}} &= N_{\text{total}} \times T_{\text{ADC}} = \frac{N_{\text{total}}}{F_{\text{ADC}}}
+          \end{aligned}$$
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（作业 4 · 第二大题完整拆解）</div>
+            <p><b>（1）求新 <code>SPEED</code></b>：原配置 $\text{SYSCLK}=24\text{ MHz}$、$\text{SPEED}=3$：</p>
+            $$\begin{aligned}
+            F_{\text{ADC}} &= \frac{24\text{ MHz}}{2 \times (3 + 1)} = \mathbf{3\text{ MHz}} \\
+            T_{\text{ADC}} &= \frac{1}{3\text{ MHz}} = \frac{1}{3}\ \mu\text{s} \approx 0.333\ \mu\text{s}
+            \end{aligned}$$
+            <p>当系统时钟改为 $18\text{ MHz}$ 且保持 $F_{\text{ADC}} = 3\text{ MHz}$ 不变时：</p>
+            $$\begin{aligned}
+            \frac{18}{2 \times (\text{SPEED}' + 1)} &= 3 \\
+            \implies \text{SPEED}' &= \frac{18}{6} - 1 = \mathbf{2}
+            \end{aligned}$$
+            <p><b>（2）方案 A（<code>0x2A</code>）与方案 B（<code>0x3F</code>）二进制拆解与用时计算</b>：</p>
+            <ul>
+              <li>方案 A：<code>0x2A = 0 01 01010B</code> $\implies$ <code>CSSETUP=0</code>、<code>CSHOLD=1</code>、<code>SMPDUTY=10</code>；</li>
+              <li>方案 B：<code>0x3F = 0 01 11111B</code> $\implies$ <code>CSSETUP=0</code>、<code>CSHOLD=1</code>、<code>SMPDUTY=31</code>。</li>
+            </ul>
+            <div class="table-wrap" style="margin:8px 0;">
+              <table class="center-table">
+                <thead>
+                  <tr>
+                    <th>阶段</th>
+                    <th>A 时钟数</th>
+                    <th>A 用时 ($\mu\text{s}$)</th>
+                    <th>B 时钟数</th>
+                    <th>B 用时 ($\mu\text{s}$)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>通道建立</td><td>$0+1=1$</td><td>$0.333$</td><td>$0+1=1$</td><td>$0.333$</td></tr>
+                  <tr><td>通道保持</td><td>$1+1=2$</td><td>$0.667$</td><td>$1+1=2$</td><td>$0.667$</td></tr>
+                  <tr><td>模拟采样</td><td>$10+1=11$</td><td>$3.667$</td><td>$31+1=32$</td><td>$10.667$</td></tr>
+                  <tr><td>内部转换</td><td>$12$</td><td>$4.000$</td><td>$12$</td><td>$4.000$</td></tr>
+                  <tr><td><b>单次合计</b></td><td><b>$26$</b></td><td><b>$8.667$</b></td><td><b>$47$</b></td><td><b>$15.667$</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p><b>（3）高输出电阻信号源选哪种？</b><br><b>选方案 B（<code>0x3F</code>）</b>。原因：ADC 采样阶段本质是通过模拟开关给内部采样保持电容 $C_H$ 进行 RC 充电，时间常数 $\tau = (R_{\text{source}} + R_{\text{sw}}) C_H$。信号源输出电阻 $R_{\text{source}}$ 较大时，电容充电变慢；方案 B 提供更长的采样窗口（32 拍 vs 11 拍），能让电容电压充分充至接近真实输入电压，从而减小采样误差。</p>
+            <p><b>（4）1 ms 内完成两通道各 1 次转换是否满足？</b><br>两通道共需 2 次转换：</p>
+            $$\begin{aligned}
+            T_{\text{2ch,A}} &= 2 \times \frac{26}{3}\ \mu\text{s} \\
+            &\approx \mathbf{17.333\ \mu\text{s}} \ll 1000\ \mu\text{s} \\
+            T_{\text{2ch,B}} &= 2 \times \frac{47}{3}\ \mu\text{s} \\
+            &\approx \mathbf{31.333\ \mu\text{s}} \ll 1000\ \mu\text{s}
+            \end{aligned}$$
+            <p>仅考虑 ADC 转换时间，<b>两种方案均远远满足 1 ms 要求</b>！</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 4 原题 · 二（20 分）</span>
+            <p>$F_{\text{ADC}} = \text{SYSCLK} / [2 \times (\text{SPEED} + 1)]$。原配置 $\text{SYSCLK}=24\text{ MHz}$、$\text{SPEED}=3$。方案 A：<code>ADCTIM = 0x2A</code>；方案 B：<code>ADCTIM = 0x3F</code>。</p>
+            <p><b>（1）</b>系统时钟改 18 MHz，要求 $F_{\text{ADC}}$ 不变，求新 <code>SPEED</code>。（4 分）</p>
+            <p><b>（2）</b>用原配置分别计算方案 A、B 的建立、保持、采样、内部转换及单次总时间（$\mu\text{s}$）。（8 分）</p>
+            <p><b>（3）</b>信号源输出电阻较大时宜选哪种配置？结合采样电容充电过程说明。（4 分）</p>
+            <p><b>（4）</b>要求 1 ms 内完成两通道各 1 次转换，仅考虑转换时间判断两方案是否满足。（4 分）</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section Interactive Lab -->
+      <section class="card" id="sec-lab">
+        <h2>🧪 交互实验室：STC32G ADC 时序与电压/对齐换算器 <span class="sec-tag">动手验算</span></h2>
+        <p style="font-size:0.9rem; color:#475569;">实时核对作业 4 方案 A/B、拓展复习题以及你自己的设计参数——同步输出工作时钟、各阶段耗时、12 位数字码、左/右对齐寄存器值与初始化代码！</p>
+        <div class="viz-box">
+          <div class="viz-controls">
+            <label>
+              SYSCLK:
+              <select id="adcClk">
+                <option value="24000000" selected>24 MHz (作业4)</option>
+                <option value="18000000">18 MHz (作业4改)</option>
+                <option value="30000000">30 MHz (拓展Q136)</option>
+                <option value="11059200">11.0592 MHz</option>
+                <option value="35000000">35 MHz</option>
+              </select>
+            </label>
+            <label>
+              SPEED[3:0]:
+              <input type="number" id="adcSpeed" min="0" max="15" step="1" value="3" />
+            </label>
+            <label>
+              ADCTIM (Hex):
+              <input type="text" id="adcTim" value="3F" maxlength="2" />
+            </label>
+            <label>
+              Vref (V):
+              <input type="number" id="adcVref" min="1.5" max="5.5" step="0.001" value="4.096" />
+            </label>
+            <label>
+              Vin (V):
+              <input type="number" id="adcVin" min="0" max="5.5" step="0.01" value="1.872" />
+            </label>
+            <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetLab(24000000,3,'2A',4.096,1.872)">作业4·方案A</button>
+            <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetLab(24000000,3,'3F',4.096,1.872)">作业4·方案B</button>
+            <button type="button" class="tool-btn" style="flex:0 0 auto;" onclick="presetLab(30000000,4,'2D',3.20,1.20)">拓展Q136/140</button>
+          </div>
+          <div class="lab-grid" id="adcLabCards"></div>
+          <pre class="code-box" id="adcLabCode" style="margin-top:12px;"></pre>
+        </div>
+      </section>
+
+      <!-- Section 10.5 -->
+      <section class="card" id="sec-10-5">
+        <h2>§ 10.5 STC32G ADC 程序模板与综合压轴 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PDF P26–P31 &amp; 作业 4</span></h2>
+
+        <h3>① 模板 1：查询方式双通道 8 位采样 + 4 次平均（作业 4 第三大题满分模板！）</h3>
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 考场标准代码与逐行采分点（作业 4 · 第三大题 35 分）</div>
+            <p><b>（1）GPIO 高阻输入掩码推导</b>：P1.2 对应位 2（<code>0x04</code>），P1.5 对应位 5（<code>0x20</code>），合掩码 $= \text{0x04} \mid \text{0x20} = \mathbf{\text{0x24}}$，取反 $= \mathbf{\text{0xDB}}$。设高阻输入（<code>M1=1, M0=0</code>）：</p>
+            <p><code>P1M1 |= 0x24; P1M0 &amp;= 0xDB;</code>（⚠️ 绝不能写成 <code>P1M1 = 0x24;</code>，否则误改 P1 口其他引脚模式！）。</p>
+<pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+<span class="pp">#include</span> <span class="nm">&lt;intrins.h&gt;</span>  <span class="cm">// 提供 _nop_() 空指令</span>
+
+<span class="kw">extern</span> <span class="tp">void</span> <span class="fn">Delay1ms</span>(<span class="tp">void</span>), <span class="fn">Delay200ms</span>(<span class="tp">void</span>);
+<span class="kw">extern</span> <span class="tp">void</span> <span class="fn">UART_SendByte</span>(<span class="tp">unsigned char</span> dat);
+
+<span class="cm">/* (2) ADC 初始化：开XSFR、高阻输入、左对齐、查询方式、上电等1ms */</span>
+<span class="tp">void</span> <span class="fn">ADC_Init</span>(<span class="tp">void</span>)
+{
+    P_SW2 |= <span class="nm">0x80</span>;              <span class="cm">// ★ 允许访问扩展寄存器 ADCTIM (EAXFR=1)</span>
+    P1M1  |= <span class="nm">0x24</span>;              <span class="cm">// P1.2(ADC2)、P1.5(ADC5) 设为高阻输入</span>
+    P1M0  &amp;= <span class="nm">0xDB</span>;              <span class="cm">// 0xDB = ~0x24，不破坏其他位</span>
+    ADCCFG = <span class="nm">0x0F</span>;              <span class="cm">// RESFMT=0(左对齐), SPEED=15</span>
+    ADCTIM = <span class="nm">0x3F</span>;              <span class="cm">// CSSETUP=0, CSHOLD=1, SMPDUTY=31</span>
+    EADC   = <span class="nm">0</span>;                 <span class="cm">// 查询方式：关闭 ADC 中断</span>
+    ADC_CONTR = <span class="nm">0x80</span>;           <span class="cm">// ADC_POWER=1 上电</span>
+    <span class="fn">Delay1ms</span>();                 <span class="cm">// ★ 首次上电必须等待约 1 ms 稳定</span>
+}
+
+<span class="cm">/* (3) 单次读取指定通道高 8 位结果（左对齐直接返回 ADC_RES） */</span>
+<span class="tp">unsigned char</span> <span class="fn">ADC_Read8</span>(<span class="tp">unsigned char</span> ch)
+{
+    ADC_CONTR = <span class="nm">0x80</span> | (ch &amp; <span class="nm">0x0F</span>); <span class="cm">// 保持上电、选通道、清旧 ADC_FLAG</span>
+    ADC_CONTR |= <span class="nm">0x40</span>;              <span class="cm">// ADC_START=1 启动转换</span>
+    <span class="fn">_nop_</span>(); <span class="fn">_nop_</span>(); <span class="fn">_nop_</span>(); <span class="fn">_nop_</span>(); <span class="cm">// 写控制后插入短暂空操作</span>
+    <span class="kw">while</span> ((ADC_CONTR &amp; <span class="nm">0x20</span>) == <span class="nm">0</span>); <span class="cm">// 查询等待 ADC_FLAG == 1</span>
+    ADC_CONTR &amp;= <span class="nm">0xDF</span>;              <span class="cm">// ★ 软件清零 ADC_FLAG (~0x20)</span>
+    <span class="kw">return</span> ADC_RES;                 <span class="cm">// 左对齐时高 8 位直接在 ADC_RES 中</span>
+}
+
+<span class="cm">/* (4) 连续采样 4 次求整数平均（注意防 8 位溢出！） */</span>
+<span class="tp">unsigned char</span> <span class="fn">ADC_Mean4</span>(<span class="tp">unsigned char</span> ch)
+{
+    <span class="tp">unsigned char</span> i;
+    <span class="tp">unsigned int</span> sum = <span class="nm">0</span>;       <span class="cm">// ★ 最大 4×255=1020 &gt; 255，必须用 unsigned int</span>
+    <span class="kw">for</span> (i = <span class="nm">0</span>; i &lt; <span class="nm">4</span>; ++i) {
+        sum += <span class="fn">ADC_Read8</span>(ch);
+    }
+    <span class="kw">return</span> (<span class="tp">unsigned char</span>)(sum / <span class="nm">4</span>); <span class="cm">// 或 sum &gt;&gt; 2</span>
+}
+
+<span class="cm">/* (5) 主循环：先 ADC2 后 ADC5，发送完延时 200 ms */</span>
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>)
+{
+    <span class="tp">unsigned char</span> a, b;
+    <span class="fn">ADC_Init</span>();
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        a = <span class="fn">ADC_Mean4</span>(<span class="nm">2</span>);       <span class="cm">// 电位器 A (ADC2 / P1.2)</span>
+        b = <span class="fn">ADC_Mean4</span>(<span class="nm">5</span>);       <span class="cm">// 电位器 B (ADC5 / P1.5)</span>
+        <span class="fn">UART_SendByte</span>(a);
+        <span class="fn">UART_SendByte</span>(b);
+        <span class="fn">Delay200ms</span>();
+    }
+}</pre>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 4 原题 · 三（35 分）</span>
+            <p>ADC2（P1.2）和 ADC5（P1.5）分别接电位器 A、B。12 位转换、<b>结果左对齐、只用高 8 位</b>。<code>ADCCFG=0x0F</code>、<code>ADCTIM=0x3F</code>。每通道连采 4 次求平均，先发 ADC2 再发 ADC5。</p>
+            <p><b>（1）</b>写 P1.2、P1.5 初始化语句并说明原因。（4 分）</p>
+            <p><b>（2）</b>编 <code>ADC_Init(void)</code>：配置、查询方式、上电、XSFR 与稳压延时。（8 分）</p>
+            <p><b>（3）</b>编 <code>ADC_Read8(unsigned char ch)</code>。（12 分）</p>
+            <p><b>（4）</b>编 <code>ADC_Mean4(unsigned char ch)</code>，注意累加变量类型。（8 分）</p>
+            <p><b>（5）</b>写 <code>main()</code> 主循环，每轮发送完延时 200 ms。（3 分）</p>
+          </aside>
+        </div>
+
+        <h3>② 模板 2：完整 12 位读取（右对齐查询 + <code>interrupt 5</code> 中断方式）</h3>
+        <p>当题目要求保留全部 <b>12 位精度（$0\sim 4095$）</b> 或要求<b>中断方式</b>（PDF P30–P31、拓展复习 Q138）时，把 <code>RESFMT</code> 设为 1（右对齐，如 <code>ADCCFG = 0x2F</code>），按下面两段模板直接套用：</p>
+<pre class="code-box"><span class="cm">/* 【A】右对齐查询方式读取完整 12 位结果 (0 ~ 4095) */</span>
+<span class="tp">unsigned int</span> <span class="fn">ADC_Read12</span>(<span class="tp">unsigned char</span> ch)
+{
+    <span class="tp">unsigned int</span> res;
+    ADC_CONTR = <span class="nm">0x80</span> | (ch &amp; <span class="nm">0x0F</span>);          <span class="cm">// 上电 + 选通道 + 清标志</span>
+    ADC_CONTR |= <span class="nm">0x40</span>;                       <span class="cm">// 启动转换 (等价一次性写 0xC0 | ch)</span>
+    <span class="fn">_nop_</span>(); <span class="fn">_nop_</span>();
+    <span class="kw">while</span> ((ADC_CONTR &amp; <span class="nm">0x20</span>) == <span class="nm">0</span>);         <span class="cm">// 等待 ADC_FLAG == 1</span>
+    ADC_CONTR &amp;= <span class="nm">0xDF</span>;                       <span class="cm">// ★ 必须软件清 ADC_FLAG</span>
+    res = ((<span class="tp">unsigned int</span>)(ADC_RES &amp; <span class="nm">0x0F</span>) &lt;&lt; <span class="nm">8</span>) | ADC_RESL; <span class="cm">// 右对齐拼接</span>
+    <span class="kw">return</span> res;
+}
+
+<span class="cm">/* 【B】中断方式读取完整 12 位结果（STC32G ADC 中断号为 5！） */</span>
+<span class="kw">volatile</span> <span class="tp">unsigned int</span> g_adc_val = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> g_adc_done = <span class="nm">0</span>;
+
+<span class="tp">void</span> <span class="fn">ADC_Init_IT</span>(<span class="tp">void</span>)
+{
+    P_SW2 |= <span class="nm">0x80</span>;                           <span class="cm">// 允许访问 XSFR</span>
+    P1M1  |= <span class="nm">0x01</span>; P1M0 &amp;= <span class="nm">0xFE</span>;             <span class="cm">// 例：P1.0 (ADC0) 高阻输入</span>
+    ADCCFG = <span class="nm">0x2F</span>;                           <span class="cm">// RESFMT=1(右对齐), SPEED=15</span>
+    ADCTIM = <span class="nm">0x3F</span>;
+    ADC_CONTR = <span class="nm">0x80</span>;                        <span class="cm">// ADC 上电</span>
+    <span class="fn">Delay1ms</span>();
+    EADC = <span class="nm">1</span>;                                <span class="cm">// ★ 允许 ADC 中断</span>
+    EA   = <span class="nm">1</span>;                                <span class="cm">// ★ 允许 CPU 总中断</span>
+}
+
+<span class="tp">void</span> <span class="fn">ADC_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">5</span>
+{
+    ADC_CONTR &amp;= <span class="nm">0xDF</span>;                       <span class="cm">// ★ 必须在 ISR 中软件清 ADC_FLAG</span>
+    g_adc_val = ((<span class="tp">unsigned int</span>)(ADC_RES &amp; <span class="nm">0x0F</span>) &lt;&lt; <span class="nm">8</span>) | ADC_RESL;
+    g_adc_done = <span class="nm">1</span>;                          <span class="cm">// 置完成标志通知主程序</span>
+}</pre>
+
+        <div class="callout tip">
+          <div class="callout-title">💡 防溢出选型铁律（拓展复习 Q63 &amp; 作业 4 三(4) 联动！）</div>
+          <ul>
+            <li>累加 <b>4 个 8 位值</b>：最大 $4 \times 255 = 1020$（超过 <code>unsigned char</code> 的 255，需用 <b><code>unsigned int</code></b>，上限 65535）。</li>
+            <li>累加 <b>32 个 12 位最大码值</b>：最大 $32 \times 4095 = 131040$（超过 C251 中 2 字节 <code>unsigned int</code> 的 65535，必须用 4 字节 <b><code>unsigned long</code></b>！）。</li>
+            <li>左对齐转 12 位拼接：<code>((unsigned int)ADC_RES &lt;&lt; 4) | (ADC_RESL &gt;&gt; 4)</code>；右对齐转 12 位拼接：<code>((unsigned int)(ADC_RES &amp; 0x0F) &lt;&lt; 8) | ADC_RESL</code>。切记先把 <code>ADC_RES</code> 强转为 <code>unsigned int</code> 再左移，否则 8 位左移直接移丢高位！</li>
+          </ul>
+        </div>
+
+        <h3>③ 作业 4 第四题：ADC 采集系统高频综合考点（20 分全覆盖！）</h3>
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（作业 4 · 第四大题综合复习 5 小问）</div>
+            <ol>
+              <li><b>T0 定时触发采样的 <code>volatile</code> 变量</b>：<br>声明：<code>volatile unsigned char sample_due = 0;</code>（或 <code>volatile bit sample_due = 0;</code>）。<br><b>原因</b>：该变量在主循环中被读取、在中断服务程序（ISR）中被修改。若不加 <code>volatile</code>，编译器优化时可能认为主循环内无人修改它，从而把旧值缓存到寄存器中反复读取，导致主程序永远检测不到中断置位！</li>
+              <li><b>T2 作 UART1 波特率源时为何 <code>ET2=0</code> 仍能收发并触发串口中断？</b><br><code>ET2</code> 只控制是否允许 <b>T2 自身溢出向 CPU 申请中断</b>，并不停止 T2 计数，也不影响 T2 把溢出脉冲送给 UART1 产生波特率；只要 <code>ES=1</code> 且 <code>EA=1</code>，串口收发完成后 <code>RI</code>/<code>TI</code> 仍会正常向 CPU 申请串口中断。</li>
+              <li><b>低功耗占空比平均电流计算</b>：每 100 ms 工作 5 ms（8 mA），休眠 95 ms（0.4 mA）：
+                $$\begin{aligned}
+                I_{\text{avg}} &= \frac{8 \times 5 + 0.4 \times 95}{100} \\
+                &= \frac{40 + 38}{100} = \mathbf{0.78\text{ mA}} \\
+                \text{降幅} &= \frac{2 - 0.78}{2} \times 100\% = \mathbf{61\%}
+                \end{aligned}$$
+              </li>
+              <li><b>三类传感器接口选型</b>：模拟电压光照传感器 $\to$ <b>ADC</b>（模拟量数字化）；I²C 温湿度传感器 $\to$ <b>I²C 总线</b>（SCL/SDA 按地址通信）；SPI 存储芯片 $\to$ <b>SPI 总线</b>（CS 片选 + 高速同步读写）。</li>
+              <li><b>300 长度环形采样缓冲区 8 位下标 Bug</b>：<br><code>unsigned char</code> 范围仅 $0\sim 255$，递增到 255 再加 1 会自然回绕成 0，导致<b>下标 256～299 共 44 个槽位永远写不到</b>！<br><b>修正</b>：改用 <code>unsigned int idx = 0;</code>，每次写入后执行 <code>if (++idx &gt;= 300) idx = 0;</code>。</li>
+            </ol>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 4 原题 · 四（20 分）</span>
+            <p><b>（1）</b>T0 中断定期置 <code>sample_due=1</code>，主程序轮询采样。写声明并解释为何用 <code>volatile</code>。（4 分）</p>
+            <p><b>（2）</b>T2 作 UART1 波特率源，设 <code>ET2=0, ES=1, EA=1</code>，解释为何仍能串口收发与中断。（4 分）</p>
+            <p><b>（3）</b>每 100 ms 工作 5 ms (8 mA)，其余 0.4 mA。求平均电流及相对 2 mA 持续轮询的降幅。（4 分）</p>
+            <p><b>（4）</b>模拟光照传感器、I²C 温湿度、SPI 存储芯片分别用何接口及依据。（4 分）</p>
+            <p><b>（5）</b>长 300 的环形缓冲区误用无符号 8 位下标：指出哪几个槽位写不到，写正确类型与回绕条件。（4 分）</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第十章小模拟（5 题 · 含概念、计算与程序压轴）<span class="sec-tag">输入 = 输出</span></h2>
+        <p style="color:#475569;">覆盖原理辨析、寄存器配置、电压码值校准、时序计算与 C251 编程五大期末核心题型，先独立作答再点开绿色折叠解析核对！</p>
+
+        <!-- Quiz 1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>关于 STC32G12K128 片内 12 位 ADC 的工作原理与寄存器操作，下列说法<b>正确</b>的是（　）</div>
+          <ul class="options">
+            <li>A. 12 位 ADC 的分辨率高于 10 位 ADC，因此 12 位 ADC 的转换精度一定高于所有 10 位 ADC</li>
+            <li>B. 转换完成后，<code>ADC_START</code> 与 <code>ADC_FLAG</code> 均会由硬件自动清零，无需软件干预</li>
+            <li>C. 修改时序寄存器 <code>ADCTIM</code> 之前，必须先使 <code>P_SW2</code> 的最高位 <code>EAXFR = 1</code>；且模拟输入引脚必须配置为高阻输入模式</li>
+            <li>D. 逐次逼近型（SAR）ADC 的转换时间随输入模拟电压大小线性变化，最坏需要 4096 个 ADC 时钟</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • <b>A 错</b>：分辨率仅决定最小量化步长（刻度细不细），转换精度还受基准电压漂移、非线性、失调和噪声影响，高分辨率不必然等价于高精度。<br>
+              • <b>B 错</b>：<code>ADC_START</code> 由硬件自动清零，但 <code>ADC_FLAG</code> 在转换完成后由硬件自动<b>置 1</b>，<b>必须由软件清零</b>（<code>ADC_CONTR &amp;= 0xDF;</code>）。<br>
+              • <b>C 正确</b>：<code>ADCTIM</code> 属于扩展特殊功能寄存器 XSFR（地址 <code>FEA8H</code>），访问前必须置 <code>P_SW2 |= 0x80</code>；ADC 输入口必须设为高阻输入（<code>PxM1=1, PxM0=0</code>）以防改变待测节点电压。<br>
+              • <b>D 错</b>：最坏需 $2^n=4096$ 拍且时间不固定的是<b>计数型 ADC</b>；逐次逼近型（SAR）采用二分法，转换时间<b>固定为 $n = 12$ 个 ADC 时钟</b>，与输入电压无关。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">填空 · 2</span>STC32G12K128 ADC 高频核心速填：</div>
+          <ol>
+            <li>将连续模拟电压转为数字量的四个步骤依次为：采样、保持、$\underline{\hspace{2.2cm}}$、编码；STC32G12K128 片内 ADC 共有 $\underline{\hspace{1.8cm}}$ 个通道，选择 <code>P0.4</code> 采样时 <code>ADC_CHS[3:0]</code> 应写十进制 $\underline{\hspace{1.8cm}}$；</li>
+            <li>设 <code>ADCCFG = 0x2F</code>，则转换结果为 $\underline{\hspace{1.8cm}}$ 对齐；若某次测得 <code>ADC_RES = 0x0A</code>、<code>ADC_RESL = 0x60</code>，则其 12 位码值的十六进制为 <code>0x</code>$\underline{\hspace{1.8cm}}$；若改设左对齐测量同一电压，<code>ADC_RES</code> 应为 <code>0x</code>$\underline{\hspace{1.8cm}}$；</li>
+            <li>若将 ADC 参考电压端接电源 $V_{CC}$，用通道 15 测试片内固定 $1.19\text{ V}$ 基准源。当电池供电电压 $V_{CC}$ 略微下降时，测得通道 15 的数字码值将会 $\underline{\hspace{1.8cm}}$（填“增大”“减小”或“不变”）。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) <b>量化</b>；<b>16</b>；<b>12</b>（<code>P0.0~P0.6</code> 对应 <code>ADC8~ADC14</code>，故 <code>P0.4</code> 为 $8+4=12$，二进制 <code>1100</code>）。<br>
+              (2) <b>右</b>（<code>0x2F = 0010 1111B</code>，D5 位 <code>RESFMT = 1</code>）；<b><code>A60</code></b>（即十进制 2656）；<b><code>A6</code></b>（左对齐把 12 位整体左移 4 位，高 8 位 <code>0xA6</code> 落入 <code>ADC_RES</code>，低 4 位 <code>0x0</code> 落入 <code>ADC_RESL</code> 高半字节即 <code>0x00</code>）。<br>
+              (3) <b>增大</b>（因为 $N_{\text{BG}} = 4096 \times \dfrac{1.19}{V_{CC}}$，分子不变、分母 $V_{CC}$ 减小，故码值增大！）。
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 3（电压换算与基准校准）</span>某电池供电的 STC32G12K128 系统将 <code>ADC_VRef+</code> 连接到电源 $V_{CC}$。现用 12 位 ADC（公式取 $N \approx 4096 \times V_{\text{in}} / V_{\text{ref}}$）完成如下测量：<br>
+          （1）先选择内部基准通道 15（标称电压 $V_{\text{BG}} = 1.19\text{ V}$），测得数字码 $N_{\text{BG}} = 1480$，求当前实际电源电压 $V_{CC}$（保留两位小数）；<br>
+          （2）紧接着切换至 <code>ADC3（P1.3）</code> 测量某传感器输出电压，测得右对齐寄存器为 <code>ADC_RES = 0x06</code>、<code>ADC_RESL = 0x40</code>，求该传感器当前输出的模拟电压 $V_{\text{in}}$（保留两位小数）；<br>
+          （3）在当前 $V_{CC}$ 下，该 12 位 ADC 的理论最小分辨电压（$1\text{ LSB}$）是多少毫伏？</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>（1）反推当前电源电压 $V_{CC}$</b>（此时 $V_{\text{ref}} = V_{CC}$）：
+              $$\begin{aligned}
+              V_{CC} &= \frac{4096 \times V_{\text{BG}}}{N_{\text{BG}}} \\
+              &= \frac{4096 \times 1.19}{1480} \\
+              &= \frac{4874.24}{1480} \approx \mathbf{3.29\text{ V}}
+              \end{aligned}$$
+              <b>（2）还原传感器电压 $V_{\text{in}}$</b>：<br>
+              先合并右对齐 12 位数字码：<code>0x0640</code> $= 6 \times 256 + 4 \times 16 = \mathbf{1600}$。代入换算公式（也可直接用比例 $\dfrac{N}{N_{\text{BG}}}\cdot V_{\text{BG}}$ 消除中间舍入误差！）：
+              $$\begin{aligned}
+              V_{\text{in}} &= \frac{1600}{4096} \times 3.2934\text{ V} \\
+              &= \frac{1600}{1480} \times 1.19\text{ V} \approx \mathbf{1.29\text{ V}}
+              \end{aligned}$$
+              <b>（3）计算 $1\text{ LSB}$ 最小分辨电压</b>：
+              $$\begin{aligned}
+              q &= \frac{V_{CC}}{4096} = \frac{3.2934\text{ V}}{4096} \\
+              &\approx 8.04 \times 10^{-4}\text{ V} \approx \mathbf{0.80\text{ mV}}
+              \end{aligned}$$
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算 · 4（ADC 时钟与采样时序）</span>STC32G12K128 系统时钟 $\text{SYSCLK} = 30\text{ MHz}$，配置 <code>ADCCFG = 0x24</code>，<code>ADCTIM = 0xB3</code>。<br>
+          （1）分别写出 <code>RESFMT</code>、<code>SPEED</code> 的取值，并计算 ADC 工作时钟频率 $F_{\text{ADC}}$ 与时钟周期 $T_{\text{ADC}}$；<br>
+          （2）拆解 <code>ADCTIM = 0xB3</code> 的 <code>CSSETUP</code>、<code>CSHOLD</code>、<code>SMPDUTY</code> 字段值，分别求出建立、保持、采样、内部转换时钟数及单次总转换时间（单位 $\mu\text{s}$）；<br>
+          （3）按此配置连续循环采样，理论上每秒最多能完成多少次转换（以 ksps 表示）？</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>（1）解析 <code>ADCCFG = 0x24</code>（<code>0010 0100B</code>）</b>：<br>
+              • D5 位 <code>RESFMT = 1</code>（右对齐）；低 4 位 <code>SPEED = 4</code>。<br>
+              • ADC 工作时钟与周期：
+              $$\begin{aligned}
+              F_{\text{ADC}} &= \frac{30\text{ MHz}}{2 \times (4 + 1)} = \mathbf{3\text{ MHz}} \\
+              T_{\text{ADC}} &= \frac{1}{3\text{ MHz}} = \frac{1}{3}\ \mu\text{s} \approx \mathbf{0.333\ \mu\text{s}}
+              \end{aligned}$$
+              <b>（2）解析 <code>ADCTIM = 0xB3</code>（<code>1 01 10011B</code>）</b>：<br>
+              • D7：<code>CSSETUP = 1</code> $\implies$ 通道建立占 $1+1 = \mathbf{2}$ 拍；<br>
+              • D6~D5：<code>CSHOLD = 01B = 1</code> $\implies$ 通道保持占 $1+1 = \mathbf{2}$ 拍；<br>
+              • D4~D0：<code>SMPDUTY = 10011B = 19</code> $\implies$ 模拟采样占 $19+1 = \mathbf{20}$ 拍；<br>
+              • 内部逐次逼近转换固定占 $\mathbf{12}$ 拍。<br>
+              • 单次总时钟数与总转换时间：
+              $$\begin{aligned}
+              N_{\text{total}} &= 2 + 2 + 20 + 12 = \mathbf{36\ \text{拍}} \\
+              T_{\text{total}} &= \frac{36}{3\text{ MHz}} = \mathbf{12.0\ \mu\text{s}}
+              \end{aligned}$$
+              <b>（3）理论最高采样率</b>：
+              $$\begin{aligned}
+              f_s &= \frac{1}{12.0\ \mu\text{s}} \\
+              &\approx \mathbf{83.33\text{ ksps}}\ (\text{约 } 83333\text{ 次/秒})
+              \end{aligned}$$
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">程序 · 5（12 位右对齐中断/均值滤波设计）</span>某温控节点使用 STC32G12K128 的 <code>ADC6（P1.6）</code> 采集模拟温度传感器电压。要求：<br>
+          ① 12 位转换、<b>结果右对齐</b>、<code>SPEED = 15</code>、<code>ADCTIM = 0x3F</code>；<br>
+          ② 编写初始化函数 <code>void TempADC_Init(void)</code>，采用<b>查询方式</b>并正确配置 P1.6 工作模式、扩展寄存器访问及上电延时（可直接调用 <code>Delay1ms()</code>）；<br>
+          ③ 编写 <code>unsigned int TempADC_ReadMean8(void)</code>，对通道 6 连续采样 <b>8 次</b>，求完整的 <b>12 位整数平均值</b>并返回（要求避免溢出且正确清标志）；<br>
+          ④ 若题目改为<b>中断方式</b>完成单次读取，请另外写出对应的 ADC 中断服务函数（标明正确中断号，结果存入 <code>volatile unsigned int adc_raw</code>，完成标志置 <code>adc_ok = 1</code>）。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考代码与采分点解析</summary>
+            <div class="answer-body">
+              <b>关键采分点核对</b>：<br>
+              • P1.6 掩码为 <code>0x40</code>（取反 <code>0xBF</code>），高阻输入：<code>P1M1 |= 0x40; P1M0 &amp;= 0xBF;</code>；<br>
+              • 右对齐 + <code>SPEED=15</code>：<code>ADCCFG = 0x2F;</code>（D5=1, D3~D0=1111）；<br>
+              • 8 次 12 位累加最大值为 $8 \times 4095 = 32760 &lt; 65535$，<code>unsigned int</code> 刚好不溢出（写 <code>unsigned long</code> 更稳妥！）；<br>
+              • 通道 6 启动字：<code>0x86</code> 选通道清标志，再 <code>|= 0x40</code> 启动；中断号必须写 <b><code>interrupt 5</code></b> 且在 ISR 内软件清 <code>ADC_FLAG</code>！
+<pre class="code-box"><span class="pp">#include</span> <span class="nm">"STC32G.h"</span>
+<span class="pp">#include</span> <span class="nm">&lt;intrins.h&gt;</span>
+
+<span class="kw">extern</span> <span class="tp">void</span> <span class="fn">Delay1ms</span>(<span class="tp">void</span>);
+
+<span class="cm">/* ② 初始化函数（查询方式、右对齐、P1.6 高阻输入） */</span>
+<span class="tp">void</span> <span class="fn">TempADC_Init</span>(<span class="tp">void</span>)
+{
+    P_SW2 |= <span class="nm">0x80</span>;                <span class="cm">// 允许访问 XSFR (ADCTIM)</span>
+    P1M1  |= <span class="nm">0x40</span>;                <span class="cm">// P1.6 (ADC6) 设为高阻输入</span>
+    P1M0  &amp;= <span class="nm">0xBF</span>;
+    ADCCFG = <span class="nm">0x2F</span>;                <span class="cm">// RESFMT=1(右对齐), SPEED=15</span>
+    ADCTIM = <span class="nm">0x3F</span>;                <span class="cm">// 设置采样时序</span>
+    EADC   = <span class="nm">0</span>;                   <span class="cm">// 查询方式关中断</span>
+    ADC_CONTR = <span class="nm">0x80</span>;             <span class="cm">// ADC 上电</span>
+    <span class="fn">Delay1ms</span>();                   <span class="cm">// 等待约 1 ms 电源稳定</span>
+}
+
+<span class="cm">/* ③ 通道 6 连续采样 8 次求 12 位均值 */</span>
+<span class="tp">unsigned int</span> <span class="fn">TempADC_ReadMean8</span>(<span class="tp">void</span>)
+{
+    <span class="tp">unsigned char</span> i;
+    <span class="tp">unsigned int</span> sum = <span class="nm">0</span>;         <span class="cm">// 最大 8×4095=32760，不溢出</span>
+    <span class="tp">unsigned int</span> val;
+    <span class="kw">for</span> (i = <span class="nm">0</span>; i &lt; <span class="nm">8</span>; ++i) {
+        ADC_CONTR = <span class="nm">0x80</span> | <span class="nm">6</span>;     <span class="cm">// 上电 + 选 ADC6 + 清旧标志</span>
+        ADC_CONTR |= <span class="nm">0x40</span>;        <span class="cm">// 启动转换</span>
+        <span class="fn">_nop_</span>(); <span class="fn">_nop_</span>();
+        <span class="kw">while</span> ((ADC_CONTR &amp; <span class="nm">0x20</span>) == <span class="nm">0</span>);
+        ADC_CONTR &amp;= <span class="nm">0xDF</span>;        <span class="cm">// 软件清 ADC_FLAG</span>
+        val = ((<span class="tp">unsigned int</span>)(ADC_RES &amp; <span class="nm">0x0F</span>) &lt;&lt; <span class="nm">8</span>) | ADC_RESL;
+        sum += val;
+    }
+    <span class="kw">return</span> sum / <span class="nm">8</span>;               <span class="cm">// 或 sum &gt;&gt; 3</span>
+}
+
+<span class="cm">/* ④ 改为中断方式时的 ADC 中断服务函数 */</span>
+<span class="kw">volatile</span> <span class="tp">unsigned int</span> adc_raw = <span class="nm">0</span>;
+<span class="kw">volatile</span> <span class="tp">bit</span> adc_ok = <span class="nm">0</span>;
+
+<span class="tp">void</span> <span class="fn">ADC_ISR</span>(<span class="tp">void</span>) <span class="kw">interrupt</span> <span class="nm">5</span>
+{
+    ADC_CONTR &amp;= <span class="nm">0xDF</span>;            <span class="cm">// 必须软件清 ADC_FLAG</span>
+    adc_raw = ((<span class="tp">unsigned int</span>)(ADC_RES &amp; <span class="nm">0x0F</span>) &lt;&lt; <span class="nm">8</span>) | ADC_RESL;
+    adc_ok = <span class="nm">1</span>;
+}</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./单片机_第09章.html">← 上一章：第09章 UART原理和应用</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./index.html">🏠 返回总站</a>
+          <a class="nav-pill" href="./单片机_第01章.html">🎉 全册完结 · 回到第01章 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总站</a>
+        <div style="font-weight:700; font-size:1rem;">第十章 · ADC 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <div class="side-chap-links" style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
+      <a class="home-link" href="./单片机_第09章.html">← 上一章：第09章 UART原理和应用</a>
+      <a class="home-link" href="./单片机_第01章.html">→ 回到第01章：全册二刷起点</a>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《单片机与接口技术》第十章（ADC原理与应用）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🧪📄🔥⭐🗑️🚫🔑💡]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = '我在看' + CHAPTER_PREFIX + '的【' + secTitle + '】，帮我用大白话串一下这节最核心的逻辑和必背考点。';
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。'
+          : '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，不太理解这里的公式/寄存器，帮我用大白话讲透。';
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = '帮我讲解' + CHAPTER_PREFIX + '【' + bText + '】的思路和标准答题要点：' + shortQ;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn('帮我讲讲' + CHAPTER_PREFIX + '小模拟第 ' + (idx + 1) + ' 题的思路和易错点：' + shortQ, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    function toHex2(n) {
+      return '0x' + (n & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+    }
+
+    function presetLab(clk, spd, timHex, vref, vin) {
+      document.getElementById('adcClk').value = String(clk);
+      document.getElementById('adcSpeed').value = String(spd);
+      document.getElementById('adcTim').value = timHex;
+      document.getElementById('adcVref').value = String(vref);
+      document.getElementById('adcVin').value = String(vin);
+      updateAdcLab();
+    }
+
+    function updateAdcLab() {
+      const sysclk = parseFloat(document.getElementById('adcClk').value) || 24000000;
+      let speed = parseInt(document.getElementById('adcSpeed').value, 10);
+      if (isNaN(speed)) speed = 3;
+      speed = Math.max(0, Math.min(15, speed));
+
+      const timRaw = (document.getElementById('adcTim').value || '3F').trim();
+      let adctim = parseInt(timRaw, 16);
+      if (isNaN(adctim) || adctim < 0 || adctim > 255) adctim = 0x3F;
+
+      let vref = parseFloat(document.getElementById('adcVref').value);
+      if (isNaN(vref) || vref <= 0) vref = 4.096;
+      let vin = parseFloat(document.getElementById('adcVin').value);
+      if (isNaN(vin) || vin < 0) vin = 0;
+
+      const fAdc = sysclk / (2 * (speed + 1));
+      const tAdcUs = 1e6 / fAdc;
+
+      const cssetup = (adctim >> 7) & 0x01;
+      const cshold = (adctim >> 5) & 0x03;
+      const smpduty = adctim & 0x1F;
+      const nSetup = cssetup + 1;
+      const nHold = cshold + 1;
+      const nDuty = smpduty + 1;
+      const nConv = 12;
+      const nTot = nSetup + nHold + nDuty + nConv;
+      const tTotUs = nTot * tAdcUs;
+      const ksps = 1000 / tTotUs;
+
+      let code12 = Math.floor((4096 * vin) / vref);
+      let saturated = false;
+      if (code12 > 4095) { code12 = 4095; saturated = true; }
+      if (code12 < 0) code12 = 0;
+      const lsbMv = (vref / 4096) * 1000;
+
+      const rRes = (code12 >> 8) & 0x0F;
+      const rResl = code12 & 0xFF;
+      const lRes = (code12 >> 4) & 0xFF;
+      const lResl = (code12 & 0x0F) << 4;
+
+      const rateClass = ksps > 800 ? 'warn' : 'ok';
+      document.getElementById('adcLabCards').innerHTML =
+        '<div class="lab-cell"><div class="lab-cell-label">ADC 时钟 F_ADC / T_ADC</div><div class="lab-cell-val ok">' + (fAdc / 1e6).toFixed(3) + ' MHz / ' + tAdcUs.toFixed(3) + ' μs</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">总时钟数 (建+保+采+12)</div><div class="lab-cell-val ok">' + nSetup + '+' + nHold + '+' + nDuty + '+12 = ' + nTot + ' 拍</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">单次转换时间 / 最高速率</div><div class="lab-cell-val ' + rateClass + '">' + tTotUs.toFixed(3) + ' μs / ' + ksps.toFixed(1) + ' ksps</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">12 位码值 N (1 LSB=' + lsbMv.toFixed(3) + 'mV)</div><div class="lab-cell-val ' + (saturated ? 'danger' : 'ok') + '">' + code12 + ' (0x' + code12.toString(16).toUpperCase().padStart(3, '0') + ')' + (saturated ? ' 饱和' : '') + '</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">右对齐 (RESFMT=1)</div><div class="lab-cell-val">RES=' + toHex2(rRes) + ', RESL=' + toHex2(rResl) + '</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">左对齐 (RESFMT=0)</div><div class="lab-cell-val">RES=' + toHex2(lRes) + ', RESL=' + toHex2(lResl) + '</div></div>';
+
+      const adccfgRight = 0x20 | speed;
+      const adccfgLeft = speed;
+      document.getElementById('adcLabCode').textContent =
+        '// SYSCLK=' + (sysclk / 1e6) + 'MHz, SPEED=' + speed + ' -> F_ADC=' + (fAdc / 1e6).toFixed(3) + 'MHz | 单次耗时 ' + tTotUs.toFixed(3) + ' μs\n'
+        + 'P_SW2 |= 0x80;          // 打开 XSFR 访问权限\n'
+        + 'ADCTIM = ' + toHex2(adctim) + ';          // CSSETUP=' + cssetup + '(' + nSetup + '拍), CSHOLD=' + cshold + '(' + nHold + '拍), SMPDUTY=' + smpduty + '(' + nDuty + '拍)\n'
+        + 'ADCCFG = ' + toHex2(adccfgRight) + ';          // 右对齐 12 位 (若改左对齐只读高 8 位则写 ' + toHex2(adccfgLeft) + ')\n'
+        + 'ADC_CONTR = 0x80;       // 上电后延时 1 ms 再启动转换';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      updateAdcLab();
+      ['adcClk', 'adcSpeed', 'adcTim', 'adcVref', 'adcVin'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('change', updateAdcLab);
+          el.addEventListener('input', updateAdcLab);
+        }
+      });
+
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = h.scrollHeight - h.clientHeight;
+      const pct = denom > 0 ? (h.scrollTop / denom) * 100 : 0;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
