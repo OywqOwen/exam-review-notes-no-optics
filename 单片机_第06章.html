@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单片机与接口技术 · 第六章 GPIO 接口 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+    h4 {
+      margin: 14px 0 8px;
+      font-size: 0.98rem;
+      color: #0f766e;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.89em;
+    }
+    pre.code-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    pre.code-box .cm { color: #94a3b8; }
+    pre.code-box .kw { color: #38bdf8; font-weight: 600; }
+    pre.code-box .tp { color: #c084fc; font-weight: 600; }
+    pre.code-box .pp { color: #fb923c; font-weight: 600; }
+    pre.code-box .nm { color: #4ade80; }
+    pre.code-box .fn { color: #fbbf24; font-weight: 600; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+    }
+
+    /* Diagram card */
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fcfdff;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .diagram-caption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 16px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .viz-controls select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .pin-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .pin-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .pin-card .pin-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1e40af;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .pin-card select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 5px;
+      font-size: 0.8rem;
+      background: #f8fafc;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .lab-cell-val {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #0f172a;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+    .lab-cell-val.ok { color: #047857; }
+    .lab-cell-val.warn { color: #b45309; }
+    .seg-lab-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .seg-svg-box {
+      width: 150px;
+      flex-shrink: 0;
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .seg-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .seg-chip {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      cursor: pointer;
+    }
+    .seg-chip.on {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box,
+    .hw-grid > .table-wrap {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow safety */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      max-width: 100%;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      pre.code-box { font-size: 0.8rem; padding: 10px 12px; }
+      .katex { font-size: 0.95em; }
+      .pin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站目录</a>
+        <a class="home-link" href="./单片机_第05章.html" style="color:#475569;">← 上一章：第 5 章 时钟、复位和电源管理</a>
+        <a class="home-link" href="./单片机_第07章.html" style="color:#0d9488;">下一章：第 7 章 中断系统 →</a>
+      </div>
+      <div class="brand">《单片机与接口技术》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-12 09:00</div>
+      <div class="toc-title">第六章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考情与本章权重地图</a></li>
+        <li><a href="#sec-6-1">§6.1 GPIO 四大模式与上拉/下拉/复用 🔥</a></li>
+        <li><a href="#sec-6-2">§6.2 数据与模式配置寄存器（含复位陷阱）🔥</a></li>
+        <li><a href="#sec-6-3">§6.3 LED 驱动电路、灌/拉电流与流水灯 🔥</a></li>
+        <li><a href="#sec-6-4">§6.4 按键消抖与矩阵键盘扫描识别 🔥</a></li>
+        <li><a href="#sec-6-5">§6.5 数码管段码、静态/动态显示与防重影 🔥</a></li>
+        <li><a href="#sec-lab">🎛️ 交互实验：PnM配置 &amp; 数码管译码器</a></li>
+        <li><a href="#sec-quiz">📝 第六章小模拟（5 题 · 含程序题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>冲刺口诀</b>：本章是全书硬件接口的“总地基”，贯穿作业 2/3/4 和后面全部章节！牢记四句铁律：① <b>“00 准、01 推、10 阻、11 漏”</b>；② <b>复位仅 P3.0/P3.1 准双向，其余全高阻</b>；③ <b>灌电流低电平亮、开漏必接上拉、ADC 必设高阻</b>；④ <b>动态扫描切位先关位选再换段码</b>！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第05章.html">← 上一章：第 5 章 时钟、复位和电源管理</a>
+          <a class="nav-pill" href="./单片机_第07章.html">下一章：第 7 章 中断系统 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（STC32G12K128）</span>
+          <span>📄 对应课件：第 6 章 单片机的 GPIO 接口 (50 页) + 作业 2/3/4 关联原题 + 拓展复习卷</span>
+        </div>
+        <h1>第六章：单片机的 GPIO 接口与应用（LED / 按键 / 数码管）</h1>
+        <p>吃透 STC32G12K128 的四大 GPIO 工作模式（及通用 MCU 上拉/下拉/浮空/复用概念对照）、<code>PnM1/PnM0</code> 位配置与复位陷阱、灌/拉电流 LED 驱动、机械按键消抖与矩阵扫描、数码管段码速推与动态消隐。所有作业关联原题并排呈现，文末配 5 道闭卷小模拟（含完整程序题）！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 考情与本章权重地图 <span class="sec-tag">先分轻重</span></h2>
+        <div class="callout warn">
+          <div class="callout-title">📢 考试题型提醒（对应《补充.txt》与作业 1–4 规律）</div>
+          <p>期末闭卷覆盖<b>选择、判断、简答、程序题</b>四大题型。GPIO 是所有后续外设（中断、UART、ADC）的必写前置初始化代码——即便题目表面考 UART 或 ADC（如作业 3 第 4 题、作业 4 第三题），第一问往往直接考 <b>GPIO 模式配置语句与理由</b>！</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">权重</th>
+                <th style="width:30%;">知识模块（对应 PPT 页码）</th>
+                <th style="width:27%;">作业 &amp; 拓展卷高频命中</th>
+                <th style="width:28%;">复习策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>6.1 四大 GPIO 工作模式与电气特性</b>（S5–S11）</td>
+                <td>作业 3 Q1(2) 开漏上拉、作业 4 Q3(1) 高阻输入、拓展卷 85–91 题</td>
+                <td>死记 4 种模式的内部结构、适用场景与<b>上电复位默认值</b></td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>6.2 <code>PnM1/PnM0</code> 配置寄存器与位操作</b>（S10–S13）</td>
+                <td>作业 2 程序题 3、作业 3 Q4(3)、作业 4 Q3(1)、拓展卷 86–90/152 题</td>
+                <td>背熟 <code>00/01/10/11</code>，会用 <code>|=</code> / <code>&amp;=</code> 精准改单引脚</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>6.3 LED 灌电流/拉电流电路与流水灯</b>（S14–S21）</td>
+                <td>作业 2 程序题 4、拓展卷 92/143 题、课件【例 1】【例 2】</td>
+                <td>分清灌电流低电平亮 vs 拉电流高电平亮，会写移位与查表</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>6.4 按键消抖与矩阵键盘扫描</b>（S22–S28, S40–S48）</td>
+                <td>拓展卷 93/94/96 题、课件【例 3】【例 6】</td>
+                <td>掌握 $10\text{ ms}$ 消抖 + 松手检测、行列键号公式与两步扫描法</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>6.5 数码管段码、静态/动态显示与防重影</b>（S29–S50）</td>
+                <td>拓展卷 95/144/145 题、课件【例 4】【例 5】【例 6】</td>
+                <td>会手推任意共阴/共阳段码，背熟动态扫描防鬼影顺序与刷新周期</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 6.1 -->
+      <section class="card" id="sec-6-1">
+        <h2>§ 6.1 GPIO 四大工作模式与上拉/下拉/浮空/复用 <span class="sec-tag hot">🔥🔥🔥 必考核心 · PPT S5–S11</span></h2>
+
+        <h3>① STC32G12K128 的并行 I/O 口总览</h3>
+        <ul>
+          <li><b>数量与编号</b>：STC32G 系列最多有 <b>8 组 8 位</b>并行输入/输出端口：<code>P0</code>～<code>P7</code>（其中 <code>P5</code> 只有 <code>P5.0</code>～<code>P5.5</code> 共 6 位）。不同封装引出的可用引脚数不同，以 <b>LQFP64 封装</b>为例，最多可用 <b>60 个</b> I/O 引脚（实际设计还要扣除复位、晶振与外设复用引脚）。</li>
+          <li><b>两种访问方式</b>：既可以按<b>字节（8 位并行）</b>整体读写（如 <code>P1 = 0xFE;</code>），也可以按<b>位（单个引脚）</b>独立控制（如 <code>sbit LED = P1^0; LED = 0;</code>），每一位都能独立配置为输入或输出。</li>
+          <li><b>驱动电流硬指标（PPT S11 必背！）</b>：
+            <ul>
+              <li>每个 I/O 口在<b>准双向口 / 推挽输出 / 开漏输出</b>模式下输出低电平时，都能承受最大 <b>$20\text{ mA}$ 的灌电流</b>（电流从外部经负载流入单片机引脚到地）；</li>
+              <li>在<b>推挽输出</b>模式下输出高电平时，能向外提供最大 <b>$20\text{ mA}$ 的拉电流</b>（电流从单片机引脚流出到外部负载）；而准双向口稳态高电平拉电流非常微弱（约百微安级）。</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3>② STC32G 四种 GPIO 工作模式深度拆解（附内部结构图）</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 880 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STC32G 四种 GPIO 工作模式等效结构">
+            <rect x="0" y="0" width="880" height="285" rx="10" fill="#ffffff"/>
+            <!-- Card 1: Quasi-bidirectional -->
+            <rect x="12" y="14" width="204" height="256" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+            <text x="114" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">00 · 准双向口 (弱上拉)</text>
+            <text x="114" y="54" text-anchor="middle" font-size="11" fill="#475569">传统 8051 模式 · 3 个上拉管</text>
+            <rect x="26" y="68" width="52" height="24" rx="5" fill="#dbeafe" stroke="#3b82f6"/>
+            <text x="52" y="84" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">强(2T)</text>
+            <rect x="86" y="68" width="52" height="24" rx="5" fill="#dbeafe" stroke="#3b82f6"/>
+            <text x="112" y="84" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">弱上拉</text>
+            <rect x="146" y="68" width="56" height="24" rx="5" fill="#dbeafe" stroke="#3b82f6"/>
+            <text x="174" y="84" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">极弱</text>
+            <line x1="52" y1="92" x2="52" y2="122" stroke="#2563eb" stroke-width="1.6"/>
+            <line x1="112" y1="92" x2="112" y2="122" stroke="#2563eb" stroke-width="1.6"/>
+            <line x1="174" y1="92" x2="174" y2="122" stroke="#2563eb" stroke-width="1.6"/>
+            <line x1="40" y1="122" x2="190" y2="122" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="190" cy="122" r="5" fill="#2563eb"/>
+            <text x="190" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Pin</text>
+            <rect x="78" y="142" width="68" height="26" rx="5" fill="#bfdbfe" stroke="#1d4ed8"/>
+            <text x="112" y="159" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">强下拉 NMOS</text>
+            <line x1="112" y1="122" x2="112" y2="142" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="112" y1="168" x2="112" y2="184" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="98" y1="184" x2="126" y2="184" stroke="#0f172a" stroke-width="2"/>
+            <text x="114" y="206" text-anchor="middle" font-size="11" fill="#1e293b">• 写1弱上拉，外部可拉低</text>
+            <text x="114" y="224" text-anchor="middle" font-size="11" fill="#1e293b">• 写0强灌电流(≤20mA)</text>
+            <text x="114" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">★ 读引脚前必须先写 1！</text>
+            <text x="114" y="260" text-anchor="middle" font-size="10.5" fill="#475569">场景：按键、灌电流LED、UART</text>
+
+            <!-- Card 2: Push-Pull -->
+            <rect x="228" y="14" width="204" height="256" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+            <text x="330" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">01 · 推挽输出 (强上拉)</text>
+            <text x="330" y="54" text-anchor="middle" font-size="11" fill="#475569">上下互补 MOS 强驱动</text>
+            <rect x="292" y="68" width="76" height="28" rx="5" fill="#ccfbf1" stroke="#0d9488"/>
+            <text x="330" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#115e59">强上拉 PMOS</text>
+            <line x1="330" y1="96" x2="330" y2="142" stroke="#0f172a" stroke-width="2"/>
+            <line x1="330" y1="122" x2="404" y2="122" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="404" cy="122" r="5" fill="#0d9488"/>
+            <text x="404" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Pin</text>
+            <rect x="292" y="142" width="76" height="28" rx="5" fill="#ccfbf1" stroke="#0d9488"/>
+            <text x="330" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#115e59">强下拉 NMOS</text>
+            <line x1="330" y1="170" x2="330" y2="184" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="316" y1="184" x2="344" y2="184" stroke="#0f172a" stroke-width="2"/>
+            <text x="330" y="206" text-anchor="middle" font-size="11" fill="#1e293b">• 写1持续强拉电流(20mA)</text>
+            <text x="330" y="224" text-anchor="middle" font-size="11" fill="#1e293b">• 写0强灌电流(20mA)</text>
+            <text x="330" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">★ 禁与外部电源/按键直连！</text>
+            <text x="330" y="260" text-anchor="middle" font-size="10.5" fill="#475569">场景：拉电流LED、数码管驱动</text>
+
+            <!-- Card 3: High-Z Input -->
+            <rect x="444" y="14" width="204" height="256" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+            <text x="546" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">10 · 高阻输入 (浮空)</text>
+            <text x="546" y="54" text-anchor="middle" font-size="11" fill="#475569">上下输出管全断 · 仅输入</text>
+            <rect x="466" y="98" width="96" height="44" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+            <text x="514" y="117" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">施密特触发器</text>
+            <text x="514" y="133" text-anchor="middle" font-size="10" fill="#92400e">+ 干扰抑制滤波</text>
+            <line x1="562" y1="120" x2="620" y2="120" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="620" cy="120" r="5" fill="#d97706"/>
+            <text x="620" y="138" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Pin</text>
+            <text x="546" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">电流既不流入也不流出</text>
+            <text x="546" y="206" text-anchor="middle" font-size="11" fill="#1e293b">• 关闭数字输出驱动</text>
+            <text x="546" y="224" text-anchor="middle" font-size="11" fill="#1e293b">• 引脚悬空时读数易漂移</text>
+            <text x="546" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">★ 大部分口上电默认此态！</text>
+            <text x="546" y="260" text-anchor="middle" font-size="10.5" fill="#475569">场景：ADC采样、传感器输入</text>
+
+            <!-- Card 4: Open-Drain -->
+            <rect x="660" y="14" width="208" height="256" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+            <text x="764" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">11 · 开漏输出 (OD)</text>
+            <text x="764" y="54" text-anchor="middle" font-size="11" fill="#475569">无上拉管 · 仅保留下拉 NMOS</text>
+            <rect x="780" y="68" width="66" height="24" rx="5" fill="#ffffff" stroke="#dc2626" stroke-dasharray="4 3"/>
+            <text x="813" y="84" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">外接上拉R</text>
+            <line x1="813" y1="92" x2="813" y2="122" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <line x1="744" y1="122" x2="842" y2="122" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="842" cy="122" r="5" fill="#dc2626"/>
+            <text x="842" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Pin</text>
+            <rect x="708" y="142" width="72" height="28" rx="5" fill="#fee2e2" stroke="#dc2626"/>
+            <text x="744" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">下拉 NMOS</text>
+            <line x1="744" y1="122" x2="744" y2="142" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="744" y1="170" x2="744" y2="184" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="730" y1="184" x2="758" y2="184" stroke="#0f172a" stroke-width="2"/>
+            <text x="764" y="206" text-anchor="middle" font-size="11" fill="#1e293b">• 写0拉低；写1呈高阻释放</text>
+            <text x="764" y="224" text-anchor="middle" font-size="11" fill="#1e293b">• 可实现多机总线“线与”</text>
+            <text x="764" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">★ 输出高电平必须外接上拉！</text>
+            <text x="764" y="260" text-anchor="middle" font-size="10.5" fill="#475569">场景：I²C (SDA/SCL)、电平转换</text>
+          </svg>
+          <div class="diagram-caption">图 6-1：STC32G 四种 GPIO 工作模式内部等效电路与核心特点速览</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:14%;">模式（<code>PnM1,PnM0</code>）</th>
+                <th style="width:30%;">内部电路机制（零基础大白话）</th>
+                <th style="width:28%;">输出与输入特性</th>
+                <th style="width:28%;">必背使用要点与典型场景</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>准双向口</b><br>（弱上拉）<br><code>00</code></td>
+                <td>下拉用强 NMOS；上拉由 <b>3 个 PMOS 晶体管</b>协同：<br>① <b>强上拉</b>：仅在输出从 <code>0→1</code> 跳变时导通 <b>2 个 CPU 时钟周期</b>，用来快速把引脚拉高；<br>② <b>弱上拉</b>：锁存为 <code>1</code> 且引脚为高时导通，维持高电平；<br>③ <b>极弱上拉</b>：微小电流维持状态。</td>
+                <td>输出 <code>0</code> 灌电流强（$\le 20\text{ mA}$）；<br>输出 <code>1</code> 拉电流极弱，外部电路可安全将其拉低而不烧口；<br>可同时兼顾输出和输入，无需频繁切模式。</td>
+                <td><b>读取引脚外部电平前必须先向端口写 <code>1</code></b>（关断下拉管）！<br>场景：独立按键、矩阵键盘、灌电流 LED、UART1 默认引脚（<code>P3.0/P3.1</code>）。</td>
+              </tr>
+              <tr>
+                <td><b>推挽输出</b><br>（强上拉）<br><code>01</code></td>
+                <td>由上管（强 PMOS）和下管（强 NMOS）组成互补“推-拉”结构：写 <code>1</code> 上管导通强推至 $V_{CC}$，写 <code>0</code> 下管导通强拉至 $\text{GND}$。</td>
+                <td>输出高、低电平驱动能力都很强：<b>拉电流可达 $20\text{ mA}$</b>，<b>灌电流可达 $20\text{ mA}$</b>，边沿陡峭。</td>
+                <td>驱动 LED 必须串联<b>限流电阻</b>；<b>严禁</b>与外部高/低电平源或按键直接硬连（否则上下管直通短路烧毁引脚）。<br>场景：拉电流 LED、大电流驱动、数码管段/位驱动。</td>
+              </tr>
+              <tr>
+                <td><b>高阻输入</b><br>（浮空输入）<br><code>10</code></td>
+                <td>上拉和下拉输出晶体管<b>全部断开</b>，端口对外部呈现极高输入阻抗；输入通道内置<b>施密特触发器</b>及干扰抑制滤波电路。</td>
+                <td>端口电流<b>既不能流入也不能流出</b>，几乎不从外部电路取电流；若外部引脚悬空，读回的电平会受电磁干扰漂移不稳定。</td>
+                <td><b>关闭数字输出驱动，完全不影响被测模拟电压！</b><br>场景：<b>ADC 模拟通道采样</b>（如电位器、光敏分压）、纯外部数字信号采样。</td>
+              </tr>
+              <tr>
+                <td><b>开漏输出</b><br>（Open-Drain）<br><code>11</code></td>
+                <td>彻底取消上拉 PMOS，只保留下拉 NMOS。写 <code>0</code> 时 NMOS 导通拉低引脚；写 <code>1</code> 时 NMOS 截止，引脚呈高阻“释放”状态。</td>
+                <td>本身<b>只能主动输出低电平，不能主动输出高电平</b>；需外接上拉电阻才能输出高电平或正确读取外部状态。</td>
+                <td>允许多个器件并联在同一条总线上，任一器件拉低则总线为低，全释放才由上拉电阻拉高（<b>“线与”逻辑</b>），避免总线短路。<br>场景：<b>I²C 总线（SDA/SCL）</b>、跨电压电平转换。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 通用 MCU 术语对照：上拉 / 下拉 / 浮空 / 复用</div>
+            <p>很多同学在对比通用单片机（如 STM32）与本课 STC32G 时容易混淆名词，一张清单彻底打通：</p>
+            <ul>
+              <li><b>浮空输入（Floating Input）</b> $\Longleftrightarrow$ 对应 STC32G 的<b>高阻输入（<code>10</code>）</b>：内部无上拉也无下拉，电平完全由外部决定，最适合 ADC 采样或已有明确驱动的信号。</li>
+              <li><b>上拉输入 / 下拉输入（Pull-up / Pull-down）</b>：为防止高阻输入引脚悬空时乱跳，在引脚内部或外部接入弱上拉电阻（默认稳定在高电平）或弱下拉电阻（默认稳定在低电平）。STC32G 中：① <b>准双向口（<code>00</code>）自带弱上拉</b>；② 若需为高阻/开漏引脚开启片内约 $4.1\text{ k}\Omega$ 上拉电阻或下拉电阻，可在使能扩展寄存器（<code>P_SW2 |= 0x80;</code>）后配置 <code>PnPU</code>（上拉使能）/ <code>PnPD</code>（下拉使能）；施密特触发器由 <code>PnNCS</code> 控制。</li>
+              <li><b>外设引脚复用（Alternate Function / 分时复用）</b>：单片机封装引脚有限，同一物理引脚在不同场景下承担不同片内外设功能（详见各章）。例如：
+                <ul>
+                  <li><code>P3.0 / P3.1</code>：默认作为 <b>UART1 的 RXD / TXD</b>，可通过 <code>P_SW1</code> 切换到 <code>P3.6/P3.7</code> 等组；</li>
+                  <li><code>P3.2 / P3.3</code>：复用为外部中断 <code>INT0 / INT1</code>；</li>
+                  <li><code>P5.4</code>：可配置为硬件低电平复位脚 <code>RST</code>；</li>
+                  <li><code>P1.0~P1.7 / P0.0~P0.6</code>：复用为 <b>12 位 ADC 模拟输入通道</b>（必须设为高阻输入）。</li>
+                </ul>
+              </li>
+              <li><b>施密特触发器的作用（高频填空）</b>：具有滞回电压特性（上升阈值高于下降阈值），能有效滤除门限附近的微小噪声波动，<b>减小电平翻转边缘的误触发</b>。</li>
+            </ul>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 3 原题 · 第 1 题(2)</span>
+              <p>说明 I²C 通信中 <code>SDA</code>、<code>SCL</code> 信号线采用的工作模式及外接上拉电阻的作用。</p>
+              <details>
+                <summary>点开核对标准答案</summary>
+                <div class="hw-ans"><code>SDA</code> 和 <code>SCL</code> 采用<b>开漏输出</b>，均需外接<b>上拉电阻</b>。任一器件都可将总线拉低（避免多机同时输出高低电平导致电源短路）；所有器件释放总线后，上拉电阻将总线电平拉高（实现“线与”功能）。</div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 拓展卷原题 · 86–91 题</span>
+              <p>按 <code>PnM1、PnM0</code> 顺序写出四种模式配置码及要点：① 读取带上拉按键也能输出低电平；② 主动驱动高低电平；③ 采集电位器模拟电压；④ 多器件共用一条总线；⑤ 准双向口有几个上拉管？输入端什么触发器可减小误触发？</p>
+              <details>
+                <summary>点开核对标准答案</summary>
+                <div class="hw-ans">① 准双向口 <code>00</code>（读前先写 1）；② 推挽输出 <code>01</code>（驱动 LED 串限流电阻）；③ 高阻输入 <code>10</code>（关闭数字输出驱动）；④ 开漏输出 <code>11</code>（总线需有上拉通路）；⑤ <b>3 个</b>上拉晶体管，稳态高电平上拉能力较<b>弱</b>；输入端带<b>施密特</b>触发器。</div>
+              </details>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6.2 -->
+      <section class="card" id="sec-6-2">
+        <h2>§ 6.2 GPIO 数据寄存器、模式配置寄存器与复位陷阱 <span class="sec-tag hot">🔥🔥🔥 必考编程基础 · PPT S10–S13</span></h2>
+
+        <h3>① 端口数据寄存器（<code>P0</code>～<code>P7</code>）</h3>
+        <p>每个并行口都有一个 8 位数据寄存器（均在普通 SFR 区，地址低 4 位为 <code>0H</code> 或 <code>8H</code>，因此<b>全部支持位寻址</b>！）：</p>
+        <ul>
+          <li><b>写 <code>0</code></b>：输出低电平到端口锁存器/缓冲区；</li>
+          <li><b>写 <code>1</code></b>：输出高电平到端口锁存器/缓冲区；</li>
+          <li><b>读端口</b>：直接读取端口外部管脚上的实际电平。</li>
+          <li><b>复位默认值</b>：全部为高电平 <code>1111,1111B</code>（<code>0xFF</code>，其中 <code>P5</code> 高两位无引脚为 <code>xx11,1111B</code>）。</li>
+        </ul>
+
+        <h3>② 端口模式配置寄存器（<code>PnM1</code>、<code>PnM0</code>）完整对照表</h3>
+        <div class="callout danger">
+          <div class="callout-title">🚨 全章第一大坑：STC32G 上电复位默认不是准双向口！</div>
+          <p>传统 8051 上电后所有口都是准双向口，可以直接点 LED；但 <b>STC32G12K128 上电复位后，只有 <code>P3.0</code> 和 <code>P3.1</code> 默认为准双向口（用于串口下载与通信），其余全部 I/O 口（<code>P0, P1, P2, P3.2~P3.7, P4~P7</code>）默认都是「高阻输入」状态！</b></p>
+          <p>👉 <b>必考推论</b>：在 STC32G 中，任何程序使用 GPIO 输出控制 LED、数码管或扫描按键之前，<b>必须先配置对应的 <code>PnM1</code> 和 <code>PnM0</code></b>！若忘记配置，端口处于高阻输入，写 <code>P1 = 0x00;</code> 灯根本不会亮！</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>端口</th>
+                <th>数据寄存器 (地址 / 复位值)</th>
+                <th><code>PnM1</code> 地址 / 复位值</th>
+                <th><code>PnM0</code> 地址 / 复位值</th>
+                <th>复位后默认模式</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>P0</b></td>
+                <td><code>P0</code> (<code>80H</code> / <code>FFH</code>)</td>
+                <td><code>P0M1</code> (<code>93H</code> / <code>1111,1111</code>)</td>
+                <td><code>P0M0</code> (<code>94H</code> / <code>0000,0000</code>)</td>
+                <td>全部高阻输入（<code>10</code>）</td>
+              </tr>
+              <tr>
+                <td><b>P1</b></td>
+                <td><code>P1</code> (<code>90H</code> / <code>FFH</code>)</td>
+                <td><code>P1M1</code> (<code>91H</code> / <code>1111,1111</code>)</td>
+                <td><code>P1M0</code> (<code>92H</code> / <code>0000,0000</code>)</td>
+                <td>全部高阻输入（<code>10</code>）</td>
+              </tr>
+              <tr>
+                <td><b>P2</b></td>
+                <td><code>P2</code> (<code>A0H</code> / <code>FFH</code>)</td>
+                <td><code>P2M1</code> (<code>95H</code> / <code>1111,1111</code>)</td>
+                <td><code>P2M0</code> (<code>96H</code> / <code>0000,0000</code>)</td>
+                <td>全部高阻输入（<code>10</code>）</td>
+              </tr>
+              <tr style="background:#fffbeb;">
+                <td><b>P3 ★</b></td>
+                <td><code>P3</code> (<code>B0H</code> / <code>FFH</code>)</td>
+                <td><code>P3M1</code> (<code>B1H</code> / <b><code>1111,1100</code></b>)</td>
+                <td><code>P3M0</code> (<code>B2H</code> / <code>0000,0000</code>)</td>
+                <td><b><code>P3.0/P3.1</code> 准双向（<code>00</code>）</b>；其余高阻</td>
+              </tr>
+              <tr>
+                <td><b>P4</b></td>
+                <td><code>P4</code> (<code>C0H</code> / <code>FFH</code>)</td>
+                <td><code>P4M1</code> (<code>B3H</code> / <code>1111,1111</code>)</td>
+                <td><code>P4M0</code> (<code>B4H</code> / <code>0000,0000</code>)</td>
+                <td>全部高阻输入（<code>10</code>）</td>
+              </tr>
+              <tr>
+                <td><b>P5</b></td>
+                <td><code>P5</code> (<code>C8H</code> / <code>xx11,1111</code>)</td>
+                <td><code>P5M1</code> (<code>C9H</code> / <code>xx11,1111</code>)</td>
+                <td><code>P5M0</code> (<code>CAH</code> / <code>xx00,0000</code>)</td>
+                <td><code>P5.0~P5.5</code> 高阻输入（<code>10</code>）</td>
+              </tr>
+              <tr>
+                <td><b>P6</b></td>
+                <td><code>P6</code> (<code>E8H</code> / <code>FFH</code>)</td>
+                <td><code>P6M1</code> (<code>CBH</code> / <code>1111,1111</code>)</td>
+                <td><code>P6M0</code> (<code>CCH</code> / <code>0000,0000</code>)</td>
+                <td>全部高阻输入（<code>10</code>）</td>
+              </tr>
+              <tr>
+                <td><b>P7</b></td>
+                <td><code>P7</code> (<code>F8H</code> / <code>FFH</code>)</td>
+                <td><code>P7M1</code> (<code>E1H</code> / <code>1111,1111</code>)</td>
+                <td><code>P7M0</code> (<code>E2H</code> / <code>0000,0000</code>)</td>
+                <td>全部高阻输入（<code>10</code>）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>③ 必考编程套路：整口配置 vs 单引脚位掩码精准配置</h3>
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 <code>PnM1</code> / <code>PnM0</code> 不可位寻址！必须用按位与/或修改指定引脚</div>
+            <p>设目标引脚构成的位掩码为 <code>MASK</code>（例如同时选 <code>P1.2</code> 与 <code>P1.5</code>：$\text{MASK} = 2^2 + 2^5 = 4 + 32 = 36 = \text{0x24}$，其按位取反 $\sim\text{MASK} = \text{0xDB}$）：</p>
+            <div class="table-wrap" style="margin:6px 0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>目标模式</th>
+                    <th><code>(PnM1, PnM0)</code></th>
+                    <th>整口设置</th>
+                    <th>仅改指定位（不破坏其他引脚）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><b>准双向口</b></td>
+                    <td><code>(0, 0)</code></td>
+                    <td><code>PnM1 = 0x00; PnM0 = 0x00;</code></td>
+                    <td><code>PnM1 &amp;= ~MASK; PnM0 &amp;= ~MASK;</code></td>
+                  </tr>
+                  <tr>
+                    <td><b>推挽输出</b></td>
+                    <td><code>(0, 1)</code></td>
+                    <td><code>PnM1 = 0x00; PnM0 = 0xFF;</code></td>
+                    <td><code>PnM1 &amp;= ~MASK; PnM0 |= MASK;</code></td>
+                  </tr>
+                  <tr>
+                    <td><b>高阻输入</b></td>
+                    <td><code>(1, 0)</code></td>
+                    <td><code>PnM1 = 0xFF; PnM0 = 0x00;</code></td>
+                    <td><code>PnM1 |= MASK; PnM0 &amp;= ~MASK;</code></td>
+                  </tr>
+                  <tr>
+                    <td><b>开漏输出</b></td>
+                    <td><code>(1, 1)</code></td>
+                    <td><code>PnM1 = 0xFF; PnM0 = 0xFF;</code></td>
+                    <td><code>PnM1 |= MASK; PnM0 |= MASK;</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="font-size:0.86rem; color:#475569;">💡 <b>掩码速算</b>：记住位权 <code>D7=0x80, D6=0x40, D5=0x20, D4=0x10, D3=0x08, D2=0x04, D1=0x02, D0=0x01</code>。清零某位用 <code>&amp;= (~位权)</code>，置 1 某位用 <code>|= 位权</code>，翻转某位用 <code>^= 位权</code>！</p>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 4 原题 · 第三题(1)</span>
+              <p><code>ADC2(P1.2)</code> 和 <code>ADC5(P1.5)</code> 分别连接电位器 A、B。写出 <code>P1.2</code> 和 <code>P1.5</code> 的 GPIO 初始化语句，并说明选择该工作模式的原因。</p>
+              <details>
+                <summary>点开核对参考答案</summary>
+                <div class="hw-ans">
+                  <code>P1.2</code>（<code>0x04</code>）与 <code>P1.5</code>（<code>0x20</code>）的掩码为 <code>0x24</code>，反码为 <code>0xDB</code>。<br>
+                  初始化语句：<code>P1M1 |= 0x24; P1M0 &amp;= 0xDB;</code><br>
+                  <b>原因</b>：将其配置为<b>高阻输入（10）</b>，关闭端口内部数字输出驱动电路，防止端口流入/流出电流拉偏待测模拟节点电压，从而保证 ADC 采样精度。
+                </div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 作业 3 原题 · 第四题(3)片段</span>
+              <p>在 <code>UART1_Init()</code> 中，如何把 <code>P3.0</code>（RXD）、<code>P3.1</code>（TXD）配置为准双向口并准备好空闲高电平？</p>
+              <details>
+                <summary>点开核对参考答案</summary>
+                <div class="hw-ans">
+                  <code>P_SW1 &amp;= 0x3F;</code>（映射 RXD=P3.0, TXD=P3.1）<br>
+                  <code>P3M1 &amp;= 0xFC; P3M0 &amp;= 0xFC;</code>（低 2 位清 0 设为 <code>00</code> 准双向口，不影响 <code>P3.2~P3.7</code>）<br>
+                  <code>P3 |= 0x03;</code>（口锁存器写 1，保证空闲高电平及正常输入）。
+                </div>
+              </details>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6.3 -->
+      <section class="card" id="sec-6-3">
+        <h2>§ 6.3 LED 接口电路、灌/拉电流与驱动代码 <span class="sec-tag hot">🔥🔥🔥 必考编程 · PPT S14–S21</span></h2>
+
+        <h3>① 灌电流（低电平亮）vs 拉电流（高电平亮）电路对比</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 860 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LED 灌电流与拉电流驱动电路">
+            <rect x="0" y="0" width="860" height="210" rx="10" fill="#ffffff"/>
+            <!-- Left: Sink Current -->
+            <rect x="14" y="14" width="408" height="182" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+            <text x="218" y="38" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">接法 A：灌电流驱动（低电平 0 点亮 · 最常用）</text>
+            <!-- IO Pin box -->
+            <rect x="34" y="76" width="66" height="36" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="67" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">P1.x</text>
+            <line x1="100" y1="94" x2="152" y2="94" stroke="#0f172a" stroke-width="2"/>
+            <!-- LED pointing left (cathode on left, anode on right) -->
+            <line x1="152" y1="80" x2="152" y2="108" stroke="#dc2626" stroke-width="2.5"/>
+            <polygon points="152,94 182,80 182,108" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/>
+            <text x="167" y="71" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">LED ↖</text>
+            <line x1="182" y1="94" x2="232" y2="94" stroke="#0f172a" stroke-width="2"/>
+            <!-- Resistor -->
+            <rect x="232" y="83" width="68" height="22" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="266" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">R ≥ 1kΩ</text>
+            <line x1="300" y1="94" x2="348" y2="94" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="354" cy="94" r="6" fill="#dc2626"/>
+            <text x="382" y="98" font-size="12" font-weight="700" fill="#dc2626">Vcc</text>
+            <!-- Current arrow left -->
+            <line x1="322" y1="126" x2="122" y2="126" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/>
+            <polygon points="116,126 128,120 128,132" fill="#2563eb"/>
+            <text x="220" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">电流流入单片机（灌电流 I_sink ≤ 20mA）</text>
+            <text x="218" y="166" text-anchor="middle" font-size="11" fill="#334155">推荐模式：准双向口(00) / 推挽(01) / 开漏(11)</text>
+            <text x="218" y="184" text-anchor="middle" font-size="11" fill="#475569">限流电阻尽量 ≥ 1kΩ，不要小于 470Ω</text>
+
+            <!-- Right: Source Current -->
+            <rect x="438" y="14" width="408" height="182" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+            <text x="642" y="38" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f766e">接法 B：拉电流驱动（高电平 1 点亮 · 需推挽）</text>
+            <rect x="458" y="76" width="66" height="36" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="491" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">P1.x</text>
+            <line x1="524" y1="94" x2="576" y2="94" stroke="#0f172a" stroke-width="2"/>
+            <!-- LED pointing right -->
+            <polygon points="606,94 576,80 576,108" fill="#86efac" stroke="#15803d" stroke-width="2"/>
+            <line x1="606" y1="80" x2="606" y2="108" stroke="#15803d" stroke-width="2.5"/>
+            <text x="591" y="71" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">LED ↗</text>
+            <line x1="606" y1="94" x2="656" y2="94" stroke="#0f172a" stroke-width="2"/>
+            <rect x="656" y="83" width="68" height="22" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="690" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">R = 1kΩ</text>
+            <line x1="724" y1="94" x2="778" y2="94" stroke="#0f172a" stroke-width="2"/>
+            <!-- GND symbol -->
+            <line x1="778" y1="78" x2="778" y2="110" stroke="#0f172a" stroke-width="2.2"/>
+            <line x1="786" y1="84" x2="786" y2="104" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="794" y1="90" x2="794" y2="98" stroke="#0f172a" stroke-width="1.4"/>
+            <text x="814" y="98" font-size="12" font-weight="700" fill="#0f172a">GND</text>
+            <!-- Current arrow right -->
+            <line x1="546" y1="126" x2="746" y2="126" stroke="#0d9488" stroke-width="2" stroke-dasharray="5 3"/>
+            <polygon points="752,126 740,120 740,132" fill="#0d9488"/>
+            <text x="642" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">电流流出单片机（拉电流 I_source ≤ 20mA）</text>
+            <text x="642" y="166" text-anchor="middle" font-size="11" fill="#334155">必须配置为：推挽输出(01)！</text>
+            <text x="642" y="184" text-anchor="middle" font-size="11" fill="#475569">若用准双向口，弱上拉电流极小，灯几乎不亮</text>
+          </svg>
+          <div class="diagram-caption">图 6-2：PPT S14 两种典型 GPIO 驱动 LED 电路对比（务必牢记“灌低拉高”）</div>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 LED 限流电阻与多灯总电流计算</div>
+            <p>串联限流电阻 $R$ 用来保护 LED 和 I/O 口不被烧毁（课件提示：<b>尽量 $\ge 1\text{ k}\Omega$，不要小于 $470\ \Omega$</b>）。设电源电压 $V_{CC}$、LED 正向导通压降 $V_F$（红/黄约 $1.8\sim 2.0\text{ V}$，蓝/白约 $3.0\text{ V}$），忽略 MOS 管饱和压降时：</p>
+            $$
+            \begin{aligned}
+            I_{\text{LED}} &\approx \frac{V_{CC} - V_F}{R} \\[6pt]
+            I_{\text{总}} &= N \times I_{\text{LED}}
+            \end{aligned}
+            $$
+            <p>例：若 $V_{CC}=5\text{ V}$、$V_F=2\text{ V}$、$R=1\text{ k}\Omega$，则单灯电流 $I_{\text{LED}} = 3\text{ mA}$；同时点亮 4 盏灌电流 LED 时，端口总灌电流 $I_{\text{总}} = 4 \times 3 = 12\text{ mA}$。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 2 原题 · 程序题 3 &amp; 4</span>
+            <p><b>题 3</b>：C251 定义 <code>unsigned char s = 0x00;</code>，用位操作将最低位置 1、第 3 位清 0、第 5 位取反，其余位不变，从 <code>P1</code> 口输出。</p>
+            <p><b>题 4</b>：编写外部中断 0 服务程序，使接在 <code>P1</code> 口的 8 个 LED 全亮（低电平点亮）。</p>
+            <details>
+              <summary>点开核对参考答案</summary>
+              <div class="hw-ans">
+                <b>题 3</b>：<code>s |= 0x01; s &amp;= 0xF7; s ^= 0x20; P1 = s;</code>（最终 <code>P1 = 0x21</code>，注意补全 <code>P1M1=0; P1M0=0;</code> 更好）。<br>
+                <b>题 4</b>：<br>
+                <code>void int0_isr(void) interrupt 0 {</code><br>
+                <code>&nbsp;&nbsp;P1 = 0x00; // 低电平全亮</code><br>
+                <code>}</code>
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 课件经典例程精讲：【例 1】流水灯（两种写法）与【例 2】查表花样灯</h3>
+        <div class="example-box">
+          <div class="example-header">✅ 课件【例 1】P1 口 8 路 LED 轮流点亮（低电平亮 · PPT S14–S18）</div>
+          <p><b>写法一（推荐 · 本征循环移位 <code>_crol_</code>）</b>：引入 <code>&lt;intrins.h&gt;</code>，初值 <code>P1 = 0xFE</code>（<code>1111 1110B</code>，仅 <code>P1.0</code> 亮），每次循环左移 1 位，把 <code>0</code> 依次移到 <code>P1.1 → P1.2 → ... → P1.7 → P1.0</code>：</p>
+<pre class="code-box"><span class="pp">#include</span> &lt;stc32g.h&gt;
+<span class="pp">#include</span> &lt;intrins.h&gt;
+<span class="tp">void</span> <span class="fn">delay</span>(<span class="tp">void</span>) {
+    <span class="tp">unsigned char</span> i, j;
+    <span class="kw">for</span> (i = <span class="nm">0</span>; i &lt; <span class="nm">0xFF</span>; i++)
+        <span class="kw">for</span> (j = <span class="nm">0</span>; j &lt; <span class="nm">0xFF</span>; j++);
+}
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>) {
+    P1M1 = <span class="nm">0x00</span>; P1M0 = <span class="nm">0x00</span>; <span class="cm">// 必须先设 P1 为准双向口！</span>
+    P1 = <span class="nm">0xFE</span>;                <span class="cm">// 1111 1110B：P1.0 点亮</span>
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="fn">delay</span>();
+        P1 = <span class="fn">_crol_</span>(P1, <span class="nm">1</span>);   <span class="cm">// 循环左移 1 位：FE→FD→FB→...→7F→FE</span>
+    }
+}</pre>
+          <p><b>写法二（不用本征函数 · 普通左移补 1）</b>：C 语言运算符 <code>&lt;&lt; 1</code> 低位会自动补 <code>0</code>，若直接写 <code>s = s &lt;&lt; 1;</code>，<code>0xFE</code> 会变成 <code>0xFC</code>（两灯同亮）最终全亮！因此<b>必须紧跟 <code>s = s | 0x01;</code> 把最低位补回 <code>1</code>（熄灭）</b>：</p>
+<pre class="code-box">s = <span class="nm">0xFE</span>; P1 = s; <span class="fn">delay</span>(<span class="nm">500</span>);
+<span class="kw">for</span> (i = <span class="nm">0</span>; i &lt; <span class="nm">7</span>; i++) {  <span class="cm">// 移 7 次即可依次点亮 P1.1~P1.7（课件写 &lt;8 会多出一拍 0xFF 全灭）</span>
+    s = (s &lt;&lt; <span class="nm">1</span>) | <span class="nm">0x01</span>;   <span class="cm">// 左移 1 位并把低位补 1，保证始终只有 1 位为 0</span>
+    P1 = s;
+    <span class="fn">delay</span>(<span class="nm">500</span>);
+}</pre>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件【例 2】查表法：两端往中间再往两端往复亮灭（PPT S19–S21）</div>
+          <p>只要花样复杂、不规则，首选<b>查表法（把每帧 8 位端口电平预先存进数组）</b>，代码极其清爽：</p>
+          <div class="table-wrap" style="margin:8px 0;">
+            <table class="center-table">
+              <thead>
+                <tr><th>帧号 <code>i</code></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><b>二进制（0亮1灭）</b></td><td><code>0111 1110</code></td><td><code>1011 1101</code></td><td><code>1101 1011</code></td><td><code>1110 0111</code></td><td><code>1101 1011</code></td><td><code>1011 1101</code></td></tr>
+                <tr><td><b>十六进制数组 <code>a[i]</code></b></td><td><code>0x7E</code></td><td><code>0xBD</code></td><td><code>0xDB</code></td><td><code>0xE7</code></td><td><code>0xDB</code></td><td><code>0xBD</code></td></tr>
+                <tr><td><b>亮灯位置</b></td><td>两端 (D7,D0)</td><td>次外 (D6,D1)</td><td>次内 (D5,D2)</td><td>中间 (D4,D3)</td><td>次内 (D5,D2)</td><td>次外 (D6,D1)</td></tr>
+              </tbody>
+            </table>
+          </div>
+<pre class="code-box"><span class="tp">unsigned char</span> a[<span class="nm">6</span>] = {<span class="nm">0x7E</span>, <span class="nm">0xBD</span>, <span class="nm">0xDB</span>, <span class="nm">0xE7</span>, <span class="nm">0xDB</span>, <span class="nm">0xBD</span>};
+<span class="tp">unsigned char</span> i = <span class="nm">0</span>;
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>) {
+    P1M1 = <span class="nm">0x00</span>; P1M0 = <span class="nm">0x00</span>;
+    P1 = <span class="nm">0xFF</span>;             <span class="cm">// 初始全灭</span>
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="kw">if</span> (i == <span class="nm">6</span>) i = <span class="nm">0</span>; <span class="cm">// 循环索引回绕</span>
+        P1 = a[i++];
+        <span class="fn">delay</span>();
+    }
+}</pre>
+        </div>
+      </section>
+
+      <!-- Section 6.4 -->
+      <section class="card" id="sec-6-4">
+        <h2>§ 6.4 按键消抖原理与矩阵键盘扫描识别 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S22–S28, S40–S48</span></h2>
+
+        <h3>① 机械按键抖动与软件消抖（附波形示意图）</h3>
+        <p>机械按键依靠金属弹片物理接触导通。在<b>按下（前沿）</b>和<b>释放（后沿）</b>瞬间，弹片会弹性震动，导致 I/O 引脚在 <b>$5\sim 20\text{ ms}$</b>（典型取 <b>$10\text{ ms}$</b>）内反复出现高低电平脉冲毛刺。由于 STC32G 运行极快（纳秒级指令周期），如果不消抖，按一次键会被 CPU 误判为连续按下几十次！</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 860 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="机械按键抖动与软件消抖时序图">
+            <rect x="0" y="0" width="860" height="180" rx="10" fill="#ffffff"/>
+            <line x1="56" y1="36" x2="830" y2="36" stroke="#e2e8f0" stroke-dasharray="4 3"/>
+            <line x1="56" y1="116" x2="830" y2="116" stroke="#e2e8f0" stroke-dasharray="4 3"/>
+            <text x="20" y="40" font-size="11.5" font-weight="700" fill="#0f766e">高(1)</text>
+            <text x="20" y="120" font-size="11.5" font-weight="700" fill="#dc2626">低(0)</text>
+            <!-- Bounce waveform -->
+            <polyline points="60,36 165,36 175,116 185,36 196,116 208,36 218,116 228,36 238,116 540,116 550,36 562,116 572,36 584,116 594,36 606,116 616,36 820,36"
+                      fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+            <!-- Highlight regions -->
+            <rect x="165" y="24" width="76" height="104" fill="#fef2f2" fill-opacity="0.55" stroke="#fca5a5" stroke-dasharray="3 2"/>
+            <text x="203" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">按下抖动</text>
+            <text x="203" y="162" text-anchor="middle" font-size="10.5" fill="#991b1b">约 5~10 ms</text>
+
+            <rect x="241" y="24" width="299" height="104" fill="#f0fdf4" fill-opacity="0.45"/>
+            <text x="390" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">稳定闭合低电平期（确认有效按下！）</text>
+            <text x="390" y="96" text-anchor="middle" font-size="10.5" fill="#166534">首次检低 → 延时 10ms → 再次读仍为 0 → 执行动作 → 等松手</text>
+
+            <rect x="540" y="24" width="78" height="104" fill="#fffbeb" fill-opacity="0.65" stroke="#fcd34d" stroke-dasharray="3 2"/>
+            <text x="579" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">释放抖动</text>
+            <text x="579" y="162" text-anchor="middle" font-size="10.5" fill="#92400e">约 5~10 ms</text>
+
+            <text x="112" y="28" text-anchor="middle" font-size="10.5" fill="#475569">未按下(空闲高)</text>
+            <text x="720" y="28" text-anchor="middle" font-size="10.5" fill="#475569">完全松开(恢复高)</text>
+          </svg>
+          <div class="diagram-caption">图 6-3：低电平有效按键的机械抖动波形与标准“检测→延时消抖→再确认→等松开”策略</div>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 标准按键消抖与防连发“四步黄金模板”（程序题直接默写！）</div>
+<pre class="code-box"><span class="kw">if</span> (KEY == <span class="nm">0</span>) {           <span class="cm">// ① 首次检测到按下（低电平）</span>
+    <span class="fn">Delay10ms</span>();          <span class="cm">// ② 延时 10ms 避开前沿机械抖动</span>
+    <span class="kw">if</span> (KEY == <span class="nm">0</span>) {       <span class="cm">// ③ 再次确认仍为低电平，确系有效按下</span>
+        count++;          <span class="cm">//    执行按键功能（如计数+1、翻转LED）</span>
+        <span class="kw">while</span> (KEY == <span class="nm">0</span>); <span class="cm">// ④ 等待按键松开（防长按重复计数！）</span>
+        <span class="fn">Delay10ms</span>();      <span class="cm">//    消除后沿释放抖动（严谨加分项）</span>
+    }
+}</pre>
+            <p style="font-size:0.88rem;">💡 <b>硬件消抖 vs 软件消抖</b>：硬件消抖用 RC 低通滤波或 RS 触发器，不占 CPU 但增加元器件成本；工程和考试最常用<b>软件延时消抖</b>或<b>定时器周期轮询消抖</b>（不阻塞主循环）。</p>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 拓展卷原题 · 94 题</span>
+            <p>每隔 $2\text{ ms}$ 读取一次按键。从首次检测到按下到再次确认已满 $10\text{ ms}$，需要再经过多少个间隔？为避免长按时重复计数，下一次计数前应先确认按键处于什么状态？</p>
+            <details>
+              <summary>点开核对标准答案</summary>
+              <div class="hw-ans">
+                需要再经过 $10 / 2 = \mathbf{5}$ 个间隔。<br>
+                下一次计数前应先确认按键已<b>松开</b>（回到高电平状态），或记录上次状态仅在“未按→按下”的边沿触发一次。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 独立式按键（课件【例 3】）vs 矩阵（行列）键盘</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">类型</th>
+                <th style="width:32%;">硬件接法与 I/O 线消耗</th>
+                <th style="width:26%;">优缺点与适用场景</th>
+                <th style="width:26%;">识别方式</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>独立式按键</b></td>
+                <td>每个键一端接地，另一端独占 1 根 I/O 线；$N$ 个键占 <b>$N$ 根线</b>。</td>
+                <td>电路与程序极简，响应快；键多时占用 I/O 口太多，适合<b>按键较少</b>的场合。</td>
+                <td>准双向口先写 <code>1</code>，直接判引脚电平是否为 <code>0</code>（如课件【例 3】）。</td>
+              </tr>
+              <tr>
+                <td><b>矩阵键盘</b><br>（行列按键）</td>
+                <td>按键排在 $R$ 行、$C$ 列交叉点；共用 <b>$R + C$ 根线</b>，最多接 <b>$R \times C$ 个键</b>。</td>
+                <td>极大节省 I/O 口，键越多优势越明显；需轮流扫描识别，适合<b>多按键</b>场合。</td>
+                <td><b>两步扫描法</b>：① 全扫描判有无键按下；② 逐行/逐列扫描定位键值。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">📐 矩阵键盘两大必考计算公式</div>
+            <p>1. <b>固定 I/O 线数 $M = R + C$ 时的最大按键数</b>（均值不等式）：</p>
+            $$
+            \begin{aligned}
+            N_{\text{键}} &= R \times C \le \left(\frac{M}{2}\right)^2 \\[4pt]
+            &\text{（行数与列数越接近，能接的键越多！）}
+            \end{aligned}
+            $$
+            <p>2. <b>顺序排列键号计算</b>（设 $R$ 行 $C$ 列，行号 $r \in [0, R-1]$、列号 $c \in [0, C-1]$，键号从 0 起逐行递增）：</p>
+            $$\text{Key} = r \times C + c$$
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 拓展卷原题 · 93 &amp; 96 题</span>
+            <p><b>93 题</b>：3 行 5 列矩阵共用几根线？行、列、键号均从 0 起逐行递增，第 2 行有效、第 3 列读到低电平时，键号为？</p>
+            <p><b>96 题</b>：同样 10 根线，2 行 8 列能接几键？5 行 5 列能接几键？</p>
+            <details>
+              <summary>点开核对标准答案</summary>
+              <div class="hw-ans">
+                <b>93 题</b>：共用 $3+5=\mathbf{8}$ 根线；键号 $= 2\times 5 + 3 = \mathbf{13}$。<br>
+                <b>96 题</b>：$2\times 8=\mathbf{16}$ 键，$5\times 5=\mathbf{25}$ 键；行列数越接近，乘积越<b>大</b>。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件【例 3】独立按键控制 8 LED 与【例 6】2×4 矩阵键盘扫描拆解（PPT S27–S28, S43–S48）</div>
+          <p><b>1. 课件【例 3】核心逻辑</b>（<code>P1</code> 接 8 个按键闭合为 0，<code>P0</code> 接 8 个 LED 低电平亮）：</p>
+<pre class="code-box">P0M1 = <span class="nm">0x00</span>; P0M0 = <span class="nm">0x00</span>;  <span class="cm">// P0、P1 均设为准双向口</span>
+P1M1 = <span class="nm">0x00</span>; P1M0 = <span class="nm">0x00</span>;
+P1 = <span class="nm">0xFF</span>;                 <span class="cm">// ★ 准双向口读输入前必须先写 1！</span>
+<span class="kw">for</span> (;;) {
+    i = P1;                <span class="cm">// 第一次读按键</span>
+    <span class="fn">delay</span>(<span class="nm">10</span>);             <span class="cm">// 延时消抖</span>
+    <span class="kw">if</span> (i == P1) P0 = i;   <span class="cm">// 两次读数一致确认稳定，输出控制 LED</span>
+}</pre>
+          <p><b>2. 课件【例 6】$2\times 4$ 矩阵键盘（接在 <code>P0</code> 口）为何这样写掩码？</b></p>
+          <ul>
+            <li><b>硬件接线</b>：<code>P0.7</code>、<code>P0.6</code> 接 2 条<b>行线</b>（读输入），<code>P0.3~P0.0</code> 接 4 条<b>列线</b>（输出低电平扫描）；按键号第 0 行（<code>P0.6</code>）为 <code>0,1,2,3</code>，第 1 行（<code>P0.7</code>）为 <code>4,5,6,7</code>。</li>
+            <li><b>第一步（全扫描判有无键）</b>：写入 <code>P0 = 0xC0;</code>（二进制 <code>1100 0000B</code>）——高 2 位写 <code>1</code> 准备读行线，低 4 位全拉低 <code>0</code>。随后读 <code>c1_new = P0 &amp; 0xC0;</code>：
+              <ul>
+                <li>若无键按下：两行均为高，<code>c1_new == 0xC0</code>；</li>
+                <li>若有键按下：必有一行被拉低，<code>c1_new != 0xC0</code>！且程序用 <code>if (c1_new != c1_old)</code> 实现<b>状态变化检测</b>，松手前不会重复记录同一个键！</li>
+              </ul>
+            </li>
+            <li><b>第二步（逐列扫描定键值）</b>：依次仅拉低 1 条列线（高 2 位始终保持 <code>11</code>）：
+              <div class="table-wrap" style="margin:6px 0;">
+                <table class="center-table">
+                  <thead>
+                    <tr><th>扫描列</th><th>写入 <code>P0</code></th><th>低 4 位 (<code>P0.3~P0.0</code>)</th><th>读 <code>P0 &amp; 0xC0 == 0x80</code> (<code>P0.6=0</code>)</th><th>读 <code>P0 &amp; 0xC0 == 0x40</code> (<code>P0.7=0</code>)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>第 0 列 (<code>P0.0</code>)</td><td><code>0xCE</code></td><td><code>1110</code></td><td>按下 <b>0</b> 号键</td><td>按下 <b>4</b> 号键</td></tr>
+                    <tr><td>第 1 列 (<code>P0.1</code>)</td><td><code>0xCD</code></td><td><code>1101</code></td><td>按下 <b>1</b> 号键</td><td>按下 <b>5</b> 号键</td></tr>
+                    <tr><td>第 2 列 (<code>P0.2</code>)</td><td><code>0xCB</code></td><td><code>1011</code></td><td>按下 <b>2</b> 号键</td><td>按下 <b>6</b> 号键</td></tr>
+                    <tr><td>第 3 列 (<code>P0.3</code>)</td><td><code>0xC7</code></td><td><code>0111</code></td><td>按下 <b>3</b> 号键</td><td>按下 <b>7</b> 号键</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 6.5 -->
+      <section class="card" id="sec-6-5">
+        <h2>§ 6.5 数码管接口电路、段码速推与静态/动态显示 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S29–S50</span></h2>
+
+        <h3>① 数码管结构、共阴 vs 共阳与“5 秒手推段码法”</h3>
+        <p>8 段 LED 数码管内部由 7 条笔画发光二极管（<code>a, b, c, d, e, f, g</code>）加 1 个小数点（<code>dp</code>，又称 <code>h</code>）组成。最标准字节排布为：<b>高位 <code>D7</code> 到低位 <code>D0</code> 依次对应 <code>dp, g, f, e, d, c, b, a</code></b>。</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 860 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="数码管8段排布与共阴共阳接法">
+            <rect x="0" y="0" width="860" height="215" rx="10" fill="#ffffff"/>
+            <!-- Left: 7-seg geometry -->
+            <rect x="16" y="14" width="246" height="186" rx="10" fill="#0f172a"/>
+            <!-- a -->
+            <polygon points="88,36 164,36 154,48 98,48" fill="#ef4444"/>
+            <text x="126" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#fca5a5">a (D0)</text>
+            <!-- b -->
+            <polygon points="168,40 176,48 176,96 168,104 160,96 160,48" fill="#ef4444"/>
+            <text x="198" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#fca5a5">b (D1)</text>
+            <!-- c -->
+            <polygon points="168,110 176,118 176,166 168,174 160,166 160,118" fill="#ef4444"/>
+            <text x="198" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#fca5a5">c (D2)</text>
+            <!-- d -->
+            <polygon points="88,178 164,178 154,166 98,166" fill="#ef4444"/>
+            <text x="126" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="#fca5a5">d (D3)</text>
+            <!-- e -->
+            <polygon points="84,110 92,118 92,166 84,174 76,166 76,118" fill="#ef4444"/>
+            <text x="52" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#fca5a5">e (D4)</text>
+            <!-- f -->
+            <polygon points="84,40 92,48 92,96 84,104 76,96 76,48" fill="#ef4444"/>
+            <text x="52" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#fca5a5">f (D5)</text>
+            <!-- g -->
+            <polygon points="88,107 98,100 154,100 164,107 154,114 98,114" fill="#ef4444"/>
+            <text x="126" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#fde047">g (D6)</text>
+            <!-- dp -->
+            <circle cx="204" cy="172" r="8" fill="#ef4444"/>
+            <text x="234" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fca5a5">dp(D7)</text>
+
+            <!-- Middle: Common Cathode -->
+            <rect x="280" y="14" width="276" height="186" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+            <text x="418" y="38" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">共阴极数码管（CC）</text>
+            <text x="418" y="60" text-anchor="middle" font-size="11.5" fill="#1e293b">所有 LED 阴极连一起作公共端 COM</text>
+            <rect x="304" y="74" width="228" height="34" rx="7" fill="#ffffff" stroke="#3b82f6"/>
+            <text x="418" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">位选 COM = 0（低电平/接地有效）</text>
+            <rect x="304" y="118" width="228" height="34" rx="7" fill="#dbeafe" stroke="#2563eb"/>
+            <text x="418" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">段选 a~dp = 1（高电平亮）</text>
+            <text x="418" y="176" text-anchor="middle" font-size="11.5" fill="#334155">例：显示“0”亮 a~f → 0011 1111B = 0x3F</text>
+            <text x="418" y="193" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">全灭（空白）段码 = 0x00</text>
+
+            <!-- Right: Common Anode -->
+            <rect x="572" y="14" width="274" height="186" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+            <text x="709" y="38" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b45309">共阳极数码管（CA）</text>
+            <text x="709" y="60" text-anchor="middle" font-size="11.5" fill="#1e293b">所有 LED 阳极连一起作公共端 COM</text>
+            <rect x="594" y="74" width="230" height="34" rx="7" fill="#ffffff" stroke="#d97706"/>
+            <text x="709" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">位选 COM = 1（经PNP管时IO输出0）</text>
+            <rect x="594" y="118" width="230" height="34" rx="7" fill="#fef3c7" stroke="#d97706"/>
+            <text x="709" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">段选 a~dp = 0（低电平亮）</text>
+            <text x="709" y="176" text-anchor="middle" font-size="11.5" fill="#334155">例：显示“0”亮 a~f → 1100 0000B = 0xC0</text>
+            <text x="709" y="193" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">全灭（空白）段码 = 0xFF（与共阴互补！）</text>
+          </svg>
+          <div class="diagram-caption">图 6-4：数码管 8 段位置（顺时针 a→f，中间 g，点 dp）及共阴/共阳极性对照</div>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">📐 考场秒杀关系：共阴与共阳段码互为按位取反！</div>
+          $$
+          \begin{aligned}
+          \text{共阳段码} &= \sim(\text{共阴段码}) \\[4pt]
+          \text{共阴段码} + \text{共阳段码} &= \text{0xFF}
+          \end{aligned}
+          $$
+          <p><b>5 秒手推法示例（拓展卷 144 题）</b>：要求显示数字 <b>1</b>，按 <code>D7~D0 = dp,g,f,e,d,c,b,a</code>，只需点亮 <code>b(D1)</code>、<code>c(D2)</code>：</p>
+          <ul>
+            <li><b>共阴极（1 亮）</b>：<code>0000 0110B = 0x06</code>；</li>
+            <li><b>共阳极（0 亮）</b>：按位取反 <code>1111 1001B = 0xF9</code>（验算：$0\text{x06}+0\text{xF9}=0\text{xFF}$ ✓）。</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>字符</th><th>共阴段码</th><th>共阳段码</th>
+                <th>字符</th><th>共阴段码</th><th>共阳段码</th>
+                <th>字符</th><th>共阴段码</th><th>共阳段码</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><b>0</b></td><td><code>0x3F</code></td><td><code>0xC0</code></td><td><b>6</b></td><td><code>0x7D</code></td><td><code>0x82</code></td><td><b>C</b></td><td><code>0x39</code></td><td><code>0xC6</code></td></tr>
+              <tr><td><b>1</b></td><td><code>0x06</code></td><td><code>0xF9</code></td><td><b>7</b></td><td><code>0x07</code></td><td><code>0xF8</code></td><td><b>d</b></td><td><code>0x5E</code></td><td><code>0xA1</code></td></tr>
+              <tr><td><b>2</b></td><td><code>0x5B</code></td><td><code>0xA4</code></td><td><b>8</b></td><td><code>0x7F</code></td><td><code>0x80</code></td><td><b>E</b></td><td><code>0x79</code></td><td><code>0x86</code></td></tr>
+              <tr><td><b>3</b></td><td><code>0x4F</code></td><td><code>0xB0</code></td><td><b>9</b></td><td><code>0x6F</code></td><td><code>0x90</code></td><td><b>F</b></td><td><code>0x71</code></td><td><code>0x8E</code></td></tr>
+              <tr><td><b>4</b></td><td><code>0x66</code></td><td><code>0x99</code></td><td><b>A</b></td><td><code>0x77</code></td><td><code>0x88</code></td><td><b>8.</b></td><td><code>0xFF</code></td><td><code>0x00</code></td></tr>
+              <tr><td><b>5</b></td><td><code>0x6D</code></td><td><code>0x92</code></td><td><b>b</b></td><td><code>0x7C</code></td><td><code>0x83</code></td><td><b>全灭</b></td><td><code>0x00</code></td><td><code>0xFF</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 静态显示 vs 动态显示（含防重影消隐与刷新周期计算）</h3>
+        <div class="hw-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:16%;">维度</th>
+                  <th style="width:42%;">静态显示（PPT S33–S35）</th>
+                  <th style="width:42%;">动态显示 / 动态扫描（PPT S36–S39）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>硬件连线</b></td>
+                  <td>公共端恒有效（接地或电源）；每个数码管独占 1 组 8 位段选线（共需 $8N$ 根线）。</td>
+                  <td>所有数码管<b>段选线并联共用</b> 1 组 8 位口；各公共端分别接 1 根位选线（仅需 $8+N$ 根线）。</td>
+                </tr>
+                <tr>
+                  <td><b>工作原理</b></td>
+                  <td>每个数码管持续点亮，锁存段码后 CPU 可不管它。</td>
+                  <td>逐位轮流选通，每位亮 $1\sim 2\text{ ms}$，靠<b>人眼视觉暂留效应</b>看作同时稳定显示。</td>
+                </tr>
+                <tr>
+                  <td><b>优缺点</b></td>
+                  <td>亮度高、编程简单、不占 CPU；但位数多时 I/O 口开销巨大。</td>
+                  <td>极大节省 I/O 口和硬件成本；但需 CPU 持续定时刷新，平均亮度略低。</td>
+                </tr>
+                <tr>
+                  <td><b>防重影铁律</b></td>
+                  <td>无切换重影问题。</td>
+                  <td><b>切换位时必须：① 先关位选（消隐） → ② 更换新段码 → ③ 再开下一位位选！</b></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <aside class="hw-card">
+              <span class="hw-badge">📄 拓展卷原题 · 95 &amp; 144 题</span>
+              <p><b>95 题</b>：静态显示与动态显示如何区分？动态切换位时正确操作顺序是什么？</p>
+              <p><b>144 题</b>：三位共阳极按 <code>dp~a</code> 接线，显示“1”的段码为？每 $2\text{ ms}$ 轮换一位，完整刷新一轮需几 ms？</p>
+              <details>
+                <summary>点开核对标准答案</summary>
+                <div class="hw-ans">
+                  <b>95 题</b>：独立锁存持续点亮为<b>静态</b>；共用段线依次选通为<b>动态</b>。切换顺序：<b>先关位选 → 再换段码 → 最后开下一位</b>。<br>
+                  <b>144 题</b>：显示“1”亮 <code>b,c</code>，共阳段码为 <b><code>0xF9</code></b>；刷新一轮需 $3 \times 2 = \mathbf{6\text{ ms}}$（刷新率约 $166.7\text{ Hz}$，无闪烁）。
+                </div>
+              </details>
+            </aside>
+            <aside class="hw-card">
+              <span class="hw-badge">📄 拓展卷原题 · 145 题</span>
+              <p>设备只显示最近 3 次测量档位，原记录为 <code>4, 1, 6</code>，新档位为 <code>3</code>，移出哪个？更新后为？数字 <code>0</code> 与空白位怎么区分？</p>
+              <details>
+                <summary>点开核对标准答案</summary>
+                <div class="hw-ans">
+                  左移队列：移出最左的 <b>4</b>，更新后为 <b><code>1, 6, 3</code></b>。<br>
+                  数字 <code>0</code> 是有效档位（有段亮），空白位不能用 <code>0</code> 代替，必须用<b>全灭段码</b>（共阴 <code>0x00</code> / 共阳 <code>0xFF</code>）。
+                </div>
+              </details>
+            </aside>
+          </div>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课件【例 5】8 位共阴极动态显示“01234567”与【例 6】PNP 位选电路揭秘（PPT S37–S50）</div>
+          <p><b>1. 课件【例 5】标准动态显示（<code>P0</code> 接段码，<code>P2</code> 接共阴极位选低电平有效）</b>：</p>
+<pre class="code-box"><span class="tp">unsigned char</span> codevalue[<span class="nm">16</span>] = {
+    <span class="nm">0x3F</span>, <span class="nm">0x06</span>, <span class="nm">0x5B</span>, <span class="nm">0x4F</span>, <span class="nm">0x66</span>, <span class="nm">0x6D</span>, <span class="nm">0x7D</span>, <span class="nm">0x07</span>,
+    <span class="nm">0x7F</span>, <span class="nm">0x6F</span>, <span class="nm">0x77</span>, <span class="nm">0x7C</span>, <span class="nm">0x39</span>, <span class="nm">0x5E</span>, <span class="nm">0x79</span>, <span class="nm">0x71</span>
+};
+<span class="tp">unsigned char</span> chocode[<span class="nm">8</span>] = { <span class="nm">0xFE</span>, <span class="nm">0xFD</span>, <span class="nm">0xFB</span>, <span class="nm">0xF7</span>, <span class="nm">0xEF</span>, <span class="nm">0xDF</span>, <span class="nm">0xBF</span>, <span class="nm">0x7F</span> };
+<span class="tp">unsigned char</span> disbuffer[<span class="nm">8</span>] = {<span class="nm">0</span>, <span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>, <span class="nm">6</span>, <span class="nm">7</span>};
+
+<span class="tp">void</span> <span class="fn">display</span>(<span class="tp">void</span>) {
+    <span class="tp">unsigned char</span> i;
+    <span class="kw">for</span> (i = <span class="nm">0</span>; i &lt; <span class="nm">8</span>; i++) {
+        P2 = <span class="nm">0xFF</span>;                      <span class="cm">// ★ 工程消隐：先关闭全部位选防重影！</span>
+        P0 = codevalue[disbuffer[i]];   <span class="cm">// ② 再送新段码</span>
+        P2 = chocode[i];                <span class="cm">// ③ 最后打开当前位选（低电平有效）</span>
+        <span class="fn">delay</span>(<span class="nm">20</span>);                      <span class="cm">// 延时约 1ms，利用视觉暂留</span>
+    }
+}</pre>
+          <p><b>2. 课件【例 6】两大“防懵点”一语道破（PPT S41–S50）</b>：</p>
+          <ul>
+            <li><b>为什么【例 6】明明是“共阳极数码管”，<code>P7</code> 位选信号竟然也是低电平有效（<code>0xFE, 0xFD, ..., 0x7F</code>）？</b><br>
+              查看 PPT S41 原理图可知：<code>P7.0~P7.7</code> 并非直接连到数码管公共端，而是经 $301\ \Omega$ 电阻接到 <b>PNP 三极管 SS8550 的基极</b>（发射极接 <code>SYS-VCC</code>，集电极接 <code>COM0~COM7</code>）！当 <code>P7.x = 0</code> 时，PNP 三极管导通，把 <code>SYS-VCC</code> 强电流送到 <code>COMx</code> 点亮共阳极公共端（既放大电流又实现低电平选通）！</li>
+            <li><b>如何实现“从左到右记录最近 8 次按键”？</b><br>
+              定义 <code>key_record[8]</code> 并全部初始化为共阳全灭段码 <code>0xFF</code>。每识别到新键 <code>c1</code>，执行<b>数组左移一格</b>：<code>for (i=1; i&lt;=7; i++) key_record[i-1] = key_record[i];</code>，再把新段码写入最右端 <code>key_record[7] = seg[c1];</code>。这样最旧的 <code>key_record[0]</code> 自动移出，新按键始终进入最新位！</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section Lab -->
+      <section class="card" id="sec-lab">
+        <h2>🎛️ 交互实验：PnM1/PnM0 配置生成器 &amp; 数码管译码器 <span class="sec-tag">动手秒懂</span></h2>
+
+        <h3>实验 A：STC32G 端口模式寄存器（<code>PnM1 / PnM0</code>）实时生成器</h3>
+        <div class="viz-box">
+          <div class="viz-controls">
+            <label>端口：
+              <select id="selPort">
+                <option value="P0">P0</option>
+                <option value="P1" selected>P1</option>
+                <option value="P2">P2</option>
+                <option value="P3">P3</option>
+                <option value="P4">P4</option>
+                <option value="P6">P6</option>
+                <option value="P7">P7</option>
+              </select>
+            </label>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="presetGpio('quasi')">一键：全准双向(00)</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="presetGpio('pp')">一键：全推挽(01)</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="presetGpio('adc')">一键：作业4(P1.2/P1.5高阻)</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="presetGpio('p3rst')">一键：P3上电复位值</button>
+          </div>
+          <div class="pin-grid" id="pinGrid"></div>
+          <div class="lab-grid" id="gpioOut"></div>
+          <pre class="code-box" id="gpioCode" style="margin-top:10px;"></pre>
+        </div>
+
+        <h3>实验 B：8 段数码管实时点亮与共阴/共阳段码换算器</h3>
+        <div class="viz-box">
+          <p style="font-size:0.86rem; color:#475569; margin:0 0 8px;">点击下方预设字符，或直接点选 <code>a~g, dp</code> 开关，立刻观察数码管发光形态与共阴/共阳段码（两者之和恒为 <code>0xFF</code>）：</p>
+          <div class="seg-btn-row" id="charPresets"></div>
+          <div class="seg-lab-wrap">
+            <div class="seg-svg-box">
+              <svg id="liveSegSvg" viewBox="0 0 130 185" width="120" height="170" xmlns="http://www.w3.org/2000/svg">
+                <polygon id="seg-a" points="28,16 88,16 80,26 36,26" fill="#334155"/>
+                <polygon id="seg-b" points="92,20 99,27 99,78 92,85 85,78 85,27" fill="#334155"/>
+                <polygon id="seg-c" points="92,93 99,100 99,151 92,158 85,151 85,100" fill="#334155"/>
+                <polygon id="seg-d" points="28,162 88,162 80,152 36,152" fill="#334155"/>
+                <polygon id="seg-e" points="24,93 31,100 31,151 24,158 17,151 17,100" fill="#334155"/>
+                <polygon id="seg-f" points="24,20 31,27 31,78 24,85 17,78 17,27" fill="#334155"/>
+                <polygon id="seg-g" points="28,89 36,83 80,83 88,89 80,95 36,95" fill="#334155"/>
+                <circle id="seg-dp" cx="114" cy="157" r="7" fill="#334155"/>
+              </svg>
+            </div>
+            <div style="flex:1; min-width:220px;">
+              <div style="font-size:0.84rem; font-weight:700; color:#334155; margin-bottom:4px;">手动切换笔画（D7=dp → D0=a）：</div>
+              <div class="seg-btn-row" id="bitToggles"></div>
+              <div class="lab-grid" id="segOut"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第六章小模拟（5 题 · 覆盖选择 / 判断 / 简答计算 / 程序分析 / 编程）<span class="sec-tag">闭卷实战</span></h2>
+        <p style="color:#475569;">先自己在草稿纸上完整作答（尤其是第 4、5 题代码！），再展开绿色参考答案对照踩分点。</p>
+
+        <!-- Q1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>关于 STC32G12K128 单片机 GPIO 端口工作模式与复位状态的说法，<b>正确</b>的是（　）</div>
+          <ul class="options">
+            <li>A. 上电复位后，<code>P0</code>～<code>P7</code> 所有引脚默认均处于准双向口模式，可直接输出低电平点亮 LED</li>
+            <li>B. 若要将 <code>P1.3</code> 单独设为高阻输入采集模拟电压、同时不改变 <code>P1</code> 其他引脚模式，应执行 <code>P1M1 |= 0x08; P1M0 &amp;= 0xF7;</code></li>
+            <li>C. 推挽输出模式下引脚既可承受 20 mA 灌电流，也能提供 20 mA 拉电流，因此最适合多机 I²C 总线共用</li>
+            <li>D. 开漏输出模式内部带有强上拉 PMOS，无需外接上拉电阻即可输出高电平</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：B</b><br>
+              • <b>A 错</b>：STC32G 上电复位后<b>只有 <code>P3.0</code> 和 <code>P3.1</code> 默认为准双向口</b>，其余全部普通引脚均为<b>高阻输入</b>，使用前必须先配置 <code>PnM1/PnM0</code>。<br>
+              • <b>B 对</b>：<code>P1.3</code> 位权为 $2^3 = 0\text{x08}$，反码为 $0\text{xF7}$；高阻输入编码为 <code>(PnM1, PnM0) = (1, 0)</code>，故用 <code>P1M1 |= 0x08; P1M0 &amp;= 0xF7;</code> 精准修改。<br>
+              • <b>C 错</b>：多机 I²C 总线必须用<b>开漏输出（11）</b>加外部上拉电阻；若用推挽输出，一台输出高、一台输出低会直接电源到地短路烧毁芯片。<br>
+              • <b>D 错</b>：开漏输出内部<b>没有</b>上拉晶体管，输出高电平或读取外部状态必须外接上拉电阻。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">判断改错 · 2</span>判断下列说法正误，若错误请指出正确结论：</div>
+          <ol>
+            <li>准双向口在读取外部按键电平之前，应先向对应的端口锁存器写 <code>1</code>。</li>
+            <li>LED 阳极经限流电阻接电源 $V_{CC}$、阴极接单片机引脚时，引脚输出高电平灯亮，电流称为拉电流。</li>
+            <li>多位数码管动态扫描切换显示位时，应先改变段码口数据、再关闭旧位选、最后打开新位选，这样可以消除重影。</li>
+            <li>使用 12 根 I/O 线构造完整矩阵键盘，采用 6 行 6 列比采用 3 行 9 列能接入更多按键。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) <b>正确 ✓</b>：写 <code>1</code> 可关断内部下拉 NMOS，防止引脚被内部下拉管钳死在低电平而读不准外部信号。<br>
+              (2) <b>错误 ✗</b>：阳极接电源、阴极接引脚时，引脚输出<b>低电平</b>灯亮，电流流入单片机引脚，称为<b>灌电流</b>。<br>
+              (3) <b>错误 ✗</b>：先改段码会把新数字瞬间显示在旧位上造成严重重影！正确顺序是<b>先关位选（消隐） → 再换新段码 → 最后开新位选</b>。<br>
+              (4) <b>正确 ✓</b>：总行数+列数固定为 12 时，6×6 = <b>36 键</b> &gt; 3×9 = <b>27 键</b>（行列越接近，乘积越大）。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答与计算 · 3</span>综合应用题：</div>
+          <ol>
+            <li>简述 STC32G 的四种 GPIO 工作模式名称及对应的 <code>(PnM1, PnM0)</code> 编码，并指出 <b>ADC 模拟采集</b> 与 <b>I²C 总线</b> 分别应选用哪种模式及原因；</li>
+            <li>某电路将 5 盏红色 LED（$V_F = 2.0\text{ V}$）以灌电流方式接在 <code>P1</code> 口，电源 $V_{CC} = 5\text{ V}$，每盏串联 $1\text{ k}\Omega$ 限流电阻。当 5 盏灯全亮时，求单灯电流与端口总灌电流；</li>
+            <li>一块 4 位共阳极数码管按 <code>D7~D0 = dp, g, f, e, d, c, b, a</code> 接线，每 $2.5\text{ ms}$ 轮换扫描 1 位。求显示数字 <b>“3”</b> 时的共阳极段码（十六进制），并计算完整刷新一轮所需时间与刷新频率。</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <b>(1) 四种模式与选型原因</b>：<br>
+              • <code>00</code> 准双向口（弱上拉）、<code>01</code> 推挽输出（强上拉）、<code>10</code> 高阻输入、<code>11</code> 开漏输出。<br>
+              • <b>ADC 模拟采集</b>选<b>高阻输入（<code>10</code>）</b>：关闭数字输出驱动，电流既不流入也不流出，不拉偏待测模拟节点电压。<br>
+              • <b>I²C 总线</b>选<b>开漏输出（<code>11</code>）</b>并外接上拉电阻：允许多机共享总线实现“线与”，防止多机同时输出高低电平造成短路。<br><br>
+              <b>(2) LED 灌电流计算</b>：
+              $$
+              \begin{aligned}
+              I_{\text{LED}} &= \frac{V_{CC} - V_F}{R} \\[6pt]
+              &= \frac{5 - 2.0}{1000}\text{ A} = \mathbf{3\text{ mA}} \\[6pt]
+              I_{\text{总}} &= 5 \times 3\text{ mA} = \mathbf{15\text{ mA}}
+              \end{aligned}
+              $$
+              <b>(3) 共阳极数字“3”段码与刷新频率</b>：<br>
+              • 显示“3”需点亮 <code>a(D0), b(D1), c(D2), d(D3), g(D6)</code>，其余 <code>e(D4), f(D5), dp(D7)</code> 熄灭。<br>
+              • 共阴极（1亮）：<code>0100 1111B = 0x4F</code>；按位取反得<b>共阳极（0亮）</b>：<code>1011 0000B =</code> <b><code>0xB0</code></b>。<br>
+              • 4 位完整刷新一轮耗时与刷新频率：
+              $$
+              \begin{aligned}
+              T_{\text{帧}} &= 4 \times 2.5\text{ ms} = \mathbf{10\text{ ms}} \\[6pt]
+              f_{\text{刷}} &= \frac{1}{10\times 10^{-3}\text{ s}} \\[6pt]
+              &= \mathbf{100\text{ Hz}} \ge 50\text{ Hz}
+              \end{aligned}
+              $$
+              高于人眼临界闪烁频率，显示稳定无闪烁。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">程序分析 · 4</span>阅读下面 STC32G12K128 程序片段，回答问题：</div>
+<pre class="code-box"><span class="pp">#include</span> &lt;stc32g.h&gt;
+<span class="tp">unsigned char</span> seg[<span class="nm">4</span>] = {<span class="nm">0xC0</span>, <span class="nm">0xF9</span>, <span class="nm">0xA4</span>, <span class="nm">0xB0</span>};
+<span class="tp">unsigned char</span> buf[<span class="nm">3</span>] = {<span class="nm">0xFF</span>, <span class="nm">0xFF</span>, <span class="nm">0xFF</span>};
+<span class="tp">unsigned char</span> wei[<span class="nm">3</span>] = {<span class="nm">0xFE</span>, <span class="nm">0xFD</span>, <span class="nm">0xFB</span>};
+
+<span class="tp">void</span> <span class="fn">PushDigit</span>(<span class="tp">unsigned char</span> d) {
+    buf[<span class="nm">0</span>] = buf[<span class="nm">1</span>];
+    buf[<span class="nm">1</span>] = buf[<span class="nm">2</span>];
+    buf[<span class="nm">2</span>] = seg[d &amp; <span class="nm">0x03</span>];
+}
+<span class="tp">void</span> <span class="fn">Init</span>(<span class="tp">void</span>) {
+    P2M1 = <span class="nm">0x00</span>; P2M0 = <span class="nm">0xFF</span>;  <span class="cm">// 语句 ①</span>
+    P6M1 = <span class="nm">0x00</span>; P6M0 = <span class="nm">0x00</span>;  <span class="cm">// 语句 ②</span>
+}</pre>
+          <ol>
+            <li>语句 ①、② 分别把 <code>P2</code>、<code>P6</code> 配置为什么工作模式？</li>
+            <li>根据 <code>seg[]</code> 和 <code>buf[]</code> 初值，判断该数码管是共阴极还是共阳极？<code>buf[]</code> 初始值为 <code>0xFF</code> 的作用是什么？</li>
+            <li>若系统启动后依次调用 <code>PushDigit(2)</code>、<code>PushDigit(0)</code>、<code>PushDigit(3)</code>、<code>PushDigit(1)</code>，写出最终 <code>buf[0]</code>、<code>buf[1]</code>、<code>buf[2]</code> 对应的显示字符；</li>
+            <li>若 <code>P6</code> 输出位选数组 <code>wei[]</code>（低电平有效）去驱动共阳极数码管公共端，硬件上通常串联了什么器件？</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              (1) 语句 ① <code>(P2M1, P2M0) = (0, 1)</code> 将 <code>P2</code> 整口设为<b>推挽输出</b>；语句 ② <code>(P6M1, P6M0) = (0, 0)</code> 将 <code>P6</code> 整口设为<b>准双向口</b>。<br>
+              (2) <code>0xC0, 0xF9, 0xA4, 0xB0</code> 是数字 <code>0, 1, 2, 3</code> 的<b>共阳极段码</b>；<code>buf[]</code> 初始化为 <code>0xFF</code> 是<b>共阳极全灭段码</b>，表示开机尚无按键输入时 3 位数码管保持空白熄灭（区别于有效数字 0）。<br>
+              (3) 每次 <code>PushDigit</code> 将数组左移 1 格并在最右 <code>buf[2]</code> 写入新字符：<br>
+              • <code>PushDigit(2)</code> → <code>[空, 空, 2]</code><br>
+              • <code>PushDigit(0)</code> → <code>[空, 2, 0]</code><br>
+              • <code>PushDigit(3)</code> → <code>[2, 0, 3]</code><br>
+              • <code>PushDigit(1)</code> → 移出最左的 <code>2</code>，最终 <code>buf[0..2]</code> 显示字符依次为 <b><code>0</code>、<code>3</code>、<code>1</code></b>（十六进制 <code>0xC0, 0xB0, 0xF9</code>）。<br>
+              (4) 硬件上通常在引脚与公共端之间接 <b>PNP 三极管（如 SS8550）</b>（发射极接电源 $V_{CC}$），基极输入低电平时三极管导通，向共阳极公共端提供高电平与大驱动电流。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">程序编写 · 5（闭卷压轴题）</span>用 STC32G12K128 的 C251 语言编写完整程序，满足以下硬件与功能要求：</div>
+          <ul>
+            <li><b>硬件连接</b>：<code>P1.0</code>～<code>P1.3</code> 接 4 个 LED（<b>高电平点亮</b>，拉电流驱动）；<code>P1.4</code> 预留作 <b>ADC 模拟输入</b>；<code>P3.2</code> 接 1 个独立按键（按下为低电平，松开为高电平）；已提供头文件 <code>stc32g.h</code> 及延时函数 <code>void Delay10ms(void);</code>。</li>
+            <li><b>配置要求</b>：将 <code>P1.0</code>～<code>P1.3</code> 设为<b>推挽输出</b>，<code>P1.4</code> 设为<b>高阻输入</b>，<code>P3.2</code> 设为<b>准双向口</b>，且要求<b>不得破坏同端口其他无关引脚的模式位</b>。</li>
+            <li><b>功能要求</b>：初始计数值 <code>cnt = 0</code>（4 灯全灭）。每可靠按下一次按键（必须包含<b>软件 10 ms 消抖</b>与<b>松手检测防连发</b>），<code>cnt</code> 加 1（超过 15 自动回绕到 0），并用 <code>P1.0</code>～<code>P1.3</code> 按 4 位二进制显示 <code>cnt</code> 的值（不得影响 <code>P1.4</code>～<code>P1.7</code> 锁存位）。</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整参考代码与踩分点</summary>
+            <div class="answer-body">
+<pre class="code-box"><span class="pp">#include</span> &lt;stc32g.h&gt;
+
+<span class="kw">extern</span> <span class="tp">void</span> <span class="fn">Delay10ms</span>(<span class="tp">void</span>);
+<span class="kw">sbit</span> KEY = P3^<span class="nm">2</span>;               <span class="cm">// 绑定 P3.2 按键引脚</span>
+
+<span class="tp">void</span> <span class="fn">GPIO_Init</span>(<span class="tp">void</span>) {
+    <span class="cm">// 1. P1.0~P1.3 (掩码 0x0F) -> 推挽输出 (M1=0, M0=1)</span>
+    P1M1 &amp;= <span class="nm">0xF0</span>;
+    P1M0 |= <span class="nm">0x0F</span>;
+
+    <span class="cm">// 2. P1.4 (掩码 0x10) -> 高阻输入 (M1=1, M0=0)</span>
+    P1M1 |= <span class="nm">0x10</span>;
+    P1M0 &amp;= <span class="nm">0xEF</span>;
+
+    <span class="cm">// 3. P3.2 (掩码 0x04) -> 准双向口 (M1=0, M0=0)</span>
+    P3M1 &amp;= <span class="nm">0xFB</span>;
+    P3M0 &amp;= <span class="nm">0xFB</span>;
+
+    KEY = <span class="nm">1</span>;                   <span class="cm">// 准双向口读引脚前先写 1</span>
+    P1 &amp;= <span class="nm">0xF0</span>;                <span class="cm">// 初始低 4 位清 0，4 个 LED 全灭</span>
+}
+
+<span class="tp">void</span> <span class="fn">main</span>(<span class="tp">void</span>) {
+    <span class="tp">unsigned char</span> cnt = <span class="nm">0</span>;
+    <span class="fn">GPIO_Init</span>();
+
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="kw">if</span> (KEY == <span class="nm">0</span>) {                <span class="cm">// ① 检测到按键按下</span>
+            <span class="fn">Delay10ms</span>();               <span class="cm">// ② 前沿软件消抖</span>
+            <span class="kw">if</span> (KEY == <span class="nm">0</span>) {            <span class="cm">// ③ 二次确认有效按下</span>
+                cnt = (cnt + <span class="nm">1</span>) &amp; <span class="nm">0x0F</span>;<span class="cm">// 计数加 1，0~15 循环回绕</span>
+                P1 = (P1 &amp; <span class="nm">0xF0</span>) | cnt;<span class="cm">// 只更新 P1.0~P1.3，保护高 4 位</span>
+                <span class="kw">while</span> (KEY == <span class="nm">0</span>);      <span class="cm">// ④ 等待按键松开（防连发）</span>
+                <span class="fn">Delay10ms</span>();           <span class="cm">// 消除释放抖动</span>
+            }
+        }
+    }
+}</pre>
+              <b>核心踩分点自查</b>：<br>
+              ① 三组 <code>PnM1/PnM0</code> 均使用 <code>|=</code> / <code>&amp;=</code> 位掩码精准配置，未用 <code>=</code> 覆盖其他位；<br>
+              ② <code>KEY = 1;</code> 体现准双向口读前写 1 规范；<br>
+              ③ 具备“判低 → 延时 10 ms → 再判低 → 更新输出 → <code>while(KEY==0);</code> 等松手”完整消抖闭环；<br>
+              ④ 输出 LED 时写 <code>P1 = (P1 &amp; 0xF0) | cnt;</code>，避免直接 <code>P1 = cnt;</code> 破坏 <code>P1.4~P1.7</code> 锁存位。
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./单片机_第05章.html">← 上一章：第 5 章 时钟、复位和电源管理</a>
+          <a class="nav-pill" href="./单片机_第07章.html">下一章：第 7 章 中断系统 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">单片机第六章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./单片机_第05章.html" style="flex:1; justify-content:center;">← 上一章</a>
+      <a class="nav-pill" href="./单片机_第07章.html" style="flex:1; justify-content:center;">下一章 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《单片机与接口技术》第六章（GPIO 接口与应用）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️⚠️🚨]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = '我在看' + CHAPTER_PREFIX + '的【' + secTitle + '】，帮我用大白话串一下这节最核心的逻辑和必背考点。';
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，帮我把代码和容易踩的坑再慢速拆讲一遍。'
+          : '我在看' + CHAPTER_PREFIX + '（' + secName + '）里的【' + title + '】，不太理解这里的电路/寄存器，帮我用大白话讲透。';
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = '帮我讲解' + CHAPTER_PREFIX + '【' + bText + '】的思路和标准答题要点：' + shortQ;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn('帮我讲讲' + CHAPTER_PREFIX + '小模拟第 ' + (idx + 1) + ' 题的思路和易错点：' + shortQ, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    /* Lab A: PnM1 / PnM0 Generator */
+    const pinModes = [0, 0, 0, 0, 0, 0, 0, 0]; // index = bit 0..7, value: 0=00,1=01,2=10,3=11
+    function hex2(v) { return '0x' + v.toString(16).toUpperCase().padStart(2, '0'); }
+    function bin8(v) {
+      const b = v.toString(2).padStart(8, '0');
+      return b.slice(0, 4) + '_' + b.slice(4);
+    }
+
+    function renderPinGrid() {
+      const port = document.getElementById('selPort').value;
+      const grid = document.getElementById('pinGrid');
+      let html = '';
+      for (let bit = 7; bit >= 0; bit--) {
+        const val = pinModes[bit];
+        html += '<div class="pin-card">'
+          + '<div class="pin-name">' + port + '.' + bit + ' (D' + bit + ')</div>'
+          + '<select data-bit="' + bit + '">'
+          + '<option value="0"' + (val === 0 ? ' selected' : '') + '>00 准双向</option>'
+          + '<option value="1"' + (val === 1 ? ' selected' : '') + '>01 推挽</option>'
+          + '<option value="2"' + (val === 2 ? ' selected' : '') + '>10 高阻</option>'
+          + '<option value="3"' + (val === 3 ? ' selected' : '') + '>11 开漏</option>'
+          + '</select></div>';
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll('select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          pinModes[parseInt(sel.dataset.bit, 10)] = parseInt(sel.value, 10);
+          updateGpioOut();
+        });
+      });
+      updateGpioOut();
+    }
+
+    function updateGpioOut() {
+      const port = document.getElementById('selPort').value;
+      let m1 = 0, m0 = 0;
+      for (let bit = 0; bit < 8; bit++) {
+        if (pinModes[bit] & 2) m1 |= (1 << bit);
+        if (pinModes[bit] & 1) m0 |= (1 << bit);
+      }
+      document.getElementById('gpioOut').innerHTML =
+        '<div class="lab-cell"><div class="lab-cell-label">' + port + 'M1 (高位模式寄存器)</div><div class="lab-cell-val ok">' + hex2(m1) + ' (' + bin8(m1) + 'B)</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">' + port + 'M0 (低位模式寄存器)</div><div class="lab-cell-val ok">' + hex2(m0) + ' (' + bin8(m0) + 'B)</div></div>';
+      document.getElementById('gpioCode').textContent =
+        '// 整口写入 ' + port + ' 模式配置\n'
+        + port + 'M1 = ' + hex2(m1) + ';   // ' + bin8(m1) + 'B\n'
+        + port + 'M0 = ' + hex2(m0) + ';   // ' + bin8(m0) + 'B';
+    }
+
+    function presetGpio(kind) {
+      if (kind === 'quasi') {
+        for (let i = 0; i < 8; i++) pinModes[i] = 0;
+      } else if (kind === 'pp') {
+        for (let i = 0; i < 8; i++) pinModes[i] = 1;
+      } else if (kind === 'adc') {
+        document.getElementById('selPort').value = 'P1';
+        for (let i = 0; i < 8; i++) pinModes[i] = 0;
+        pinModes[2] = 2; pinModes[5] = 2;
+      } else if (kind === 'p3rst') {
+        document.getElementById('selPort').value = 'P3';
+        for (let i = 0; i < 8; i++) pinModes[i] = (i <= 1 ? 0 : 2);
+      }
+      renderPinGrid();
+    }
+
+    /* Lab B: 7-Segment Interactive Decoder */
+    const segNames = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'];
+    const segPresets = [
+      ['0', 0x3F], ['1', 0x06], ['2', 0x5B], ['3', 0x4F],
+      ['4', 0x66], ['5', 0x6D], ['6', 0x7D], ['7', 0x07],
+      ['8', 0x7F], ['9', 0x6F], ['A', 0x77], ['b', 0x7C],
+      ['C', 0x39], ['d', 0x5E], ['E', 0x79], ['F', 0x71],
+      ['全灭', 0x00]
+    ];
+    let ccVal = 0x3F;
+
+    function initSegLab() {
+      const pWrap = document.getElementById('charPresets');
+      pWrap.innerHTML = segPresets.map(([ch, code]) =>
+        '<button type="button" class="seg-chip" data-code="' + code + '">' + ch + '</button>'
+      ).join('');
+      pWrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ccVal = parseInt(btn.dataset.code, 10);
+          renderSegLab();
+        });
+      });
+
+      const bWrap = document.getElementById('bitToggles');
+      let bHtml = '';
+      for (let bit = 7; bit >= 0; bit--) {
+        bHtml += '<button type="button" class="seg-chip" id="bitBtn-' + bit + '" data-bit="' + bit + '">D' + bit + '(' + segNames[bit] + ')</button>';
+      }
+      bWrap.innerHTML = bHtml;
+      bWrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bit = parseInt(btn.dataset.bit, 10);
+          ccVal ^= (1 << bit);
+          renderSegLab();
+        });
+      });
+      renderSegLab();
+    }
+
+    function renderSegLab() {
+      const caVal = (~ccVal) & 0xFF;
+      for (let bit = 0; bit < 8; bit++) {
+        const isOn = (ccVal & (1 << bit)) !== 0;
+        const el = document.getElementById('seg-' + segNames[bit]);
+        if (el) el.setAttribute('fill', isOn ? '#ef4444' : '#334155');
+        const btn = document.getElementById('bitBtn-' + bit);
+        if (btn) btn.classList.toggle('on', isOn);
+      }
+      document.getElementById('segOut').innerHTML =
+        '<div class="lab-cell"><div class="lab-cell-label">共阴极段码 (1亮)</div><div class="lab-cell-val ok">' + hex2(ccVal) + ' (' + bin8(ccVal) + 'B)</div></div>'
+        + '<div class="lab-cell"><div class="lab-cell-label">共阳极段码 (0亮)</div><div class="lab-cell-val warn">' + hex2(caVal) + ' (' + bin8(caVal) + 'B)</div></div>';
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      renderPinGrid();
+      initSegLab();
+      document.getElementById('selPort').addEventListener('change', renderPinGrid);
+
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
