@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字电子技术基础 · 第四章 组合逻辑电路 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 238px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.86rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.92;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.93;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+    h4 {
+      margin: 14px 0 6px;
+      font-size: 0.96rem;
+      color: #0f766e;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.calc-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      margin: 8px 0;
+      color: #0f172a;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+      vertical-align: middle;
+    }
+    td.hi-cell {
+      background: #dbeafe !important;
+      font-weight: 700;
+      color: #1d4ed8;
+    }
+    td.dc-cell {
+      background: #fef3c7 !important;
+      font-weight: 700;
+      color: #b45309;
+    }
+    td.haz-cell {
+      background: #fee2e2 !important;
+      font-weight: 700;
+      color: #dc2626;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Circuit SVG box */
+    .svg-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 12px 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .svg-box svg {
+      max-width: 100%;
+      height: auto;
+      display: inline-block;
+    }
+    .svg-caption {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Interactive Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 14px 0;
+    }
+    .lab-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .lab-tab {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .lab-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      font-size: 0.86rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .viz-controls select, .viz-controls input[type="number"] {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .lab-cell-val {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .lab-cell-val.err { color: var(--danger); }
+    .lab-cell-val.ok { color: #0f766e; }
+    .lab-cell-val.warn { color: var(--warn); }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(260px, 0.88fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .teacher-note {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 7px;
+      padding: 7px 10px;
+      margin: 8px 0;
+      font-size: 0.83rem;
+      color: #991b1b;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: #14532d;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    /* Formula display overflow fix */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      max-width: 100%;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.16rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+      table { font-size: 0.82rem; }
+      th, td { padding: 6px 6px; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站目录</a>
+        <a class="home-link" href="./数电_第03章.html" style="color:#64748b;">← 上一章：第 3 章 门电路</a>
+        <a class="home-link" href="./数电_第05章.html" style="color:#0d9488;">下一章：第 5 章 触发器 →</a>
+      </div>
+      <div class="brand">《数字电子技术基础》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-06 09:00</div>
+      <div class="toc-title">第四章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考情与本章权重地图</a></li>
+        <li><a href="#sec-4-1">§4.1 概述与分析方法 🔥</a></li>
+        <li><a href="#sec-4-2">§4.2 组合电路设计方法 🔥</a></li>
+        <li><a href="#sec-4-3-enc">§4.3.1 编码器（74HC148）</a></li>
+        <li><a href="#sec-4-3-dec">§4.3.2 译码器（74HC138/48）🔥</a></li>
+        <li><a href="#sec-4-3-mux">§4.3.3 数据选择器（153/151）🔥</a></li>
+        <li><a href="#sec-4-3-add">§4.3.4 加法器与超前进位 🔥</a></li>
+        <li><a href="#sec-4-3-cmp">§4.3.5 数值比较器（74HC85）</a></li>
+        <li><a href="#sec-4-4">§4.4 竞争与冒险及消除 🔥</a></li>
+        <li><a href="#sec-lab">🎛️ 交互实验室：138/283验算</a></li>
+        <li><a href="#sec-quiz">📝 第四章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        🔥 <b>绝对大头章</b>：第四章期末卷面占 <b>20.4 分</b>（简答 10 分 + 分析计算 8.5 分 + 填空 1.9 分），74HC138/151/153 设计题与竞争冒险属于必拿大题！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./数电_第03章.html">← 上一章：第 3 章 门电路</a>
+          <a class="nav-pill" href="./数电_第05章.html">下一章：第 5 章 触发器 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（数字电子技术基础）</span>
+          <span>📄 对应课件：第 4 章 PPT (91 页) + 作业讲解 PDF (6 大核心题) + 考前总复习</span>
+        </div>
+        <h1>第四章：组合逻辑电路</h1>
+        <p>全书第二大高分章（卷面 20.4 分）！系统攻克组合逻辑分析与设计全流程、编码器 74HC148、译码器 74HC138/7448、数据选择器 74HC153/74HC151、超前进位加法器 74HC283、数值比较器 74HC85 与竞争-冒险判断消除；阎石第 5 版 6 道作业原题（4.3、4.6、4.12、4.19、4.25、4.32）连同老师红字批注全部并排嵌入！</p>
+      </header>
+
+      <!-- Section 0: Exam Info & Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 考情定位与本章考点权重地图 <span class="sec-tag hot">核心 20.4 分</span></h2>
+
+        <div class="callout danger">
+          <div class="callout-title">📢 官方期末样卷分值分布与老师划重点（核对总复习 PPT）</div>
+          <ul>
+            <li><b>分值占比极高</b>：第四章在 100 分正卷中占 <b>20.4 分</b>（填空 1.9 分 + 简答 10 分 + 计算分析 8.5 分），是全书仅次于第 6 章的<b>第二大得分主力章</b>！</li>
+            <li><b>老师明确列出的 5 大必背考点</b>（见课件第 88 页）：
+              <ol>
+                <li>组合逻辑电路的<b>分析步骤</b>（4 步）与<b>设计步骤</b>（5+2 步，尤其要会找<b>无关项</b>化简）；</li>
+                <li>什么是<b>半加器</b>？什么是<b>全加器</b>？（识别真值表与逻辑式，别把全加器只答成表决器！）；</li>
+                <li>什么是<b>竞争</b>？什么是<b>冒险</b>？判断方法（代数法/卡诺图法）及<b>3 种消除方法</b>；</li>
+                <li>用 <b>74HC138（3-8 译码器）</b> 实现单输出/多输出逻辑函数；</li>
+                <li>用 <b>74HC153（双 4 选 1）/ 74HC151（8 选 1）</b> 数据选择器实现逻辑函数（含降维法与完整画图）。</li>
+              </ol>
+            </li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">权重等级</th>
+                <th style="width:27%;">核心知识点</th>
+                <th style="width:28%;">期末典型考法</th>
+                <th style="width:30%;">对应作业与批注踩坑点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>⭐⭐⭐ 必考大题</b></td>
+                <td>分析与设计步骤（含无关项）</td>
+                <td>给定门电路图求功能；给工程需求列真值表、卡诺图化简画图</td>
+                <td><b>题 4.3</b>（要认出是全加器）、<b>题 4.6</b>（漏用无关项必扣分）</td>
+              </tr>
+              <tr>
+                <td><b>⭐⭐⭐ 必考大题</b></td>
+                <td>74HC138 译码器应用与扩展</td>
+                <td>用 138 + 与非门实现多输出函数；两片 138 扩 4-16 译码</td>
+                <td><b>题 4.12</b>（最小项展开 + 接与非门，注意低电平有效 $\overline{Y_i}=\overline{m_i}$）</td>
+              </tr>
+              <tr>
+                <td><b>⭐⭐⭐ 必考大题</b></td>
+                <td>74HC151/153 数据选择器应用</td>
+                <td>用 151 实现 4 变量函数（降维法）；用 153 拼 8 选 1</td>
+                <td><b>题 4.19</b>（注意 $D+D'=1$ 化简 + <b>必须画电路图</b>！）</td>
+              </tr>
+              <tr>
+                <td><b>⭐⭐⭐ 必考简答/分析</b></td>
+                <td>竞争-冒险判断与消除</td>
+                <td>代数法找 $A+A'$ / $AA'$ 条件；卡诺图相切加冗余项；3 种消除法</td>
+                <td><b>题 4.32</b>（出现 $Y=A+A'$ 时<b>不要再代入 $A=0/1$</b>！）</td>
+              </tr>
+              <tr>
+                <td><b>⭐⭐ 重点计算</b></td>
+                <td>加法器、超前进位与补码加减</td>
+                <td>半加/全加器公式；74HC283 码制转换与可控加减法</td>
+                <td><b>题 4.25</b>（难题！需写清补码思路与符号位 $M$ 进位逻辑）</td>
+              </tr>
+              <tr>
+                <td><b>⭐ 填空/小题</b></td>
+                <td>编码器 74HC148、7448、74HC85</td>
+                <td>编码位数 $2^N\ge M$；7448 $\overline{LT}/\overline{RBI}$；74HC85 级联端接法</td>
+                <td>不要求背 74HC148 真值表，但要会看使能端与高低电平有效</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 4.1 -->
+      <section class="card" id="sec-4-1">
+        <h2>§4.1 概述与组合逻辑电路的分析方法 <span class="sec-tag hot">高频大题</span></h2>
+
+        <h3>1. 组合逻辑电路的本质特征</h3>
+        <div class="callout formula">
+          <div class="callout-title">📌 组合逻辑 vs 时序逻辑（简答/填空常考）</div>
+          <ul>
+            <li><b>组合逻辑电路</b>：任意时刻的输出<b>仅取决于该时刻的输入</b>，与信号作用前电路原来的状态无关。结构上<b>不含存储单元（无触发器）</b>、无输出到输入的反馈回路。</li>
+            <li><b>时序逻辑电路</b>：任意时刻的输出不仅取决于当前输入，还与电路<b>原来的状态（历史状态）</b>有关，必须包含存储单元。</li>
+          </ul>
+        </div>
+
+        <h3>2. 组合逻辑电路分析的“标准四步法”</h3>
+        <p>所谓<b>分析</b>，就是“<b>看图说话</b>”——已知逻辑电路图，求出它到底干什么活。标准答题必须严格写出以下 4 步：</p>
+        <ol>
+          <li><b>写表达式</b>：从输入端到输出端逐级推导，写出输出逻辑函数式（门数多时，在图中标出中间变量 $F_1, F_2, F_3$，大幅降低出错率！）；</li>
+          <li><b>化简变换</b>：用逻辑代数公式或卡诺图化为最简与-或式或标准异或/同或形式；</li>
+          <li><b>列真值表</b>：穷举输入变量所有 $2^n$ 种组合，填出对应输出；</li>
+          <li><b>概括逻辑功能（核心难点！）</b>：结合真值表或最简式，用准确的专业术语指出电路实现的实际逻辑功能。</li>
+        </ol>
+
+        <div class="callout tip">
+          <div class="callout-title">💡 常见组合电路功能“秒认词典”（遇到真值表直接套名字！）</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>最简逻辑表达式</th>
+                  <th>真值表特征</th>
+                  <th>标准功能名称（考试就写这个！）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>$F = AB + AC + BC$</td>
+                  <td>3 个输入中有 2 个或以上为 1 时输出 1</td>
+                  <td><b>三人多数表决器</b>（也是全加器的进位输出 $C_o$）</td>
+                </tr>
+                <tr>
+                  <td>$F = A \oplus B \oplus C$</td>
+                  <td>输入中 1 的个数为<b>奇数</b>时输出 1</td>
+                  <td><b>3 变量奇校验器 / 三地控灯 / 全加器和输出 $S$</b></td>
+                </tr>
+                <tr>
+                  <td>$S = A\oplus B,\; C = AB$</td>
+                  <td>两位二进制相加，不考虑低位进位</td>
+                  <td><b>半加器（Half Adder）</b></td>
+                </tr>
+                <tr>
+                  <td>$S = A\oplus B\oplus C_i$<br> $C_o = AB + AC_i + BC_i$</td>
+                  <td>三位二进制数相加（两个加数 + 低位进位）</td>
+                  <td><b>1 位全加器（Full Adder）</b></td>
+                </tr>
+                <tr>
+                  <td>$F = A\odot B = AB + A'B'$</td>
+                  <td>两输入相同时输出 1，不同时输出 0</td>
+                  <td><b>1 位一致电路 / 相等比较器</b></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">📘 课件例 1 &amp; 例 2：与非门三人表决器 &amp; 半加器分析</div>
+            <p><b>【例 1】</b>三个 2 输入与非门输出 $(AB)'$、$(AC)'$、$(BC)'$ 送入一个 3 输入与非门输出 $F$：</p>
+            $$\begin{aligned}
+              F &= \overline{(AB)' \cdot (AC)' \cdot (BC)'} \\
+                &= AB + AC + BC
+            \end{aligned}$$
+            <p>由真值表可见：仅当 $A, B, C$ 中有 <b>2 个及以上为 1</b> 时 $F=1$，故为<b>三人多数表决电路</b>。</p>
+            <hr style="border:none; border-top:1px dashed #bfdbfe; margin:10px 0;">
+            <p><b>【例 2（半加器）】</b>设中间变量 $F_1 = (AB)'$，$F_2 = (A\cdot F_1)'$，$F_3 = (B\cdot F_1)'$，输出 $S = (F_2 F_3)'$、$C = (F_1)'$：</p>
+            $$\begin{aligned}
+              S &= \overline{\overline{A(AB)'}\cdot \overline{B(AB)'}} \\
+                &= A(A'+B') + B(A'+B') \\
+                &= AB' + A'B = A \oplus B \\
+              C &= \overline{(AB)'} = AB
+            \end{aligned}$$
+            <p>因未计入来自低位的进位，故为<b>半加器</b>（$S$ 为本位和，$C$ 为向高位的进位）。</p>
+          </div>
+
+          <div class="hw-card">
+            <span class="hw-badge">📝 作业原题 · 题 4.3（P209）</span>
+            <p><b>原题</b>：分析图 P4.3 电路的逻辑功能，写出 $Y_1$、$Y_2$ 的逻辑函数式，列出真值表，指出电路完成什么逻辑功能。</p>
+            <div class="teacher-note">
+              <b>🔴 老师课堂红字批注</b>：很多同学把 $Y_1$ 写成“判断是不是奇数个 1”，把 $Y_2$ 写成“三人表决电路”，逻辑虽没错，但说明<b>对全加器还不熟练</b>！遇到这对黄金搭档，必须一眼认出是<b>1 位全加器</b>！
+            </div>
+            <details open>
+              <summary>✅ 查看题 4.3 完整标准解答</summary>
+              <div class="hw-ans">
+                <p><b>① 写出逻辑函数式并化简</b>：</p>
+                $$\begin{aligned}
+                  Y_1 &= A'B'C + A'BC' + AB'C' + ABC \\
+                      &= A \oplus B \oplus C \\
+                  Y_2 &= AB + BC + AC
+                \end{aligned}$$
+                <p><b>② 列出真值表</b>：</p>
+                <div class="table-wrap">
+                  <table class="center-table">
+                    <thead>
+                      <tr><th>$A$</th><th>$B$</th><th>$C$</th><th>$Y_1$ (和)</th><th>$Y_2$ (进位)</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                      <tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+                      <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+                      <tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+                      <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+                      <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+                      <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+                      <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p><b>③ 逻辑功能结论</b>：该电路是一个<b>1 位全加器</b>。其中 $A, B$ 为本位两个加数，$C$ 为来自低位的进位输入，$Y_1$ 为本位和输出（$S$），$Y_2$ 为向高位的进位输出（$C_o$）。</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4.2 -->
+      <section class="card" id="sec-4-2">
+        <h2>§4.2 组合逻辑电路的设计方法（含无关项化简） <span class="sec-tag hot">必考大题</span></h2>
+
+        <h3>1. 组合逻辑电路设计标准步骤</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 设计 5 大核心步骤（简答题常考，+2 项工程收尾）</div>
+          <ol>
+            <li><b>进行逻辑抽象</b>：分析题意，确定输入/输出变量个数，规定“0/1”逻辑赋值，列出真值表（<b>最关键：查清哪些输入组合在物理上不可能出现，标为无关项 $\times$！</b>）；</li>
+            <li><b>写出逻辑表达式并化简</b>：通常用卡诺图结合无关项化简为最简与-或式；</li>
+            <li><b>选定器件类型</b>：① 基本门电路（SSI）；② 中规模组合逻辑器件（MSI，如 138/151/153/283）；③ 可编程逻辑器件（PLD）；</li>
+            <li><b>表达式变换</b>：根据所选器件（例如全用与非门、全用二输入门、或用 74HC138/151），将逻辑函数变换为适配形式；</li>
+            <li><b>画出逻辑电路图</b>（完整标出输入、输出引脚名称与高低电平有效圆圈）；</li>
+            <li><i>工程收尾</i>：（6）工艺设计（PCB、电源、开关面板）；（7）组装与调试。</li>
+          </ol>
+        </div>
+
+        <h3>2. 课件三大经典设计案例精讲</h3>
+        <div class="example-box">
+          <div class="example-header">📘 课件例 3、例 4、例 5：火灾报警 / 交通灯故障 / 三地控灯</div>
+          <ul>
+            <li><b>例 3（火灾报警器）</b>：设烟感 $A$、温感 $B$、紫外光感 $C$（检测到火情=1），报警信号 $Y$（报警=1）。要求两种及以上探测器触发时报警 $\implies$ 与三人表决完全一致：
+              $$Y = AB + AC + BC$$
+              若改用与非门实现，二次求反得 $Y = \overline{\overline{AB}\cdot\overline{AC}\cdot\overline{BC}}$。</li>
+            <li><b>例 4（交通灯故障检测）</b>：红 $R$、黄 $Y$、绿 $G$（亮=1，灭=0），故障 $F$（故障=1，正常=0）。正常时<b>恰有一个灯亮</b>（001、010、100 时 $F=0$，其余 5 种状态 $F=1$）：
+              $$\begin{aligned}
+                F &= R'Y'G' + RY + RG + YG \\
+                  &= \overline{R+Y+G} + R(Y+G) + YG
+              \end{aligned}$$
+              <b>门种类优化技巧</b>：原式需 3 非门 + 4 与门 + 1 或门；变换后只需 1 个三输入或非门 + 2 与门 + 2 或门；若要全改为二输入门，把 $R+Y+G$ 拆成 $R+(Y+G)$ 复用 $(Y+G)$，减少所用门种类！</li>
+            <li><b>例 5（三地独立控制照明灯）</b>：走廊 3 个开关 $A, B, C$（断开=0，闭合=1），灯 $F$（亮=1，灭=0）。<b>“独立控制”的真值表列法</b>：先假设 $000 \to F=0$，每拨动任意 1 个开关，灯的状态必翻转一次（$0\leftrightarrow 1$），故：
+              <ul>
+                <li>有 1 个 1（001, 010, 100）$\implies F=1$；</li>
+                <li>有 2 个 1（011, 101, 110）$\implies F=0$；</li>
+                <li>有 3 个 1（111）$\implies F=1$。</li>
+              </ul>
+              $$\begin{aligned}
+                F &= A'B'C + A'BC' + AB'C' + ABC \\
+                  &= A \oplus B \oplus C
+              \end{aligned}$$
+              只需 2 个二输入异或门即可实现！</li>
+          </ul>
+        </div>
+
+        <div class="hw-grid">
+          <div class="callout warn">
+            <div class="callout-title">⚠️ 设计题头号丢分陷阱：漏用“无关项（约束项）”！</div>
+            <p>当输入变量来自<b>物理上存在互斥或顺序约束的传感器/编码</b>时，一定存在永远不会出现的输入组合：</p>
+            <ul>
+              <li><b>8421 BCD 码输入</b>：<code>1010</code>～<code>1111</code>（$m_{10}\sim m_{15}$）永远不出现，必为无关项 $\times$；</li>
+              <li><b>高低排列的水位/温度传感器</b>：水面不可能“低于低位传感器却高于高位传感器”，此类组合全部填 $\times$！</li>
+            </ul>
+            <p>卡诺图画圈时，<b>把 $\times$ 按需当作 1（扩大圈）或 0（不圈）</b>，往往能让电路门数骤减甚至省掉全部逻辑门！</p>
+          </div>
+
+          <div class="hw-card">
+            <span class="hw-badge">📝 作业原题 · 题 4.6（P210）</span>
+            <p><b>原题</b>：有一水箱由大、小两台水泵 $M_L$ 和 $M_S$ 供水，水箱中自下而上设置 3 个水位检测元件 $A, B, C$。水面<b>低于</b>检测元件时给出高电平（1），<b>高于</b>时给出低电平（0）。要求：</p>
+            <ul>
+              <li>水位 $&gt; C$：$M_L, M_S$ 均停止；</li>
+              <li>$B &lt;$ 水位 $&lt; C$：$M_S$ 单独工作；</li>
+              <li>$A &lt;$ 水位 $&lt; B$：$M_L$ 单独工作；</li>
+              <li>水位 $&lt; A$：$M_L, M_S$ 同时工作。</li>
+            </ul>
+            <p>试用门电路设计控制两台水泵的最简逻辑电路。</p>
+            <div class="teacher-note">
+              <b>🔴 老师课堂红字批注</b>：“4.6 <b>没有利用无关项化简</b>！无关项！” 若漏用无关项，会化简成 $M_L=BC$、$M_S=A'B'C+ABC$，多用好几个门，直接扣分！
+            </div>
+            <details open>
+              <summary>✅ 查看题 4.6 完整标准解答（含真值表与卡诺图）</summary>
+              <div class="hw-ans">
+                <p><b>① 逻辑抽象与真值表</b>（低于元件=1，高于=0；水泵工作=1，停=0）：</p>
+                <div class="table-wrap">
+                  <table class="center-table">
+                    <thead>
+                      <tr><th>$A$</th><th>$B$</th><th>$C$</th><th>物理水位</th><th>$M_L$</th><th>$M_S$</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>0</td><td>0</td><td>0</td><td>水位 $&gt;C$</td><td>0</td><td>0</td></tr>
+                      <tr><td>0</td><td>0</td><td>1</td><td>$B&lt;$ 水位 $&lt;C$</td><td>0</td><td>1</td></tr>
+                      <tr><td>0</td><td>1</td><td>0</td><td>不可能</td><td class="dc-cell">$\times$</td><td class="dc-cell">$\times$</td></tr>
+                      <tr><td>0</td><td>1</td><td>1</td><td>$A&lt;$ 水位 $&lt;B$</td><td>1</td><td>0</td></tr>
+                      <tr><td>1</td><td>0</td><td>0</td><td>不可能</td><td class="dc-cell">$\times$</td><td class="dc-cell">$\times$</td></tr>
+                      <tr><td>1</td><td>0</td><td>1</td><td>不可能</td><td class="dc-cell">$\times$</td><td class="dc-cell">$\times$</td></tr>
+                      <tr><td>1</td><td>1</td><td>0</td><td>不可能</td><td class="dc-cell">$\times$</td><td class="dc-cell">$\times$</td></tr>
+                      <tr><td>1</td><td>1</td><td>1</td><td>水位 $&lt;A$</td><td>1</td><td>1</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p>约束项（无关项）：$\sum d(2, 4, 5, 6)$。</p>
+                <p><b>② 卡诺图利用无关项化简</b>：</p>
+                <div class="table-wrap">
+                  <table class="center-table">
+                    <thead>
+                      <tr><th>$M_L$：$A \backslash BC$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td><b>0</b></td><td>0</td><td>0</td><td class="hi-cell">1</td><td class="dc-cell">$\times$</td></tr>
+                      <tr><td><b>1</b></td><td class="dc-cell">$\times$</td><td class="dc-cell">$\times$</td><td class="hi-cell">1</td><td class="dc-cell">$\times$</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p>把 $B=1$ 的 4 格（$m_2, m_3, m_6, m_7$）合并成一个 4 格大圈，立得：</p>
+                $$M_L = B$$
+                <div class="table-wrap">
+                  <table class="center-table">
+                    <thead>
+                      <tr><th>$M_S$：$A \backslash BC$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td><b>0</b></td><td>0</td><td class="hi-cell">1</td><td>0</td><td class="dc-cell">$\times$</td></tr>
+                      <tr><td><b>1</b></td><td class="dc-cell">$\times$</td><td class="dc-cell">$\times$</td><td class="hi-cell">1</td><td class="dc-cell">$\times$</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p>将第 2 行 4 格（$A=1$ 全行）合圈得 $A$；将 $m_1(001)$ 与 $m_5(101,\times)$ 合圈得 $B'C$，故：</p>
+                $$M_S = A + B'C$$
+                <p><b>③ 电路实现</b>：$M_L$ 直接用导线连接输入 $B$；$M_S$ 仅需 1 个非门（取 $B'$）、1 个 2 输入与门（得 $B'C$）和 1 个 2 输入或门（与 $A$ 相或）。</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4.3.1: Encoders -->
+      <section class="card" id="sec-4-3-enc">
+        <h2>§4.3.1 常用 MSI 部件之编码器（普通编码器 &amp; 74HC148） <span class="sec-tag">基础考点</span></h2>
+
+        <h3>1. 编码的定义与位数原则</h3>
+        <p>用 $N$ 位二进制代码表示 $M$ 个特定对象（文字、符号、按键）的电路称为<b>编码器</b>。编码位数 $N$ 必须满足：</p>
+        $$2^{N-1} \lt M \le 2^N$$
+        <p><i>例（课件）</i>：对 101 键计算机键盘编码，因 $2^6 = 64 \lt 101 \le 128 = 2^7$，故最少需 <b>7 位</b>二进制代码（即标准 ASCII 码）。</p>
+
+        <h3>2. 普通编码器（8 线-3 线 &amp; 10 线-4 线 BCD）</h3>
+        <ul>
+          <li><b>特点</b>：任意时刻<b>只允许输入一个有效编码请求</b>，否则输出混乱（其余多输入同时有效的组合全部作为无关项化简）。</li>
+          <li><b>8 线-3 线普通编码器</b>（高电平有效 $I_0\sim I_7$）：
+            $$\begin{aligned}
+              Y_2 &= I_4 + I_5 + I_6 + I_7 \\
+              Y_1 &= I_2 + I_3 + I_6 + I_7 \\
+              Y_0 &= I_1 + I_3 + I_5 + I_7
+            \end{aligned}$$
+            （注意：$I_0$ 未出现在逻辑式中，当 $I_0=1$ 且其余全 0 时，输出 $Y_2Y_1Y_0=000$。）</li>
+          <li><b>10 线-4 线 BCD 编码器</b>（用与非门实现时输入取反）：
+            $$\begin{aligned}
+              F_3 &= Y_8 + Y_9 = \overline{Y_8'\cdot Y_9'} \\
+              F_2 &= Y_4 + Y_5 + Y_6 + Y_7 = \overline{Y_4'Y_5'Y_6'Y_7'} \\
+              F_1 &= Y_2 + Y_3 + Y_6 + Y_7 = \overline{Y_2'Y_3'Y_6'Y_7'} \\
+              F_0 &= Y_1 + Y_3 + Y_5 + Y_7 + Y_9 \\
+                  &= \overline{Y_1'Y_3'Y_5'Y_7'Y_9'}
+            \end{aligned}$$
+          </li>
+        </ul>
+
+        <h3>3. 优先编码器 74HC148（8 线-3 线，低电平有效！）</h3>
+        <div class="callout tip">
+          <div class="callout-title">🔑 74HC148 必会阅读要点（老师说明：不背表，但必须会看端口功能！）</div>
+          <ul>
+            <li><b>优先权规则</b>：允许多个请求同时输入，只对优先权最高者编码。74HC148 中 <b>$\overline{I_7}$ 优先权最高</b>，$\overline{I_0}$ 最低。</li>
+            <li><b>全端口低电平有效</b>：输入 $\overline{I_0}\sim\overline{I_7}$、使能端 $\overline{S}$、编码输出 $\overline{Y_2}\overline{Y_1}\overline{Y_0}$（输出的是<b>反码</b>！如 $\overline{I_7}=0$ 时输出 $000$，即 $(111)_2$ 的反码）。</li>
+            <li><b>三大控制/扩展端黄金口诀</b>：
+              <ul>
+                <li><b>选通输入 $\overline{S}$</b>：$\overline{S}=0$ 允许工作；$\overline{S}=1$ 禁止工作，所有输出封锁为高电平（全 1）。</li>
+                <li><b>选通输出 $\overline{Y_S}$</b>：$\overline{Y_S}=0 \iff$ 芯片正在工作且<b>无有效编码输入</b>（用以使能下一级低优先片）。</li>
+                <li><b>扩展输出 $\overline{Y_{EX}}$</b>：$\overline{Y_{EX}}=0 \iff$ 芯片正在工作且<b>有有效编码输入</b>（区分“$\overline{I_0}$ 有效输出 111”与“无输入输出 111”！）。</li>
+                <li><i>口诀</i>：<b>芯片未工作时 $\overline{Y_S}=\overline{Y_{EX}}=1$；芯片工作时二者状态必相反！</b></li>
+              </ul>
+            </li>
+            <li><b>两片级联扩展成 16 线-4 线优先编码器</b>：高位片 (2) 负责 $\overline{I_8}\sim\overline{I_{15}}$（$\overline{S}_2=0$ 常使能），将其选通输出 $\overline{Y_{S2}}$ 接到低位片 (1) 的使能端 $\overline{S}_1$（高位无请求时才放行低位片）；高位片 $\overline{Y_{EX2}}$ 经反相即最高位编码输出 $Y_3$，两片对应 $\overline{Y_i}$ 经与非门合并输出原码 $Y_2, Y_1, Y_0$。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 4.3.2: Decoders -->
+      <section class="card" id="sec-4-3-dec">
+        <h2>§4.3.2 常用 MSI 部件之译码器（74HC138 与 7448） <span class="sec-tag hot">超高频大题</span></h2>
+
+        <h3>1. 3 线-8 线二进制译码器 74HC138（最小项译码器）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 74HC138 核心公式（背到肌肉记忆！）</div>
+          <ul>
+            <li><b>使能控制端（3 个）</b>：高有效 $S_1$、低有效 $S_2'$（或 $\overline{S_{2A}}$）、低有效 $S_3'$（或 $\overline{S_{2B}}$）。内部总使能信号为：
+              $$\begin{aligned}
+                S &= S_1 \cdot \overline{S_2' + S_3'} \\
+                  &= S_1 \cdot \overline{S_2'} \cdot \overline{S_3'}
+              \end{aligned}$$
+              仅当 <b>$S_1 = 1,\; S_2' = 0,\; S_3' = 0$</b> 时译码器正常工作；否则处于禁止态，8 个输出端<b>全为高电平 1</b>。</li>
+            <li><b>地址输入端</b>：$A_2, A_1, A_0$（$A_2$ 为最高位 MSB，$A_0$ 为最低位 LSB）。</li>
+            <li><b>输出端（低电平有效！）</b>：工作时，仅与输入二进制数 $(A_2A_1A_0)_2 = i$ 对应的那一路输出 $\overline{Y_i} = 0$，其余全为 1：
+              $$\overline{Y_i} = \overline{m_i} \qquad (i = 0, 1, \dots, 7)$$
+              例如：$\overline{Y_0} = \overline{A_2'A_1'A_0'} = \overline{m_0}$，$\overline{Y_5} = \overline{A_2A_1'A_0} = \overline{m_5}$。</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>$S_1$</th><th>$S_2'+S_3'$</th><th>$A_2$</th><th>$A_1$</th><th>$A_0$</th>
+                <th>$\overline{Y_0}$</th><th>$\overline{Y_1}$</th><th>$\overline{Y_2}$</th><th>$\overline{Y_3}$</th>
+                <th>$\overline{Y_4}$</th><th>$\overline{Y_5}$</th><th>$\overline{Y_6}$</th><th>$\overline{Y_7}$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td>$\times$</td><td>$\times$</td><td>$\times$</td><td>$\times$</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+              <tr><td>$\times$</td><td>1</td><td>$\times$</td><td>$\times$</td><td>$\times$</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+              <tr><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="hi-cell">0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+              <tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td class="hi-cell">0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+              <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td class="hi-cell">0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+              <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td class="hi-cell">0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+              <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td class="hi-cell">0</td><td>1</td><td>1</td><td>1</td></tr>
+              <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td class="hi-cell">0</td><td>1</td><td>1</td></tr>
+              <tr><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td class="hi-cell">0</td><td>1</td></tr>
+              <tr><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td class="hi-cell">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. 74HC138 的两大必考应用</h3>
+        <ul>
+          <li><b>应用一：功能扩展（两片 74HC138 构成 4 线-16 线译码器）</b>
+            <ul>
+              <li>将低 3 位地址 $A_2, A_1, A_0$ 并联接入两片芯片的对应地址端；</li>
+              <li>将最高位 $A_3$ 分别接入：<b>低位片（输出 $\overline{Y_0}\sim\overline{Y_7}$）的 $S_2'$</b>（同时 $S_1=1, S_3'=0$），以及<b>高位片（输出 $\overline{Y_8}\sim\overline{Y_{15}}$）的 $S_1$</b>（同时 $S_2'=S_3'=0$）。</li>
+              <li>效果：$A_3=0$ 时低位片工作、高位片禁止（全 1）；$A_3=1$ 时低位片禁止（全 1）、高位片工作，完美输出 16 个最小项的反！</li>
+            </ul>
+          </li>
+          <li><b>应用二：用 74HC138 实现任意 3 变量组合逻辑函数（必考大题套路！）</b>
+            <p>因为 $\overline{Y_i} = \overline{m_i}$，将目标函数展开为最小项之和，再用摩根律做<b>二次求反</b>：</p>
+            $$\begin{aligned}
+              Y &= \sum m(i, j, k, \dots) \\
+                &= \overline{\overline{m_i}\cdot\overline{m_j}\cdot\overline{m_k}\cdots} \\
+                &= \overline{\overline{Y_i}\cdot\overline{Y_j}\cdot\overline{Y_k}\cdots}
+            \end{aligned}$$
+            <p><b>结论</b>：只需把函数包含的所有最小项对应的译码器输出端 $\overline{Y_i}$ 送入一个<b>与非门</b>，即可直接得到 $Y$！<br>
+            <b>💡 省门秘籍</b>：若 $Y$ 包含的最小项超过 4 个（比如 6 个），则 $\overline{Y}$ 只含 2 个最小项，此时写：
+            $$\begin{aligned}
+              Y &= \overline{\overline{Y}} = \overline{m_p + m_q} \\
+                &= \overline{m_p}\cdot\overline{m_q} = \overline{Y_p}\cdot\overline{Y_q}
+            \end{aligned}$$
+            只需把“不在 $Y$ 中的最小项”送入一个 <b>2 输入与门</b>即可！（课件第 49 页“为什么要变 $Y'$？”就是这个道理！）</p>
+          </li>
+        </ul>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">📘 4 变量函数巧用 1 片 74HC138 实现（光电院考研真题技巧）</div>
+            <p>当逻辑函数有 <b>4 个变量 $(A, B, C, D)$</b>，但题目只给<b>一片 74HC138</b> 加少量门电路时，有两种万能招式：</p>
+            <ol>
+              <li><b>提公因子接使能端法</b>：若函数可写成 $Y = D \cdot f(A, B, C)$，只需将 $A,B,C$ 接 $A_2,A_1,A_0$，把 <b>$D$ 接到 $S_1$</b>（$S_2'=S_3'=0$），即可直接用与非门实现！（若是 $D'\cdot f(A,B,C)$，则把 $D$ 接到 $S_2'$，且 $S_1=1, S_3'=0$！）</li>
+              <li><b>分段按 $D$ 拆解法</b>：任意 4 变量函数均可写成
+                $$Y = D \cdot f_1(A,B,C) + D' \cdot f_2(A,B,C)$$
+                利用 138 译出 $A,B,C$ 最小项，再配合 2 个与门（乘 $D$、乘 $D'$）与或非/与非门组合即可！</li>
+            </ol>
+          </div>
+
+          <div class="hw-card">
+            <span class="hw-badge">📝 作业原题 · 题 4.12（P211）</span>
+            <p><b>原题</b>：试画出用 3 线-8 线译码器 <code>74HC138</code> 和门电路产生如下多输出逻辑函数的逻辑图：</p>
+            $$\begin{aligned}
+              Y_1(A,B,C) &= AC \\
+              Y_2(A,B,C) &= A'B'C + AB'C' + BC \\
+              Y_3(A,B,C) &= A'C' + ABC'
+            \end{aligned}$$
+            <details open>
+              <summary>✅ 查看题 4.12 完整标准解答与接线图</summary>
+              <div class="hw-ans">
+                <p><b>① 展开为标准最小项之和（令 $A_2=A,\; A_1=B,\; A_0=C$）</b>：</p>
+                $$\begin{aligned}
+                  Y_1 &= AC = AB'C + ABC = m_5 + m_7 \\
+                      &= \overline{\overline{m_5}\cdot\overline{m_7}} \\
+                      &= \overline{\overline{Y_5}\cdot\overline{Y_7}} \\
+                  Y_2 &= A'B'C + AB'C' + (A'+A)BC \\
+                      &= m_1 + m_3 + m_4 + m_7 \\
+                      &= \overline{\overline{Y_1}\,\overline{Y_3}\,\overline{Y_4}\,\overline{Y_7}} \\
+                  Y_3 &= A'(B'+B)C' + ABC' \\
+                      &= m_0 + m_2 + m_6 \\
+                      &= \overline{\overline{Y_0}\,\overline{Y_2}\,\overline{Y_6}}
+                \end{aligned}$$
+                <p><b>② 芯片接线与外接门电路</b>：</p>
+                <ul>
+                  <li>使能端：$S_1 = 1$（接 $V_{CC}$），$S_2' = S_3' = 0$（接地）；</li>
+                  <li>地址端：$A_2 = A,\; A_1 = B,\; A_0 = C$；</li>
+                  <li>$Y_1$：用 2 输入与非门接 $\overline{Y_5}, \overline{Y_7}$；</li>
+                  <li>$Y_2$：用 4 输入与非门接 $\overline{Y_1}, \overline{Y_3}, \overline{Y_4}, \overline{Y_7}$；</li>
+                  <li>$Y_3$：用 3 输入与非门接 $\overline{Y_0}, \overline{Y_2}, \overline{Y_6}$。</li>
+                </ul>
+                <div class="svg-box">
+                  <svg viewBox="0 0 520 250" width="480" height="230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+                    <rect x="115" y="20" width="130" height="210" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                    <text x="180" y="42" text-anchor="middle" font-weight="bold" fill="#1d4ed8">74HC138</text>
+                    <text x="180" y="58" text-anchor="middle" font-size="10" fill="#475569">3-8 译码器</text>
+                    <!-- Left inputs -->
+                    <line x1="55" y1="80" x2="115" y2="80" stroke="#1e293b" stroke-width="1.6"/>
+                    <text x="48" y="84" text-anchor="end">A</text><text x="122" y="84">A2</text>
+                    <line x1="55" y1="105" x2="115" y2="105" stroke="#1e293b" stroke-width="1.6"/>
+                    <text x="48" y="109" text-anchor="end">B</text><text x="122" y="109">A1</text>
+                    <line x1="55" y1="130" x2="115" y2="130" stroke="#1e293b" stroke-width="1.6"/>
+                    <text x="48" y="134" text-anchor="end">C</text><text x="122" y="134">A0</text>
+                    <!-- Enables -->
+                    <line x1="55" y1="168" x2="115" y2="168" stroke="#0d9488" stroke-width="1.5"/>
+                    <text x="48" y="172" text-anchor="end" fill="#0f766e">1(VCC)</text><text x="122" y="172" fill="#0f766e">S1</text>
+                    <line x1="55" y1="193" x2="109" y2="193" stroke="#dc2626" stroke-width="1.5"/>
+                    <circle cx="112" cy="193" r="3" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+                    <text x="48" y="197" text-anchor="end" fill="#b91c1c">0(GND)</text><text x="122" y="197" fill="#b91c1c">S2'</text>
+                    <line x1="55" y1="215" x2="109" y2="215" stroke="#dc2626" stroke-width="1.5"/>
+                    <circle cx="112" cy="215" r="3" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+                    <text x="48" y="219" text-anchor="end" fill="#b91c1c">0(GND)</text><text x="122" y="219" fill="#b91c1c">S3'</text>
+                    <!-- Outputs Y0'~Y7' labels -->
+                    <g fill="#1e293b" font-size="11">
+                      <text x="238" y="80" text-anchor="end">Y0'</text>
+                      <text x="238" y="100" text-anchor="end">Y1'</text>
+                      <text x="238" y="120" text-anchor="end">Y2'</text>
+                      <text x="238" y="140" text-anchor="end">Y3'</text>
+                      <text x="238" y="160" text-anchor="end">Y4'</text>
+                      <text x="238" y="180" text-anchor="end">Y5'</text>
+                      <text x="238" y="200" text-anchor="end">Y6'</text>
+                      <text x="238" y="220" text-anchor="end">Y7'</text>
+                    </g>
+                    <!-- 3 NAND boxes -->
+                    <rect x="355" y="34" width="66" height="44" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+                    <text x="388" y="61" text-anchor="middle" font-weight="bold" fill="#92400e">&amp;</text>
+                    <circle cx="425" cy="56" r="4" fill="#fff" stroke="#d97706" stroke-width="1.8"/>
+                    <line x1="429" y1="56" x2="470" y2="56" stroke="#d97706" stroke-width="1.8"/>
+                    <text x="476" y="60" font-weight="bold" fill="#92400e">Y1</text>
+                    <text x="350" y="49" text-anchor="end" font-size="10" fill="#92400e">Y5', Y7'</text>
+
+                    <rect x="355" y="102" width="66" height="52" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+                    <text x="388" y="133" text-anchor="middle" font-weight="bold" fill="#166534">&amp;</text>
+                    <circle cx="425" cy="128" r="4" fill="#fff" stroke="#16a34a" stroke-width="1.8"/>
+                    <line x1="429" y1="128" x2="470" y2="128" stroke="#16a34a" stroke-width="1.8"/>
+                    <text x="476" y="132" font-weight="bold" fill="#166534">Y2</text>
+                    <text x="350" y="122" text-anchor="end" font-size="10" fill="#166534">Y1', Y3',</text>
+                    <text x="350" y="136" text-anchor="end" font-size="10" fill="#166534">Y4', Y7'</text>
+
+                    <rect x="355" y="178" width="66" height="46" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+                    <text x="388" y="206" text-anchor="middle" font-weight="bold" fill="#5b21b6">&amp;</text>
+                    <circle cx="425" cy="201" r="4" fill="#fff" stroke="#7c3aed" stroke-width="1.8"/>
+                    <line x1="429" y1="201" x2="470" y2="201" stroke="#7c3aed" stroke-width="1.8"/>
+                    <text x="476" y="205" font-weight="bold" fill="#5b21b6">Y3</text>
+                    <text x="350" y="205" text-anchor="end" font-size="10" fill="#5b21b6">Y0', Y2', Y6'</text>
+
+                    <!-- Bus connector arrows -->
+                    <line x1="245" y1="76" x2="275" y2="76" stroke="#7c3aed" stroke-width="1.2"/>
+                    <line x1="245" y1="96" x2="275" y2="96" stroke="#16a34a" stroke-width="1.2"/>
+                    <line x1="245" y1="116" x2="275" y2="116" stroke="#7c3aed" stroke-width="1.2"/>
+                    <line x1="245" y1="136" x2="275" y2="136" stroke="#16a34a" stroke-width="1.2"/>
+                    <line x1="245" y1="156" x2="275" y2="156" stroke="#16a34a" stroke-width="1.2"/>
+                    <line x1="245" y1="176" x2="275" y2="176" stroke="#d97706" stroke-width="1.2"/>
+                    <line x1="245" y1="196" x2="275" y2="196" stroke="#7c3aed" stroke-width="1.2"/>
+                    <line x1="245" y1="216" x2="275" y2="216" stroke="#475569" stroke-width="1.2"/>
+                    <line x1="275" y1="56" x2="275" y2="216" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.4"/>
+                    <line x1="275" y1="56" x2="355" y2="56" stroke="#d97706" stroke-width="1.6"/>
+                    <line x1="275" y1="128" x2="355" y2="128" stroke="#16a34a" stroke-width="1.6"/>
+                    <line x1="275" y1="201" x2="355" y2="201" stroke="#7c3aed" stroke-width="1.6"/>
+                  </svg>
+                  <div class="svg-caption">题 4.12：单片 74HC138 + 3 个与非门实现多输出函数逻辑图</div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <h3>3. 二-十进制译码器与七段显示译码器 74LS48</h3>
+        <ul>
+          <li><b>二-十进制译码器（4 线-10 线）</b>：将 8421 BCD 码（$0000\sim 1001$）译为 10 个低有效输出 $\overline{Y_0}\sim\overline{Y_9}$；输入 $1010\sim 1111$ 伪码时所有输出全为 1，具备<b>拒绝伪码</b>功能。</li>
+          <li><b>七段 LED 数码管驱动方式</b>：
+            <ul>
+              <li><b>共阴极（公共端接地）</b>：需<b>高电平驱动</b>（如 <code>74LS48</code>，内置上拉，串联限流电阻 $R \approx 1\text{ k}\Omega$，LED 导通压降约 $2\text{ V}$，工作电流 $1\sim 10\text{ mA}$）；</li>
+              <li><b>共阳极（公共端接 $V_{CC}$）</b>：需<b>低电平驱动</b>（如 <code>74LS47</code>）。</li>
+            </ul>
+          </li>
+          <li><b>7448 三大控制端（低电平有效，填空常考！）</b>：
+            <ol>
+              <li><b>$\overline{LT}$（灯测试端）</b>：$\overline{LT}=0$（且 $\overline{BI}=1$）时，不管输入什么，7 段全亮显示数字 <b>8</b>（检查数码管好坏）；正常工作接 <b>1</b>。</li>
+              <li><b>$\overline{BI}/\overline{RBO}$（灭灯输入 / 灭零输出）</b>：作输入接 <b>0</b> 时强制全部灭灯（优先级最高）；作输出时，当本位为 0 且被灭零后自动输出 0，传给下一位的 $\overline{RBI}$ 实现多位整数高位消隐（如把 <code>00013.700</code> 显示成 <code>13.7</code>）。</li>
+              <li><b>$\overline{RBI}$（灭零输入）</b>：仅当输入 $A_3A_2A_1A_0 = 0000$ 且 $\overline{RBI}=0$ 时灭灯；若输入非 0，则正常显示。</li>
+            </ol>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 4.3.3: Multiplexers -->
+      <section class="card" id="sec-4-3-mux">
+        <h2>§4.3.3 常用 MSI 部件之数据选择器（74HC153 与 74HC151） <span class="sec-tag hot">必考大题</span></h2>
+
+        <h3>1. 数据选择器（MUX）工作原理与双 4 选 1（74LS153 / 74HC153）</h3>
+        <p>数据选择器相当于一个<b>由地址代码控制的多路单刀多掷电子开关</b>，从 $2^k$ 路输入数据 $D_0\sim D_{2^k-1}$ 中选中一路送到输出端 $Y$。</p>
+        <div class="callout formula">
+          <div class="callout-title">📐 74HC153（双 4 选 1）与 74HC151（8 选 1）标准输出公式</div>
+          <p><b>① 4 选 1 数据选择器（74HC153 单片含两组独立 4 选 1，共用 $A_1, A_0$，独立使能 $\overline{1S}, \overline{2S}$）</b>：</p>
+          <p>当使能端 $\overline{S}=1$ 时禁止工作，$Y=0$；当 $\overline{S}=0$ 时工作：</p>
+          $$\begin{aligned}
+            Y &= A_1'A_0'D_0 + A_1'A_0 D_1 + A_1 A_0' D_2 + A_1 A_0 D_3 \\
+              &= \sum_{i=0}^{3} m_i D_i
+          \end{aligned}$$
+          <p><b>② 8 选 1 数据选择器（74HC151，低有效使能 $\overline{S}$，带原/反互补输出 $Y, Y'$）</b>：</p>
+          <p>当 $\overline{S}=1$ 时 $Y=0, Y'=1$；当 $\overline{S}=0$ 时工作：</p>
+          $$\begin{aligned}
+            Y &= \sum_{i=0}^{7} m_i(A_2, A_1, A_0)\cdot D_i \\
+              &= A_2'A_1'A_0'D_0 + A_2'A_1'A_0 D_1 + \cdots + A_2 A_1 A_0 D_7
+          \end{aligned}$$
+        </div>
+
+        <h3>2. 数据选择器扩展：一片双 4 选 1（74LS153）拼成 8 选 1</h3>
+        <p><b>核心思路（课件第 71 页）</b>：8 选 1 需要 3 位地址 $A_2, A_1, A_0$，74LS153 只有 $A_1, A_0$，怎么办？<b>借用两组的独立使能端 $\overline{1S}, \overline{2S}$ 作为最高地址位 $A_2$！</b></p>
+        <ul>
+          <li>$A_2$ 直接接 $\overline{1S}$，$A_2$ 经反相器接 $\overline{2S}$；</li>
+          <li>当 $A_2=0$ 时：$\overline{1S}=0$（组 1 选通 $D_0\sim D_3$），$\overline{2S}=1$（组 2 输出恒 0）；</li>
+          <li>当 $A_2=1$ 时：$\overline{1S}=1$（组 1 输出恒 0），$\overline{2S}=0$（组 2 选通 $D_4\sim D_7$）；</li>
+          <li>最后用一个 <b>2 输入或门</b> 把 $1Y$ 和 $2Y$ 合并：$Y = 1Y + 2Y$，即成完整 8 选 1！</li>
+        </ul>
+
+        <h3>3. 用数据选择器实现逻辑函数“万能降维法”</h3>
+        <div class="callout tip">
+          <div class="callout-title">⚡ 降维法 3 步秒杀（$n$ 变量函数用 $2^{n-1}$ 选 1 实现，100% 必考！）</div>
+          <ol>
+            <li><b>选定地址变量</b>：如 4 变量函数 $Y(A,B,C,D)$ 用 8 选 1（74HC151），令高位地址接 $A, B, C$（$A_2=A, A_1=B, A_0=C$），剩下的变量 $D$ 作为数据输入；</li>
+            <li><b>展开配对读 $D_i$</b>：把函数写成按 $A,B,C$ 的 8 个最小项分组的形式，对比 $Y=\sum_{i=0}^{7} m_i D_i$，直接读出每个 $D_i$ 的取值（只可能是 <b>$0,\; 1,\; D,\; D'$</b> 四者之一！）；
+              <ul>
+                <li><i>口诀验算</i>：对每一组 $(A,B,C)$，分别令 $D=0$ 和 $D=1$ 代入原式算 $Y$：
+                  <ul>
+                    <li>$D=0\to 0,\; D=1\to 0 \implies D_i = 0$；</li>
+                    <li>$D=0\to 1,\; D=1\to 1 \implies D_i = 1$（特别注意 $D+D'=1$！）；</li>
+                    <li>$D=0\to 0,\; D=1\to 1 \implies D_i = D$；</li>
+                    <li>$D=0\to 1,\; D=1\to 0 \implies D_i = D'$。</li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+            <li><b>画全电路图</b>：别漏画使能端 $\overline{S}=0$（接地）、$D'$ 所需的非门，以及 $0/1$ 电源接地标注！</li>
+          </ol>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">📘 课件例题：用 74LS153（4 选 1）实现 3 变量函数</div>
+            <p>设用 74LS153 的一组 4 选 1 实现 $Y = A'B'C + A'BC' + AB'C' + ABC$（3 变量全加器和）：</p>
+            <p><b>解</b>：令 $A_1 = A,\; A_0 = B$，$\overline{S}=0$，将 $Y$ 按 $(A,B)$ 展开：</p>
+            $$\begin{aligned}
+              Y &= A'B'\cdot(C) + A'B\cdot(C') \\
+                &\quad + AB'\cdot(C') + AB\cdot(C)
+            \end{aligned}$$
+            <p>对比 $Y = A_1'A_0'D_0 + A_1'A_0D_1 + A_1A_0'D_2 + A_1A_0D_3$ 得：</p>
+            $$D_0 = C,\quad D_1 = C',\quad D_2 = C',\quad D_3 = C$$
+            <p>仅需 1 个非门把 $C$ 变成 $C'$ 即可连线完成！</p>
+          </div>
+
+          <div class="hw-card">
+            <span class="hw-badge">📝 作业原题 · 题 4.19（P212）</span>
+            <p><b>原题</b>：用 8 选 1 数据选择器 <code>74HC151</code> 产生逻辑函数：</p>
+            $$Y = AC'D + A'B'CD + BC + BC'D'$$
+            <div class="teacher-note">
+              <b>🔴 老师课堂红字批注</b>：“4.19 <b>没画电路图</b>！” 算出 $D_0\sim D_7$ 只是第一步，考试不画芯片接线图至少扣一半分数！此外注意 $m_6$ 处 $D+D'=1$ 千万别化错！
+            </div>
+            <details open>
+              <summary>✅ 查看题 4.19 完整推导与电路连线图</summary>
+              <div class="hw-ans">
+                <p><b>① 令 $A_2=A,\; A_1=B,\; A_0=C$，$\overline{S}=0$</b>，把每一项按 $(A,B,C)$ 补全展开：</p>
+                $$\begin{aligned}
+                  AC'D &= A(B'+B)C'D = AB'C'D + ABC'D \\
+                  A'B'CD &= A'B'C\cdot D \\
+                  BC &= (A'+A)BC\cdot 1 = A'BC\cdot 1 + ABC\cdot 1 \\
+                  BC'D' &= (A'+A)BC'D' = A'BC'D' + ABC'D'
+                \end{aligned}$$
+                <p><b>② 按 8 个最小项 $m_0\sim m_7$ 合并同类项</b>：</p>
+                $$\begin{aligned}
+                  Y &= A'B'C'\cdot 0 + A'B'C\cdot D + A'BC'\cdot D' \\
+                    &\quad + A'BC\cdot 1 + AB'C'\cdot D + AB'C\cdot 0 \\
+                    &\quad + ABC'\cdot(D+D') + ABC\cdot 1
+                \end{aligned}$$
+                <p>因为 $D + D' = 1$，与 $Y = \sum_{i=0}^{7} m_i D_i$ 逐项对比得：</p>
+                $$\begin{aligned}
+                  &D_0 = 0,\quad D_1 = D,\quad D_2 = D',\quad D_3 = 1, \\
+                  &D_4 = D,\quad D_5 = 0,\quad D_6 = 1,\quad D_7 = 1
+                \end{aligned}$$
+                <div class="svg-box">
+                  <svg viewBox="0 0 460 250" width="440" height="238" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11.5">
+                    <rect x="165" y="18" width="150" height="214" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+                    <text x="240" y="40" text-anchor="middle" font-weight="bold" fill="#0f766e">74HC151</text>
+                    <text x="240" y="55" text-anchor="middle" font-size="10" fill="#475569">8 选 1 数据选择器</text>
+                    <!-- D0-D7 inputs -->
+                    <g stroke="#1e293b" stroke-width="1.4">
+                      <line x1="95" y1="74" x2="165" y2="74"/>
+                      <line x1="95" y1="92" x2="165" y2="92"/>
+                      <line x1="95" y1="110" x2="165" y2="110"/>
+                      <line x1="95" y1="128" x2="165" y2="128"/>
+                      <line x1="95" y1="146" x2="165" y2="146"/>
+                      <line x1="95" y1="164" x2="165" y2="164"/>
+                      <line x1="95" y1="182" x2="165" y2="182"/>
+                      <line x1="95" y1="200" x2="165" y2="200"/>
+                    </g>
+                    <!-- Inverter for D2=D' -->
+                    <polygon points="108,103 108,117 124,110" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+                    <circle cx="127" cy="110" r="2.8" fill="#fff" stroke="#d97706" stroke-width="1.4"/>
+                    <g font-size="11" text-anchor="end">
+                      <text x="88" y="78" fill="#64748b">0 (GND)</text>
+                      <text x="88" y="96" fill="#1d4ed8" font-weight="bold">D</text>
+                      <text x="88" y="114" fill="#d97706" font-weight="bold">D → 非门 → D'</text>
+                      <text x="88" y="132" fill="#16a34a" font-weight="bold">1 (VCC)</text>
+                      <text x="88" y="150" fill="#1d4ed8" font-weight="bold">D</text>
+                      <text x="88" y="168" fill="#64748b">0 (GND)</text>
+                      <text x="88" y="186" fill="#16a34a" font-weight="bold">1 (VCC)</text>
+                      <text x="88" y="204" fill="#16a34a" font-weight="bold">1 (VCC)</text>
+                    </g>
+                    <g font-size="11" fill="#0f172a">
+                      <text x="172" y="78">D0</text>
+                      <text x="172" y="96">D1</text>
+                      <text x="172" y="114">D2</text>
+                      <text x="172" y="132">D3</text>
+                      <text x="172" y="150">D4</text>
+                      <text x="172" y="168">D5</text>
+                      <text x="172" y="186">D6</text>
+                      <text x="172" y="204">D7</text>
+                    </g>
+                    <!-- Enable S' -->
+                    <line x1="95" y1="220" x2="159" y2="220" stroke="#dc2626" stroke-width="1.5"/>
+                    <circle cx="162" cy="220" r="3" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+                    <text x="88" y="224" text-anchor="end" fill="#b91c1c" font-size="11">0 (GND)</text>
+                    <text x="172" y="224" fill="#b91c1c" font-size="11">S'</text>
+                    <!-- Address pins at bottom/right -->
+                    <line x1="315" y1="90" x2="375" y2="90" stroke="#1e293b" stroke-width="1.5"/>
+                    <text x="308" y="94" text-anchor="end">A2</text><text x="382" y="94" font-weight="bold">← A</text>
+                    <line x1="315" y1="115" x2="375" y2="115" stroke="#1e293b" stroke-width="1.5"/>
+                    <text x="308" y="119" text-anchor="end">A1</text><text x="382" y="119" font-weight="bold">← B</text>
+                    <line x1="315" y1="140" x2="375" y2="140" stroke="#1e293b" stroke-width="1.5"/>
+                    <text x="308" y="144" text-anchor="end">A0</text><text x="382" y="144" font-weight="bold">← C</text>
+                    <!-- Output Y -->
+                    <line x1="315" y1="190" x2="395" y2="190" stroke="#2563eb" stroke-width="2.2"/>
+                    <text x="308" y="194" text-anchor="end" font-weight="bold" fill="#1d4ed8">Y</text>
+                    <text x="402" y="194" font-weight="bold" fill="#1d4ed8">输出 Y</text>
+                  </svg>
+                  <div class="svg-caption">题 4.19：用 74HC151 + 1 个非门实现目标函数的完整电路图</div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4.3.4: Adders & CLA -->
+      <section class="card" id="sec-4-3-add">
+        <h2>§4.3.4 加法器与超前进位（半加/全加器 &amp; 74HC283） <span class="sec-tag hot">重点大题</span></h2>
+
+        <h3>1. 1 位半加器与 1 位全加器（必背公式与定义）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 半加器 vs 全加器（老师明确列为期末考点！）</div>
+          <ul>
+            <li><b>半加器（Half Adder）</b>：只将两个 1 位二进制数 $A, B$ 相加，<b>不考虑来自低位的进位</b>：
+              $$S = A \oplus B, \qquad C_o = AB$$
+            </li>
+            <li><b>全加器（Full Adder，如 74LS183 双全加器）</b>：将本位两个加数 $A_i, B_i$ 与来自低位的进位 $C_{i-1}$ 三者相加，输出本位和 $S_i$ 与向高位的进位 $C_i$：
+              $$\begin{aligned}
+                S_i &= A_i \oplus B_i \oplus C_{i-1} \\
+                C_i &= A_i B_i + (A_i \oplus B_i) C_{i-1} \\
+                    &= A_i B_i + A_i C_{i-1} + B_i C_{i-1}
+              \end{aligned}$$
+            </li>
+          </ul>
+        </div>
+
+        <h3>2. 多位加法器：串行进位 vs 超前进位（CLA, 74HC283）</h3>
+        <ul>
+          <li><b>串行进位加法器（行波进位）</b>：将 4 个全加器首尾串联，高位必须等低位算完进位 $C_{i-1}$ 才能开始计算，总延迟随位数线性增长（速度慢）。</li>
+          <li><b>超前进位加法器（Carry Look-Ahead，74HC283 / 74LS283 核心原理）</b>：
+            <p>对第 $i$ 位定义两个只依赖本位输入的量：</p>
+            <ul>
+              <li><b>进位生成函数</b> $G_i = A_i B_i$（本位两数均为 1，必产生进位）；</li>
+              <li><b>进位传递函数</b> $P_i = A_i \oplus B_i$（本位恰有一个 1，把低位进位原样传给高位）。</li>
+            </ul>
+            <p>于是递推关系 $C_i = G_i + P_i C_{i-1}$ 可逐级展开为直接由 $A, B$ 与最低进位 $C_0$ 并行决定的式子（彻底摆脱逐级等待！）：</p>
+            $$\begin{aligned}
+              C_1 &= G_0 + P_0 C_0 \\
+              C_2 &= G_1 + P_1 G_0 + P_1 P_0 C_0 \\
+              C_3 &= G_2 + P_2 G_1 + P_2 P_1 G_0 \\
+                  &\quad + P_2 P_1 P_0 C_0 \\
+              C_4 &= G_3 + P_3 G_2 + P_3 P_2 G_1 \\
+                  &\quad + P_3 P_2 P_1 G_0 + P_3 P_2 P_1 P_0 C_0
+            \end{aligned}$$
+            <p>所有 4 位进位均只需经过<b>二级与-或门延迟</b>即可同时得出，运算速度极大提高！</p>
+          </li>
+        </ul>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">📘 课件例题：用 4 位加法器 74LS283 实现 8421 BCD 转余 3 码</div>
+            <p><b>原理</b>：余 3 码 $= \text{8421 BCD 码} + (0011)_2$。</p>
+            <p><b>接法</b>：</p>
+            <ul>
+              <li>$A_3A_2A_1A_0$ 接输入的 4 位 8421 BCD 码；</li>
+              <li>$B_3B_2B_1B_0$ 接固定常量 <code>0011</code>（即 $B_3=B_2=0,\; B_1=B_0=1$）；</li>
+              <li>低位进位输入 $C_0 = 0$（接地）；</li>
+              <li>输出 $S_3S_2S_1S_0$ 即为对应的 4 位余 3 码！</li>
+            </ul>
+            <p><i>提示</i>：用同样思想也能实现 4 位加法器级联（低位片 $C_4$ 接高位片 $C_0$，构成 8 位并行加法器）。</p>
+          </div>
+
+          <div class="hw-card">
+            <span class="hw-badge">📝 作业原题 · 题 4.25（P213 · 压轴难题）</span>
+            <p><b>原题</b>：试用 4 位并行加法器 <code>74LS283 / 74HC283</code> 设计一个加/减运算电路。当控制信号 $M=0$ 时，将两个输入的 4 位二进制数相加；当 $M=1$ 时，将两个输入的 4 位二进制数相减。两数相加减的绝对值不大于 15，允许附加必要的门电路。</p>
+            <div class="teacher-note">
+              <b>🔴 老师课堂红字批注</b>：“4.25 <b>难</b>！很多同学<b>缺少文字说明</b>！一定要写清核心思路：① $B_i\oplus 1 = B_i'$，$B_i\oplus 0 = B_i$；② 正数补码=原码，负数原码→反码+1→补码；③ <b>$M$ 就是第二个数的符号位！</b> 符号位输出 = 两个加数的符号位 + 来自最高数值位的进位 $C_4$ 相加！”
+            </div>
+            <details open>
+              <summary>✅ 查看题 4.25 完整设计原理、公式与电路图</summary>
+              <div class="hw-ans">
+                <p><b>① 核心补码运算原理（答题必写文字说明！）</b>：</p>
+                <p>设输入的两个 4 位正二进制数（无符号幅值，视为符号位均为 0 的有符号数）为 $A = A_3A_2A_1A_0$、$B = B_3B_2B_1B_0$，控制端 $M$ 兼作第二个操作数的<b>符号位</b>（$M=0$ 表示 $+B$；$M=1$ 表示 $-B$）：</p>
+                <ul>
+                  <li><b>当 $M=0$（做加法 $A + B$）</b>：正数补码 = 原码。需向 74HC283 输入 $A$、$B$，且 $C_0 = 0$，得和 $S = A + B$。因题目给定结果绝对值 $\le 15$，故 $C_4 = 0$，和的符号位 $S_f = 0 \oplus M \oplus C_4 = 0$（正数）。</li>
+                  <li><b>当 $M=1$（做减法 $A - B = A + [-B]_{\text{补}}$）</b>：
+                    $$\begin{aligned}
+                      [-B]_{\text{补}} &= \underbrace{1}_{\text{符号 }M}\,
+                                          \underbrace{B_3'B_2'B_1'B_0' + 1}_{\text{反码}+1}
+                    \end{aligned}$$
+                    用 4 个异或门将 $B_i$ 与 $M$ 异或（利用 $B_i\oplus 0=B_i$、$B_i\oplus 1=B_i'$），同时把 $M$ 直接接到进位输入端 $C_0$，即可在 74HC283 内一步完成数值位补码相加：
+                    $$S = A + (B \oplus M) + M$$
+                  </li>
+                  <li><b>符号位 $S_f$ 的生成</b>：将 $A$ 的符号位（恒 0）、第二数的符号位（$M$）与来自最高数值位的进位 $C_4$ 相加（即 1 位全加器的和输出）：
+                    $$S_f = 0 \oplus M \oplus C_4 = M \oplus C_4$$
+                    <ul>
+                      <li>当 $M=1$ 且 $A \ge B$ 时：$A + (2^4 - B) = 2^4 + (A-B) \ge 2^4 \implies C_4=1 \implies S_f = 1\oplus 1 = 0$（结果为正，$S_3S_2S_1S_0$ 直接为差值原码）；</li>
+                      <li>当 $M=1$ 且 $A &lt; B$ 时：$A + (2^4 - B) &lt; 2^4 \implies C_4=0 \implies S_f = 1\oplus 0 = 1$（结果为负，$S_3S_2S_1S_0$ 为负数差值的<b>补码</b>，若需绝对值可再求补）。</li>
+                    </ul>
+                  </li>
+                </ul>
+                <div class="svg-box">
+                  <svg viewBox="0 0 500 220" width="470" height="206" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11">
+                    <!-- M bus -->
+                    <text x="16" y="34" font-weight="bold" fill="#dc2626">M (0:加 / 1:减)</text>
+                    <line x1="112" y1="30" x2="425" y2="30" stroke="#dc2626" stroke-width="1.6"/>
+                    <!-- 4 XOR gates -->
+                    <g stroke="#2563eb" stroke-width="1.5" fill="#eff6ff">
+                      <rect x="130" y="54" width="48" height="24" rx="5"/>
+                      <rect x="195" y="54" width="48" height="24" rx="5"/>
+                      <rect x="260" y="54" width="48" height="24" rx="5"/>
+                      <rect x="325" y="54" width="48" height="24" rx="5"/>
+                    </g>
+                    <g text-anchor="middle" fill="#1d4ed8" font-weight="bold">
+                      <text x="154" y="70">=1</text>
+                      <text x="219" y="70">=1</text>
+                      <text x="284" y="70">=1</text>
+                      <text x="349" y="70">=1</text>
+                    </g>
+                    <!-- Drops from M to XORs & C0 & Sign XOR -->
+                    <g stroke="#dc2626" stroke-width="1.3">
+                      <line x1="144" y1="30" x2="144" y2="54"/>
+                      <line x1="209" y1="30" x2="209" y2="54"/>
+                      <line x1="274" y1="30" x2="274" y2="54"/>
+                      <line x1="339" y1="30" x2="339" y2="54"/>
+                      <line x1="396" y1="30" x2="396" y2="140"/>
+                      <line x1="396" y1="140" x2="365" y2="140"/>
+                      <line x1="425" y1="30" x2="425" y2="108"/>
+                    </g>
+                    <!-- B3..B0 labels -->
+                    <g text-anchor="middle" fill="#0f172a" font-size="10.5">
+                      <text x="164" y="48">B3</text>
+                      <text x="229" y="48">B2</text>
+                      <text x="294" y="48">B1</text>
+                      <text x="359" y="48">B0</text>
+                    </g>
+                    <!-- 74HC283 Box -->
+                    <rect x="115" y="106" width="250" height="72" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+                    <text x="240" y="138" text-anchor="middle" font-weight="bold" font-size="13" fill="#166534">74HC283 / 74LS283</text>
+                    <text x="240" y="156" text-anchor="middle" font-size="10" fill="#475569">A3~A0 直接接入 | B3~B0 接异或输出</text>
+                    <text x="355" y="144" text-anchor="end" font-size="10.5" fill="#dc2626" font-weight="bold">C0</text>
+                    <text x="123" y="144" font-size="10.5" fill="#0f766e" font-weight="bold">C4</text>
+                    <!-- XOR to 283 -->
+                    <g stroke="#2563eb" stroke-width="1.4">
+                      <line x1="154" y1="78" x2="154" y2="106"/>
+                      <line x1="219" y1="78" x2="219" y2="106"/>
+                      <line x1="284" y1="78" x2="284" y2="106"/>
+                      <line x1="349" y1="78" x2="349" y2="106"/>
+                    </g>
+                    <!-- A3..A0 input from left -->
+                    <line x1="38" y1="122" x2="115" y2="122" stroke="#0f172a" stroke-width="1.6"/>
+                    <text x="34" y="126" text-anchor="end" font-weight="bold">A3~A0</text>
+                    <!-- Outputs S3..S0 -->
+                    <line x1="240" y1="178" x2="240" y2="206" stroke="#16a34a" stroke-width="2"/>
+                    <text x="240" y="217" text-anchor="middle" font-weight="bold" fill="#166534">和/差补码输出 S3 S2 S1 S0</text>
+                    <!-- Sign XOR gate -->
+                    <line x1="115" y1="140" x2="88" y2="140" stroke="#0f766e" stroke-width="1.5"/>
+                    <line x1="88" y1="140" x2="88" y2="195" stroke="#0f766e" stroke-width="1.5"/>
+                    <line x1="88" y1="195" x2="412" y2="195" stroke="#0f766e" stroke-width="1.5"/>
+                    <line x1="412" y1="195" x2="412" y2="148" stroke="#0f766e" stroke-width="1.5"/>
+                    <rect x="404" y="108" width="56" height="40" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+                    <text x="432" y="132" text-anchor="middle" font-weight="bold" fill="#92400e">=1</text>
+                    <line x1="460" y1="128" x2="492" y2="128" stroke="#d97706" stroke-width="1.8"/>
+                    <text x="462" y="118" font-weight="bold" fill="#92400e" font-size="10.5">符号位</text>
+                    <text x="462" y="144" font-weight="bold" fill="#92400e" font-size="10.5">Sf=M⊕C4</text>
+                  </svg>
+                  <div class="svg-caption">题 4.25：74HC283 + 5 个异或门构成的 4 位可控加/减法器（含符号位）</div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4.3.5: Magnitude Comparators -->
+      <section class="card" id="sec-4-3-cmp">
+        <h2>§4.3.5 数值比较器（1 位与 4 位 74HC85） <span class="sec-tag">常考小题</span></h2>
+
+        <h3>1. 1 位数值比较器</h3>
+        <p>比较两个 1 位二进制数 $A$ 与 $B$ 的大小，三个互斥输出表达式为：</p>
+        $$\begin{aligned}
+          F_{A\gt B} &= AB', \qquad F_{A\lt B} = A'B \\
+          F_{A=B} &= A'B' + AB = A \odot B = \overline{A \oplus B}
+        \end{aligned}$$
+
+        <h3>2. 4 位集成数值比较器 74HC85 / 74LS85 与位数扩展</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 多位比较原则与 74HC85 级联规则</div>
+          <ul>
+            <li><b>比较原则</b>：<b>自高而低逐位比较</b>，高位一旦分出大小（$A_3\neq B_3$），立即锁定结果，不再看低位；<b>只有当所有高位均相等时</b>，才依次比较下一位，直至 4 位全相等时由<b>级联输入端</b> $I_{A\gt B}, I_{A\lt B}, I_{A=B}$ 决定输出！</li>
+            <li><b>单片 74HC85 接线必考点</b>：单独比较两个 4 位数时，级联输入端必须接成：
+              $$\begin{aligned}
+                I_{A=B} &= 1, \quad I_{A\gt B} = 0, \quad I_{A\lt B} = 0
+              \end{aligned}$$
+              （若误把 $I_{A=B}$ 接地，两数相等时三个输出全为 0，必出错！）</li>
+            <li><b>两片 74HC85 串联扩展为 8 位比较器</b>：
+              <ul>
+                <li><b>低位片</b>（比较 $A_3\sim A_0$ 与 $B_3\sim B_0$）：级联输入端接 $I_{A=B}=1,\; I_{A\gt B}=I_{A\lt B}=0$；</li>
+                <li><b>高位片</b>（比较 $A_7\sim A_4$ 与 $B_7\sim B_4$）：其级联输入端 $I_{A\gt B}, I_{A\lt B}, I_{A=B}$ 分别接<b>低位片的输出端</b> $F_{A\gt B}, F_{A\lt B}, F_{A=B}$；</li>
+                <li>高位片的三个输出端即为整个 8 位数的最终比较结果！</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 4.4: Race & Hazard -->
+      <section class="card" id="sec-4-4">
+        <h2>§4.4 组合逻辑电路中的竞争-冒险现象及消除 <span class="sec-tag hot">必考简答/分析</span></h2>
+
+        <h3>1. 核心概念（简答题必背定义！）</h3>
+        <div class="callout danger">
+          <div class="callout-title">🚨 竞争（Competition）vs 冒险（Hazard）</div>
+          <ul>
+            <li><b>竞争</b>：门电路的两个输入信号<b>同时向相反的逻辑电平跳变</b>（例如一个 $1\to 0$、另一个 $0\to 1$），由于经过不同路径的门电路传输延迟时间略有差异，到达门输入端有先有后的现象。</li>
+            <li><b>竞争-冒险</b>：由于竞争的存在，导致门电路输出端在稳态切换瞬间出现<b>不应有的暂态尖峰脉冲（毛刺）</b>的现象。</li>
+            <li><b>注意</b>：有竞争<b>不一定</b>产生冒险；但产生冒险必然存在竞争！</li>
+          </ul>
+        </div>
+
+        <h3>2. 竞争-冒险的 3 种判别方法</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">判别方法</th>
+                <th style="width:46%;">操作准则与判据</th>
+                <th style="width:36%;">冒险类型与易错警告</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>① 代数法</b><br>（考试主力！）</td>
+                <td>固定其余变量为特定常数，若电路的<b>未化简逻辑式</b>能简化为：
+                  $$Y = A + A' \quad\text{或}\quad Y = A \cdot A'$$
+                  则当变量 $A$ 单独跳变时存在竞争-冒险！</td>
+                <td>
+                  • $Y = A + A'$：稳态为 1，瞬时跌落 $\implies$ <b>负尖峰（0 型冒险）</b><br>
+                  • $Y = A \cdot A'$：稳态为 0，瞬时冲高 $\implies$ <b>正尖峰（1 型冒险）</b><br>
+                  • <b>绝不能</b>先把 $A+A'$ 算成 1 化掉！
+                </td>
+              </tr>
+              <tr>
+                <td><b>② 卡诺图法</b><br>（直观秒杀！）</td>
+                <td>按电路<b>实际对应的与项</b>在卡诺图上画圈（不要重新化简！）。若存在两个卡诺圈<b>几何相切</b>，且相切处未被第三个卡诺圈共同包围，则跨越相切处跳变时存在竞争-冒险！</td>
+                <td>如 $Y = AB + A'C$：圈 $AB$（$m_6,m_7$）与圈 $A'C$（$m_1,m_3$）在 $m_3(011)$ 与 $m_7(111)$ 处相切，当 $ABC$ 在 $111 \leftrightarrow 011$ 跳变时必产生 0 型冒险！</td>
+              </tr>
+              <tr>
+                <td><b>③ 实验法</b></td>
+                <td>理论难以判断时，搭接实际电路用示波器观察输出波形。</td>
+                <td>工程验证手段。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>3. 消除竞争-冒险的 3 大经典方法（简答题满分模板！）</h3>
+        <div class="callout tip">
+          <div class="callout-title">🛡️ 消除竞争-冒险三板斧（记牢原理 + 优缺点！）</div>
+          <ol>
+            <li><b>修改逻辑设计——增加冗余项（最根本！）</b>：
+              <p>利用互补合并公式 $AB + A'C = AB + A'C + BC$，在电路中增加多余的乘积项 $BC$（卡诺图上相当于用一个新圈把相切的两个格罩住）：</p>
+              $$Y = AB + A'C + BC$$
+              <p>此时当 $B=C=1$ 时，$Y = A + A' + 1 = 1$，即使 $A$ 和 $A'$ 跳变不同步，冗余项 $BC=1$ 也会死死托住输出为高电平，彻底消除毛刺！</p>
+            </li>
+            <li><b>输出端接入滤波电容</b>：
+              <p>因冒险尖峰脉冲极窄，在输出端对地并联一个小电容（几十至几百 pF）即可将尖峰削弱到门电路阈值电压 $V_{TH}$ 以下。（<i>缺点</i>：会使正常信号的上升/下降沿变缓，降低工作速度。）</p>
+            </li>
+            <li><b>引入选通脉冲（或改用同步时钟采样）</b>：
+              <p>在输出端加一个选通门，仅当输入信号变化完毕、电路过渡过程完全稳定后，才送来选通脉冲 $P=1$ 读取输出，从时间上完全避开毛刺窗口。</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">📘 卡诺图“相切处加冗余圈”直观演示</div>
+            <p>以课件例 $Y = AB + A'C$ 为例（3 变量卡诺图）：</p>
+            <div class="table-wrap">
+              <table class="center-table">
+                <thead>
+                  <tr><th>$C \backslash AB$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><b>0</b></td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+                  <tr><td><b>1</b></td><td>1</td><td class="haz-cell">1 ($m_3$)</td><td class="haz-cell">1 ($m_7$)</td><td>0</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>红底 $m_3(011)$（属 $A'C$ 圈）与 $m_7(111)$（属 $AB$ 圈）<b>紧邻相切但无公圈</b>！当 $B=C=1$ 且 $A$ 在 $1\leftrightarrow 0$ 跳变时，产生 0 型负尖峰。</p>
+            <p><b>消除</b>：加画一个覆盖 $m_3, m_7$ 的红色冗余圈 $BC$，改为 $Y = AB + A'C + BC$，冒险彻底消失！</p>
+          </div>
+
+          <div class="hw-card">
+            <span class="hw-badge">📝 作业原题 · 题 4.32（P214）</span>
+            <p><b>原题</b>：试分析图 P4.32 电路（输出逻辑式为 $Y = A'CD + AB'D + BC' + CD'$）中，当 $A, B, C, D$ 单独一个改变状态时是否存在竞争-冒险现象？如果存在，都发生在其他变量为何种取值的情况下？</p>
+            <div class="teacher-note">
+              <b>🔴 老师课堂红字批注</b>：“4.32 <b>还没理解竞争-冒险的出现原因</b>！当出现 $Y = A + A'$ 时，<b>不要再去讨论 $A=1$ 或 $A=0$ 的情况</b>！只要其余变量固定后函数化为 $A+A'$，就说明 $A$ 单独跳变时存在竞争-冒险！”
+            </div>
+            <details open>
+              <summary>✅ 查看题 4.32 逐变量完整标准解答</summary>
+              <div class="hw-ans">
+                <p>由图 P4.32 得输出逻辑表达式（保留原始门结构，<b>不可化简</b>）：</p>
+                $$Y = A'CD + AB'D + BC' + CD'$$
+                <p>依次考察 4 个变量单独变化时的情况（令不相关的项为 0，使含该变量及其反变量的项同时留存）：</p>
+                <ol>
+                  <li><b>$A$ 单独改变状态</b>：含 $A', A$ 的项为 $A'CD$ 和 $AB'D$。需使 $CD=1,\; B'D=1$ 且其余项 $BC'=0,\; CD'=0$，解得 <b>$B=0,\; C=1,\; D=1$</b>。代入得：
+                    $$Y = A' + A$$
+                    故当 $B=0, C=1, D=1$ 时，$A$ 改变状态存在 0 型竞争-冒险。</li>
+                  <li><b>$B$ 单独改变状态</b>：含 $B', B$ 的项为 $AB'D$ 和 $BC'$。需使 $AD=1,\; C'=1$ 且其余项 $A'CD=0,\; CD'=0$，解得 <b>$A=1,\; C=0,\; D=1$</b>。代入得：
+                    $$Y = B' + B$$
+                    故当 $A=1, C=0, D=1$ 时，$B$ 改变状态存在 0 型竞争-冒险。</li>
+                  <li><b>$C$ 单独改变状态</b>：含 $C$ 的项为 $C(A'D+D')$，含 $C'$ 的项为 $BC'$。需使 $B=1$（同时自动令 $AB'D=0$），且 $A'D+D'=1$，即：
+                    <ul>
+                      <li><b>$A=0,\; B=1,\; D=1$</b>，或</li>
+                      <li><b>$A=\times,\; B=1,\; D=0$</b>（$A$ 可为 0 或 1）。</li>
+                    </ul>
+                    此时 $Y = C + C'$，故 $C$ 改变状态存在 0 型竞争-冒险。</li>
+                  <li><b>$D$ 单独改变状态</b>：含 $D$ 的项为 $D(A'C + AB')$，含 $D'$ 的项为 $CD'$。需使 $C=1$（自动令 $BC'=0$），且 $A'+AB' = A'+B' = 1$（即 $A, B$ 不全为 1）：
+                    <ul>
+                      <li><b>$A=0,\; B=\times,\; C=1$</b>，或</li>
+                      <li><b>$A=1,\; B=0,\; C=1$</b>。</li>
+                    </ul>
+                    此时 $Y = D + D'$，故 $D$ 改变状态存在 0 型竞争-冒险。</li>
+                </ol>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Lab -->
+      <section class="card" id="sec-lab">
+        <h2>🎛️ 交互实验室：74HC138 译码器 &amp; 74HC283 加/减法器实时验算 <span class="sec-tag">动手验证</span></h2>
+        <div class="viz-box">
+          <div class="lab-tabs">
+            <button type="button" class="lab-tab active" id="tab138" onclick="switchLab('138')">🔌 74HC138 译码器仿真</button>
+            <button type="button" class="lab-tab" id="tab283" onclick="switchLab('283')">➕ 74HC283 加/减法器（题 4.25）</button>
+          </div>
+
+          <div id="panel138">
+            <div class="viz-controls">
+              <label>$S_1$:
+                <select id="dS1"><option value="1" selected>1 (有效)</option><option value="0">0 (禁止)</option></select>
+              </label>
+              <label>$S_2'$:
+                <select id="dS2"><option value="0" selected>0 (有效)</option><option value="1">1 (禁止)</option></select>
+              </label>
+              <label>$S_3'$:
+                <select id="dS3"><option value="0" selected>0 (有效)</option><option value="1">1 (禁止)</option></select>
+              </label>
+              <label>$A_2$:
+                <select id="dA2"><option value="0">0</option><option value="1" selected>1</option></select>
+              </label>
+              <label>$A_1$:
+                <select id="dA1"><option value="0" selected>0</option><option value="1">1</option></select>
+              </label>
+              <label>$A_0$:
+                <select id="dA0"><option value="0">0</option><option value="1" selected>1</option></select>
+              </label>
+            </div>
+            <div class="lab-grid" id="out138"></div>
+          </div>
+
+          <div id="panel283" style="display:none;">
+            <div class="viz-controls">
+              <label>控制端 $M$:
+                <select id="aM"><option value="0">0 (加法 A+B)</option><option value="1" selected>1 (减法 A-B)</option></select>
+              </label>
+              <label>$A$ (0~15):
+                <input type="number" id="aA" min="0" max="15" value="5" style="width:72px;" />
+              </label>
+              <label>$B$ (0~15):
+                <input type="number" id="aB" min="0" max="15" value="9" style="width:72px;" />
+              </label>
+            </div>
+            <div class="lab-grid" id="out283"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第四章小模拟（5 道高含金量真题/变式，含折叠解析） <span class="sec-tag hot">考前自测</span></h2>
+        <p style="color:var(--muted); font-size:0.9rem;">建议拿草稿纸独立做完再展开解析！5 题精准覆盖期末简答、译码器、数据选择器、竞争-冒险与综合设计全部大题题型。</p>
+
+        <!-- Quiz 1 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答与判断 · 1（竞争-冒险与冗余项消除 · 模拟中科大考研题）</span><br>已知某组合逻辑电路的输出表达式为 $Y = AB' + BC + A'C'$。<br>(1) 判断该电路是否存在竞争-冒险现象？若存在，指出哪些变量单独跳变、在其余变量为何种取值时发生冒险，并说明是 0 型还是 1 型冒险；<br>(2) 用修改逻辑设计的方法消除全部静态冒险，写出修改后的表达式；再列举另外两种工程消除方法。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <p><b>(1) 代数法逐变量判断</b>（注意保持原式不化简）：</p>
+              <ul>
+                <li><b>$A$ 单独跳变</b>：令 $B=0,\; C=0$，则 $BC=0$，$Y = A\cdot 1 + 0 + A'\cdot 1 = A + A'$ $\implies$ 存在 <b>0 型冒险（负尖峰）</b>；</li>
+                <li><b>$B$ 单独跳变</b>：令 $A=1,\; C=1$，则 $A'C'=0$，$Y = 1\cdot B' + B\cdot 1 + 0 = B' + B$ $\implies$ 存在 <b>0 型冒险（负尖峰）</b>；</li>
+                <li><b>$C$ 单独跳变</b>：令 $A=0,\; B=1$，则 $AB'=0$，$Y = 0 + 1\cdot C + 1\cdot C' = C + C'$ $\implies$ 存在 <b>0 型冒险（负尖峰）</b>。</li>
+              </ul>
+              <p><b>(2) 修改逻辑设计消除全部静态冒险</b>：</p>
+              <p>针对上述三处相切分别加入 3 个冗余项：$B'C'$（防 $A$ 冒险）、$AC$（防 $B$ 冒险）、$A'B$（防 $C$ 冒险），得无冒险表达式：</p>
+              $$Y = AB' + BC + A'C' + B'C' + AC + A'B$$
+              <p>（验证：任取上述三组条件之一，均有冗余项恒为 1，彻底消除毛刺！）</p>
+              <p><b>另外两种消除方法</b>：① 输出端对地并联<b>滤波小电容</b>（几十～几百 pF）；② 输出端引入<b>选通脉冲</b>（避开过渡毛刺期）。</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 2 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">电路分析 · 2（门电路分析与功能识别）</span><br>某组合逻辑电路有 3 个输入端 $A, B, C$ 和 2 个输出端 $D, B_o$，经逐级推导其逻辑函数为：<br>$$D = A \oplus B \oplus C, \qquad B_o = A'B + A'C + BC$$<br>(1) 列出该电路的完整真值表；<br>(2) 准确指出该电路实现的逻辑功能及各端口物理含义（切勿只答“奇校验”！）。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <p><b>(1) 真值表</b>：</p>
+              <div class="table-wrap">
+                <table class="center-table">
+                  <thead>
+                    <tr><th>$A$</th><th>$B$</th><th>$C$</th><th>$D$ (差)</th><th>$B_o$ (借位)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+                    <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+                    <tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+                    <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+                    <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+                    <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><b>(2) 逻辑功能</b>：核对 $A - B - C$ 的二进制减法（如 $0-1-0 = -1$，本位差 $D=1$ 且向高位借位 $B_o=1$；$0-1-1=-2$，差 $D=0$、借位 $B_o=1$；$1-1-1=-1$，差 $D=1$、借位 $B_o=1$）。</p>
+              <p>因此该电路是一个<b>1 位全减器（Full Subtractor）</b>：$A$ 为被减数，$B$ 为减数，$C$ 为来自低位的借位输入，$D$ 为本位差输出，$B_o$ 为向高位的借位输出！</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 3 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">MSI 设计 · 3（74HC138 实现 4 变量函数 · 贴合光电院 09 考研真题）</span><br>试用<b>一片</b> 3 线-8 线译码器 <code>74HC138</code> 和最少数量的门电路，实现逻辑函数：<br>$$Y(A, B, C, D) = A'BC'D + AB'CD + ABCD + A'B'C'D$$<br>写出推导过程并说明各引脚接法。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <p><b>① 观察公因子 $D$（巧用使能端降维！）</b>：</p>
+              <p>每一项都含有公共因子 $D$，提取 $D$ 得：</p>
+              $$\begin{aligned}
+                Y &= D \cdot (A'B'C' + A'BC' + AB'C + ABC) \\
+                  &= D \cdot (m_0 + m_2 + m_5 + m_7)
+              \end{aligned}$$
+              <p>（其中 $m_i$ 为关于 $A, B, C$ 的 3 变量最小项。）</p>
+              <p><b>② 接入 74HC138 的使能端与地址端</b>：</p>
+              <ul>
+                <li>令地址输入端：$A_2 = A,\; A_1 = B,\; A_0 = C$；</li>
+                <li>令高电平有效使能端 <b>$S_1 = D$</b>，低电平有效使能端 $S_2' = S_3' = 0$（接地）；</li>
+                <li><b>验算</b>：
+                  <ul>
+                    <li>当 $D=0$ 时，$S_1=0$，74HC138 被禁止，所有 $\overline{Y_0}\sim\overline{Y_7}$ 全输出 1，经 4 输入与非门后输出 $Y = \overline{1\cdot 1\cdot 1\cdot 1} = 0$，完全吻合！</li>
+                    <li>当 $D=1$ 时，$S_1=1$，74HC138 正常工作，输出 $\overline{Y_i} = \overline{m_i}$，故：
+                      $$\begin{aligned}
+                        Y &= \overline{\overline{Y_0}\,\overline{Y_2}\,\overline{Y_5}\,\overline{Y_7}} \\
+                          &= m_0 + m_2 + m_5 + m_7
+                      \end{aligned}$$</li>
+                  </ul>
+                </li>
+              </ul>
+              <p><b>③ 结论</b>：仅需<b>一片 74HC138 + 一个 4 输入与非门</b>（输入接 $\overline{Y_0}, \overline{Y_2}, \overline{Y_5}, \overline{Y_7}$），连非门都不用！</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 4 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">MSI 设计 · 4（74HC151 数据选择器降维实现 · 贴合考研真题）</span><br>试用一片 8 选 1 数据选择器 <code>74HC151</code>（允许附加 1 个非门）实现 4 变量逻辑函数：<br>$$F(A, B, C, D) = \sum m(0, 2, 3, 5, 7, 8, 11, 14, 15)$$<br>要求令 $A_2 = A,\; A_1 = B,\; A_0 = C$，求出 $D_0 \sim D_7$ 及使能端 $\overline{S}$ 的接法。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <p><b>① 按 $(A, B, C)$ 将 16 个 4 变量最小项两两配对</b>（$m_{2k}$ 对应 $D=0$ 即 $D'$，$m_{2k+1}$ 对应 $D=1$ 即 $D$）：</p>
+              <div class="table-wrap">
+                <table class="center-table">
+                  <thead>
+                    <tr><th>$A_2A_1A_0$ ($ABC$)</th><th>$D=0$ ($m_{2k}$)</th><th>$D=1$ ($m_{2k+1}$)</th><th>数据端 $D_k$ 接法</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>000 ($D_0$)</td><td>$m_0 = \mathbf{1}$</td><td>$m_1 = 0$</td><td class="hi-cell">$D_0 = D'$</td></tr>
+                    <tr><td>001 ($D_1$)</td><td>$m_2 = \mathbf{1}$</td><td>$m_3 = \mathbf{1}$</td><td class="hi-cell">$D_1 = 1$</td></tr>
+                    <tr><td>010 ($D_2$)</td><td>$m_4 = 0$</td><td>$m_5 = \mathbf{1}$</td><td class="hi-cell">$D_2 = D$</td></tr>
+                    <tr><td>011 ($D_3$)</td><td>$m_6 = 0$</td><td>$m_7 = \mathbf{1}$</td><td class="hi-cell">$D_3 = D$</td></tr>
+                    <tr><td>100 ($D_4$)</td><td>$m_8 = \mathbf{1}$</td><td>$m_9 = 0$</td><td class="hi-cell">$D_4 = D'$</td></tr>
+                    <tr><td>101 ($D_5$)</td><td>$m_{10} = 0$</td><td>$m_{11} = \mathbf{1}$</td><td class="hi-cell">$D_5 = D$</td></tr>
+                    <tr><td>110 ($D_6$)</td><td>$m_{12} = 0$</td><td>$m_{13} = 0$</td><td class="hi-cell">$D_6 = 0$</td></tr>
+                    <tr><td>111 ($D_7$)</td><td>$m_{14} = \mathbf{1}$</td><td>$m_{15} = \mathbf{1}$</td><td class="hi-cell">$D_7 = 1$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><b>② 完整接法</b>：使能端 $\overline{S}=0$（接地）；$D_6$ 接 $0$；$D_1, D_7$ 接 $1$；$D_2, D_3, D_5$ 接 $D$；$D$ 经 1 个非门得 $D'$ 后接 $D_0, D_4$；芯片原输出端 $Y$ 即为 $F$。</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- Quiz 5 -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">综合设计 · 5（含无关项设计 + 74HC85 比较器应用）</span><br>某工业检测系统输入一个 4 位 <b>8421 BCD 码</b> $A_3A_2A_1A_0$（表示十进制数 $0\sim 9$）。要求设计一个判别电路：当输入数值<b>大于或等于 6</b> 时，输出告警信号 $Y=1$；否则 $Y=0$。<br>(1) 用最简基本门电路实现（务必利用无关项化简！）；<br>(2) 若直接改用一片 4 位数值比较器 <code>74HC85</code> 实现（无需额外门电路），说明各输入/级联端如何连接以及从哪个输出端取 $Y$？</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整解题步骤</summary>
+            <div class="answer-body">
+              <p><b>(1) 含无关项卡诺图化简</b>：</p>
+              <p>输入为 8421 BCD 码，故 $m_6, m_7, m_8, m_9$ 为 1；$m_0\sim m_5$ 为 0；<b>$m_{10}\sim m_{15}$ 为无关项 $\times$</b>！</p>
+              <div class="table-wrap">
+                <table class="center-table">
+                  <thead>
+                    <tr><th>$A_3A_2 \backslash A_1A_0$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><b>00</b></td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td><b>01</b></td><td>0</td><td>0</td><td class="hi-cell">1 ($m_7$)</td><td class="hi-cell">1 ($m_6$)</td></tr>
+                    <tr><td><b>11</b></td><td class="dc-cell">$\times$</td><td class="dc-cell">$\times$</td><td class="dc-cell">$\times$</td><td class="dc-cell">$\times$</td></tr>
+                    <tr><td><b>10</b></td><td class="hi-cell">1 ($m_8$)</td><td class="hi-cell">1 ($m_9$)</td><td class="dc-cell">$\times$</td><td class="dc-cell">$\times$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>合并 $A_3=1$ 的 8 格大圈得 $A_3$；合并 $A_2A_1=11$ 的 4 格大圈（$m_6, m_7, m_{14}, m_{15}$）得 $A_2A_1$，故最简式仅需 <b>1 个与门 + 1 个或门</b>：</p>
+              $$Y = A_3 + A_2 A_1$$
+              <p><b>(2) 用一片 74HC85 无门电路实现（超巧接法！）</b>：</p>
+              <ul>
+                <li><b>方案 A（直接比 $\gt 5$）</b>：将待测 8421 BCD 码接 $A_3A_2A_1A_0$；另一组 $B_3B_2B_1B_0$ 固定接 5（<code>0101</code>）；级联输入端接 $I_{A=B}=1,\; I_{A\gt B}=I_{A\lt B}=0$；直接从输出端 <b>$F_{A\gt B}$</b> 取 $Y$（因整数 $A \ge 6 \iff A \gt 5$）！</li>
+                <li><b>方案 B（巧用级联端比 $\ge 6$）</b>：将 $B_3B_2B_1B_0$ 固定接 6（<code>0110</code>），令级联输入 <b>$I_{A\gt B}=1,\; I_{A=B}=I_{A\lt B}=0$</b>，当 $A=6$ 时级联端把输出强行置为 $F_{A\gt B}=1$，从而直接从 <b>$F_{A\gt B}$</b> 取 $Y$ 即可实现 $A \ge 6$！</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./index.html">← 返回讲义总站</a>
+        <div class="nav-group">
+          <a class="nav-pill" href="./数电_第03章.html">← 上一章：第 3 章 门电路</a>
+          <a class="nav-pill" href="./数电_第05章.html">下一章：第 5 章 触发器 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">数电第四章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+      <a class="nav-pill" href="./数电_第03章.html" style="flex:1; justify-content:center;">← 第 3 章 门电路</a>
+      <a class="nav-pill" href="./数电_第05章.html" style="flex:1; justify-content:center;">第 5 章 触发器 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《数字电子技术基础》第四章（组合逻辑电路）';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐📢⚠️🚨⚡🛡️🔑📘🔌➕]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = `我在看${CHAPTER_PREFIX}的【${secTitle}】，帮我用大白话串一下这节最核心的逻辑和必背考点。`;
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        if (el.closest('#sec-lab')) return;
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。`
+          : `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，不太理解这里的公式/概念，帮我用大白话讲透。`;
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = `帮我讲解${CHAPTER_PREFIX}【${bText}】的思路和标准答题要点：${shortQ}`;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn(`帮我讲讲${CHAPTER_PREFIX}小模拟第 ${idx + 1} 题的思路和易错点：${shortQ}`, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    function switchLab(mode) {
+      document.getElementById('panel138').style.display = mode === '138' ? 'block' : 'none';
+      document.getElementById('panel283').style.display = mode === '283' ? 'block' : 'none';
+      document.getElementById('tab138').classList.toggle('active', mode === '138');
+      document.getElementById('tab283').classList.toggle('active', mode === '283');
+    }
+
+    function update138() {
+      const s1 = parseInt(document.getElementById('dS1').value, 10);
+      const s2 = parseInt(document.getElementById('dS2').value, 10);
+      const s3 = parseInt(document.getElementById('dS3').value, 10);
+      const a2 = parseInt(document.getElementById('dA2').value, 10);
+      const a1 = parseInt(document.getElementById('dA1').value, 10);
+      const a0 = parseInt(document.getElementById('dA0').value, 10);
+      const enabled = (s1 === 1 && s2 === 0 && s3 === 0);
+      const idx = (a2 << 2) | (a1 << 1) | a0;
+      const ys = Array.from({length: 8}, (_, i) => (enabled && i === idx) ? 0 : 1);
+      const yStr = ys.map((v, i) => `Y${i}'=${v}`).join('  ');
+      const cards = [
+        { label: '芯片使能状态 S = S1·(S2\'+S3\')\'', val: enabled ? '使能工作 (S = 1)' : '禁止译码 (S = 0，全输出 1)', cls: enabled ? 'ok' : 'err' },
+        { label: '当前选中最小项', val: enabled ? `m${idx} (${a2}${a1}${a0}) → Y${idx}' = 0` : '无选中（全部封锁为高电平）', cls: enabled ? 'ok' : 'warn' },
+        { label: '8 路输出电平 (低电平有效)', val: yStr },
+        { label: '题 4.12 同步输出 (Y1, Y2, Y3)', val: `Y1=${(ys[5] & ys[7]) ^ 1}，Y2=${(ys[1] & ys[3] & ys[4] & ys[7]) ^ 1}，Y3=${(ys[0] & ys[2] & ys[6]) ^ 1}` }
+      ];
+      document.getElementById('out138').innerHTML = cards.map(c =>
+        `<div class="lab-cell"><div class="lab-cell-label">${c.label}</div><div class="lab-cell-val ${c.cls || ''}">${c.val}</div></div>`
+      ).join('');
+    }
+
+    function update283() {
+      const m = parseInt(document.getElementById('aM').value, 10);
+      let a = parseInt(document.getElementById('aA').value, 10);
+      let b = parseInt(document.getElementById('aB').value, 10);
+      if (isNaN(a)) a = 0;
+      if (isNaN(b)) b = 0;
+      a = Math.max(0, Math.min(15, a));
+      b = Math.max(0, Math.min(15, b));
+      const bXor = m === 1 ? (b ^ 15) : b;
+      const sumFull = a + bXor + m;
+      const s4 = sumFull & 15;
+      const c4 = (sumFull >> 4) & 1;
+      const sf = m ^ c4;
+      const bin4 = n => n.toString(2).padStart(4, '0');
+      const trueVal = m === 0 ? (a + b) : (a - b);
+      let meaning = '';
+      if (m === 0) {
+        meaning = (a + b <= 15) ? `正结果 +${a + b}（原码 ${bin4(s4)}）` : `⚠️ 加法超出 15（发生进位 C4=1，5 位和 = ${a + b}）`;
+      } else {
+        meaning = sf === 0
+          ? `非负结果 +${a - b}（Sf=0，直接为原码 ${bin4(s4)}）`
+          : `负结果 ${a - b}（Sf=1，${bin4(s4)} 为补码，求补得绝对值 ${((~s4 + 1) & 15)}）`;
+      }
+      const cards = [
+        { label: '输入二进制 A / B', val: `A = ${bin4(a)} (${a})，B = ${bin4(b)} (${b})` },
+        { label: '异或后入芯片值 B⊕M & C0', val: `B⊕M = ${bin4(bXor)}，C0 = M = ${m}` },
+        { label: '74HC283 输出 S3~S0 与 C4', val: `S = ${bin4(s4)}，进位 C4 = ${c4}`, cls: 'ok' },
+        { label: '符号位 Sf = M ⊕ C4 与真值', val: `Sf = ${sf}｜算术真值 = ${trueVal}` },
+        { label: '结果解读（核对题 4.25）', val: meaning, cls: (m === 0 && a + b > 15) ? 'err' : 'ok' }
+      ];
+      document.getElementById('out283').innerHTML = cards.map(c =>
+        `<div class="lab-cell"><div class="lab-cell-label">${c.label}</div><div class="lab-cell-val ${c.cls || ''}">${c.val}</div></div>`
+      ).join('');
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      update138();
+      update283();
+      ['dS1','dS2','dS3','dA2','dA1','dA0'].forEach(id => {
+        document.getElementById(id).addEventListener('change', update138);
+      });
+      ['aM','aA','aB'].forEach(id => {
+        document.getElementById(id).addEventListener('input', update283);
+        document.getElementById(id).addEventListener('change', update283);
+      });
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
