@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单片机与接口技术 · 第一章 绪论与基础知识 讲义与小模拟</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --sidebar-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 24px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .side-chap-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .home-link:hover { text-decoration: underline; }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .exam-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 8px;
+      font-weight: 700;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #475569;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+    .sidebar-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Content */
+    main.content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Top & Bottom Chapter Navigation */
+    .top-nav-bar, .chap-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .nav-pill.muted {
+      color: var(--muted);
+      background: #f8fafc;
+      border-color: var(--border);
+      pointer-events: none;
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.18);
+    }
+    .hero-sub {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .sec-tag.hot {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.06rem;
+      color: #1e40af;
+    }
+
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+    li { margin: 6px 0; }
+    code {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.calc-box {
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 8px 0;
+      color: #0f172a;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+    .callout.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fcfdff; }
+    table.center-table th, table.center-table td {
+      text-align: center;
+    }
+
+    /* Example Box */
+    .example-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .example-header {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Diagram SVG Wrapper */
+    .svg-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      background: #fcfdff;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .svg-box svg {
+      width: 100%;
+      max-width: 780px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .svg-caption {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Interactive Widget */
+    .viz-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+      margin: 14px 0;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .viz-controls label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .viz-controls input[type="number"], .viz-controls input[type="text"] {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.92rem;
+      background: #ffffff;
+      color: #0f172a;
+      width: 90px;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lab-cell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lab-cell-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .lab-cell-val {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-all;
+    }
+    .lab-cell-val.err { color: var(--danger); }
+    .lab-cell-val.ok { color: #0f766e; }
+
+    /* Quiz cards */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quiz-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+    .options li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+      background: #f8fafc;
+      border: 1px solid transparent;
+    }
+    details.answer-reveal {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details.answer-reveal summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+    .answer-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Side-by-side homework card layout */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+      margin: 14px 0;
+    }
+    .hw-grid > .callout,
+    .hw-grid > .example-box,
+    .hw-grid > .table-wrap {
+      margin: 0;
+    }
+    .hw-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #451a03;
+    }
+    .hw-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hw-card p { margin: 4px 0; }
+    .hw-card details {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .hw-card summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      user-select: none;
+    }
+    .hw-ans {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #166534;
+      background: #f0fdf4;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    /* Formula display overflow fix */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+
+    /* One-click Ask Gemini copy button */
+    .ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ask-btn:hover, .ask-btn:active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ask-btn.copied {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hw-top .hw-badge { margin-bottom: 0; }
+    .quiz-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mobile floating TOC & Drawer */
+    .fab-group {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 950;
+      gap: 8px;
+      align-items: center;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-btn.secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 980;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 20px 26px;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.22);
+      z-index: 990;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    #copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .hw-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 14px; }
+      aside.sidebar { display: none; }
+      .fab-group { display: flex; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 1.38rem; }
+      section.card { padding: 18px 15px; }
+      h2 { font-size: 1.18rem; }
+      .ask-btn { font-size: 0.74rem; padding: 4px 9px; }
+      .top-nav-bar, .chap-nav-footer { padding: 10px 12px; }
+    }
+    @media print {
+      aside.sidebar, #progress-bar, .sidebar-tools, .fab-group, .mobile-drawer, .drawer-backdrop, .ask-btn, #copy-toast, .top-nav-bar, .chap-nav-footer { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="side-chap-links">
+        <a class="home-link" href="./index.html">← 返回总站目录</a>
+        <a class="home-link" href="./单片机_第02章.html" style="color:#0d9488;">下一章：第 2 章 单片机的内核 →</a>
+      </div>
+      <div class="brand">《单片机与接口技术》期末焚诀</div>
+      <div class="exam-badge">闭卷 · 2027-01-12 09:00</div>
+      <div class="toc-title">第一章 目录导航</div>
+      <ul class="toc-list" id="toc">
+        <li><a href="#sec-weight">0. 考情与本章权重地图</a></li>
+        <li><a href="#sec-1-1">§1.1 单片机概念、发展与 STC32G 🔥</a></li>
+        <li><a href="#sec-1-2">§1.2 数制、原反补码与字符编码 🔥</a></li>
+        <li><a href="#sec-1-3">§1.3 微机结构、总线与存储读写 🔥</a></li>
+        <li><a href="#sec-1-4">§1.4 硬件最小系统与片内资源概览</a></li>
+        <li><a href="#sec-lab">🎛️ 交互验算器：8位补码/BCD/ASCII</a></li>
+        <li><a href="#sec-quiz">📝 第一章小模拟（5 题）</a></li>
+      </ul>
+      <div class="sidebar-tools">
+        <button class="tool-btn" onclick="changeFont(-1)">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)">A+</button>
+        <button class="tool-btn" onclick="window.print()">打印/PDF</button>
+      </div>
+      <p style="font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;">
+        💡 <b>复习建议</b>：本章奠定全书「哈佛结构 + STC32G 平台 + 原反补码/溢出」底层认知，选择/判断/简答极易直接出原话，把并排作业 1 原题全部过一遍稳拿满分！
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav-bar" aria-label="章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <span class="nav-pill muted">上一章（无）</span>
+          <a class="nav-pill" href="./单片机_第02章.html">下一章：第 2 章 单片机的内核 →</a>
+        </div>
+      </nav>
+
+      <header class="hero">
+        <div class="hero-sub">
+          <span>📚 深圳大学 · 物理与光电工程学院（刘旭东）</span>
+          <span>📄 对应课件：第 1 章 绪论-基础知识 (42 页) + 作业 1 相关原题与答案</span>
+        </div>
+        <h1>第一章：绪论与单片机基础知识</h1>
+        <p>面向零基础与期末冲刺：系统讲透单片机概念与演进、STC32G（MCS-251）32 位增强型平台与 CISC/RISC 架构对比、无符号/有符号原反补码与 BCD/ASCII 编码、微机三总线与存储器读写时序、以及单片机硬件最小系统；作业 1 对应原题与分步解答全部并排嵌入！</p>
+      </header>
+
+      <!-- Section 0: Weight Map -->
+      <section class="card" id="sec-weight">
+        <h2>0. 考情定位与本章考点权重地图 <span class="sec-tag">先分轻重</span></h2>
+
+        <div class="callout warn">
+          <div class="callout-title">📢 课程考核方式与题型提示（PPT S3 + 考情补充）</div>
+          <ul>
+            <li><b>教材与平台</b>：主教材为何宾《STC32 位 8051 单片机原理及应用》（高教社 2024），实验与讲授平台为 <b>STC32G 系列（如 STC32G12K128）</b>，开发环境为 <b>Keil C251</b>。</li>
+            <li><b>成绩构成</b>：期末<b>闭卷考试占 60%</b>，平时成绩（4 次实验 + 约 4 次作业）占 40%；期末试卷四大题型为：<b>选择题、判断题、简答题、程序题</b>。</li>
+            <li><b>作业 1 映射说明</b>：作业 1 覆盖第 1–3 章基础。其中与本章直接对应的 <b>单选 Q1、Q2、Q3、Q9，填空 Q1、Q2，简答 Q1，以及程序分析题（进制/补码加减与标志位）</b>已全部嵌入本章并排作业卡；其余关于 PSW/工作寄存器组/EDATA 与 XDATA/SP 堆栈/XSFR 的题目（单选 Q4–Q8、Q10，填空 Q3–Q6，简答 Q2）归属第 2 章《单片机的内核》与第 3 章《指令集》，将在下两章展开精讲。</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">考点权重</th>
+                <th style="width:30%;">知识模块（对应 PPT 节次）</th>
+                <th style="width:27%;">作业 1 命中情况</th>
+                <th style="width:28%;">冲刺复习策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>1.1 哈佛结构、STC32G 平台与 CISC/RISC</b></td>
+                <td>作业 1 单选 Q2、Q3；填空 Q2；简答 Q1</td>
+                <td>熟背哈佛 vs 冯·诺依曼、STC32G 三大改进、ARM Cortex-A/R/M 口诀</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥🔥 必考</b></td>
+                <td><b>1.2 原反补码、范围、BCD 与 ASCII</b></td>
+                <td>作业 1 单选 Q9；程序分析题（进制加减/CY/OV）</td>
+                <td>练熟 8 位补码速求与 $-128\sim +127$ 范围，分清 CY（无符号）与 OV（有符号）</td>
+              </tr>
+              <tr>
+                <td><b>🔥🔥 高频</b></td>
+                <td><b>1.3 CPU 组成、三总线与存储器读写</b></td>
+                <td>作业 1 单选 Q1；填空 Q1</td>
+                <td>记清 CPU = 运算器 + 控制器、AB/DB/CB 方向与作用、I/O 三种传送方式</td>
+              </tr>
+              <tr>
+                <td><b>⭐ 基础必懂</b></td>
+                <td><b>1.4 硬件最小系统、片内资源与封装</b></td>
+                <td>衔接第 2、5、6 章实验与读图基础</td>
+                <td>能画出或答出「电源+时钟+复位+下载」四要素及 8051 片内核心模块</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 1.1 -->
+      <section class="card" id="sec-1-1">
+        <h2>§ 1.1 单片机基本概念、发展与课程平台架构 <span class="sec-tag hot">🔥🔥🔥 必考大头 · PPT S2, S26–S39, S42</span></h2>
+
+        <h3>① 单片机的基本概念与六大特点</h3>
+        <p><b>单片机（Single-Chip Microcomputer，SCM）</b>，又称<b>微控制器（Microcontroller Unit，MCU）</b>，是把微型计算机中的 <b>微处理器（CPU）、存储器（ROM/RAM）、I/O 接口、定时器/计数器、串行接口、中断系统</b> 等核心电路集成在一块集成电路芯片上形成的微型计算机。按用途可分为<b>通用型</b>和<b>专用型</b>两大类，主要面向嵌入式自动控制场景（仪器仪表、可穿戴设备、家电、汽车 ECU 等）。</p>
+
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 单片机的六大主要特点（简答/选择高频原话）</div>
+            <ol>
+              <li><b>存储器采用哈佛结构</b>：程序存储器（ROM/Flash，存程序、固定常数、数据表格）和数据存储器（RAM，作工作区、存运行变量）<b>严格分开编址</b>；</li>
+              <li><b>芯片引脚多采用分时复用技术</b>：受封装引脚数限制，同一引脚在不同模式下可作普通 I/O 或外设功能脚（如串口、定时器、ADC、地址/数据线）；</li>
+              <li><b>内部资源通过特殊功能寄存器（SFR）访问</b>：CPU 像读写内存一样直接读写 SFR，就能控制定时器、串口、GPIO、中断等所有外设；</li>
+              <li><b>采用面向控制的指令系统</b>：拥有丰富的位操作指令（如 <code>SETB</code>、<code>CLR</code>、<code>JB</code>），指令周期确定、实时响应快；</li>
+              <li><b>内部一般集成全双工串行接口</b>：支持 UART 等串行通信，方便与上位机或外设联网；</li>
+              <li><b>具有很强的外部扩展能力</b>：可通过并行总线或 SPI/I²C 等串行总线扩展外设与存储器。</li>
+            </ol>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 1 · 单选 Q2</span>
+            <p>8051 单片机采用的存储器结构是（ ）。</p>
+            <p>A. 普林斯顿结构<br>B. 哈佛结构<br>C. 冯·诺依曼结构<br>D. 以上都不是</p>
+            <details>
+              <summary>点开核对官方答案与解析</summary>
+              <div class="hw-ans">
+                <b>答案：B</b><br>
+                8051 采用<b>哈佛结构</b>，程序存储器（ROM/Flash）与数据存储器（RAM）分开独立寻址。（注：普林斯顿结构就是冯·诺依曼结构的别称，A、C 等价！）
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">💡 深入理解：冯·诺依曼结构 vs 哈佛结构（PPT S16 老师重点提醒）</div>
+          <ul>
+            <li><b>冯·诺依曼结构（普林斯顿结构）</b>：程序指令和数据<b>存放在同一个主存空间</b>、共用同一套地址/数据总线，取指与读数不能同时进行（存在“冯·诺依曼瓶颈”）。现代 PC/服务器从<b>主存层面</b>看属于冯·诺依曼结构，但其 CPU 内部 L1 缓存已经“哈佛化”（分为指令缓存 I-Cache 和数据缓存 D-Cache）。</li>
+            <li><b>哈佛结构</b>：程序存储器与数据存储器<b>物理或逻辑上严格分开</b>，各自拥有独立总线，可以<b>同时取指令和读写数据</b>，执行效率高、代码区不易被数据误改写。我们学习的 8051/单片机就是彻头彻尾的哈佛结构！</li>
+          </ul>
+        </div>
+
+        <h3>② 面向控制 vs 面向计算的指令系统（PPT S28 重点对比）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">对比维度</th>
+                <th style="width:42%;">面向控制（Control-oriented · MCU）</th>
+                <th style="width:42%;">面向计算（Compute-oriented · CPU/MPU）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>设计目标</b></td>
+                <td>实时控制、I/O 翻转、位处理、精确确定时序</td>
+                <td>通用计算、大规模数据处理、高吞吐高性能</td>
+              </tr>
+              <tr>
+                <td><b>指令特点</b></td>
+                <td>位操作丰富（<code>SETB/CLR/JB</code>）、跳转灵活、I/O 直接映射</td>
+                <td>浮点运算强、SIMD 单指令多数据、多级 Cache、虚拟内存</td>
+              </tr>
+              <tr>
+                <td><b>执行特性</b></td>
+                <td>指令周期固定可预测、中断响应极快、低功耗</td>
+                <td>超长流水线、分支预测、执行时间不确定、功耗高</td>
+              </tr>
+              <tr>
+                <td><b>代表架构</b></td>
+                <td><b>8051 / STC32G</b>、PIC、AVR、ARM Cortex-M / R</td>
+                <td>x86、ARM Cortex-A、RISC-V 应用核、Apple M 系列</td>
+              </tr>
+              <tr>
+                <td><b>分工案例</b></td>
+                <td>手机充放电管理、汽车刹车/转向 ECU、车窗座椅控制</td>
+                <td>手机刷视频跑 OS、自动驾驶 AI 感知决策（Orin）、中控大屏</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.92rem; color:#0f766e; font-weight:600;">✨ 一句话总结：面向计算的芯片负责「想清楚」，面向控制的芯片负责「做得到」——同一台现代智能设备里两者缺一不可。</p>
+
+        <h3>③ 单片机的发展历程、ISA 与 CISC vs RISC（PPT S29–S37）</h3>
+        <ul>
+          <li><b>演进时间线（位宽 &amp; 形态）</b>：
+            <b>4 位</b>（1975） $\to$ <b>8 位</b>（1976 / 1980 Intel 8051） $\to$ <b>16 位</b>（1983 / TI MSP430） $\to$ <b>32 位</b>（1985 ARM / STM32 / STC32G） $\to$ <b>64 位</b>（2011）；系统形态从 <b>SCM（单片机）</b> $\to$ <b>MCU（微控制器）</b> $\to$ <b>SoC（片上系统，System on Chip）</b> 演进。
+          </li>
+          <li><b>指令集架构（ISA）vs 微架构（CPU）</b>：<b>ISA（Instruction Set Architecture）</b>规定了指令格式、数据类型、寄存器和寻址方式，是软硬件之间的“合同”；而芯片内部的 <b>CPU 核（微架构）</b>是厂商根据 ISA 做出的具体硬件电路实现。平时说“处理器核类型不同”，准确讲是指 <b>ISA 不同</b>。</li>
+        </ul>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">架构类型</th>
+                <th style="width:41%;">CISC（复杂指令集计算机）</th>
+                <th style="width:41%;">RISC（精简指令集计算机）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>指令长度</b></td>
+                <td><b>可变长</b>（如 MCS-51 共 111 条指令：49 单字节 + 46 双字节 + 16 三字节）</td>
+                <td><b>固定长度</b>（便于硬件译码与高效流水线）</td>
+              </tr>
+              <tr>
+                <td><b>访存运算</b></td>
+                <td><b>允许</b>直接在存储器上执行算术和逻辑运算</td>
+                <td><b>不支持</b>在存储器上直接运算（Load/Store 架构，所有算术/逻辑运算必须在寄存器内完成）</td>
+              </tr>
+              <tr>
+                <td><b>代表 ISA</b></td>
+                <td><b>Intel MCS-51 / MCS-251（STC32G）</b>、x86</td>
+                <td><b>MIPS</b>（斯坦福 Hennessy 1981，无内部互锁流水级）、<b>ARM</b>、RISC-V</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">🔑 ARM Cortex 三大系列必背口诀（PPT S29 &amp; S37）</div>
+          <p>ARM 公司商业模式为<b>出售知识产权核（IP Core）</b>（授权 ISA、HDL 设计代码或物理版图，由 ST、GD、NXP 等半导体厂生产 MCU）。三大系列口诀：<b>「A 算 · R 控 · M 微」</b>——</p>
+          <ul>
+            <li><b>Cortex-A（Application，算）</b>：高性能应用处理器，带 MMU 内存管理单元、支持虚拟内存与大小核，跑 Linux/Android/Windows（骁龙、天玑、树莓派）。</li>
+            <li><b>Cortex-R（Real-time，控）</b>：硬实时高可靠处理器，带紧耦合存储器 TCM、锁步双核冗余、支持汽车功能安全 ISO 26262 ASIL-D（汽车 ECU/ADAS、工业伺服、航空航天）。</li>
+            <li><b>Cortex-M（Microcontroller，微）</b>：低功耗低成本微控制器，带 NVIC 嵌套向量中断控制器、指令执行时间确定（如 ST 的 STM32G0=M0+、STM32F3=M4、STM32H7=M7）。</li>
+          </ul>
+        </div>
+
+        <h3>④ 51 单片机家族与本课程平台 STC32G（MCS-251 内核）</h3>
+        <p>51 家族经历了三代经典演进：<b>① Intel MCS-51</b>（1980 年推出 8 位 51/52 子系列） $\to$ <b>② ATMEL AT89</b>（率先引入 Flash 存储器技术） $\to$ <b>③ 深圳宏晶 STC 系列</b>（自主知识产权，推出 STC89C52RC / STC15 / STC8 等<b>增强型 8051</b>，以及本课程使用的 <b>STC32G 系列</b>）。</p>
+
+        <div class="hw-grid">
+          <div class="callout formula">
+            <div class="callout-title">🚀 课程核心平台：STC32G 相比传统 8051 的三大改进</div>
+            <p>STC32G 基于 Intel 1996 年量产的 <b>MCS-251 ISA</b>，并由宏晶对内部 CPU 微架构做了深度改进（与 ARM Cortex-M 同属「面向控制」阵营，原理相通、指令集不同）：</p>
+            <ol>
+              <li><b>位宽升级（8 位 $\to$ 32 位内核）</b>：传统 8051 仅 8 位 ALU，STC32G 是 <b>32 位 8051 内核（兼容 MCS-51，支持 MCS-251 ISA）</b>，硬件直接支持 8/16/32 位数据运算；</li>
+              <li><b>速度飞跃（12T $\to$ 单时钟 1T 架构）</b>：传统 8051 需要 12 个时钟周期才完成 1 个机器周期，STC32G 采用 <b>1T 流水线内核</b>，综合运行速度比传统 8051 <b>约快 70 倍</b>；</li>
+              <li><b>存储器与外设大幅扩展</b>：从传统 16 位（64 KB）扩展到 <b>24 位地址空间（理论 16 MB）</b>，片上集成大容量 Flash（如 STC32G12K128 含 128 KB Flash）、12 KB 片内 RAM（4 KB EDATA + 8 KB XDATA），并增加扩展特殊功能寄存器 <b>XSFR</b> 以挂载丰富外设。</li>
+            </ol>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 1 · 单选 Q3 / 填空 Q2 / 简答 Q1</span>
+            <p><b>【单选 3】</b>STC32G 单片机采用的内核是（ ）。<br>
+            A. 8 位 8051 内核　B. 16 位 251 内核<br>
+            C. 32 位 8051 内核（MCS-251 ISA）　D. ARM Cortex-M 内核</p>
+            <p><b>【填空 2】</b>STC32G（251 内核）相比传统 8051，是______位内核，采用单时钟（1T）架构，速度约快 70 倍。</p>
+            <p><b>【简答 1】</b>简述 STC32G（MCS-251 内核）相比传统 8051 的三个主要改进（从位宽、速度、存储器扩展等方面回答）。</p>
+            <details>
+              <summary>点开核对官方参考答案</summary>
+              <div class="hw-ans">
+                • <b>单选 3</b>：<b>C</b>（32 位内核，兼容 MCS-251 指令集）。<br>
+                • <b>填空 2</b>：<b>32</b>。<br>
+                • <b>简答 1</b>：支持 <b>32 位运算</b>（位宽升级），采用 <b>1T 单时钟内核</b>（速度大幅提升，约快 70 倍），<b>扩大了程序和数据的寻址空间</b>（24 位地址与片内大容量 Flash/EDATA/XDATA）。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>⑤ 常见封装类型与工业等级（PPT S38–S39 速记）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>封装缩写</th>
+                <th>中文全称</th>
+                <th>英文全称</th>
+                <th>外观与用途特征</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>DIP</b></td>
+                <td>双列直插式封装</td>
+                <td>Dual Inline-pin Package</td>
+                <td>两侧长针脚，适合面包板/插件焊接教学</td>
+              </tr>
+              <tr>
+                <td><b>LQFP</b></td>
+                <td>薄型四方扁平式封装</td>
+                <td>Low-profile Quad Flat Package</td>
+                <td>四边细密贴片引脚（如 STC32G12K128 常用 LQFP64/48）</td>
+              </tr>
+              <tr>
+                <td><b>TSSOP</b></td>
+                <td>薄型缩小型小外形封装</td>
+                <td>Thin Shrink Small Outline Package</td>
+                <td>两侧超薄窄间距贴片，适合引脚较少的小型板卡</td>
+              </tr>
+              <tr>
+                <td><b>QFN</b></td>
+                <td>方形扁平无引脚封装</td>
+                <td>Quad Flat No-lead</td>
+                <td>底部焊盘无外露引脚，体积最小、散热极佳</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.9rem; color:#475569;"><b>应用形态</b>：分单机应用（工控、智能仪器仪表、消费电子/外设、家用电器）与多机应用；<b>可靠性等级</b>分<b>普通商用级</b>（$0\sim 70^\circ\text{C}$）、<b>工业级</b>（$-40\sim 85^\circ\text{C}$）与<b>军用级</b>（$-55\sim 125^\circ\text{C}$）。</p>
+      </section>
+
+      <!-- Section 1.2 -->
+      <section class="card" id="sec-1-2">
+        <h2>§ 1.2 数制与编码基础（原反补码 / BCD / ASCII）<span class="sec-tag hot">🔥🔥🔥 必考计算 · PPT S8–S15</span></h2>
+
+        <h3>① 无符号数与有符号数（机器数与真值）</h3>
+        <p>计算机内部只认识高/低电平（<code>1</code> 和 <code>0</code>），同一个 8 位二进制字节（如 <code>1001 1011B = 9BH</code>）在程序员眼中有两种解读方式：</p>
+        <ul>
+          <li><b>无符号数（Unsigned）</b>：全部 $n$ 位都表示数值大小，范围 $0 \sim 2^n - 1$。对 8 位字节，范围为 <b>$0 \sim 255$</b>（<code>00H ~ FFH</code>）。例如 PPT S8：$123 = 0111\,1011\text{B} = 7\text{BH}$。</li>
+          <li><b>有符号数（Signed）</b>：把符号（<code>+</code> 用 <code>0</code>，<code>-</code> 用 <code>1</code>）数字化并放在<b>最高位（符号位）</b>，其余 $n-1$ 位为数值位。这种带符号编码后的二进制数叫<b>机器数</b>，它实际代表的带正负号十进制数叫<b>真值</b>。</li>
+        </ul>
+
+        <h3>② 原码、反码与补码（核心规则与表示范围）</h3>
+        <div class="hw-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:14%;">编码</th>
+                  <th style="width:30%;">正数规则</th>
+                  <th style="width:30%;">负数规则</th>
+                  <th style="width:26%;">$n$ 位范围（8 位）与 $0$ 编码</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>原码</b></td>
+                  <td>符号位 <code>0</code> + 绝对值</td>
+                  <td>符号位 <code>1</code> + 绝对值</td>
+                  <td>$-(2^{n-1}-1)\sim +(2^{n-1}-1)$<br>（$-127\sim +127$）<br>$+0$: <code>0000 0000</code><br>$-0$: <code>1000 0000</code>（两种）</td>
+                </tr>
+                <tr>
+                  <td><b>反码</b></td>
+                  <td>同原码</td>
+                  <td>符号位 <code>1</code>，数值位<b>各位取反</b></td>
+                  <td>$-(2^{n-1}-1)\sim +(2^{n-1}-1)$<br>（$-127\sim +127$）<br>$+0$: <code>0000 0000</code><br>$-0$: <code>1111 1111</code>（两种）</td>
+                </tr>
+                <tr>
+                  <td><b>补码 🔥</b></td>
+                  <td>同原码</td>
+                  <td>符号位 <code>1</code>，数值位<b>取反再末位 $+1$</b>（即反码 $+1$）</td>
+                  <td><b>$-2^{n-1}\sim +(2^{n-1}-1)$</b><br>（<b>$-128\sim +127$</b>）<br>$+0 = -0 =$ <code>0000 0000</code>（<b>唯一</b>！）<br><code>1000 0000</code> 规定为 <b>$-128$</b></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 1 · 单选 Q9</span>
+            <p><code>SJMP rel</code> 指令中，<code>rel</code> 的取值范围是（ ）。</p>
+            <p>A. $0\sim 255$<br>B. $-128\sim +127$<br>C. $0\sim 65535$<br>D. $-32768\sim +32767$</p>
+            <details>
+              <summary>点开核对官方答案与解析</summary>
+              <div class="hw-ans">
+                <b>答案：B</b><br>
+                短转移指令的相对偏移量 <code>rel</code> 占 1 字节，采用 <b>8 位有符号补码</b>表示，向前（负）最远跳 $-128$ 字节，向后（正）最远跳 $+127$ 字节！本质就是考 8 位补码表示范围。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">✅ 课堂原例精讲：求 $+67$、$-25$ 的 8 位原码、反码与补码（PPT S10 &amp; S12）</div>
+          <p><b>第一步：先求绝对值的 7 位二进制</b>（不够 7 位在左边补 0）：</p>
+          $$
+          \begin{aligned}
+          |+67| &= 64 + 2 + 1 = (100\,0011)_2 \\
+          |-25| &= 16 + 8 + 1 = (001\,1001)_2
+          \end{aligned}
+          $$
+          <p><b>第二步：按规则写出三码（正数三码全同；负数逐级变换）</b>：</p>
+          $$
+          \begin{aligned}
+          [+67]_{\text{原}} &= [+67]_{\text{反}} = [+67]_{\text{补}} \\
+                           &= 0100\,0011\text{B} = 43\text{H} \\[4pt]
+          [-25]_{\text{原}} &= 1001\,1001\text{B} = 99\text{H} \\
+          [-25]_{\text{反}} &= 1110\,0110\text{B} = \text{E6H} \\
+          [-25]_{\text{补}} &= 1110\,0111\text{B} = \text{E7H}
+          \end{aligned}
+          $$
+          <p style="font-size:0.9rem; color:#0f766e;"><b>⚡ 考场防错秒杀口诀（求负数补码 &amp; 补码还原真值）</b>：从最右边往左找<b>第一个 <code>1</code></b>，这个 <code>1</code> 及它右边全抄下来不动，它左边所有位（求补码时连同符号位一起；已知负数补码还原绝对值时符号位不变）全部取反！验证：$+25 = 0001\,100\mathbf{1}$ $\to$ 最后一个 1 不动，左边全反 $\to$ $1110\,011\mathbf{1}$！</p>
+        </div>
+
+        <h3>③ 十六进制/二进制加法与无符号进位（CY）/ 有符号溢出（OV）判据</h3>
+        <p>为什么单片机几乎一律用<b>补码</b>做加减？因为补码可以把减法统一成加法：$[X - Y]_{\text{补}} = [X]_{\text{补}} + [-Y]_{\text{补}} \pmod{2^n}$，CPU 只需要一套加法器！同一条 <code>ADD</code> 指令执行完后，硬件会同时更新 4 个关键标志位（存于 PSW 寄存器，下章还会细讲）：</p>
+        <div class="callout formula">
+          <div class="callout-title">📐 8 位二进制加法四大标志位速判公式</div>
+          <ul>
+            <li><b>进位标志 <code>CY</code>（无符号数溢出看它！）</b>：最高位 $D_7$ 向 $D_8$ 产生进位 $C_7 = 1$ 时，$CY = 1$；否则 $CY = 0$。表示无符号数和超过 $255$。</li>
+            <li><b>溢出标志 <code>OV</code>（有符号补码溢出看它！）</b>：
+              $$OV = C_7 \oplus C_6$$
+              其中 $C_6$ 为次高位 $D_6$ 向符号位 $D_7$ 的进位。<b>考场秒判口诀</b>：<b>正+正=负</b> 或 <b>负+负=正</b>（同号相加得异号）才溢出（$OV=1$）；<b>一正一负异号相加绝不可能溢出</b>（必有 $OV=0$）！</li>
+            <li><b>半进位标志 <code>AC</code>（BCD 调整用）</b>：低 4 位（$D_3$）向高 4 位（$D_4$）产生进位 $C_3 = 1$ 时，$AC = 1$。</li>
+            <li><b>奇偶标志 <code>P</code>（偶校验）</b>：运算后累加器 <code>A</code> 中二进制 <code>1</code> 的总个数为<b>奇数</b>时 $P = 1$，为<b>偶数</b>时 $P = 0$。</li>
+          </ul>
+        </div>
+
+        <div class="hw-grid">
+          <div class="example-box">
+            <div class="example-header">✅ 典例精讲（作业 1 · 程序分析题 · 20 分大题）</div>
+            <p><b>（1）十六进制拆成二进制逐位相加过程</b>（注意 <code>ADD</code> 不带原 <code>CY</code>）：</p>
+            <p>先展开为 8 位二进制：$5\text{CH} = 0101\,1100\text{B}$，$9\text{BH} = 1001\,1011\text{B}$。</p>
+<pre class="calc-box">  位号:    D7 D6 D5 D4  D3 D2 D1 D0
+  5CH :     0  1  0  1   1  1  0  0   (无符号 92 / 有符号 +92)
++ 9BH :     1  0  0  1   1  0  1  1   (无符号155 / 有符号-101)
+------------------------------------
+  进位: C7=0 C6=0 C5=0 C4=1  C3=1
+  结果:     1  1  1  1   0  1  1  1   = F7H (无符号247 / 有符号-9)</pre>
+            <p>分半字节快算验证：</p>
+            $$
+            \begin{aligned}
+            \text{低 4 位：} &\ \text{C} + \text{B} = 12 + 11 = 23 \\
+                            &= 16 + 7 \implies \text{本位 } 7\text{H},\ C_3 = 1 \\
+            \text{高 4 位：} &\ 5 + 9 + C_3(1) = 15 \\
+                            &= \text{FH} \implies \text{本位 F},\ C_7 = 0
+            \end{aligned}
+            $$
+            <p>故 $5\text{CH} + 9\text{BH} = \mathbf{\text{F7H}}$。</p>
+            <p><b>（2）执行后 A 的值</b>：$\mathbf{A = \text{F7H}}$（即 $1111\,0111\text{B}$）。</p>
+            <p><b>（3）判断 CY 和 OV 标志位及依据</b>：</p>
+            <ul>
+              <li><b><code>CY = 0</code></b>：最高位 $D_7$ 相加（$0 + 1 + C_6(0) = 1$）未向更高位产生进位（$C_7 = 0$），无符号和 $92 + 155 = 247 \le 255$，无进位。</li>
+              <li><b><code>OV = 0</code></b>：从符号看，<code>5CH</code> 最高位为 0（正数 $+92$），<code>9BH</code> 最高位为 1（负数 $-101$），<b>两数异号相加绝不会产生有符号溢出</b>（结果 $+92 - 101 = -9$ 在 $[-128, +127]$ 内，且 $OV = C_7 \oplus C_6 = 0 \oplus 0 = 0$）。</li>
+              <li><b>补充标志位</b>：低 4 位向高 4 位有进位，故 <b><code>AC = 1</code></b>；结果 <code>1111 0111B</code> 共有 7 个 <code>1</code>（奇数个），故 <b><code>P = 1</code></b>。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 1 · 程序分析题（20 分）</span>
+            <p>已知执行前：<code>A = 5CH</code>，<code>CY = 0</code>。<br>执行指令：<code>ADD A, #9BH</code></p>
+            <p>要求：<br>
+            （1）写出十六进制加法运算过程（8 分）<br>
+            （2）计算执行后 <code>A</code> 的值（4 分）<br>
+            （3）判断 <code>CY</code> 和 <code>OV</code> 标志位的值，并简要说明判断依据（8 分）</p>
+            <details>
+              <summary>点开核对官方标准答案要点</summary>
+              <div class="hw-ans">
+                （1）$0101\,1100\text{B} + 1001\,1011\text{B} = 1111\,0111\text{B}$，即 $5\text{CH} + 9\text{BH} = \text{F7H}$。<br>
+                （2）$A = \text{F7H}$。<br>
+                （3）最高位无进位，$CY = 0$；两数异号相加，$OV = 0$。（另有 $AC = 1$，$P = 1$）。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>④ 十进制 BCD 码与字符 ASCII 码（PPT S13–S15）</h3>
+        <div class="callout tip">
+          <div class="callout-title">📌 压缩 BCD 码 vs 非压缩 BCD 码（别与纯二进制搞混！）</div>
+          <ul>
+            <li><b>压缩 BCD 码（8421 码）</b>：用 <b>4 位二进制</b>表示 <b>1 位十进制数字</b>（$0\sim 9$ 对应 <code>0000 ~ 1001</code>，<code>1010 ~ 1111</code> 非法），1 个字节可存放 2 位十进制数。
+              <br>👉 PPT 例：十进制 <code>124</code> 的压缩 BCD 码为 <code>0001 0010 0100</code>（即 <code>124H</code>），而纯二进制是 <code>0111 1100B</code>（<code>7CH</code>），两者完全不同！</li>
+            <li><b>非压缩 BCD 码</b>：用 <b>8 位（1 字节）</b>表示 <b>1 位十进制数字</b>，<b>低 4 位与压缩 BCD 相同，高 4 位任取</b>（常取 <code>0000</code> 或 <code>0011</code>）。
+              <br>👉 PPT 例：十进制 <code>124</code> 的非压缩 BCD 码可写为 <code>0011 0001 0011 0010 0011 0100</code>（即 <code>31H 32H 34H</code>，高 4 位取 <code>0011</code> 时恰好等于数字字符的 ASCII 码！）。</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table class="center-table">
+            <thead>
+              <tr>
+                <th>字符类别（ASCII 码，7 位编码占 1 字节）</th>
+                <th>十六进制范围</th>
+                <th>十进制范围</th>
+                <th>高频换算技巧</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>数字符号 <code>'0' ~ '9'</code></b></td>
+                <td><code>30H ~ 39H</code></td>
+                <td>$48 \sim 57$</td>
+                <td>数字字符 $- \text{30H} =$ 数值（如 <code>'7'</code> $= 37\text{H}$）</td>
+              </tr>
+              <tr>
+                <td><b>26 个大写字母 <code>'A' ~ 'Z'</code></b></td>
+                <td><code>41H ~ 5AH</code></td>
+                <td>$65 \sim 90$</td>
+                <td>记锚点：<code>'A'=41H</code>，<code>'F'=46H</code></td>
+              </tr>
+              <tr>
+                <td><b>26 个小写字母 <code>'a' ~ 'z'</code></b></td>
+                <td><code>61H ~ 7AH</code></td>
+                <td>$97 \sim 122$</td>
+                <td><b>小写 $=$ 大写 $+ 20\text{H}$</b>（即十进制 $+32$，如 <code>'a'=61H</code>）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 1.3 -->
+      <section class="card" id="sec-1-3">
+        <h2>§ 1.3 微型计算机基本结构、三总线与工作原理 <span class="sec-tag hot">🔥🔥 高频选择/判断 · PPT S16–S25</span></h2>
+
+        <h3>① CPU 内部核心与存储器结构</h3>
+        <div class="hw-grid">
+          <div class="callout tip">
+            <div class="callout-title">📌 CPU 的核心组成与存储单元概念</div>
+            <ul>
+              <li><b>CPU 核心部件</b>：由<b>运算器（ALU）</b>（执行算术与逻辑运算）和<b>控制器（CU）</b>（取指、译码、发出时序控制信号）两大部分组成，外加内部寄存器组（如 8086 有 14 个 16 位寄存器分为 5 组：通用、指针/变址、段、指令指针、标志寄存器）。</li>
+              <li><b>存储器（主存/内存）</b>：由大量按地址编号的存储单元构成，每个单元有唯一的<b>存储单元地址</b>（像房间号）和<b>存储单元内容</b>（像房间里住的人）。硬件内部由四部分构成：<b>地址译码器、存储矩阵、控制逻辑、三态双向 I/O 缓冲器</b>。</li>
+              <li><b>RAM vs ROM</b>：<b>RAM（随机读写存储器）</b>可读可写、断电后数据丢失；<b>ROM（只读存储器）</b>正常工作时只读、断电数据保留（现代单片机用片上 Flash 实现程序存储，支持电擦写）。</li>
+            </ul>
+          </div>
+          <aside class="hw-card">
+            <span class="hw-badge">📄 作业 1 · 单选 Q1 &amp; 填空 Q1</span>
+            <p><b>【单选 1】</b>单片机的核心部件是（ ）。<br>
+            A. 运算器和存储器　B. CPU 和外设<br>
+            C. 运算器和控制器　D. CPU 和时钟电路</p>
+            <p><b>【填空 1】</b>8051 单片机的 CPU 由________和________两部分组成。</p>
+            <details>
+              <summary>点开核对官方答案</summary>
+              <div class="hw-ans">
+                • <b>单选 1</b>：<b>C</b>（运算器和控制器是 CPU 的核心组成部分，也就是单片机的核心部件）。<br>
+                • <b>填空 1</b>：<b>运算器</b>，<b>控制器</b>。
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <h3>② 内存单元的「读操作」与「写操作」流程（PPT S20–S21）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">操作类型</th>
+                <th style="width:42%;">读操作（示例：从 <code>05H</code> 单元读出 <code>2BH</code>）</th>
+                <th style="width:42%;">写操作（示例：向 <code>06H</code> 单元写入 <code>1AH</code>）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>第 1 步</b></td>
+                <td>CPU 通过<b>地址总线 AB</b> 送出地址号 <code>05H</code> 到地址译码器</td>
+                <td>CPU 通过<b>地址总线 AB</b> 送出地址号 <code>06H</code> 到地址译码器</td>
+              </tr>
+              <tr>
+                <td><b>第 2 步</b></td>
+                <td>地址译码器译码，选中 <code>05H</code> 号存储单元</td>
+                <td>地址译码器译码，选中 <code>06H</code> 号存储单元</td>
+              </tr>
+              <tr>
+                <td><b>第 3 步</b></td>
+                <td>CPU 通过<b>控制总线 CB</b> 发<b>读信号</b>，<code>05H</code> 中的内容 <code>2BH</code> 经三态缓冲器送上<b>数据总线 DB</b> 给 CPU</td>
+                <td>CPU 将数据 <code>1AH</code> 经<b>数据总线 DB</b> 送往存储器输入缓冲器</td>
+              </tr>
+              <tr>
+                <td><b>第 4 步</b></td>
+                <td>（读操作 3 步完成，单元原内容保持不变）</td>
+                <td>CPU 通过<b>控制总线 CB</b> 发<b>写信号</b>，将 DB 上的 <code>1AH</code> 写入 <code>06H</code> 单元（覆盖旧值）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>③ 三总线体系、逻辑/物理地址与 I/O 接口（PPT S22–S25）</h3>
+        <div class="callout formula">
+          <div class="callout-title">📐 总线分类与地址寻址公式</div>
+          <p><b>总线（Bus）</b>是连接多个部件的一簇公共信号线。按位置分 4 级：<b>片内总线、片级总线、系统总线、外部总线</b>；按功能分必考 <b>三大总线</b>：</p>
+          <ul>
+            <li><b>地址总线（AB，Address Bus）</b>：<b>单向</b>（CPU $\to$ 存储器/外设），指出访问位置。若有 $n$ 根地址线，最大按字节寻址空间为 $2^n\text{ B}$。
+              <br>👉 例：8086 有 20 根地址线 $\implies 2^{20}\text{ B} = 1\text{ MB}$；STC32G 有 24 根地址线 $\implies 2^{24}\text{ B} = 16\text{ MB}$。</li>
+            <li><b>数据总线（DB，Data Bus）</b>：<b>双向</b>，在 CPU 与存储器/外设间传送指令与数据，宽度决定一次并行传送位数。</li>
+            <li><b>控制总线（CB，Control Bus）</b>：传送读/写信号、时钟、复位、中断请求与应答等控制命令。</li>
+          </ul>
+          <p><b>分段地址转换（PPT S22 · 8086 逻辑地址 $\to$ 物理地址）</b>：为用 16 位寄存器访问 20 位（1 MB）空间，将内存划分为每段 $\le 64\text{ KB}$ 的逻辑段，用「段基址 : 偏移地址」表示：</p>
+          $$
+          \begin{aligned}
+          \text{物理地址} &= \text{段基址}\times 16 + \text{段内偏移地址} \\
+                          &= (\text{段基址左移 4 位}) + \text{偏移地址}
+          \end{aligned}
+          $$
+          <p style="font-size:0.88rem; color:#475569;">💡 对比衔接：STC32G 同样采用分段思想，但更直接——<b>8 位段号 + 16 位段内偏移量</b>直接拼成 24 位完整地址（如 <code>FF:0000H</code> 是复位第一条指令地址，每段 $2^{16} = 65536\text{ B} = 64\text{ KB}$），下章详讲！</p>
+        </div>
+
+        <ul>
+          <li><b>I/O 接口电路 6 大功能</b>：① 数据的寄存和缓冲；② 信号转换（电平/数模/串并）；③ 设备选择（译码）；④ 外设控制和监测；⑤ 中断或 DMA 管理；⑥ 可编程功能。</li>
+          <li><b>CPU 与外设的 3 种数据传送方式（必背）</b>：
+            <ol>
+              <li><b>无条件传送方式</b>：假设外设总是就绪，CPU 直接读写（适合 LED、简单开关）；</li>
+              <li><b>查询传送方式</b>：CPU 不断轮询外设状态标志位，就绪后才读写（消耗 CPU 算力）；</li>
+              <li><b>中断传送方式</b>：外设准备好后主动发中断请求，CPU 暂停现行程序去服务，效率最高（第 7 章核心）。</li>
+            </ol>
+          </li>
+          <li><b>微机工作基本原理</b>：核心是<b>“存储程序”和“程序控制”</b>。一条指令由<b>操作码</b>（干什么）和<b>操作数</b>（对谁干）两部分组成，全部指令的集合叫<b>指令系统</b>。程序运行前需先写源程序（汇编/C） $\to$ 汇编/编译成机器语言（如 HEX） $\to$ 烧录/送入存储器存放。</li>
+        </ul>
+      </section>
+
+      <!-- Section 1.4 -->
+      <section class="card" id="sec-1-4">
+        <h2>§ 1.4 硬件最小系统与片内资源概览 <span class="sec-tag">PPT S40–S41 · 零基础必懂</span></h2>
+
+        <p>PPT S40 抛出了一个关键问题：<b>「构建一个单片机需要具备哪些资源？」</b>对初学者来说，必须分清<b>“芯片里面自带了什么（片内集成资源）”</b>与<b>“芯片外面最少要接什么才能跑起来（硬件最小系统）”</b>。</p>
+
+        <!-- Clean Responsive SVG Architecture & Minimal System Diagram -->
+        <div class="svg-box">
+          <svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STC32G 单片机片内资源与硬件最小系统结构框图">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+              </marker>
+              <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+              </marker>
+            </defs>
+            <!-- External Minimal System Left -->
+            <rect x="12" y="16" width="166" height="62" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="95" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">① 电源电路</text>
+            <text x="95" y="60" text-anchor="middle" font-size="11" fill="#7f1d1d">VCC(3.3/5V)+GND+0.1μF</text>
+
+            <rect x="12" y="96" width="166" height="66" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+            <text x="95" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">② 时钟电路</text>
+            <text x="95" y="138" text-anchor="middle" font-size="11" fill="#78350f">外接晶振或片内 HIRC</text>
+            <text x="95" y="153" text-anchor="middle" font-size="10.5" fill="#b45309">(STC32G可免外接晶振)</text>
+
+            <rect x="12" y="178" width="166" height="62" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="95" y="202" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">③ 复位电路</text>
+            <text x="95" y="222" text-anchor="middle" font-size="11" fill="#1e3a8a">上电复位 / P5.4按键复位</text>
+
+            <rect x="12" y="256" width="166" height="58" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="95" y="280" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">④ ISP 下载电路</text>
+            <text x="95" y="299" text-anchor="middle" font-size="11" fill="#115e59">USB / UART(P3.0/P3.1)</text>
+
+            <!-- Arrows from External to Chip -->
+            <line x1="178" y1="47" x2="218" y2="47" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="178" y1="129" x2="218" y2="129" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="178" y1="209" x2="218" y2="209" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="178" y1="285" x2="218" y2="285" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arrG)" marker-start="url(#arrG)"/>
+
+            <!-- MCU Chip Outer Box -->
+            <rect x="224" y="14" width="524" height="302" rx="14" fill="#ffffff" stroke="#1e40af" stroke-width="2.2" stroke-dasharray="6 3"/>
+            <text x="486" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">单芯片内部集成资源（8051 / STC32G 哈佛架构）</text>
+
+            <!-- CPU Box -->
+            <rect x="244" y="54" width="152" height="92" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="320" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">32位 CPU 内核</text>
+            <text x="320" y="98" text-anchor="middle" font-size="11.5" fill="#334155">运算器 ALU + 控制器</text>
+            <text x="320" y="116" text-anchor="middle" font-size="11" fill="#475569">MCS-251 ISA · 1T架构</text>
+            <text x="320" y="134" text-anchor="middle" font-size="10.5" fill="#2563eb">SFR / XSFR 统一控制</text>
+
+            <!-- Harvard Memories -->
+            <rect x="424" y="54" width="144" height="92" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+            <text x="496" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#166534">程序存储器 ROM</text>
+            <text x="496" y="98" text-anchor="middle" font-size="11" fill="#15803d">片上 Flash (如128KB)</text>
+            <text x="496" y="116" text-anchor="middle" font-size="10.5" fill="#334155">存代码/常数/数据表</text>
+            <text x="496" y="134" text-anchor="middle" font-size="10.5" fill="#166534">断电保留</text>
+
+            <rect x="586" y="54" width="144" height="92" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+            <text x="658" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">数据存储器 RAM</text>
+            <text x="658" y="98" text-anchor="middle" font-size="11" fill="#b45309">EDATA 4K + XDATA 8K</text>
+            <text x="658" y="116" text-anchor="middle" font-size="10.5" fill="#334155">存运行变量与堆栈</text>
+            <text x="658" y="134" text-anchor="middle" font-size="10.5" fill="#92400e">断电丢失</text>
+
+            <!-- Internal Bus Bar -->
+            <rect x="244" y="168" width="486" height="26" rx="6" fill="#1e293b"/>
+            <text x="487" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">片内三总线：地址总线 AB（24位） · 数据总线 DB · 控制总线 CB</text>
+
+            <!-- Vertical links to Bus -->
+            <line x1="320" y1="146" x2="320" y2="168" stroke="#2563eb" stroke-width="1.8"/>
+            <line x1="496" y1="146" x2="496" y2="168" stroke="#16a34a" stroke-width="1.8"/>
+            <line x1="658" y1="146" x2="658" y2="168" stroke="#d97706" stroke-width="1.8"/>
+
+            <!-- Peripherals Row -->
+            <rect x="244" y="216" width="112" height="84" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+            <text x="300" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">并行 I/O 口</text>
+            <text x="300" y="262" text-anchor="middle" font-size="10.5" fill="#475569">P0 ~ P7 引脚</text>
+            <text x="300" y="280" text-anchor="middle" font-size="10.5" fill="#475569">支持分时复用</text>
+
+            <rect x="368" y="216" width="112" height="84" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+            <text x="424" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">定时器/计数器</text>
+            <text x="424" y="262" text-anchor="middle" font-size="10.5" fill="#475569">精准定时/计数</text>
+            <text x="424" y="280" text-anchor="middle" font-size="10.5" fill="#475569">波特率发生器</text>
+
+            <rect x="492" y="216" width="112" height="84" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+            <text x="548" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">中断系统</text>
+            <text x="548" y="262" text-anchor="middle" font-size="10.5" fill="#475569">外部/定时/串口</text>
+            <text x="548" y="280" text-anchor="middle" font-size="10.5" fill="#475569">多级优先级嵌套</text>
+
+            <rect x="616" y="216" width="114" height="84" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+            <text x="673" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">串口与模拟外设</text>
+            <text x="673" y="262" text-anchor="middle" font-size="10.5" fill="#475569">全双工 UART</text>
+            <text x="673" y="280" text-anchor="middle" font-size="10.5" fill="#475569">ADC / SPI / I²C</text>
+
+            <line x1="300" y1="194" x2="300" y2="216" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="424" y1="194" x2="424" y2="216" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="548" y1="194" x2="548" y2="216" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="673" y1="194" x2="673" y2="216" stroke="#64748b" stroke-width="1.6"/>
+          </svg>
+          <div class="svg-caption">图 1-1：单片机硬件最小系统（左：片外 4 要素）与片内集成核心资源（右：哈佛架构与片上外设）全景图</div>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">🔧 硬件最小系统四要素详解（简答与实验排错核心）</div>
+          <p>所谓<b>单片机硬件最小系统</b>，是指用最少的外部元器件使单片机能够正常启动、稳定运行用户程序的电路，包含以下四个核心部分：</p>
+          <ol>
+            <li><b>供电与去耦电路</b>：向芯片提供稳定直流电压（STC32G 支持宽电压，常见 $3.3\text{ V}$ 或 $5\text{ V}$），并在 <code>VCC</code> 与 <code>GND</code> 引脚紧邻处并联 $0.1\ \mu\text{F}$（104）高频去耦电容，抑制数字开关瞬态噪声。</li>
+            <li><b>时钟电路（系统节拍源）</b>：为 CPU 和定时器提供精准时钟脉冲。传统 8051 必须外接晶振（如 $11.0592\text{ MHz}$ 或 $12\text{ MHz}$）配两个起振电容；而 <b>STC32G 片内集成高精度 RC 振荡器（HIRC）</b>，下载程序时可在 STC-ISP 中直接选定主频，因此最小系统可大幅简化，<b>无外部晶振也能直接工作</b>。</li>
+            <li><b>复位电路（确定初始态）</b>：确保上电或程序跑飞时将 PC（程序计数器）和各寄存器恢复到确定的初始值。包括上电复位、复位引脚按键复位（STC32G 可将 <code>P5.4</code> 配置为低电平有效复位脚 RST），芯片内部还自带低压检测复位与看门狗复位（第 5 章详讲）。</li>
+            <li><b>程序下载（ISP）与调试接口</b>：用于将 Keil C251 编译生成的 <code>.hex</code> 机器码写入片内 Flash。STC32G 支持串口（UART1）或芯片原生 USB 直接进行 <b>ISP（In-System Programming，在系统编程）</b>，一根数据线即可完成烧录。</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Interactive Lab -->
+      <section class="card" id="sec-lab">
+        <h2>🎛️ 交互验算器：8 位原/反/补码 · BCD · ASCII 速查 <span class="sec-tag">随手验算</span></h2>
+        <p style="font-size:0.9rem; color:#475569;">输入任意十进制整数（推荐 $-128 \sim +255$）或单个字符，一键核对它的 8 位原码、反码、补码、十六进制、压缩/非压缩 BCD 码与 ASCII 码！</p>
+        <div class="viz-box">
+          <div class="viz-controls">
+            <label>
+              <span>十进制整数：</span>
+              <input type="number" id="labNum" value="-25" min="-256" max="511" />
+            </label>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setLabNum(67)">PPT例 +67</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setLabNum(-25)">PPT例 -25</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setLabNum(-128)">边界 -128</button>
+            <button class="tool-btn" style="flex:0 0 auto;" onclick="setLabNum(124)">BCD例 124</button>
+            <label>
+              <span>单字符 ASCII：</span>
+              <input type="text" id="labChar" value="A" maxlength="1" style="width:52px; text-align:center;" />
+            </label>
+          </div>
+          <div class="lab-grid" id="labOutput"></div>
+        </div>
+      </section>
+
+      <!-- Section Quiz -->
+      <section class="card" id="sec-quiz">
+        <h2>📝 第一章小模拟（5 题 · 覆盖选择 / 判断 / 简答 / 计算）<span class="sec-tag">输入 = 输出</span></h2>
+        <p style="color:#475569;">严格贴合期末闭卷四大题型（选择、判断、简答、程序/计算分析）。先独立作答，再点开绿色折叠条核对解析！</p>
+
+        <!-- Q1: Choice -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 1</span>关于单片机体系结构与课程平台 STC32G 的说法，下列<b>错误</b>的是（　）</div>
+          <ul class="options">
+            <li>A. 8051 与 STC32G 均采用哈佛结构，程序存储器与数据存储器独立寻址</li>
+            <li>B. MCS-51/MCS-251 属于 CISC（复杂指令集），指令长度可变，支持直接在存储器上执行算术逻辑运算</li>
+            <li>C. STC32G 采用 ARM Cortex-M 内核与 RISC 架构，相比传统 8051 速度提升约 70 倍</li>
+            <li>D. ARM 家族中，Cortex-A 面向高性能应用，Cortex-R 面向硬实时控制，Cortex-M 面向低功耗微控制器</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：C</b><br>
+              • <b>C 错</b>：STC32G 采用的是基于 <b>Intel MCS-251 ISA 的 32 位增强型 8051 内核（CISC、1T 架构）</b>，并非 ARM Cortex-M / RISC 内核！它与 Cortex-M 只是同属“面向控制”阵营，指令集完全不同。<br>
+              • A、B、D 均与课件原话完全一致。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q2: True/False -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">判断 · 2</span>请判断下列 4 个关于数制、编码与微机基础的陈述是否正确（正确打 ✓，错误打 ✗）：</div>
+          <ol>
+            <li>在 8 位机器数表示中，原码和反码的 $0$ 都有两种编码，而补码的 $0$ 只有唯一编码 <code>0000 0000B</code>，因此 8 位补码能多表示一个负数 $-128$。（　）</li>
+            <li>十进制数 $95$ 的压缩 8421 BCD 码是 <code>1001 0101B</code>，这与 $95$ 的纯二进制数完全相等。（　）</li>
+            <li>在 ASCII 编码中，小写字母 <code>'a'</code> 的编码比大写字母 <code>'A'</code> 的编码大 $20\text{H}$（即十进制 $32$）。（　）</li>
+            <li>计算机三总线中，地址总线（AB）和数据总线（DB）都是双向传输的。（　）</li>
+          </ol>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：(1) ✓　(2) ✗　(3) ✓　(4) ✗</b><br>
+              • <b>(1) ✓</b>：8 位补码范围 $-128\sim +127$，<code>1000 0000B</code> 规定表示 $-128$，零编码唯一为 <code>0000 0000B</code>。<br>
+              • <b>(2) ✗</b>：经典陷阱！压缩 BCD 码 <code>1001 0101B = 95H</code>，但十进制 $95$ 的纯二进制是 $64+16+8+4+2+1 = 0101\,1111\text{B} = 5\text{FH}$，两者截然不同。<br>
+              • <b>(3) ✓</b>：<code>'A' = 41H</code>（65），<code>'a' = 61H</code>（97），差值为 $61\text{H} - 41\text{H} = 20\text{H} = 32$。<br>
+              • <b>(4) ✗</b>：<b>地址总线 AB 是单向的</b>（由 CPU 发往存储器或外设）；数据总线 DB 才是双向的。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q3: Choice -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">单选 · 3</span>某处理器采用按字节编址，若希望直接寻址 $16\text{ MB}$ 的存储空间（如 STC32G 的理论地址空间），地址总线至少需要（　）根；且 CPU 向 RAM 某单元执行「写操作」的正确顺序要点是（　）。</div>
+          <ul class="options">
+            <li>A. 20 根；先发写控制信号，再送地址和数据</li>
+            <li>B. 24 根；先经 AB 送地址并译码，再经 DB 送数据，最后经 CB 发写信号</li>
+            <li>C. 24 根；先经 DB 读出原内容，再经 AB 送地址覆盖</li>
+            <li>D. 16 根；只需地址总线和数据总线即可完成写操作</li>
+          </ul>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案与解析</summary>
+            <div class="answer-body">
+              <b>答案：B</b><br>
+              • $16\text{ MB} = 2^4 \times 2^{20}\text{ B} = 2^{24}\text{ B}$，按字节寻址至少需要 <b>24 根地址线</b>（对应 STC32G 的 24 位地址空间）。<br>
+              • 内存写操作 4 步（PPT S21）：① AB 送地址 $\to$ ② 地址译码选中单元 $\to$ ③ DB 送入待写数据 $\to$ ④ CB 发出写控制信号完成写入。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q4: Short Answer -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">简答 · 4</span>请回答以下两个基础核心简答：<br>(1) 简述单片机（以 8051/STC32G 为例）区别于通用 PC 的主要特点（至少答出 4 点）；<br>(2) 构建一个能正常工作的 STC32G 单片机硬件最小系统，通常包含哪 4 个基本组成部分？STC32G 在时钟电路上相比传统 8051 有何便利？</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看参考答案要点</summary>
+            <div class="answer-body">
+              <b>(1) 单片机主要特点（答出 4 点即可拿满分，PPT S27 完整 6 点）</b>：<br>
+              ① 存储器采用<b>哈佛结构</b>，程序存储器（ROM/Flash）和数据存储器（RAM）严格分开；<br>
+              ② 芯片引脚大多采用<b>分时复用技术</b>；<br>
+              ③ 内部资源通过<b>特殊功能寄存器（SFR）</b>统一访问与控制；<br>
+              ④ 采用<b>面向控制的指令系统</b>（位操作丰富、指令周期确定、实时性强）；<br>
+              ⑤ 片内集成全双工串行接口；⑥ 具有较强的外部扩展能力。<br><br>
+              <b>(2) 硬件最小系统 4 要素与 STC32G 优势</b>：<br>
+              ① <b>电源电路</b>（稳定供电 + 去耦电容）；② <b>时钟电路</b>（系统工作节拍源）；③ <b>复位电路</b>（上电/手动/看门狗复位，保证确定初态）；④ <b>程序下载接口</b>（USB/UART 的 ISP 在系统编程电路）。<br>
+              <b>便利之处</b>：传统 8051 必须外接晶振和起振电容才能工作，而 <b>STC32G 内部集成了高精度 RC 振荡器（HIRC）</b>，可软件设定主频，最小系统可省去外部晶振，显著降低硬件成本与布板面积。
+            </div>
+          </details>
+        </div>
+
+        <!-- Q5: Calculation / Program Analysis Variant -->
+        <div class="quiz-item">
+          <div class="quiz-q"><span class="quiz-type">计算分析 · 5（作业 1 大题同源变式）</span>设机器字长为 8 位，完成以下两小问：<br>(1) 分别写出十进制数 $-42$ 的 8 位原码、反码和补码（用二进制与十六进制表示）；<br>(2) 若执行前累加器 <code>A = 6AH</code>、<code>CY = 0</code>，执行指令 <code>ADD A, #58H</code> 后，写出运算过程、<code>A</code> 的结果，并判断 <code>CY</code>、<code>OV</code>、<code>AC</code>、<code>P</code> 四个标志位的值及依据。</div>
+          <details class="answer-reveal">
+            <summary>👀 做完再点：查看完整分步解答</summary>
+            <div class="answer-body">
+              <b>(1) 求 $-42$ 的 8 位原码、反码、补码</b>：<br>
+              先求绝对值：$|{-42}| = 32 + 8 + 2 = (010\,1010)_2$。
+              $$
+              \begin{aligned}
+              [-42]_{\text{原}} &= 1010\,1010\text{B} = \text{AAH} \\
+              [-42]_{\text{反}} &= 1101\,0101\text{B} = \text{D5H} \\
+              [-42]_{\text{补}} &= 1101\,0110\text{B} = \text{D6H}
+              \end{aligned}
+              $$
+              <b>(2) 计算 <code>6AH + 58H</code> 与四大标志位</b>：<br>
+              展开为二进制：$6\text{AH} = 0110\,1010\text{B}$（$+106$），$58\text{H} = 0101\,1000\text{B}$（$+88$）。
+              $$
+              \begin{aligned}
+              \text{低 4 位：} &\ \text{A} + 8 = 10 + 8 = 18 \\
+                              &= 16 + 2 \implies 2\text{H},\ C_3 = 1 \\
+              \text{高 4 位：} &\ 6 + 5 + C_3(1) = 12 \\
+                              &= \text{CH} \implies \text{C},\ C_7 = 0
+              \end{aligned}
+              $$
+              逐位核对高 4 位：$0110 + 0101 + 1 = 1100$，其中 $D_6$ 位相加产生进位 $C_6 = 1$，而 $D_7$ 位相加 $0+0+1=1$ 无进位 $C_7 = 0$。<br>
+              • <b>结果</b>：$\mathbf{A = \text{C2H}}$（$1100\,0010\text{B}$）。<br>
+              • <b><code>CY = 0</code></b>：最高位 $D_7$ 无进位（$C_7 = 0$；无符号和 $106 + 88 = 194 \le 255$ 未溢出）。<br>
+              • <b><code>OV = 1</code></b>：<b>正数（<code>6AH</code>，$+106$）加正数（<code>58H</code>，$+88$）得到负数（<code>C2H</code>，最高位为 1）</b>，超出 8 位有符号数上限 $+127$，发生有符号溢出！亦可用硬件式验证：$OV = C_7 \oplus C_6 = 0 \oplus 1 = 1$。<br>
+              • <b><code>AC = 1</code></b>：低 4 位向高 4 位有进位（$C_3 = 1$）。<br>
+              • <b><code>P = 1</code></b>：<code>1100 0010B</code> 共有 3 个 <code>1</code>（奇数个），故 $P = 1$。
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chap-nav-footer" aria-label="底部章节导航">
+        <a class="nav-pill" href="./index.html">← 返回总站</a>
+        <div class="nav-group">
+          <span class="nav-pill muted">上一章（无）</span>
+          <a class="nav-pill" href="./单片机_第02章.html">下一章：第 2 章 单片机的内核 →</a>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  <div class="fab-group">
+    <button class="fab-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆️</button>
+    <button class="fab-btn" onclick="toggleDrawer(true)">📑 目录</button>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <div>
+        <a class="home-link" href="./index.html" style="margin-bottom:2px;">← 返回全部讲义总目录</a>
+        <div style="font-weight:700; font-size:1rem;">单片机第一章 · 快速目录导航</div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)">关闭 ✕</button>
+    </div>
+    <ul class="toc-list" id="mobileToc"></ul>
+    <div style="margin-top:10px;">
+      <a class="nav-pill" href="./单片机_第02章.html" style="width:100%; justify-content:center;">下一章：第 2 章 单片机的内核 →</a>
+    </div>
+    <div class="sidebar-tools">
+      <button class="tool-btn" onclick="changeFont(-1)">字号 A-</button>
+      <button class="tool-btn" onclick="changeFont(1)">字号 A+</button>
+      <button class="tool-btn" onclick="toggleDrawer(false); window.print();">打印/PDF</button>
+    </div>
+  </div>
+  <div id="copy-toast">✅ 已复制提问词，切到 Gemini 粘贴即可！</div>
+
+  <script>
+    const CHAPTER_PREFIX = '《单片机与接口技术》第一章';
+
+    function showToast(msg) {
+      const t = document.getElementById('copy-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, btn) {
+      const onSuccess = () => {
+        showToast('✅ 已复制提问词，去 Gemini 粘贴提问吧！');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+        }
+      };
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else showToast('⚠️ 浏览器拦截了自动复制，请长按手动复制');
+    }
+
+    function cleanLabel(s) {
+      return (s || '').replace(/\s+/g, ' ').replace(/[📌📐💬✅📝🎛️📄🔥⭐🗑️📢⚠️💡🔑🚀🔧]/g, '').trim();
+    }
+
+    function makeAskBtn(promptText, labelText) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ask-btn';
+      btn.textContent = labelText || '📋 复制提问';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(promptText, btn);
+      });
+      return btn;
+    }
+
+    function attachCopyButtons() {
+      // 1. Section H2
+      document.querySelectorAll('section.card').forEach(sec => {
+        const h2 = sec.querySelector('h2');
+        if (!h2 || sec.id === 'sec-weight' || sec.id === 'sec-quiz' || sec.id === 'sec-lab') return;
+        const clone = h2.cloneNode(true);
+        clone.querySelectorAll('.sec-tag').forEach(n => n.remove());
+        const secTitle = cleanLabel(clone.textContent);
+        const prompt = `我在看${CHAPTER_PREFIX}的【${secTitle}】，帮我用大白话串一下这节最核心的逻辑和必背考点。`;
+        h2.appendChild(makeAskBtn(prompt, '📋 问整节'));
+      });
+
+      // 2. Callout titles & Example headers
+      document.querySelectorAll('.callout-title, .example-header').forEach(el => {
+        if (el.closest('#sec-lab')) return;
+        const sec = el.closest('section.card');
+        const h2 = sec ? sec.querySelector('h2') : null;
+        let secName = '';
+        if (h2) {
+          const c = h2.cloneNode(true);
+          c.querySelectorAll('.sec-tag, .ask-btn').forEach(n => n.remove());
+          secName = cleanLabel(c.textContent);
+        }
+        const title = cleanLabel(el.textContent);
+        const prompt = el.classList.contains('example-header')
+          ? `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，帮我把解题步骤和容易踩的坑再慢速拆讲一遍。`
+          : `我在看${CHAPTER_PREFIX}（${secName}）里的【${title}】，不太理解这里的公式/概念，帮我用大白话讲透。`;
+        el.appendChild(makeAskBtn(prompt, '📋 复制提问'));
+      });
+
+      // 3. Homework cards
+      document.querySelectorAll('.hw-card').forEach(card => {
+        const badge = card.querySelector('.hw-badge');
+        const bText = badge ? cleanLabel(badge.textContent) : '作业原题';
+        const ps = Array.from(card.querySelectorAll(':scope > p')).map(p => cleanLabel(p.textContent)).join(' ');
+        const shortQ = ps.length > 140 ? ps.slice(0, 140) + '...' : ps;
+        const prompt = `帮我讲解${CHAPTER_PREFIX}【${bText}】的思路和标准答题要点：${shortQ}`;
+        if (badge) {
+          const top = document.createElement('div');
+          top.className = 'hw-top';
+          badge.parentNode.insertBefore(top, badge);
+          top.appendChild(badge);
+          top.appendChild(makeAskBtn(prompt, '📋 问此题'));
+        }
+      });
+
+      // 4. Quiz items
+      document.querySelectorAll('.quiz-item').forEach((item, idx) => {
+        const q = item.querySelector('.quiz-q');
+        if (!q) return;
+        const qText = cleanLabel(q.textContent);
+        const shortQ = qText.length > 120 ? qText.slice(0, 120) + '...' : qText;
+        const bar = document.createElement('div');
+        bar.className = 'quiz-head-bar';
+        const tag = q.querySelector('.quiz-type');
+        if (tag) bar.appendChild(tag);
+        bar.appendChild(makeAskBtn(`帮我讲讲${CHAPTER_PREFIX}小模拟第 ${idx + 1} 题的思路和易错点：${shortQ}`, '📋 问此题'));
+        item.insertBefore(bar, q);
+      });
+    }
+
+    function initMobileDrawer() {
+      const src = document.getElementById('toc');
+      const dst = document.getElementById('mobileToc');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleDrawer(false));
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('mobileDrawer').classList.toggle('open', open);
+    }
+
+    // Interactive 8-bit Complement / BCD / ASCII Lab
+    function fmt8(binStr) {
+      return binStr.slice(0, 4) + ' ' + binStr.slice(4);
+    }
+    function setLabNum(val) {
+      document.getElementById('labNum').value = val;
+      updateLab();
+    }
+    function updateLab() {
+      const raw = parseInt(document.getElementById('labNum').value, 10);
+      const ch = document.getElementById('labChar').value || 'A';
+      const out = document.getElementById('labOutput');
+      const cards = [];
+
+      if (isNaN(raw)) {
+        cards.push({ label: '输入提示', val: '请输入有效整数', cls: 'err' });
+      } else {
+        const absVal = Math.abs(raw);
+        // 8-bit unsigned
+        if (raw >= 0 && raw <= 255) {
+          const ub = raw.toString(2).padStart(8, '0');
+          const uh = raw.toString(16).toUpperCase().padStart(2, '0') + 'H';
+          cards.push({ label: '8 位无符号二进制 / 十六进制', val: `${fmt8(ub)}B (${uh})`, cls: 'ok' });
+        } else {
+          cards.push({ label: '8 位无符号检查 (0 ~ 255)', val: '超出 8 位无符号范围', cls: 'err' });
+        }
+
+        // 8-bit signed original / ones / twos
+        let origTxt, onesTxt, twosTxt, cls = 'ok';
+        if (raw < -128 || raw > 127) {
+          cls = 'err';
+          origTxt = '超出 8 位有符号范围 [-128, +127]';
+          onesTxt = '超出 8 位有符号范围';
+          twosTxt = '超出 8 位补码范围';
+        } else {
+          const twosVal = (raw + 256) & 0xFF;
+          const twosBin = twosVal.toString(2).padStart(8, '0');
+          const twosHex = twosVal.toString(16).toUpperCase().padStart(2, '0') + 'H';
+          twosTxt = `${fmt8(twosBin)}B (${twosHex})`;
+          if (raw === -128) {
+            origTxt = '无 8 位原码（特例 -128）';
+            onesTxt = '无 8 位反码（特例 -128）';
+          } else if (raw >= 0) {
+            origTxt = twosTxt;
+            onesTxt = twosTxt;
+          } else {
+            const mag = absVal.toString(2).padStart(7, '0');
+            const origBin = '1' + mag;
+            const onesBin = '1' + mag.split('').map(b => b === '0' ? '1' : '0').join('');
+            const origHex = parseInt(origBin, 2).toString(16).toUpperCase().padStart(2, '0') + 'H';
+            const onesHex = parseInt(onesBin, 2).toString(16).toUpperCase().padStart(2, '0') + 'H';
+            origTxt = `${fmt8(origBin)}B (${origHex})`;
+            onesTxt = `${fmt8(onesBin)}B (${onesHex})`;
+          }
+        }
+        cards.push({ label: '8 位原码', val: origTxt });
+        cards.push({ label: '8 位反码', val: onesTxt });
+        cards.push({ label: '8 位补码（单片机运算用）', val: twosTxt, cls });
+
+        // Packed & Unpacked BCD of |raw|
+        const digits = String(absVal).split('').map(Number);
+        const packed = digits.map(d => d.toString(2).padStart(4, '0')).join(' ');
+        const unpacked = digits.map(d => '0011 ' + d.toString(2).padStart(4, '0')).join(' | ');
+        cards.push({ label: `|${raw}| 压缩 8421 BCD 码`, val: packed });
+        cards.push({ label: `|${raw}| 非压缩 BCD (高4位取0011)`, val: unpacked });
+      }
+
+      // ASCII lookup
+      const code = ch.charCodeAt(0);
+      const asciiHex = code.toString(16).toUpperCase().padStart(2, '0') + 'H';
+      const asciiBin = code.toString(2).padStart(8, '0');
+      cards.push({
+        label: `字符 '${ch}' 的 ASCII 码`,
+        val: `${asciiHex} (十进制 ${code} / ${fmt8(asciiBin)}B)`,
+        cls: 'ok'
+      });
+
+      out.innerHTML = cards.map(c =>
+        `<div class="lab-cell"><div class="lab-cell-label">${c.label}</div><div class="lab-cell-val ${c.cls || ''}">${c.val}</div></div>`
+      ).join('');
+    }
+
+    // Render KaTeX formulas (attach copy buttons BEFORE KaTeX so text stays clean!)
+    document.addEventListener("DOMContentLoaded", function() {
+      attachCopyButtons();
+      initMobileDrawer();
+      updateLab();
+      document.getElementById('labNum').addEventListener('input', updateLab);
+      document.getElementById('labChar').addEventListener('input', updateLab);
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+
+    // Font size toggle
+    let curFont = 16;
+    function changeFont(delta) {
+      curFont = Math.min(22, Math.max(13, curFont + delta));
+      document.documentElement.style.setProperty('--font-size', curFont + 'px');
+    }
+
+    // Scroll progress & active TOC spy
+    const sections = document.querySelectorAll('section.card');
+    const tocLinks = document.querySelectorAll('#toc a');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>
